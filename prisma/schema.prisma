@@ -1,0 +1,97 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// User Model
+model User {
+  id            String    @id @default(uuid())
+  firstName     String
+  lastName      String
+  avatar        String? // Assuming avatar is a URL or path, and optional
+  email         String    @unique
+  password      String // Store hashed passwords, not plain text
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLogin     DateTime? // Optional, can be null
+
+  projects      Project[] // A user can have multiple projects
+
+  @@map("users")
+}
+
+/// Project Model
+model Project {
+  id          String    @id @default(uuid())
+  userId      String // Foreign key to User
+  title       String
+  description String? // Optional
+  dbAccess    Json // Stores database access configurations (e.g., connection strings, credentials)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user        User      @relation(fields: [userId], references: [id])
+
+  dashboards  Dashboard[] // A project can have multiple dashboards
+  widgets     Widget[] // A project can have multiple reusable widget definitions
+
+  @@map("projects")
+}
+
+/// Dashboard Model
+model Dashboard {
+  id          String    @id @default(uuid())
+  projectId   String // Foreign key to Project
+  title       String
+  // createdAt and updatedAt are not specified in your request for Dashboard,
+  // but it's good practice to include them for auditing. Adding them here.
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  project     Project   @relation(fields: [projectId], references: [id])
+
+  dashboardWidgets DashboardWidget[] // A dashboard can have multiple widget instances
+
+  @@map("dashboards")
+}
+
+/// Widget Model (Reusable Widget Definition)
+model Widget {
+  id          String    @id @default(uuid())
+  projectId   String // Foreign key to Project (widgets are defined within a project)
+  title       String // Friendly name for the widget definition (e.g., "Sales Chart by Quarter")
+  description String? // Optional description for the widget definition
+  type        String // e.g., "bar-chart", "table", "KPI"
+  configs     Json // Stores the base configuration of the widget (data source, chart type, etc.)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  project     Project   @relation(fields: [projectId], references: [id])
+
+  dashboardWidgets DashboardWidget[] // This definition can be used in multiple dashboard instances
+
+  @@map("widgets")
+}
+
+/// DashboardWidget Model (Instance of a Widget on a Dashboard)
+model DashboardWidget {
+  id          String    @id @default(uuid())
+  dashboardId String // Foreign key to Dashboard
+  widgetId    String // Foreign key to Widget (the reusable widget definition)
+  configs     Json? // Optional: Overrides or specific configs for this instance (e.g., position, size, specific title for this dashboard instance)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  dashboard   Dashboard @relation(fields: [dashboardId], references: [id])
+  widget      Widget    @relation(fields: [widgetId], references: [id])
+
+  @@map("dashboard_widgets")
+  @@unique([dashboardId, widgetId]) // Ensures a widget definition is unique per dashboard instance
+}
