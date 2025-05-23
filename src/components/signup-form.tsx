@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label"
 import { auth, signIn } from "@/lib/auth/auth"
 import { redirect } from "next/navigation"
 import { signUp } from "@/lib/actions/signup"
+import Link from "next/link"
 
 export async function SignupForm({
   className,
@@ -79,7 +80,7 @@ export async function SignupForm({
             </div>
             <div className="grid gap-6 pt-3">
               <div className="grid gap-3">
-                <Label htmlFor="email">First Name</Label>
+                <Label htmlFor="email">First Name *</Label>
                 <Input
                   id="firstname"
                   type="text"
@@ -89,7 +90,7 @@ export async function SignupForm({
                 />
               </div>
               <div className="grid gap-3">
-                <Label htmlFor="email">Last Name</Label>
+                <Label htmlFor="email">Last Name *</Label>
                 <Input
                   id="lastname"
                   type="text"
@@ -99,7 +100,7 @@ export async function SignupForm({
                 />
               </div>
               <div className="grid gap-3">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">Email *</Label>
                 <Input
                   id="email"
                   type="email"
@@ -110,7 +111,7 @@ export async function SignupForm({
               </div>
               <div className="grid gap-3">
                 <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
+                  <Label htmlFor="password">Password *</Label>
                   <a
                     href="#"
                     className="ml-auto text-sm underline-offset-4 hover:underline"
@@ -121,14 +122,14 @@ export async function SignupForm({
                 <Input id="password" type="password" required name="password"/>
               </div>
               <Button type="submit" className="w-full">
-                Create an account
+                Create account
               </Button>
             </div>
             <div className="text-center text-sm pt-3">
-              Don&apos;t have an account?{" "}
-              <a href="#" className="underline underline-offset-4">
-                Sign up
-              </a>
+              Already have an account?{" "}
+              <Link href="/login" className="underline underline-offset-4">
+                Log in
+              </Link>
             </div>
           </form>
         </CardContent>

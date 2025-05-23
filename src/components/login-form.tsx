@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { auth, signIn } from "@/lib/auth/auth"
 import { redirect } from "next/navigation"
+import Link from "next/link"
 
 export async function LoginForm({
   className,
@@ -68,33 +69,31 @@ export async function LoginForm({
             action={
               async (formData: FormData) => {
                 "use server";
-            
-                  // Obtén la URL de retorno. Puedes tenerla en un campo oculto del formulario
-                  // o como un parámetro de búsqueda en la URL de la página de login.
-                  const callbackUrl = formData.get("callbackUrl")?.toString() || "/dashboard"; // <-- Cambia a tu ruta deseada (ej. /dashboard)
               
                   try {
-                      // Intenta iniciar sesión con credenciales, sin que NextAuth.js redirija automáticamente
-                      const result = await signIn("credentials", {
-                          email: formData.get("email"),
-                          password: formData.get("password"),
-                          redirect: false, // ¡Crucial! Evita la redirección automática de NextAuth.js
-                      });
-              
-                      // Verifica si hubo un error en el inicio de sesión
-                      if (result?.error) {
-                          console.error("ERROR: Inicio de sesión con credenciales fallido:", result.error);
-                          // Si hay un error, lanzamos una excepción para que `executeAction` la capture
-                          // y la propague, posiblemente mostrando un toast de error.
-                          throw new Error(result.error);
-                      }
-              
-                      // Si `result.ok` es true (el login fue exitoso), entonces redirigimos manualmente
-                      console.log("DEBUG: Login con credenciales exitoso. Redirigiendo a:", callbackUrl);
-                      redirect(callbackUrl); // <--- ¡Esta línea ahora es clave para el éxito!
+                    const email = formData.get("email");
+                    const password = formData.get("password");
+
+                    if (!email || !password || typeof email !== "string" || typeof password !== "string") {
+                      throw new Error("Email and password are required.");
+                    }
+
+                    const result = await signIn("credentials", {
+                        email,
+                        password,
+                        redirect: false,
+                    });
+
+                    if (result?.error) {
+                        console.error("ERROR: Login with credentials failed:", result.error);
+                        throw new Error(result.error);
+                    }
+
+                    console.log("DEBUG: Login with credentials successful. Redirecting to:", "/dashboard");
+                    redirect("/dashboard");
               
                   } catch (error) {
-                      console.error("ERROR: Error general en la acción del formulario de credenciales:", error);
+                      console.error("ERROR: General error in the credentials form action:", error);
                       throw error;
                   }
               }
@@ -111,7 +110,6 @@ export async function LoginForm({
                 <Input
                   id="email"
                   type="email"
-                  placeholder="m@example.com"
                   name="email"
                   required
                 />
@@ -134,9 +132,9 @@ export async function LoginForm({
             </div>
             <div className="text-center text-sm pt-3">
               Don&apos;t have an account?{" "}
-              <a href="#" className="underline underline-offset-4">
+              <Link href="/signup" className="underline underline-offset-4">
                 Sign up
-              </a>
+              </Link>
             </div>
           </form>
         </CardContent>
