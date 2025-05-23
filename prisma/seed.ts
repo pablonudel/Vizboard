@@ -7,10 +7,11 @@ async function main() {
     where: {email: 'user1@email.com'},
     update: {},
     create: {
-      email: 'user1@email.com',
-      firstName: 'User1',
-      lastName: 'userlastname',
-      password: 'password',
+      name: 'Admin Vizboard',
+      firstName: 'Admin',
+      lastName: 'Vizboard',
+      email: 'admin@email.com',
+      password: '1234',
     },
   })
   console.log({ user1 })
