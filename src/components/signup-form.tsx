@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils/utils"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -84,7 +84,7 @@ export async function SignupForm({
                 <Input
                   id="firstname"
                   type="text"
-                  placeholder="Jhon"
+                  placeholder="John"
                   name="firstName"
                   required
                 />

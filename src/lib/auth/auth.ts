@@ -1,13 +1,13 @@
-import NextAuth from "next-auth";
-import Google from "next-auth/providers/google";
-import GitHub from "next-auth/providers/github";
-import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
+import bcrypt from "bcryptjs";
+import type { Account, Profile, Session, User } from "next-auth";
+import NextAuth from "next-auth";
+import type { JWT } from "next-auth/jwt";
+import Credentials from "next-auth/providers/credentials";
+import GitHub from "next-auth/providers/github";
+import Google from "next-auth/providers/google";
 import prisma from "../db/prisma";
 import { userSchema } from "./userSchema";
-import bcrypt from "bcryptjs";
-import type { User, Account, Profile, Session } from "next-auth";
-import type { JWT } from "next-auth/jwt";
 
 // --- Utilities ---
 const ERROR_INVALID_CREDENTIALS = "Invalid email or password.";
@@ -34,6 +34,9 @@ function getOAuthNames(account: Account, profile: Profile) {
 // --- Validation of environment variables ---
 if (!process.env.AUTH_GOOGLE_ID || !process.env.AUTH_GOOGLE_SECRET) {
   throw new Error("Missing environment variables for Google OAuth");
+}
+if (!process.env.AUTH_GITHUB_ID || !process.env.AUTH_GITHUB_SECRET) {
+  throw new Error("Missing environment variables for Github OAuth");
 }
 
 const adapter = PrismaAdapter(prisma);

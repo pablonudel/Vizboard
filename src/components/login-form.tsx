@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils/utils"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -10,8 +9,9 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { auth, signIn } from "@/lib/auth/auth"
-import { redirect } from "next/navigation"
+import { cn } from "@/lib/utils"
 import Link from "next/link"
+import { redirect } from "next/navigation"
 
 export async function LoginForm({
   className,
@@ -70,32 +70,25 @@ export async function LoginForm({
               async (formData: FormData) => {
                 "use server";
               
-                  try {
-                    const email = formData.get("email");
-                    const password = formData.get("password");
-
-                    if (!email || !password || typeof email !== "string" || typeof password !== "string") {
-                      throw new Error("Email and password are required.");
-                    }
-
-                    const result = await signIn("credentials", {
-                        email,
-                        password,
-                        redirect: false,
-                    });
-
-                    if (result?.error) {
-                        console.error("ERROR: Login with credentials failed:", result.error);
-                        throw new Error(result.error);
-                    }
-
-                    console.log("DEBUG: Login with credentials successful. Redirecting to:", "/dashboard");
-                    redirect("/dashboard");
+                const email = formData.get("email");
+                const password = formData.get("password");
               
-                  } catch (error) {
-                      console.error("ERROR: General error in the credentials form action:", error);
-                      throw error;
-                  }
+                if (!email || !password || typeof email !== "string" || typeof password !== "string") {
+                  throw new Error("Email and password are required.");
+                }
+              
+                const result = await signIn("credentials", {
+                  email,
+                  password,
+                  redirect: false,
+                });
+                
+                
+                if (result?.error) {
+                  throw new Error(result.error);
+                }
+                
+                redirect("/dashboard");
               }
             }
           >
