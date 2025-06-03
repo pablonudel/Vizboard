@@ -1,6 +1,6 @@
 "use client"
 
-import { SignUp } from "@/app/actions/signUp";
+import { SignUp } from "@/app/actions/auth/signUp";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { SignupSchema } from "@/lib/auth/authSchema";
 import { zodResolver } from "@hookform/resolvers/zod";

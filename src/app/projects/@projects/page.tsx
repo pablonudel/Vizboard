@@ -1,4 +1,4 @@
-import { ListUserProjects } from "@/app/actions/listUserProjects";
+import { ListUserProjects } from "@/app/actions/project/listUserProjects";
 import { Navbar } from "@/components/navbar";
 import { ProjectList } from "@/components/projects/projectsList";
 import { auth } from "@/lib/auth/auth";

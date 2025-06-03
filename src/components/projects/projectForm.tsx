@@ -1,7 +1,9 @@
 "use client"
 
-import { CreateProject } from "@/app/actions/createProject";
-import { ProjectSchema } from "@/app/actions/projectSchema";
+import { CreateProject } from "@/app/actions/project/createProject";
+import { ProjectSchema } from "@/app/actions/project/projectSchema";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -11,8 +13,6 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "../ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
-import { Input } from "../ui/input";
-import { Textarea } from "../ui/textarea";
 
 export function ProjectForm({ onSuccess }: { onSuccess?: () => void }){
   const { data: session } = useSession();
@@ -56,7 +56,7 @@ export function ProjectForm({ onSuccess }: { onSuccess?: () => void }){
         router.push('/projects');
       } else {
         console.error("Failed to create project:", result.error);
-        toast.error(result.error) 
+        toast.error(result.message) 
       }
     } catch (error) {
       console.error("Submission error:", error);

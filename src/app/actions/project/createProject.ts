@@ -24,19 +24,20 @@ export async function CreateProject(
     password: data.password,
   };
 
-  try {
-    await withPgConnection(dbConfig, async (client) => {
-      await client.query("SELECT 1");
-    });
-  } catch (err) {
-    console.log(err); 
-    return { success: false, error: "Could not connect to the external database. Please verify the data." };
+  const { error } = await withPgConnection(dbConfig, async (client) => {
+    await client.query("SELECT 1");
+  });
+
+  if (error) {
+    return { 
+      success: false, 
+      error, 
+      message: "Could not connect to the external database. Please verify the data." 
+    };
   }
 
-  // 2. Stringify the JSON object
+  // 3. Stringify and encrypt the config
   const dbAccessJsonString = JSON.stringify(dbConfig);
-
-  // 3. Encrypt the string
   const encryptedDbAccess = encrypt(dbAccessJsonString);
   
   // 4. Create the project in Prisma

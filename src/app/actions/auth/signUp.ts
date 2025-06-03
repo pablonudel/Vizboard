@@ -1,8 +1,8 @@
 "use server"
 
+import { getUserByEmail } from '@/app/actions/user/getUserByEmail';
 import prisma from "@/lib/db/prisma";
 import bcrypt from 'bcryptjs';
-import { getUserByEmail } from './userActions';
 
 export async function SignUp(data: {firstName: string, lastName:string, email:string, password:string}) {
   const email = data.email.toLowerCase();

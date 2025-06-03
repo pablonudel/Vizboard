@@ -5,8 +5,18 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { signOut } from "next-auth/react";
 import { ModeToggle } from "./modetoggle";
 
-export function UserMenu({User}){
+interface UserProps {
+  User?: {
+    firstName?: string;
+    lastName?: string;
+    name?: string | null;
+    email?: string | null;
+    image?: string | null;
+  };
+}
 
+export function UserMenu({ User }: UserProps) {
+  if (!User) return null; 
   const handleLogOut = async () => {
     await signOut({ callbackUrl: "/" });
   }

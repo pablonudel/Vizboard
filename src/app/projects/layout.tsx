@@ -1,4 +1,4 @@
-import { ListUserProjects } from "@/app/actions/listUserProjects";
+import { ListUserProjects } from "@/app/actions/project/listUserProjects";
 import { auth } from "@/lib/auth/auth";
 import { redirect } from "next/navigation";
 import React from 'react';
