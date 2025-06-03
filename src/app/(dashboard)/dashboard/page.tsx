@@ -1,4 +1,4 @@
-import { AppSidebar } from "@/components/app-sidebar"
+import { AppSidebar } from "@/components/dashboard/app-sidebar"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -13,6 +13,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
+import { UserMenu } from "@/components/userMenu"
 import { auth } from "@/lib/auth/auth"
 import { redirect } from "next/navigation"
 
@@ -45,6 +46,7 @@ export default async function Page() {
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
+            <UserMenu User={session.user} />
           </div>
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4 pt-0">

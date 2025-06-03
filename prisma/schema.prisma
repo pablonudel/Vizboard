@@ -18,17 +18,14 @@ model User {
   lastName      String?
   image         String? // Assuming avatar is a URL or path, and optional
   email         String    @unique
-  emailVerified DateTime? @map("emailVerified")
   password      String? // Store hashed passwords, not plain text
+  emailVerified DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  lastLogin     DateTime? // Optional, can be null
 
-  accounts      Account[]
-  sessions      Session[]
-  // Optional for WebAuthn support
-  Authenticator Authenticator[]
-  projects      Project[] // A user can have multiple projects
+  accounts Account[]
+  // sessions Session[]
+  projects Project[] // A user can have multiple projects
 
   @@map("users")
 }
@@ -54,41 +51,17 @@ model Account {
   @@id([provider, providerAccountId])
 }
 
-model Session {
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+// model Session {
+//   sessionToken String   @unique
+//   userId       String
+//   expires      DateTime
+//   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+// }
 
-model VerificationToken {
-  identifier String
-  token      String
-  expires    DateTime
-
-  @@id([identifier, token])
-}
-
-// Optional for WebAuthn support
-model Authenticator {
-  credentialID         String  @unique
-  userId               String
-  providerAccountId    String
-  credentialPublicKey  String
-  counter              Int
-  credentialDeviceType String
-  credentialBackedUp   Boolean
-  transports           String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([userId, credentialID])
-}
-
-/// Project Model
+/// Project Model (Merged with Dashboard functionality)
 model Project {
   id          String   @id @default(uuid())
   userId      String // Foreign key to User
@@ -100,35 +73,17 @@ model Project {
 
   user User @relation(fields: [userId], references: [id])
 
-  dashboards Dashboard[] // A project can have multiple dashboards
-  widgets    Widget[] // A project can have multiple reusable widget definitions
+  widgets Widget[] // A project (now also a dashboard) can have multiple widgets
 
   @@map("projects")
 }
 
-/// Dashboard Model
-model Dashboard {
-  id        String   @id @default(uuid())
-  projectId String // Foreign key to Project
-  title     String
-  // createdAt and updatedAt are not specified in your request for Dashboard,
-  // but it's good practice to include them for auditing. Adding them here.
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  project Project @relation(fields: [projectId], references: [id])
-
-  dashboardWidgets DashboardWidget[] // A dashboard can have multiple widget instances
-
-  @@map("dashboards")
-}
-
-/// Widget Model (Reusable Widget Definition)
+/// Widget Model (Reusable Widget Definition and Instance on a Project/Dashboard)
 model Widget {
   id          String   @id @default(uuid())
-  projectId   String // Foreign key to Project (widgets are defined within a project)
-  title       String // Friendly name for the widget definition (e.g., "Sales Chart by Quarter")
-  description String? // Optional description for the widget definition
+  projectId   String // Foreign key to Project
+  title       String // Friendly name for the widget
+  description String? // Optional description for the widget
   type        String // e.g., "bar-chart", "table", "KPI"
   configs     Json // Stores the base configuration of the widget (data source, chart type, etc.)
   createdAt   DateTime @default(now())
@@ -136,23 +91,5 @@ model Widget {
 
   project Project @relation(fields: [projectId], references: [id])
 
-  dashboardWidgets DashboardWidget[] // This definition can be used in multiple dashboard instances
-
   @@map("widgets")
-}
-
-/// DashboardWidget Model (Instance of a Widget on a Dashboard)
-model DashboardWidget {
-  id          String   @id @default(uuid())
-  dashboardId String // Foreign key to Dashboard
-  widgetId    String // Foreign key to Widget (the reusable widget definition)
-  configs     Json? // Optional: Overrides or specific configs for this instance (e.g., position, size, specific title for this dashboard instance)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  dashboard Dashboard @relation(fields: [dashboardId], references: [id])
-  widget    Widget    @relation(fields: [widgetId], references: [id])
-
-  @@unique([dashboardId, widgetId]) // Ensures a widget definition is unique per dashboard instance
-  @@map("dashboard_widgets")
 }

@@ -1,7 +1,8 @@
-import { SessionProviderContext } from "@/components/session-provider";
-import { ThemeProvider } from "@/components/theme-provider";
+import { SessionProviderContext } from "@/components/providers/session-provider";
+import { ThemeProvider } from "@/components/providers/theme-provider";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,6 +36,7 @@ export default function RootLayout({
         >
           <SessionProviderContext>
             {children}
+            <Toaster position="bottom-right"/>
           </SessionProviderContext>
         </ThemeProvider>
       </body>
