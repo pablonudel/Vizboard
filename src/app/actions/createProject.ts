@@ -29,8 +29,7 @@ export async function CreateProject(
       await client.query("SELECT 1");
     });
   } catch (err) {
-    console.log("NO");
-    
+    console.log(err); 
     return { success: false, error: "Could not connect to the external database. Please verify the data." };
   }
 

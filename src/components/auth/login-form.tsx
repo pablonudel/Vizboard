@@ -3,9 +3,7 @@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { LoginSchema } from "@/lib/auth/authSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signIn, useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -14,15 +12,6 @@ import { Input } from "../ui/input";
 import { CardWrapper } from "./cardWrapper";
 
 export function LoginForm() {
-  const { data: session } = useSession()
-  const router = useRouter();
-
-  useEffect(() => {
-      if (session) {
-        router.push("/projects");
-      }
-    }, [session, router]);
-
   const form = useForm({
     resolver: zodResolver(LoginSchema),
     defaultValues: {
@@ -47,8 +36,6 @@ export function LoginForm() {
       toast.error(msg);
       return;
     }
-    
-    router.push("/projects");
   }
 
   return (

@@ -180,6 +180,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.lastName = token.lastName as string | undefined;
       }
       return session;
-    }
+    },
+
+    async redirect() {
+      return "/projects";
+    },
   },
 });
