@@ -15,24 +15,21 @@ export function LoginForm() {
   const form = useForm({
     resolver: zodResolver(LoginSchema),
     defaultValues: {
-      email:"",
-      password:""
+      email: "",
+      password: ""
     }
-  })
+  });
 
-  async function CredentialsLogin(data: z.infer<typeof LoginSchema>){
+  async function CredentialsLogin(data: z.infer<typeof LoginSchema>) {
     const result = await signIn("credentials", {
       email: data.email.toLowerCase(),
       password: data.password,
       redirect: false,
     });
-    
-    
-    if (result.error) {
-      let msg = result.error;
-      if (msg === "Configuration") {
-        msg = "Invalid email or password, or email is registered with Google or GitHub.";
-      }
+    console.log(result);
+
+    if (result.error && result.error === "Configuration") {
+      const msg = "Invalid email or password, or email is registered with Google or GitHub."
       toast.error(msg);
       return;
     }
@@ -53,26 +50,26 @@ export function LoginForm() {
             <FormField
               control={form.control}
               name="email"
-              render={({field}) => (
+              render={({ field }) => (
                 <FormItem>
                   <FormLabel>Email *</FormLabel>
                   <FormControl>
-                    <Input {...field} type="email" placeholder="johndoe@email.com"/>
+                    <Input {...field} type="email" placeholder="johndoe@email.com" />
                   </FormControl>
-                  <FormMessage/>
+                  <FormMessage />
                 </FormItem>
               )}
             />
             <FormField
               control={form.control}
               name="password"
-              render={({field}) => (
+              render={({ field }) => (
                 <FormItem>
                   <FormLabel>Password *</FormLabel>
                   <FormControl>
-                    <Input {...field} type="password" placeholder="••••••••"/>
+                    <Input {...field} type="password" placeholder="••••••••" />
                   </FormControl>
-                  <FormMessage/>
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -83,5 +80,5 @@ export function LoginForm() {
         </form>
       </Form>
     </CardWrapper>
-  )
+  );
 }

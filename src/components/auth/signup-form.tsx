@@ -37,15 +37,10 @@ export function SignupForm() {
   async function HandleSignup(data: z.infer<typeof SignupSchema>) {
     const res = await SignUp(data);
     if (res.success) {
-      toast.success(res.message)
-      const loginResult = await signIn("credentials", {
+      await signIn("credentials", {
         email: data.email,
-        password: data.password,
-        redirect: false,
+        password: data.password
       });
-      if (loginResult?.ok) {
-        router.push("/projects");
-      }
     } else {
       toast.error(res.message)
     }

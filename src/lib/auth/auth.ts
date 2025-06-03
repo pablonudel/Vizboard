@@ -151,6 +151,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       user?: User;
       account?: Account | null;
     }) {
+      console.log("JWT callback", { token, user, account });
       if (user) {
         token.id = user.id;
         token.email = user.email;
@@ -158,6 +159,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.firstName = user.firstName;
         token.lastName = user.lastName;
         token.sub = user.id;
+      } else if (token.id) {
+        const dbUser = await prisma.user.findUnique({ where: { id: token.id as string } });
+        if (!dbUser) {
+          return null;
+        }
       }
       if (account?.provider === "credentials") {
         token.credentials = true;
@@ -172,6 +178,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       session: Session;
       token: JWT;
     }) {
+      console.log("SESSION callback", { session, token });
       if (session.user) {
         session.user.id = token.id as string;
         session.user.email = token.email as string | undefined;
@@ -183,7 +190,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
 
     async redirect() {
-      return "/projects";
+      return "http://localhost:3000/projects";
     },
   },
 });
