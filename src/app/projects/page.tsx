@@ -23,7 +23,17 @@ export default async function ProjectsPage() {
       console.log(e);
       database = "N/A";
     }
-    return { ...project, database };
+    return { 
+      id: project.id,
+      userId: project.userId,
+      title: project.title,
+      database,
+      createdAt: project.createdAt,
+      dbSchema: project.dbSchema,
+      description: project.description,
+      lastIntrospectionAt: project.lastIntrospectionAt,
+      isPublic: project.isPublic
+    };
   });
 
   if (!userProjects || userProjects.length === 0) {

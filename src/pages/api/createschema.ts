@@ -8,7 +8,7 @@ export default async function handler(
   const { projectId, userId } = req.query;
 
   if (typeof projectId !== "string" || typeof userId !== "string") {
-    return res.status(400).json({ error: "Missing or invalid IDs" });
+    return res.status(400).json({ success: false, error: "Missing or invalid IDs" });
   }
 
   try {

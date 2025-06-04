@@ -1,14 +1,25 @@
+import { JsonValue } from '@prisma/client/runtime/library';
+
 export interface project {
   id?: string,
-  usedId: string,
+  userId: string,
   title: string,
-  description?: string,
+  description?: string | null,
   dbAccess?: string,
-  dbSchema?: JSON,
-  lastIntrospectionAt?: Date,
+  dbSchema?: JsonValue,
+  lastIntrospectionAt?: Date | null,
+  isPublic: boolean,
   createdAt?: Date,
   updatedAt?: Date,
+  database?: string
 }
+
+export interface projectCard {
+  id: string;
+  title: string;
+  createdAt: string | Date;
+  database: string;
+};
 
 export interface dbConfig {
   host: string;
