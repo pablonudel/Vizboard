@@ -1,11 +1,23 @@
+// export interface project {
+//   title: string, 
+//   description?: string, 
+//   host: string,
+//   port: string,
+//   database: string,
+//   user: string,
+//   password: string
+// }
+
 export interface project {
-  title: string, 
-  description?: string, 
-  host: string,
-  port: string,
-  database: string,
-  user: string,
-  password: string
+  id?: string,
+  usedId: string,
+  title: string,
+  description?: string,
+  dbAccess?: string,
+  dbSchema?: JSON,
+  lastIntrospectionAt?: Date,
+  createdAt?: Date,
+  updatedAt?: Date,
 }
 
 export interface dbConfig {

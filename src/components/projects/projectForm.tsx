@@ -43,7 +43,7 @@ export function ProjectForm({ onSuccess }: { onSuccess?: () => void }){
 
     try {
       const result = await CreateProject(
-        { ...values, port: String(values.port) },
+        { ...values, port: values.port },
         session.user.id
       );
 

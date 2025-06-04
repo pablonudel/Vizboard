@@ -7,8 +7,8 @@ export default async function handler(
 ) {
   try {
     const tables = await CreateDbSchema(
-      "3dcd2d03-616a-44ed-94aa-0f848faca6ef",
-      "8b02f249-5a8f-440f-9e62-1918b5d4dfe6"
+      "94898779-7140-433a-b5b6-9b5d15944255",
+      "dda3648a-5d0b-4f0a-b0d9-a6e147316d17"
     );
     res.status(200).json({ tables });
   } catch (error) {

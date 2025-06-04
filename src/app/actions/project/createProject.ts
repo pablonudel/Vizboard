@@ -3,10 +3,10 @@
 import { encrypt } from "@/lib/crypto/crypto";
 import { withPgConnection } from "@/lib/db/pgConnection";
 import prisma from "@/lib/db/prisma";
-import { project } from "@/types/project";
+import { ProjectSchema } from "./projectSchema";
 
 export async function CreateProject(
-    data: project, 
+    data: ProjectSchema, 
     userID: string
   ){
   // 1. Construct the object containing database access details
@@ -16,6 +16,7 @@ export async function CreateProject(
     database: data.database,
     user: data.user,
     password: data.password,
+    ssl: data.host === 'localhost' ? false : { rejectUnauthorized: true }
   };
 
   const { error } = await withPgConnection(dbConfig, async (client) => {
@@ -35,6 +36,7 @@ export async function CreateProject(
   const encryptedDbAccess = encrypt(dbAccessJsonString);
   
   // 4. Create the project in Prisma
+
   try {
     const newProject = await prisma.project.create({
       data: {
@@ -44,8 +46,8 @@ export async function CreateProject(
         dbAccess: encryptedDbAccess,
       },
     });
-
     console.log("Project created successfully:", newProject.id);
+    
     return {
       success: true,
       project: {

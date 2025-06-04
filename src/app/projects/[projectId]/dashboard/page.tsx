@@ -1,12 +1,5 @@
+import { GetProject } from "@/app/actions/project/getProject"
 import { AppSidebar } from "@/components/dashboard/app-sidebar"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import {
   SidebarInset,
@@ -18,37 +11,29 @@ import { auth } from "@/lib/auth/auth"
 import { redirect } from "next/navigation"
 
 export default async function Page({ params }: { params: { projectId: string } }) {
-  const { projectId } = params;
-  console.log(projectId);
-  
-
   const session = await auth()
   if (!session) redirect("/login");
+  const { projectId } = await params;
 
+  const userProject = session.user && await GetProject(projectId, session.user.id)
+  if (session.user) {
+    if (!userProject || userProject?.userId !== session.user.id) return <>Not found</>
+  }
+  
   return (
     <SidebarProvider>
       <AppSidebar variant="floating"/>
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator
-              orientation="vertical"
-              className="mr-2 data-[orientation=vertical]:h-4"
-            />
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem className="hidden md:block">
-                  <BreadcrumbLink href="#">
-                    Building Your Application
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="hidden md:block" />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>Data Fetching</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
+          <div className="flex items-center justify-between w-full gap-2 px-4">
+            <div className="flex items-center">
+              <SidebarTrigger className="-ml-1" />
+              <Separator
+                orientation="vertical"
+                className="mr-2 data-[orientation=vertical]:h-4"
+              />
+              {userProject?.title}
+            </div>
             <UserMenu User={session.user} />
           </div>
         </header>

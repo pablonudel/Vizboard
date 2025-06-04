@@ -56,3 +56,5 @@ export const ProjectSchema = z.object({
     message: "Password is required",
   }),
 })
+
+export type ProjectSchema = z.infer<typeof ProjectSchema>;
