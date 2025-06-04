@@ -85,19 +85,16 @@ export default async function CreateDbSchema(projectId: string, userId: string) 
       };
     }
 
-    // // 5. Convertir el objeto del esquema a una cadena JSON
-    // const schemaJson = JSON.stringify(dbSchema, null, 2);
-
-    // // 6. Persistir el JSON del esquema usando Prisma
-    // // Esto es crucial para almacenar el esquema y evitar introspectar la DB en cada request.
-    // await prisma.project.update({
-    //   where: { id: projectId },
-    //   data: {
-    //     // Asegúrate de que tu modelo 'Project' en Prisma tenga un campo como 'dbSchemaCache' de tipo Json/JsonB
-    //     dbSchemaCache: schemaJson,
-    //     lastIntrospectionAt: new Date(), // Opcional: registrar la última fecha de introspección
-    //   },
-    // });
+    // 6. Persistir el JSON del esquema usando Prisma
+    // Esto es crucial para almacenar el esquema y evitar introspectar la DB en cada request.
+    await prisma.project.update({
+      where: { id: projectId },
+      data: {
+        // Asegúrate de que tu modelo 'Project' en Prisma tenga un campo como 'dbSchemaCache' de tipo Json/JsonB
+        dbSchema: JSON.parse(JSON.stringify(dbSchema)),
+        lastIntrospectionAt: new Date(), // Opcional: registrar la última fecha de introspección
+      },
+    });
 
     return dbSchema
 
