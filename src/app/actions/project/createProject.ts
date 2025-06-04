@@ -1,18 +1,12 @@
 "use server"
+
 import { encrypt } from "@/lib/crypto/crypto";
 import { withPgConnection } from "@/lib/db/pgConnection";
 import prisma from "@/lib/db/prisma";
+import { project } from "@/types/project";
 
 export async function CreateProject(
-    data: {
-      title: string, 
-      description?: string, 
-      host: string,
-      port: string,
-      database: string,
-      user: string,
-      password: string
-    }, 
+    data: project, 
     userID: string
   ){
   // 1. Construct the object containing database access details

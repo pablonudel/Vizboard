@@ -2,9 +2,10 @@
 
 import { getUserByEmail } from '@/app/actions/user/getUserByEmail';
 import prisma from "@/lib/db/prisma";
+import { signup } from "@/types/auth";
 import bcrypt from 'bcryptjs';
 
-export async function SignUp(data: {firstName: string, lastName:string, email:string, password:string}) {
+export async function SignUp(data: signup) {
   const email = data.email.toLowerCase();
   const password = data.password;
   const firstName = data.firstName;
