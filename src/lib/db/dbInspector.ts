@@ -1,7 +1,8 @@
+import { dbConfig } from '@/types/project';
 import Knex from 'knex';
 import schemaInspector from 'knex-schema-inspector';
 
-export default async function DbInspector(dbConfig) {
+export default async function DbInspector(dbConfig: dbConfig) {
   const database = Knex({
     client: 'pg',
     connection: {

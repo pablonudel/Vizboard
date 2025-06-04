@@ -2,57 +2,11 @@
 
 import { decryptDbConfig } from "@/lib/db/decryptDbConfig";
 import prisma from "@/lib/db/prisma";
-import { Column } from "@tanstack/react-table";
+import { ColumnSchema, DatabaseSchema, dbConfig, ForeignKeySchema } from "@/types/project";
 import Knex from 'knex';
 import schemaInspector from 'knex-schema-inspector';
 import { ForeignKey } from "knex-schema-inspector/dist/types/foreign-key";
 
-interface DbAccessConfig {
-  host: string;
-  port: number;
-  user: string;
-  password: string;
-  database: string;
-  ssl?: boolean | { rejectUnauthorized: boolean };
-}
-
-// Información detallada de cada columna
-interface ColumnSchema {
-  name: string;
-  dataType: string;         // Tipo de dato SQL (ej. 'text', 'integer', 'timestamp without time zone')
-  isNullable: boolean;      // Si la columna puede ser nula
-  defaultValue: any;        // Valor por defecto si lo tiene
-  maxLength?: number | null; // Longitud máxima para tipos de cadena
-  isPrimaryKey: boolean;    // Si es parte de la clave primaria
-  isForeignKey: boolean;    // Si es parte de una clave foránea
-  // Añade más propiedades de `Column` (como `numericPrecision`, `comment`, `isUnique`)
-  // si consideras que te serán útiles para la UI o lógica de gráficos/filtros.
-  // Por ejemplo, `comment` podría usarse para etiquetas de UI más amigables.
-  // `isUnique` podría ser útil para sugerir campos de búsqueda específicos.
-}
-
-// Información de cada clave foránea
-interface ForeignKeySchema {
-  constraintName: string;
-  fromTable: string;    // Tabla que contiene la FK
-  fromColumn: string;   // Columna en la tabla `fromTable` que es la FK
-  toTable: string;      // Tabla a la que referencia la FK
-  toColumn: string;     // Columna en la tabla `toTable` que es la PK referenciada
-  onUpdate?: string;    // Acción al actualizar (ej. 'CASCADE', 'RESTRICT')
-  onDelete?: string;    // Acción al borrar (ej. 'CASCADE', 'RESTRICT')
-}
-
-// Estructura del esquema para cada tabla
-interface TableSchema {
-  columns: ColumnSchema[];
-  primaryKeys: string[];        // Array de nombres de columnas que forman la PK
-  foreignKeys: ForeignKeySchema[];
-}
-
-// Estructura global del esquema de la base de datos
-export interface DatabaseSchema { // Exporta esta interfaz para poder tipar el JSON guardado
-  [tableName: string]: TableSchema;
-}
 
 export default async function CreateDbSchema(projectId: string, userId: string) {
   const project = await prisma.project.findUnique({
@@ -60,7 +14,7 @@ export default async function CreateDbSchema(projectId: string, userId: string) 
   });
   if (!project) throw new Error("Project not found");
 
-  const dbConfig: DbAccessConfig = decryptDbConfig(project.dbAccess);
+  const dbConfig: dbConfig = decryptDbConfig(project.dbAccess);
 
   const database = Knex({
     client: 'pg',
@@ -86,12 +40,19 @@ export default async function CreateDbSchema(projectId: string, userId: string) 
       }
 
       const columns = await inspector.columnInfo(tableName);
-      const primaryKeys = await inspector.primary(tableName);
+      const primaryKeysRaw = await inspector.primary(tableName);
       const foreignKeys = await inspector.foreignKeys(tableName);
 
+      // Asegurarse de que primaryKeys sea siempre un array de strings
+      const primaryKeys: string[] = Array.isArray(primaryKeysRaw)
+        ? primaryKeysRaw
+        : primaryKeysRaw
+          ? [primaryKeysRaw]
+          : [];
+
       // Mapear la información de las columnas a nuestro formato `ColumnSchema`
-      const tableColumns: ColumnSchema[] = columns.map((col: Column) => {
-        const isPK = (primaryKeys as string[] || []).includes(col.name);
+      const tableColumns: ColumnSchema[] = columns.map((col) => {
+        const isPK = primaryKeys.includes(col.name);
         const isFK = (foreignKeys as ForeignKey[] || []).some(fk => fk.column === col.name);
 
         return {
@@ -107,13 +68,13 @@ export default async function CreateDbSchema(projectId: string, userId: string) 
 
       // Mapear la información de las claves foráneas a nuestro formato `ForeignKeySchema`
       const tableForeignKeys: ForeignKeySchema[] = (foreignKeys as ForeignKey[] || []).map(fk => ({
-        constraintName: fk.constraint_name,
+        constraintName: fk.constraint_name ?? "",
         fromTable: fk.table,
         fromColumn: fk.column,
         toTable: fk.foreign_key_table,
         toColumn: fk.foreign_key_column,
-        onUpdate: fk.on_update,
-        onDelete: fk.on_delete,
+        onUpdate: fk.on_update === null ? undefined : fk.on_update,
+        onDelete: fk.on_delete === null ? undefined : fk.on_delete,
       }));
 
       // Guardar el esquema completo de la tabla
