@@ -59,7 +59,7 @@ export async function CreateProject(
       }
     };
   } catch (error) {
-    console.error("Error creating project:", error);
+    console.log("Error creating project:", error);
     // You might want to handle specific Prisma errors (e.g., unique constraint for title)
     // For now, return a generic error
     return { success: false, error: "Failed to create project." };
