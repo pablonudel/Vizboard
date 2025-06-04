@@ -1,13 +1,3 @@
-// export interface project {
-//   title: string, 
-//   description?: string, 
-//   host: string,
-//   port: string,
-//   database: string,
-//   user: string,
-//   password: string
-// }
-
 export interface project {
   id?: string,
   usedId: string,
