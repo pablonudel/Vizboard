@@ -5,12 +5,12 @@ export interface project {
   userId: string,
   title: string,
   description?: string | null,
-  dbAccess?: string,
-  dbSchema?: JsonValue,
+  dbAccess: JsonValue,
+  dbSchema: JsonValue,
   lastIntrospectionAt?: Date | null,
   isPublic: boolean,
-  createdAt?: Date,
-  updatedAt?: Date,
+  createdAt: Date,
+  updatedAt: Date,
   database?: string
 }
 

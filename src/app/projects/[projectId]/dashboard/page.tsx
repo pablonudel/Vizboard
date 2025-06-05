@@ -1,4 +1,5 @@
 import { GetProject } from "@/app/actions/project/getProject"
+import { ListUserProjects } from "@/app/actions/project/listUserProjects"
 import { AppSidebar } from "@/components/dashboard/app-sidebar"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -17,12 +18,25 @@ export default async function Page({ params }: { params: { projectId: string } }
 
   const userProject = session.user && await GetProject(projectId, session.user.id)
   if (session.user) {
-    if (!userProject || userProject?.userId !== session.user.id) return <>Not found</>
+    if (!userProject || userProject?.userId !== session.user.id) return <>Not found</> // Todo: Create a NotFound page
+  }
+  const projectList = session.user ? (await ListUserProjects(session.user.id)) ?? [] : []
+  
+  const dbSchemaData = typeof userProject?.dbSchema === "string"
+    ? JSON.parse(userProject.dbSchema)
+    : userProject?.dbSchema;
+
+  const projectData = {
+    id: userProject?.id,
+    userId: userProject?.userId,
+    title: userProject?.title,
+    description: userProject?.description,
+    dbSchema: dbSchemaData,
   }
   
   return (
     <SidebarProvider>
-      <AppSidebar variant="floating"/>
+      <AppSidebar variant="floating" projectList={projectList} projectId={projectData.id}/>
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
           <div className="flex items-center justify-between w-full gap-2 px-4">

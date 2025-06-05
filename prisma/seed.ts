@@ -11,7 +11,7 @@ async function main() {
       firstName: 'Admin',
       lastName: 'Vizboard',
       email: 'admin@email.com',
-      password: '1234',
+      password: 'admin1234',
     },
   })
   console.log({ user1 })

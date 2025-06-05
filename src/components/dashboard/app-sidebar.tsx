@@ -25,6 +25,12 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
+import { project } from "@/types/project"
+
+interface AppSidebarProps {
+  projectList: project[];
+  projectId: string | undefined;
+}
 
 // This is sample data.
 const data = {
@@ -156,11 +162,12 @@ const data = {
   ],
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({ projectList, projectId, ...props }: AppSidebarProps & React.ComponentProps<typeof Sidebar>) {
+  
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        <TeamSwitcher projectList={ projectList } projectId={ projectId }/>
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />

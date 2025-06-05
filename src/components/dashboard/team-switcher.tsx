@@ -1,16 +1,15 @@
 "use client"
 
+import { ChevronsUpDown, LayoutDashboard } from "lucide-react"
 import * as React from "react"
-import { ChevronsUpDown, Plus } from "lucide-react"
 
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuTrigger,
+  // DropdownMenuShortcut,
+  DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
 import {
   SidebarMenu,
@@ -18,20 +17,44 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { project } from "@/types/project"
+import { Project } from "@prisma/client"
+import { useRouter } from "next/navigation"
+
+interface TeamSwitcherProps {
+  projectList: project[];
+  projectId: string | undefined;
+}
 
 export function TeamSwitcher({
-  teams,
-}: {
-  teams: {
-    name: string
-    logo: React.ElementType
-    plan: string
-  }[]
-}) {
+  projectList,
+  projectId
+}: TeamSwitcherProps) {
   const { isMobile } = useSidebar()
-  const [activeTeam, setActiveTeam] = React.useState(teams[0])
+  const [activeProject, setActiveProject] = React.useState<Project | undefined>(undefined);
+  const router = useRouter()
 
-  if (!activeTeam) {
+  const foundProject = React.useCallback(
+    (id: string | undefined) =>
+      projectList.find(
+        (project): project is Project => project.id === id && typeof project.id === "string"
+      ),
+    [projectList]
+  );
+
+  function switchProject(id: string | undefined){
+    setActiveProject(foundProject(id))
+    if (id) {
+      router.push(`/projects/${id}/dashboard`)
+    }
+  }
+
+  React.useEffect(() => {
+    setActiveProject(foundProject(projectId));
+  }, [projectList, projectId, foundProject])
+  
+
+  if (!activeProject) {
     return null
   }
 
@@ -45,11 +68,11 @@ export function TeamSwitcher({
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                <activeTeam.logo className="size-4" />
+                <LayoutDashboard className="size-4" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{activeTeam.name}</span>
-                <span className="truncate text-xs">{activeTeam.plan}</span>
+                <span className="truncate font-medium">{activeProject.title}</span>
+                {/* <span className="truncate text-xs">{activeProject.userId}</span> */}
               </div>
               <ChevronsUpDown className="ml-auto" />
             </SidebarMenuButton>
@@ -61,28 +84,27 @@ export function TeamSwitcher({
             sideOffset={4}
           >
             <DropdownMenuLabel className="text-muted-foreground text-xs">
-              Teams
+              Projects
             </DropdownMenuLabel>
-            {teams.map((team, index) => (
+            {projectList.map((project) => (
               <DropdownMenuItem
-                key={team.name}
-                onClick={() => setActiveTeam(team)}
+                key={project.id}
+                onClick={() => switchProject(project.id)}
                 className="gap-2 p-2"
               >
-                <div className="flex size-6 items-center justify-center rounded-md border">
+                {/* <div className="flex size-6 items-center justify-center rounded-md border">
                   <team.logo className="size-3.5 shrink-0" />
-                </div>
-                {team.name}
-                <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
+                </div> */}
+                {project.title}
               </DropdownMenuItem>
             ))}
-            <DropdownMenuSeparator />
+            {/* <DropdownMenuSeparator />
             <DropdownMenuItem className="gap-2 p-2">
               <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
                 <Plus className="size-4" />
               </div>
-              <div className="text-muted-foreground font-medium">Add team</div>
-            </DropdownMenuItem>
+              <div className="text-muted-foreground font-medium">Add project</div>
+            </DropdownMenuItem> */}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
