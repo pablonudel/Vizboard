@@ -7,6 +7,8 @@ export default async function handler(
 ) {
   const { projectId, userId } = req.query;
 
+  await new Promise(resolve => setTimeout(resolve, 5000));
+
   if (typeof projectId !== "string" || typeof userId !== "string") {
     return res.status(400).json({ success: false, error: "Missing or invalid IDs" });
   }

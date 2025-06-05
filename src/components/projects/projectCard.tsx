@@ -1,30 +1,36 @@
+"use client"
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { project } from "@/types/project";
 import Link from "next/link";
+import useSWR from 'swr';
 
+const fetcher = async (url: string) => {
+  const res = await fetch(url);
+  return res.json()
+};
 
+export function ProjectCard (project: project) {
+  const {data, error, isLoading} = useSWR(!project.dbSchema &&`/api/createschema?projectId=${project.id}&userId=${project.userId}`, fetcher)
 
+  let status = "Schema created";
+  let dashLink = `/projects/${project.id}/dashboard`
 
-export async function ProjectCard (project: project) {
-  let schema;
-  if (!project.dbSchema){
-    schema = {status: "pending", label: "Processing..."}
-    const response = await fetch(`http://localhost:3000/api/createschema?projectId=${project.id}&userId=${project.userId}`)
-    const data = await response.json()
-    if (data.error) {
-      schema = {status: "error", label: "Fail creating schema"}
-    } else {
-      schema = {status: "success", label: "Schema created"}
+  if (!project.dbSchema) {
+    if (isLoading) {
+      status = "Processing...";
+      dashLink = "#"
+    } else if (error) {
+      status = "Fail creating schema";
+      dashLink = "#"
+    } else if (data) {
+      status = "Schema created";
+      dashLink = `/projects/${project.id}/dashboard`
     }
-  } else {
-    schema = {status: "success", label: "Schema created"}
   }
-  const link = schema.status === "pending" || schema.status === "error" ? "#" : `/projects/${project.id}/dashboard`
-  const cursor = schema.status === "pending" || schema.status === "error" ? "default" : "pointer"
-  const opacity = schema.status === "pending" || schema.status === "error" && "opacity-50"
-
+  
   return (
-    <Link href={link} scroll={false} className={`cursor-${cursor} ${opacity}`}>
+    <Link href={dashLink} scroll={false} className={`${isLoading || error ? "opacity-50 cursor-default" : "opacity-100 cursor-pointer"}`}>
       <Card>
         <CardHeader>
           <CardTitle className="text-3xl font-light truncate">{project.title}</CardTitle>
@@ -34,7 +40,7 @@ export async function ProjectCard (project: project) {
         </CardHeader>
         <CardContent>
           <p>DataBase: {project.database}</p>
-          <p>{schema.label}</p>
+          <p>Status: {status}</p>
         </CardContent>
       </Card>
     </Link>
