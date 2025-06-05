@@ -7,11 +7,17 @@ import useSWR from 'swr';
 
 const fetcher = async (url: string) => {
   const res = await fetch(url);
+  if (!res.ok) {
+    // const errorData = await res.json()
+    throw new Error("Fail creating schema");
+  }
   return res.json()
 };
 
 export function ProjectCard (project: project) {
-  const {data, error, isLoading} = useSWR(!project.dbSchema &&`/api/createschema?projectId=${project.id}&userId=${project.userId}`, fetcher)
+  const {data, error, isLoading} = useSWR(!project.dbSchema &&`/api/createschema?projectId=${project.id}&userId=${project.userId}`, fetcher, {
+    shouldRetryOnError: false,
+  })
 
   let status = "Schema created";
   let dashLink = `/projects/${project.id}/dashboard`
