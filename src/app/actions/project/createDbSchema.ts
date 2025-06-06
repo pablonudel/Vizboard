@@ -1,30 +1,32 @@
 "use server"
 
 import { decryptDbConfig } from "@/lib/db/decryptDbConfig";
-import prisma from "@/lib/db/prisma";
 import { ColumnSchema, DatabaseSchema, dbConfig, ForeignKeySchema } from "@/types/project";
 import Knex from 'knex';
 import schemaInspector from 'knex-schema-inspector';
 import { ForeignKey } from "knex-schema-inspector/dist/types/foreign-key";
+import { GetProject } from "./getProject";
+import { SaveDbSchema } from "./saveSchema";
 
 
-export default async function CreateDbSchema(projectId: string, userId: string) {
-  const project = await prisma.project.findUnique({
-    where: { id: projectId, userId }
-  });
+export default async function CreateDbSchema(projectId: string) {
+  // Get project by ID
+  const project = await GetProject(projectId)
   if (!project) throw new Error("Project not found");
 
-  const dbConfig: dbConfig = decryptDbConfig(project.dbAccess);
+  // decrypt dbAccess
+  const dbAccess: dbConfig = decryptDbConfig(project.dbAccess);
 
+  // Start conection to DB
   const database = Knex({
     client: 'pg',
     connection: {
-      host: dbConfig.host,
-      port: dbConfig.port,
-      user: dbConfig.user,
-      password: dbConfig.password,
-      database: dbConfig.database,
-      ssl: dbConfig.host === "localhost" ? false : { rejectUnauthorized: false },
+      host: dbAccess.host,
+      port: dbAccess.port,
+      user: dbAccess.user,
+      password: dbAccess.password,
+      database: dbAccess.database,
+      ssl: dbAccess.host === "localhost" ? false : { rejectUnauthorized: false },
     },
   });
 
@@ -34,23 +36,24 @@ export default async function CreateDbSchema(projectId: string, userId: string) 
     const dbSchema: DatabaseSchema = {};
 
     for (const tableName of tables) {
-      // Omitir tablas internas o de metadatos si no son relevantes para la visualización
+      // Skip internal or metadata tables if they are not relevant to the display
       if (tableName.startsWith('_prisma_') || tableName.startsWith('pg_')) {
         continue;
       }
 
+      // get colmuns, PK & FK
       const columns = await inspector.columnInfo(tableName);
       const primaryKeysRaw = await inspector.primary(tableName);
       const foreignKeys = await inspector.foreignKeys(tableName);
 
-      // Asegurarse de que primaryKeys sea siempre un array de strings
+      // Ensure that primaryKeys is always an array of strings
       const primaryKeys: string[] = Array.isArray(primaryKeysRaw)
         ? primaryKeysRaw
         : primaryKeysRaw
           ? [primaryKeysRaw]
           : [];
 
-      // Mapear la información de las columnas a nuestro formato `ColumnSchema`
+      // Map the column information to our `ColumnSchema` format
       const tableColumns: ColumnSchema[] = columns.map((col) => {
         const isPK = primaryKeys.includes(col.name);
         const isFK = (foreignKeys as ForeignKey[] || []).some(fk => fk.column === col.name);
@@ -66,7 +69,7 @@ export default async function CreateDbSchema(projectId: string, userId: string) 
         };
       });
 
-      // Mapear la información de las claves foráneas a nuestro formato `ForeignKeySchema`
+      // Map foreign key information to our `ForeignKeySchema` format
       const tableForeignKeys: ForeignKeySchema[] = (foreignKeys as ForeignKey[] || []).map(fk => ({
         constraintName: fk.constraint_name ?? "",
         fromTable: fk.table,
@@ -77,7 +80,7 @@ export default async function CreateDbSchema(projectId: string, userId: string) 
         onDelete: fk.on_delete === null ? undefined : fk.on_delete,
       }));
 
-      // Guardar el esquema completo de la tabla
+      // Save the complete table schema
       dbSchema[tableName] = {
         columns: tableColumns,
         primaryKeys: primaryKeys as string[],
@@ -85,16 +88,8 @@ export default async function CreateDbSchema(projectId: string, userId: string) 
       };
     }
 
-    // 6. Persistir el JSON del esquema usando Prisma
-    // Esto es crucial para almacenar el esquema y evitar introspectar la DB en cada request.
-    await prisma.project.update({
-      where: { id: projectId },
-      data: {
-        // Asegúrate de que tu modelo 'Project' en Prisma tenga un campo como 'dbSchemaCache' de tipo Json/JsonB
-        dbSchema: JSON.parse(JSON.stringify(dbSchema)),
-        lastIntrospectionAt: new Date(), // Opcional: registrar la última fecha de introspección
-      },
-    });
+    // Save the JSON schema to our DB
+    await SaveDbSchema(projectId, dbSchema)
 
     return dbSchema
 

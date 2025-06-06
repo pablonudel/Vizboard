@@ -1,4 +1,4 @@
-import { ListUserProjects } from "@/app/actions/project/listUserProjects";
+import { GetAllProjects } from "@/app/actions/project/getAllProjects";
 import { Navbar } from "@/components/navbar";
 import { ProjectForm } from "@/components/projects/projectForm";
 import { ProjectList } from "@/components/projects/projectsList";
@@ -7,7 +7,7 @@ import { decrypt } from "@/lib/crypto/crypto";
 
 export default async function ProjectsPage() {
   const session = await auth();
-  const userProjects = session?.user && await ListUserProjects(session.user.id);
+  const userProjects = session?.user && await GetAllProjects(session.user.id);
 
   const projectsList = userProjects?.map(project => {
     let database = "";
@@ -32,7 +32,9 @@ export default async function ProjectsPage() {
       dbSchema: project.dbSchema,
       description: project.description,
       lastIntrospectionAt: project.lastIntrospectionAt,
-      isPublic: project.isPublic
+      isPublic: project.isPublic,
+      dbAccess: project.dbAccess,
+      updatedAt: project.updatedAt
     };
   });
 

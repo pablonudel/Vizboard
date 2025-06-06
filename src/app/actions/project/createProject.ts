@@ -9,8 +9,9 @@ export async function CreateProject(
     data: ProjectSchema, 
     userID: string
   ){
-  // 1. Construct the object containing database access details
-  const dbConfig = {
+  
+  // Construct the object containing database access details
+  const dbAccess = {
     host: data.host,
     port: Number(data.port),
     database: data.database,
@@ -19,7 +20,8 @@ export async function CreateProject(
     ssl: data.host === 'localhost' ? false : { rejectUnauthorized: true }
   };
 
-  const { error } = await withPgConnection(dbConfig, async (client) => {
+  // Quick query with PGConnection service
+  const { error } = await withPgConnection(dbAccess, async (client) => {
     await client.query("SELECT 1");
   });
 
@@ -31,12 +33,11 @@ export async function CreateProject(
     };
   }
 
-  // 3. Stringify and encrypt the config
-  const dbAccessJsonString = JSON.stringify(dbConfig);
+  // Stringify and encrypt the config
+  const dbAccessJsonString = JSON.stringify(dbAccess);
   const encryptedDbAccess = encrypt(dbAccessJsonString);
   
-  // 4. Create the project in Prisma
-
+  // Create the project in Prisma
   try {
     const newProject = await prisma.project.create({
       data: {

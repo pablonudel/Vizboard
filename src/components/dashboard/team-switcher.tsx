@@ -34,12 +34,16 @@ export function TeamSwitcher({
   const [activeProject, setActiveProject] = React.useState<Project | undefined>(undefined);
   const router = useRouter()
 
+  const availableProjects = projectList.filter(
+    (project): project is Project => typeof project.id === "string" && typeof project.title === "string" && project.dbSchema !== null
+  );
+
   const foundProject = React.useCallback(
     (id: string | undefined) =>
-      projectList.find(
+      availableProjects.find(
         (project): project is Project => project.id === id && typeof project.id === "string"
       ),
-    [projectList]
+    [availableProjects]
   );
 
   function switchProject(id: string | undefined){
@@ -51,8 +55,7 @@ export function TeamSwitcher({
 
   React.useEffect(() => {
     setActiveProject(foundProject(projectId));
-  }, [projectList, projectId, foundProject])
-  
+  }, [availableProjects, projectId, foundProject]);
 
   if (!activeProject) {
     return null
@@ -86,7 +89,7 @@ export function TeamSwitcher({
             <DropdownMenuLabel className="text-muted-foreground text-xs">
               Projects
             </DropdownMenuLabel>
-            {projectList.map((project) => (
+            {availableProjects.map((project) => (
               <DropdownMenuItem
                 key={project.id}
                 onClick={() => switchProject(project.id)}

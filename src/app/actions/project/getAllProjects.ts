@@ -2,13 +2,17 @@
 
 import prisma from "@/lib/db/prisma";
 
-export async function ListUserProjects(userID: string) {
+export async function GetAllProjects(userID: string) {
   const user = await prisma.user.findUnique({
     where: {
       id: userID,
     },
     include: {
-      projects: true
+      projects: {
+        orderBy: {
+          updatedAt: 'desc',
+        },
+      },
     }
   })
   return user?.projects

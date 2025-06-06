@@ -5,19 +5,35 @@ import { project } from "@/types/project";
 import Link from "next/link";
 import useSWR from 'swr';
 
-const fetcher = async (url: string) => {
-  const res = await fetch(url);
+const fetcher = async ([url, body]: [string, Record<string, unknown>]) => {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+
   if (!res.ok) {
-    // const errorData = await res.json()
-    throw new Error("Fail creating schema");
+    const errorData = await res.json();
+    throw new Error(errorData.error || "Failed to process schema creation.");
   }
-  return res.json()
+  return res.json();
 };
 
 export function ProjectCard (project: project) {
-  const {data, error, isLoading} = useSWR(!project.dbSchema &&`/api/createschema?projectId=${project.id}&userId=${project.userId}`, fetcher, {
-    shouldRetryOnError: false,
-  })
+
+  const swrKey = !project.dbSchema ? [`/api/createschema`, { projectId: project.id }] : null;
+
+  const { data, error, isLoading } = useSWR(
+    swrKey,
+    fetcher,
+    {
+      shouldRetryOnError: false,
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+    }
+  );
 
   let status = "Schema created";
   let dashLink = `/projects/${project.id}/dashboard`
