@@ -1,4 +1,4 @@
-import { GetAllProjects } from "@/app/actions/project/getAllProjects";
+import { GetUserProjects } from "@/app/actions/project/crudProjects";
 import { Navbar } from "@/components/navbar";
 import { ProjectForm } from "@/components/projects/projectForm";
 import { ProjectList } from "@/components/projects/projectsList";
@@ -7,7 +7,7 @@ import { decrypt } from "@/lib/crypto/crypto";
 
 export default async function ProjectsPage() {
   const session = await auth();
-  const userProjects = session?.user && await GetAllProjects(session.user.id);
+  const userProjects = session?.user && await GetUserProjects(session.user.id);
 
   const projectsList = userProjects?.map(project => {
     let database = "";

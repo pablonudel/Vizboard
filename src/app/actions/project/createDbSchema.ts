@@ -5,8 +5,7 @@ import { ColumnSchema, DatabaseSchema, dbConfig, ForeignKeySchema } from "@/type
 import Knex from 'knex';
 import schemaInspector from 'knex-schema-inspector';
 import { ForeignKey } from "knex-schema-inspector/dist/types/foreign-key";
-import { GetProject } from "./getProject";
-import { SaveDbSchema } from "./saveSchema";
+import { GetProject, SaveDbSchema } from "./crudProjects";
 
 
 export default async function CreateDbSchema(projectId: string) {
@@ -90,7 +89,6 @@ export default async function CreateDbSchema(projectId: string) {
 
     // Save the JSON schema to our DB
     await SaveDbSchema(projectId, dbSchema)
-
     return dbSchema
 
   } catch (err) {

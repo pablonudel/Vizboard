@@ -1,5 +1,4 @@
-import { GetAllProjects } from "@/app/actions/project/getAllProjects"
-import { GetProject } from "@/app/actions/project/getProject"
+import { GetProject, GetUserProjects } from "@/app/actions/project/crudProjects"
 import { getProjectSchema } from "@/app/actions/project/getProjectSchema"
 import { AppSidebar } from "@/components/dashboard/app-sidebar"
 import { Separator } from "@/components/ui/separator"
@@ -29,7 +28,7 @@ export default async function Page({ params }: { params: { projectId: string } }
   }
 
   // Fetch all projects for the authenticated user
-  const projectList = session.user ? (await GetAllProjects(session.user.id)) ?? [] : []
+  const projectList = session.user ? (await GetUserProjects(session.user.id)) ?? [] : []
 
   // Prepare the project data to be passed to client components
   const projectData = {
