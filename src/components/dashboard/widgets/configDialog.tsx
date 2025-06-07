@@ -1,0 +1,49 @@
+'use client';
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { SelectedItem } from '@/types/widgets';
+import React from 'react';
+import { ConfigRenderer } from './configRender';
+
+interface ConfigDialogProps {
+  isOpen: boolean;
+  selectedItem: SelectedItem | null;
+  onClose: () => void;
+  onSave: (config: unknown) => void;
+}
+
+export const ConfigDialog: React.FC<ConfigDialogProps> = ({
+  isOpen,
+  selectedItem,
+  onClose,
+  onSave,
+}) => {
+  if (!selectedItem) return null;
+
+  const getDialogTitle = () => {
+    if (selectedItem.subtype) {
+      return `${selectedItem.type} - ${selectedItem.subtype} Settings`;
+    }
+    return `${selectedItem.type} Settings`;
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{getDialogTitle()}</DialogTitle>
+        </DialogHeader>
+        <ConfigRenderer
+          selectedItem={selectedItem}
+          onSave={onSave}
+          onCancel={onClose}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+};

@@ -17,19 +17,18 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { useProjectStore } from '@/lib/store/projectStore'
 import { project } from "@/types/project"
 import { Project } from "@prisma/client"
 import { useRouter } from "next/navigation"
 
-interface TeamSwitcherProps {
+interface ProjectSwitcherProps {
   projectList: project[];
-  projectId: string | undefined;
 }
-
-export function TeamSwitcher({
+export function ProjectSwitcher({
   projectList,
-  projectId
-}: TeamSwitcherProps) {
+}: ProjectSwitcherProps) {
+
   const { isMobile } = useSidebar()
   const [activeProject, setActiveProject] = React.useState<Project | undefined>(undefined);
   const router = useRouter()
@@ -52,6 +51,8 @@ export function TeamSwitcher({
       router.push(`/projects/${id}/dashboard`)
     }
   }
+
+  const projectId = useProjectStore((state) => state.projectData?.id);
 
   React.useEffect(() => {
     setActiveProject(foundProject(projectId));
