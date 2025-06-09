@@ -44,6 +44,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
+    
     e.preventDefault();
     const configs = selectedTables.reduce((acc, table) => {
       acc[table] = {};
@@ -54,19 +55,20 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
       throw new Error("No projectId found");
     }
     const widgetData = {
+      projectId,
       type: "datatable",
       title: "Datatable",
       description,
+      order: widgets?.length ?? 0,
       configs,
-      projectId,
     };
-    await upsertWidgetAction(widgetData, widgetId);
+    const savedWidget = await upsertWidgetAction(widgetData, widgetId);
+    useProjectStore.getState().addOrUpdateWidget(savedWidget);
     onClose();
-    // Opcional: feedback, cerrar modal, etc.
   };
 
   return (
-    <form onSubmit={handleSubmit}className='space-y-6'>
+    <form onSubmit={handleSubmit} className='space-y-6'>
       <div className="space-y-3">
         <Label>Description</Label>
         <Textarea
@@ -111,8 +113,8 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
         </ScrollArea>
       </div>
       <div className="space-x-3">
-        <Button variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button type="submit" onClick={handleSubmit} disabled={selectedTables.length === 0}>{widgetId ? "Update Datatable" : "Add Datatable"}</Button>
+        <Button variant="secondary" type="button" onClick={onClose}>Cancel</Button>
+        <Button type="submit" disabled={selectedTables.length === 0}>{widgetId ? "Update Datatable" : "Add Datatable"}</Button>
       </div>
     </form>
   );

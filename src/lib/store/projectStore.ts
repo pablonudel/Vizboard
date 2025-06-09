@@ -17,10 +17,30 @@ interface ProjectDataStore {
   } | null; // El estado inicial podría ser null o un objeto vacío con valores undefined
 
   setProjectData: (data: ProjectDataStore['projectData']) => void;
+  addOrUpdateWidget: (widget: Widget) => void;
 }
 
 // Crea tu store
 export const useProjectStore = create<ProjectDataStore>((set) => ({
   projectData: null, // Estado inicial
   setProjectData: (data) => set({ projectData: data }),
+  addOrUpdateWidget: (widget) =>
+    set((state) => {
+      if (!state.projectData) return state;
+      const widgets = state.projectData.widgets ?? [];
+      const idx = widgets.findIndex((w) => w.id === widget.id);
+      let newWidgets;
+      if (idx !== -1) {
+        newWidgets = [...widgets];
+        newWidgets[idx] = widget;
+      } else {
+        newWidgets = [...widgets, widget];
+      }
+      return {
+        projectData: {
+          ...state.projectData,
+          widgets: newWidgets,
+        },
+      };
+    }),
 }));

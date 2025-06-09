@@ -88,6 +88,7 @@ model Widget {
   title       String // Friendly name for the widget
   description String? // Optional description for the widget
   type        String // e.g., "bar-chart", "table", "KPI"
+  order       Int
   configs     Json // Stores the base configuration of the widget (data source, chart type, etc.)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
