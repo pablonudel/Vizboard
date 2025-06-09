@@ -19,12 +19,12 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ projectList, ...props }: AppSidebarProps & React.ComponentProps<typeof Sidebar>) {
-  const { 
-    isDialogOpen, 
-    selectedItem, 
-    handleItemClick, 
-    closeDialog, 
-    handleSave 
+
+  const {
+    isDialogOpen,
+    selectedItem,
+    handleItemClick,
+    closeDialog,
   } = useWidgetDialog();
 
   return (
@@ -34,12 +34,11 @@ export function AppSidebar({ projectList, ...props }: AppSidebarProps & React.Co
         <ProjectSwitcher projectList={ projectList }/>
       </SidebarHeader>
       <SidebarContent className="px-2">
-        <AddWidget onItemClick={handleItemClick}/>
+      <AddWidget onItemClick={handleItemClick} />
         <ConfigDialog
           isOpen={isDialogOpen}
           selectedItem={selectedItem}
           onClose={closeDialog}
-          onSave={handleSave}
         />
         {/* <NavMain items={data.navMain} /> */}
         {/* <NavProjects projects={data.projects} /> */}

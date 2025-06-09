@@ -1,7 +1,7 @@
 'use client';
 
 import { SelectedItem } from '@/types/widgets';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export const useWidgetDialog = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -14,20 +14,19 @@ export const useWidgetDialog = () => {
 
   const closeDialog = () => {
     setIsDialogOpen(false);
-    setSelectedItem(null);
   };
 
-  const handleSave = (configData: unknown) => {
-    console.log('Configuración guardada:', { selectedItem, configData });
-    // Aquí puedes agregar la lógica de guardado (API calls, etc.)
-    closeDialog();
-  };
+  useEffect(() => {
+    if (!isDialogOpen) {
+      const timeout = setTimeout(() => setSelectedItem(null), 200);
+      return () => clearTimeout(timeout);
+    }
+  }, [isDialogOpen]);
 
   return {
     isDialogOpen,
     selectedItem,
     handleItemClick,
     closeDialog,
-    handleSave,
   };
 };
