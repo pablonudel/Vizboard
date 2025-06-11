@@ -17,16 +17,17 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { useProjectStore } from '@/lib/store/projectStore'
 import { project } from "@/types/project"
 import { Project } from "@prisma/client"
 import { useRouter } from "next/navigation"
 
 interface ProjectSwitcherProps {
   projectList: project[];
+  activeProjectId?: string;
 }
 export function ProjectSwitcher({
   projectList,
+  activeProjectId,
 }: ProjectSwitcherProps) {
 
   const { isMobile } = useSidebar()
@@ -52,11 +53,9 @@ export function ProjectSwitcher({
     }
   }
 
-  const projectId = useProjectStore((state) => state.projectData?.id);
-
   React.useEffect(() => {
-    setActiveProject(foundProject(projectId));
-  }, [availableProjects, projectId, foundProject]);
+    setActiveProject(foundProject(activeProjectId));
+  }, [availableProjects, activeProjectId, foundProject]);
 
   if (!activeProject) {
     return null

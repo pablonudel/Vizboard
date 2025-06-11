@@ -17,21 +17,21 @@ interface TableDataWithSchemaResult<T = unknown> {
 }
 
 // Fetcher que obtiene datos y esquema usando tus APIs existentes
-const fetcher = async (url: string, { arg }: { arg: { projectId: string; tableName: string } }) => {
-  console.log('Fetcher called with:', arg);
+const fetcher = async ({ projectId, tableName }: { projectId: string; tableName: string }) => {
+  console.log('Fetcher called with:', { projectId, tableName });
   
   // Fetch datos
   const dataRes = await fetch('/api/tabledata', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(arg),
+    body: JSON.stringify({ projectId, tableName }),
   });
 
   // Fetch esquema usando tu API existente
   const schemaRes = await fetch('/api/getschema', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ projectId: arg.projectId }),
+    body: JSON.stringify({ projectId }),
   });
 
   if (!dataRes.ok || !schemaRes.ok) {
@@ -47,12 +47,12 @@ const fetcher = async (url: string, { arg }: { arg: { projectId: string; tableNa
 
   const tableData = dataJson.data?.data || dataJson.data || [];
   const fullSchema = schemaJson.schema;
-  const tableSchema = fullSchema?.[arg.tableName] || null;
+  const tableSchema = fullSchema?.[tableName] || null;
 
   console.log('Fetcher result:', { 
     dataLength: tableData?.length, 
     hasSchema: !!tableSchema,
-    tableName: arg.tableName 
+    tableName 
   });
 
   return {
@@ -62,32 +62,31 @@ const fetcher = async (url: string, { arg }: { arg: { projectId: string; tableNa
   };
 };
 
+// Helper: genera una key y arg para SWR
+function getSWRKeyAndArg({ projectId, tableName, resetKey }: { projectId?: string; tableName?: string; resetKey?: string }) {
+  if (!projectId || !tableName) return null;
+  return [
+    '/api/tabledata-with-schema',
+    { projectId, tableName, resetKey }
+  ];
+}
+
 export function useTableDataWithSchema<T = unknown>({ 
   projectId, 
   tableName, 
   resetKey 
 }: UseTableDataWithSchemaOptions): TableDataWithSchemaResult<T> {
-  
-  // Crear una key más específica que incluya TODOS los parámetros
-  const swrKey: [string, string, string, string?] | null = projectId && tableName
-    ? ['/api/tabledata-with-schema', projectId, tableName, resetKey]
-    : null;
-
-  console.log('SWR Key:', swrKey);
-
+  const swrKey = getSWRKeyAndArg({ projectId, tableName, resetKey });
   const { data, error, isLoading, mutate } = useSWR(
     swrKey,
-    (args: [string, string, string, string?]) => {
-      const [url, pId, tName] = args;
-      return fetcher(url, { arg: { projectId: pId, tableName: tName } });
-    },
+    ([, arg]) => fetcher(arg),
     {
       revalidateOnFocus: false,
-      revalidateOnReconnect: false, // Cambié a false para evitar revalidaciones automáticas
-      dedupingInterval: 0, // Cambié a 0 para permitir requests inmediatos al cambiar proyecto
+      revalidateOnReconnect: true,
+      dedupingInterval: 2000,
       errorRetryCount: 2,
-      // Forzar revalidación cuando cambie la key
-      revalidateOnMount: true,
+      shouldRetryOnError: (error) => error.status >= 500,
+      refreshInterval: 120000, // 2 minutos
     }
   );
 
@@ -104,3 +103,16 @@ export function useTableDataWithSchema<T = unknown>({
     refetch,
   };
 }
+
+// // Ejemplo de cómo usar el hook en un componente
+// const MyComponent = ({ projectId, selectedTable }) => {
+//   const shouldFetch = !!projectId && !!selectedTable;
+
+//   const { data, tableSchema, loading, error } = useTableDataWithSchema({
+//     projectId: shouldFetch ? projectId : undefined,
+//     tableName: shouldFetch ? selectedTable : undefined,
+//     resetKey: `${projectId}-${selectedTable}`,
+//   });
+
+//   // ... resto del componente
+// };

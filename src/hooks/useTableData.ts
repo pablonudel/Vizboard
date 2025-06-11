@@ -38,7 +38,7 @@ export function useTableData<T = unknown>({ projectId, tableName, resetKey }: Us
   const swrKey = projectId && tableName 
     ? [`/api/tabledata`, { projectId, tableName }, resetKey] 
     : null;
-  const { data, error, isLoading, mutate } = useSWR(
+  const { data, error, isLoading, mutate, refetch } = useSWR(
     swrKey as [string, { projectId: string; tableName: string }, string?] | null,
     fetcher,
     {
@@ -50,6 +50,7 @@ export function useTableData<T = unknown>({ projectId, tableName, resetKey }: Us
         // Don't retry on 4xx errors (client errors)
         return error.status >= 500;
       },
+      refreshInterval: 120000, // 2 minutos
     }
   );
 

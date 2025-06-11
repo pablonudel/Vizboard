@@ -1,13 +1,14 @@
 'use client';
 
 import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget";
+import { revalidateProjectWidgets } from '@/hooks/useProjectWidgets';
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { useProjectStore } from '@/lib/store/projectStore';
+import { useProjectData } from "@/components/providers/ProjectDataProvider";
 import React, { useEffect, useState } from 'react';
 
 interface DataTableConfigProps {
@@ -16,8 +17,10 @@ interface DataTableConfigProps {
 }
 
 export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onClose }) => {
-  const dbSchema = useProjectStore((state) => state.projectData?.dbSchema);
-  const widgets = useProjectStore((state) => state.projectData?.widgets);
+  const projectData = useProjectData();
+  const dbSchema = projectData?.dbSchema;
+  const widgets = projectData?.widgets;
+  const projectId = projectData?.id;
   const tables = (dbSchema ? Object.keys(dbSchema) : []).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
 
   const [selectedTables, setSelectedTables] = useState<string[]>([]);
@@ -41,10 +44,8 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    
     e.preventDefault();
     const configs = { tables: selectedTables };
-    const projectId = useProjectStore.getState().projectData?.id;
     if (!projectId) {
       throw new Error("No projectId found");
     }
@@ -56,8 +57,8 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
       order: widgets?.length ?? 0,
       configs,
     };
-    const savedWidget = await upsertWidgetAction(widgetData, widgetId);
-    useProjectStore.getState().addOrUpdateWidget(savedWidget);
+    await upsertWidgetAction(widgetData, widgetId);
+    await revalidateProjectWidgets(projectId); // SWR revalidate after add/update
     onClose();
   };
 

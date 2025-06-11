@@ -44,11 +44,13 @@ export default async function Page({ params }: { params: { projectId: string } }
   }
   
   return (
-    <ProjectDataProvider initialProjectData={projectData}>
-      <SidebarProvider>
-        <AppSidebar variant="floating" projectList={projectList}/>
-        <DashboardContent/>
-      </SidebarProvider>
-    </ProjectDataProvider>
+    <div id="dashboard-root">
+      <ProjectDataProvider initialProjectData={projectData}>
+        <SidebarProvider>
+          <AppSidebar variant="floating" projectList={projectList}/>
+          <DashboardContent/>
+        </SidebarProvider>
+      </ProjectDataProvider>
+    </div>
   )
 }

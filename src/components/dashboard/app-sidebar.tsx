@@ -13,12 +13,14 @@ import { useWidgetDialog } from "@/hooks/useWidgetDialog"
 import { project } from "@/types/project"
 import { AddWidget } from "./add-widget"
 import { ConfigDialog } from "./widgets/configDialog"
+import { useProjectData } from "@/components/providers/ProjectDataProvider"
 
 interface AppSidebarProps {
   projectList: project[];
 }
 
 export function AppSidebar({ projectList, ...props }: AppSidebarProps & React.ComponentProps<typeof Sidebar>) {
+  const projectData = useProjectData(); // Get active project from context
 
   const {
     isDialogOpen,
@@ -31,10 +33,11 @@ export function AppSidebar({ projectList, ...props }: AppSidebarProps & React.Co
     <Sidebar {...props}>
       Vizboard
       <SidebarHeader>
-        <ProjectSwitcher projectList={ projectList }/>
+        {/* ProjectSwitcher with activeProjectId for highlighting */}
+        <ProjectSwitcher projectList={projectList} activeProjectId={projectData?.id} />
       </SidebarHeader>
       <SidebarContent className="px-2">
-      <AddWidget onItemClick={handleItemClick} />
+        <AddWidget onItemClick={handleItemClick} />
         <ConfigDialog
           isOpen={isDialogOpen}
           selectedItem={selectedItem}

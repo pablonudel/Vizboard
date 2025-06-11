@@ -1,18 +1,20 @@
 "use client"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { useTableDataWithSchema } from '@/hooks/useTableDataWithSchema'
-import { useProjectStore } from '@/lib/store/projectStore'
-import { Widget } from "@prisma/client"
-import { ScrollArea } from "@radix-ui/react-scroll-area"
-import { Settings, Table2 } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useProjectData } from "@/components/providers/ProjectDataProvider";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { useTableDataWithSchema } from '@/hooks/useTableDataWithSchema';
+import { Widget } from "@prisma/client";
+import { ScrollArea } from "@radix-ui/react-scroll-area";
+import { Settings, Table2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { DataTable } from "./data-table";
+import { getTableColumnsFromSchema } from "./datatableColumns";
 
 type DatatableConfigs = { tables: string[] };
 
 export function DatatableWidget({ widget }: { widget: Widget }) {
+  const projectData = useProjectData();
   const tables = useMemo(
     () => Array.isArray((widget.configs as DatatableConfigs | undefined)?.tables)
       ? (widget.configs as DatatableConfigs).tables
@@ -22,14 +24,11 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
   
   const [selectedTable, setSelectedTable] = useState<string>(tables[0] || "");
 
-  const { projectData } = useProjectStore();
   const projectId = projectData?.id;
 
   // Reset selectedTable when projectId or tables change
   useEffect(() => {
-    console.log('Project or tables changed, resetting selectedTable from', selectedTable, 'to', tables[0] || "");
     setSelectedTable(tables[0] || "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, tables]);
 
   const shouldFetch = Boolean(projectId && selectedTable && tables.includes(selectedTable));
@@ -40,6 +39,8 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
     tableName: shouldFetch ? selectedTable : undefined,
     resetKey: `${projectId}-${selectedTable}`, // Clave única que cambia con proyecto y tabla
   });
+
+  const columns = useMemo(() => getTableColumnsFromSchema(projectData?.dbSchema, selectedTable), [projectData?.dbSchema, selectedTable]);
 
   console.log('DatatableWidget render:', { 
     projectId, 
@@ -100,26 +101,7 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
             {loading && <div className="text-muted-foreground">Loading table data...</div>}
             {error && <div className="text-destructive">{error}</div>}
             {!loading && !error && data && data.length > 0 && (
-              <ScrollArea className="max-h-96">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      {Object.keys(data[0] as object).map((col) => (
-                        <TableHead key={col}>{col}</TableHead>
-                      ))}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {data.map((row, i) => (
-                      <TableRow key={i}>
-                        {Object.values(row as Record<string, unknown>).map((val, j) => (
-                          <TableCell key={j}>{String(val)}</TableCell>
-                        ))}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </ScrollArea>
+              <DataTable columns={columns} data={data} searchPlaceholder={`Search in ${selectedTable}`} />
             )}
             {!loading && !error && data && data.length === 0 && (
               <div className="text-muted-foreground">No data found for this table.</div>
