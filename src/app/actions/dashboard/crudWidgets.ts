@@ -33,3 +33,24 @@ export async function UpsertWidget(
     return await createWidget(data as Prisma.WidgetCreateInput);
   }
 }
+
+export async function getWidgetById(widgetId: string) {
+  try {
+    return await prisma.widget.findUnique({
+      where: { id: widgetId },
+    });
+  } catch (error) {
+    console.error("Error fetching widget by ID:", error);
+    throw error;
+  }
+}
+export async function deleteWidget(widgetId: string) {
+  try {
+    return await prisma.widget.delete({
+      where: { id: widgetId },
+    });
+  } catch (error) {
+    console.error("Error deleting widget:", error);
+    throw error;
+  }
+}

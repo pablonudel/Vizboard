@@ -16,12 +16,9 @@ interface DataTableConfigProps {
 }
 
 export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onClose }) => {
-  if (widgetId) {
-    console.log(widgetId);
-  }
   const dbSchema = useProjectStore((state) => state.projectData?.dbSchema);
   const widgets = useProjectStore((state) => state.projectData?.widgets);
-  const tables = dbSchema ? Object.keys(dbSchema) : [];
+  const tables = (dbSchema ? Object.keys(dbSchema) : []).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
 
   const [selectedTables, setSelectedTables] = useState<string[]>([]);
   const [description, setDescription] = useState("");
@@ -46,10 +43,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
   const handleSubmit = async (e: React.FormEvent) => {
     
     e.preventDefault();
-    const configs = selectedTables.reduce((acc, table) => {
-      acc[table] = {};
-      return acc;
-    }, {} as Record<string, object>);
+    const configs = { tables: selectedTables };
     const projectId = useProjectStore.getState().projectData?.id;
     if (!projectId) {
       throw new Error("No projectId found");

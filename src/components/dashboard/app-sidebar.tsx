@@ -9,7 +9,7 @@ import {
   SidebarHeader,
   SidebarRail
 } from "@/components/ui/sidebar"
-import { useWidgetDialog } from "@/lib/hooks/useWidgetDialog"
+import { useWidgetDialog } from "@/hooks/useWidgetDialog"
 import { project } from "@/types/project"
 import { AddWidget } from "./add-widget"
 import { ConfigDialog } from "./widgets/configDialog"

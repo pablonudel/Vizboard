@@ -5,18 +5,15 @@ import { useProjectStore } from '@/lib/store/projectStore';
 import { useSession } from "next-auth/react";
 import { SidebarInset, SidebarTrigger } from "../ui/sidebar";
 import { UserMenu } from "../userMenu";
+import { DatatableWidget } from "./widgets/datatable/datatableWidget";
 
 export default function DashboardContent() {
-  const projectData = useProjectStore((state) => state.projectData);// Si necesitas actualizarlo
+  const projectData = useProjectStore((state) => state.projectData);
   const { data: session } = useSession();
 
   if (!projectData) {
-    // Manejar el estado de carga o no disponible
-    return <div>Cargando datos del proyecto...</div>;
+    return <div>Loading project data...</div>;
   }
-
-  console.log(projectData.dbSchema);
-  
 
   return (
     <SidebarInset>
@@ -33,13 +30,12 @@ export default function DashboardContent() {
           <UserMenu User={session?.user} />
         </div>
       </header>
-      <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-        {/* <div className="bg-muted/50 min-h-[100vh] flex-1 rounded-xl md:min-h-min" /> */}
-        <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-          <div className="bg-muted/50 aspect-video rounded-xl" />
-          <div className="bg-muted/50 aspect-video rounded-xl" />
-          <div className="bg-muted/50 aspect-video rounded-xl" />
-        </div>
+      <div className="grid grid-cols-3 gap-4 p-4 mt-4">
+        {projectData.widgets.map((widget, index) =>
+          widget.type === "datatable" && (
+            <DatatableWidget key={index} widget={widget}/>
+          )
+        )}
       </div>
     </SidebarInset>
   )
