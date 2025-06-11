@@ -31,8 +31,7 @@ type ColumnWidths = Record<string, number>;
 export function getTableColumnsFromSchema(
   dbSchema: Record<string, unknown> | undefined,
   tableName: string,
-  columnWidths: ColumnWidths = {},
-  onResizeColumn?: (colName: string, newWidth: number) => void
+  columnWidths: ColumnWidths = {}
 ): ColumnDef<unknown, unknown>[] {
   const table = dbSchema?.[tableName] as { columns?: unknown } | undefined;
   const columnsArr = Array.isArray(table?.columns) ? (table?.columns as Array<Record<string, unknown>>) : [];
@@ -90,8 +89,11 @@ export function getTableColumnsFromSchema(
 
     // Header simple como string para que el dropdown de columns funcione
     const header = name.toUpperCase();
-    // Forzar minSize dinámico según el largo del header
-    const minSize = Math.max(48, header.length * 10 + 24); // 10px por letra + padding
+    // Forzar minSize dinámico según el largo del header, icono y resizer
+    const minSize = Math.max(
+      96,
+      header.length * 10 + 24 + 20 + 12 // texto + padding + icono + resizer
+    );
 
     return {
       accessorKey: name,

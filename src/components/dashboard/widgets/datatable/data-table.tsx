@@ -30,6 +30,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, GripVertical, SlidersHorizontal } from "lucide-react"
 import { useState } from "react"
 
@@ -42,8 +49,9 @@ interface DataTableProps<TData, TValue> {
 export function DataTable<TData, TValue>({
   columns,
   data,
-  searchPlaceholder = "Filter..."
-}: DataTableProps<TData, TValue>) {
+  searchPlaceholder = "Filter...",
+  tableKey
+}: DataTableProps<TData, TValue> & { tableKey?: string }) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [globalFilter, setGlobalFilter] = useState("")
@@ -65,7 +73,7 @@ export function DataTable<TData, TValue>({
     },
     initialState: {
       pagination: {
-        pageSize: 10,
+        pageSize: 20, // Cambia el valor por defecto a 20
       },
     },
     enableSorting: true,
@@ -74,7 +82,7 @@ export function DataTable<TData, TValue>({
   })
 
   return (
-    <div className="space-y-4">
+    <div key={tableKey ? `${tableKey}-${columns.length}` : undefined} className="space-y-4">
       {/* Search & Column Selector */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <Input
@@ -114,38 +122,53 @@ export function DataTable<TData, TValue>({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
+                  // Calcular ancho mínimo dinámico basado en el texto del header
+                  const headerText = typeof header.column.columnDef.header === "string"
+                    ? header.column.columnDef.header
+                    : "";
+                  const minColWidth = Math.max(
+                    96,
+                    headerText.length * 8 + 20 + 12 + 8 // texto + icono + resizer + padding
+                  );
                   return (
                     <TableHead
                       key={header.id}
-                      style={{ width: header.getSize(), minWidth: 48, position: 'relative' }}
+                      style={{ width: header.getSize(), minWidth: minColWidth, position: 'relative' }}
                       className={header.column.getCanSort() ? "cursor-pointer select-none group" : undefined}
                       onClick={e => {
-                        // Solo sort si no fue resize
-                        if ((e.target as HTMLElement).classList.contains('resize-grip')) return;
+                        // No sort si el click fue en el resizer o un hijo del resizer
+                        let el = e.target as HTMLElement | null;
+                        while (el) {
+                          if (el.classList?.contains('resize-grip')) return;
+                          el = el.parentElement;
+                        }
                         header.column.getToggleSortingHandler()?.(e);
                       }}
                     >
                       {header.isPlaceholder ? null : (
-                        <span className="flex items-center gap-1">
-                          {flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                          {header.column.getCanSort() && (
-                            header.column.getIsSorted() === "asc" ? <span>▲</span> :
-                            header.column.getIsSorted() === "desc" ? <span>▼</span> : <span className="opacity-30">⇅</span>
-                          )}
+                        <div className="relative w-full h-full">
+                          <div className="flex items-center gap-1 overflow-hidden pr-8 min-w-0 w-full h-full whitespace-nowrap text-ellipsis">
+                            {flexRender(
+                              header.column.columnDef.header,
+                              header.getContext()
+                            )}
+                            {header.column.getCanSort() && (
+                              header.column.getIsSorted() === "asc" ? <span>▲</span> :
+                              header.column.getIsSorted() === "desc" ? <span>▼</span> :
+                              <span className="opacity-30">⇅</span>
+                            )}
+                          </div>
                           {header.column.getCanResize() && (
                             <div
                               onMouseDown={e => { e.stopPropagation(); header.getResizeHandler()(e); }}
                               onTouchStart={e => { e.stopPropagation(); header.getResizeHandler()(e); }}
-                              className={`resize-grip absolute right-0 top-0 h-full w-4 z-20 flex items-center justify-center group-hover:bg-accent/20 ${header.column.getIsResizing() ? "bg-accent/40" : ""}`}
+                              className={`resize-grip absolute right-0 top-0 h-full w-3 z-20 flex items-center justify-center group-hover:bg-accent/20 ${header.column.getIsResizing() ? "bg-accent/40" : ""}`}
                               style={{ userSelect: 'none', cursor: 'col-resize' }}
                             >
                               <GripVertical size={14} strokeWidth={1.2} className="text-muted-foreground" />
                             </div>
                           )}
-                        </span>
+                        </div>
                       )}
                     </TableHead>
                   )
@@ -185,6 +208,20 @@ export function DataTable<TData, TValue>({
           {table.getPageCount()}
         </div>
         <div className="flex items-center space-x-2">
+          <span className="text-xs text-muted-foreground">Rows</span>
+          <Select
+            value={String(table.getState().pagination.pageSize)}
+            onValueChange={v => table.setPageSize(Number(v))}
+          >
+            <SelectTrigger className="w-20 h-8 text-xs" aria-label="Rows per page">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[20, 50, 100].map(size => (
+                <SelectItem key={size} value={String(size)}>{size}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Button
             variant="outline"
             size="sm"
