@@ -11,7 +11,7 @@ type GetSchemaResponse = {
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<GetSchemaResponse>
+  res: NextApiResponse<GetSchemaResponse & { lastIntrospectionAt?: string; isStale?: boolean }>
 ) { 
   if (req.method !== 'POST') {
     return res.status(405).json({ schema: null, error: 'Method Not Allowed' });
@@ -25,6 +25,7 @@ export default async function handler(
 
   let dbSchema: DatabaseSchema | null = null;
   let reIntrospectNeeded = false;
+  let lastIntrospection: Date | null = null;
 
   try {
     const project = await prisma.project.findUnique({
@@ -34,12 +35,10 @@ export default async function handler(
 
     if (project && project.dbSchema) {
       dbSchema = project.dbSchema as unknown as DatabaseSchema;
-
+      lastIntrospection = project.lastIntrospectionAt;
       // Check freshness of the schema cached in the internal DB
-      const lastIntrospection = project.lastIntrospectionAt;
       const now = new Date();
       const revalidateMs = REVALIDATE_SECONDS * 1000; // Usar variable global
-
       // re-introspect if the schema is very old (more than revalidateMs) or undefined
       if (!lastIntrospection || (now.getTime() - lastIntrospection.getTime() > revalidateMs)) {
         reIntrospectNeeded = true;
@@ -49,16 +48,21 @@ export default async function handler(
     }
 
     if (reIntrospectNeeded) {
-      console.log(`Schema for project ${projectId} is stale or missing. Re-introspecting...`);
-      dbSchema = await CreateDbSchema(projectId);
-      console.log(`Schema re-introspected and updated for project ${projectId}.`);
+      try {
+        console.log(`Schema for project ${projectId} is stale or missing. Re-introspecting...`);
+        dbSchema = await CreateDbSchema(projectId);
+        lastIntrospection = new Date();
+        console.log(`Schema re-introspected and updated for project ${projectId}.`);
+      } catch {
+        return res.status(500).json({ schema: null, error: "Could not introspect database schema.", lastIntrospectionAt: lastIntrospection?.toISOString(), isStale: true });
+      }
     }
 
     if (!dbSchema) {
-      return res.status(500).json({ schema: null, error: "Could not retrieve or introspect database schema." });
+      return res.status(500).json({ schema: null, error: "Could not retrieve or introspect database schema.", lastIntrospectionAt: lastIntrospection?.toISOString(), isStale: true });
     }
 
-    res.status(200).json({ schema: dbSchema });
+    res.status(200).json({ schema: dbSchema, lastIntrospectionAt: lastIntrospection?.toISOString(), isStale: false });
 
   } catch (error) {
     console.error(`API Route /api/get-project-schema-internal error for project ${projectId}:`, error);

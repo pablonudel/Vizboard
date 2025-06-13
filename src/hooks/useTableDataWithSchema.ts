@@ -1,4 +1,5 @@
 // src/hooks/useTableDataWithSchema.ts
+import { REVALIDATE_SECONDS } from "@/lib/revalidate";
 import { useCallback } from 'react';
 import useSWR from 'swr';
 
@@ -14,6 +15,8 @@ interface TableDataWithSchemaResult<T = unknown> {
   loading: boolean;
   error: string | null;
   refetch: () => void;
+  lastIntrospectionAt?: string;
+  isStale?: boolean;
 }
 
 // Fetcher que obtiene datos y esquema usando tus APIs existentes
@@ -48,6 +51,8 @@ const fetcher = async ({ projectId, tableName }: { projectId: string; tableName:
   const tableData = dataJson.data?.data || dataJson.data || [];
   const fullSchema = schemaJson.schema;
   const tableSchema = fullSchema?.[tableName] || null;
+  const lastIntrospectionAt = schemaJson.lastIntrospectionAt;
+  const isStale = schemaJson.isStale;
 
   console.log('Fetcher result:', { 
     dataLength: tableData?.length, 
@@ -58,7 +63,9 @@ const fetcher = async ({ projectId, tableName }: { projectId: string; tableName:
   return {
     data: Array.isArray(tableData) ? tableData : [],
     tableSchema,
-    fullSchema
+    fullSchema,
+    lastIntrospectionAt,
+    isStale
   };
 };
 
@@ -76,17 +83,19 @@ export function useTableDataWithSchema<T = unknown>({
   tableName, 
   resetKey 
 }: UseTableDataWithSchemaOptions): TableDataWithSchemaResult<T> {
-  const swrKey = getSWRKeyAndArg({ projectId, tableName, resetKey });
+  const swrKey = projectId && tableName 
+    ? [{ projectId, tableName, resetKey }] 
+    : null;
   const { data, error, isLoading, mutate } = useSWR(
     swrKey,
-    ([, arg]) => fetcher(arg),
+    (key) => fetcher(key[0]),
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: true,
       dedupingInterval: 2000,
       errorRetryCount: 2,
       shouldRetryOnError: (error) => error.status >= 500,
-      refreshInterval: 120000, // 2 minutos
+      refreshInterval: REVALIDATE_SECONDS * 1000, // Sincronizado con la revalidación global
     }
   );
 
@@ -101,6 +110,8 @@ export function useTableDataWithSchema<T = unknown>({
     loading: isLoading,
     error: error?.message || null,
     refetch,
+    lastIntrospectionAt: data?.lastIntrospectionAt,
+    isStale: data?.isStale,
   };
 }
 

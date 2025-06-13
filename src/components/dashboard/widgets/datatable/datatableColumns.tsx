@@ -79,6 +79,40 @@ export const numberCustomFilterFn = (
   }
 };
 
+// 2. Define the custom filter function for array columns
+export const arrayFilterFn = (
+  row: { getValue: (colId: string) => unknown },
+  columnId: string,
+  filterValue: { values: string[]; mode: "any" | "all" } | null
+) => {
+  if (!filterValue || !Array.isArray(filterValue.values) || filterValue.values.length === 0) return true;
+  const { values, mode } = filterValue;
+  const cellValue = row.getValue(columnId);
+  // Accept arrays or comma-separated strings
+  let arr: string[] = [];
+  if (Array.isArray(cellValue)) {
+    arr = cellValue.map(String);
+  } else if (typeof cellValue === "string") {
+    // Try to parse as JSON array, fallback to comma split
+    try {
+      const parsed = JSON.parse(cellValue);
+      if (Array.isArray(parsed)) arr = parsed.map(String);
+      else arr = cellValue.split(",").map(s => s.trim());
+    } catch {
+      arr = cellValue.split(",").map(s => s.trim());
+    }
+  } else if (cellValue != null) {
+    arr = [String(cellValue)];
+  }
+  if (arr.length === 0) return false;
+  if (mode === "any") {
+    return values.some(v => arr.includes(v));
+  } else if (mode === "all") {
+    return values.every(v => arr.includes(v));
+  }
+  return true;
+};
+
 export function getTableColumnsFromSchema(
   dbSchema: Record<string, unknown> | undefined,
   tableName: string,
@@ -93,37 +127,44 @@ export function getTableColumnsFromSchema(
 
       let cell: (info: CellContext<unknown, unknown>) => React.ReactNode;
       let filterFn: ColumnDef<unknown, unknown>["filterFn"] | undefined = undefined;
-      if (columnType === "date") {
+      if (columnType === "array") {
+        cell = (info) => {
+          const value = info.getValue();
+          if (Array.isArray(value)) return value.join(", ");
+          if (typeof value === "string") return value;
+          return value == null ? "" : String(value);
+        };
+        filterFn = arrayFilterFn;
+      } else if (columnType === "date") {
         cell = (info) => {
           const value = info.getValue();
           if (!value) return "";
           const date = new Date(value as string);
-          const formatted = isNaN(date.getTime())
-          ? String(value)
-          : date.toLocaleString(undefined, {
-              year: "numeric",
-              month: "2-digit",
-              day: "2-digit",
-              hour: "2-digit",
-              minute: "2-digit",
-              second: "2-digit",
-            });
-            const width = info.column?.getSize?.() || columnWidths[name] || 180;
-            return (
-              <span
-                style={{
-                  display: "inline-block",
-                  width,
-                  maxWidth: width,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                  verticalAlign: "bottom"
-                }}
-                title={formatted}
-              >
-                {formatted}
-              </span>
+          if (isNaN(date.getTime())) return String(value);
+          const formatted = date.toLocaleString(undefined, {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          }).replace(',', '');
+          const width = info.column?.getSize?.() || columnWidths[name] || 180;
+          return (
+            <span
+              style={{
+                display: "inline-block",
+                width,
+                maxWidth: width,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+                verticalAlign: "bottom"
+              }}
+              title={formatted}
+            >
+              {formatted}
+            </span>
             );
         };
       } else if (columnType === "boolean") {
@@ -189,7 +230,7 @@ export function getTableColumnsFromSchema(
         },
         ...columnOverrides[name],
       };
-      if (columnType === "number") {
+      if (columnType === "number" || columnType === "array") {
         colDef.filterFn = filterFn;
       }
       // NO filterFn para otros tipos

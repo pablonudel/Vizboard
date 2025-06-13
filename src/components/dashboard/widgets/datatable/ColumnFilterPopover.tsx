@@ -1,9 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { format } from "date-fns";
 import { ListFilter } from "lucide-react";
 import { useState } from "react";
+import { ArrayFilterUI } from "./filters/arrayFilterUI";
+import { BooleanFilterUI } from "./filters/booleanFilterUI";
+import { DateFilterUI } from "./filters/dateFilterUI";
+import { NumberFilterUI } from "./filters/numberFilterUI";
+import { StringFilterUI } from "./filters/stringFilterUI";
 
 interface ColumnFilterValue {
   id: string;
@@ -13,7 +17,9 @@ interface ColumnFilterValue {
     | boolean
     | Array<string | number | boolean>
     | null
-    | { op: string; value: string | number | [number, number] };
+    | { op: string; value: string | number | [number, number] }
+    | { from: string; to: string }
+    | { values: string[]; mode: "any" | "all" };
   operator?: "eq" | "gt" | "lt" | "between" | "contains";
 }
 
@@ -54,9 +60,9 @@ export function ColumnFilterPopover({
   const [stringValue, setStringValue] = useState<string>(
     typeof currentFilter?.value === "string" ? currentFilter.value : ""
   );
-  const [dateValue, setDateValue] = useState<string>(
-    type === "date" && typeof currentFilter?.value === "string" ? currentFilter.value : ""
-  );
+  // --- NUEVO: Estados para date filter ---
+  const [dateMode, setDateMode] = useState<"date" | "datetime" | "range">("date");
+  const [dateValue, setDateValue] = useState<string | Date | { from: Date; to: Date } | null>(null);
   const [boolValue, setBoolValue] = useState<"" | "true" | "false">(
     typeof currentFilter?.value === "boolean"
       ? currentFilter.value
@@ -69,103 +75,56 @@ export function ColumnFilterPopover({
       ? (currentFilter.value as Array<string | number | boolean>).join(",")
       : ""
   );
+  const [arrayMode, setArrayMode] = useState<"any" | "all">("any");
 
   // --- UI para cada tipo de filtro ---
   let filterUI = null;
   switch (type) {
     case "number":
       filterUI = (
-        <div className="flex flex-col gap-2">
-          <Select
-            value={numberOperator}
-            onValueChange={(value) => {
-              setNumberOperator(value as "eq" | "gt" | "lt" | "between" | "contains");
-              setNumberValue("");
-              setNumberValue2("");
-            }}
-          >
-            <SelectTrigger className="input input-sm">
-              <SelectValue placeholder="Operator" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="eq">Equal to</SelectItem>
-              <SelectItem value="gt">Greater than</SelectItem>
-              <SelectItem value="lt">Less than</SelectItem>
-              <SelectItem value="between">Between...</SelectItem>
-              <SelectItem value="contains">Contains...</SelectItem>
-            </SelectContent>
-          </Select>
-          {numberOperator === "between" ? (
-            <div className="flex gap-2">
-              <Input
-                type="number"
-                className="input input-sm w-full"
-                placeholder="Min"
-                value={numberValue}
-                onChange={e => setNumberValue(e.target.value)}
-              />
-              <Input
-                type="number"
-                className="input input-sm w-full"
-                placeholder="Max"
-                value={numberValue2}
-                onChange={e => setNumberValue2(e.target.value)}
-              />
-            </div>
-          ) : (
-            <Input
-              type={numberOperator === "contains" ? "text" : "number"}
-              className="input input-sm w-full"
-              placeholder={numberOperator === "contains" ? "Search substring..." : "Number..."}
-              value={numberValue}
-              onChange={e => setNumberValue(e.target.value)}
-            />
-          )}
-        </div>
+        <NumberFilterUI
+          operator={numberOperator}
+          setOperator={setNumberOperator}
+          value={numberValue}
+          setValue={setNumberValue}
+          value2={numberValue2}
+          setValue2={setNumberValue2}
+        />
       );
       break;
     case "string":
       filterUI = (
-        <input
-          type="text"
-          className="input input-sm w-full"
-          placeholder="Texto..."
-          value={stringValue}
-          onChange={e => setStringValue(e.target.value)}
+        <StringFilterUI
+          stringValue={stringValue}
+          setStringValue={setStringValue}
         />
       );
       break;
     case "date":
       filterUI = (
-        <input
-          type="date"
-          className="input input-sm w-full"
+        <DateFilterUI
+          mode={dateMode}
+          setMode={setDateMode}
           value={dateValue}
-          onChange={e => setDateValue(e.target.value)}
+          setValue={setDateValue}
         />
       );
       break;
     case "boolean":
       filterUI = (
-        <select
-          className="input input-sm w-full"
-          value={boolValue}
-          onChange={e => setBoolValue(e.target.value as "" | "true" | "false")}
-        >
-          <option value="">Cualquiera</option>
-          <option value="true">Verdadero</option>
-          <option value="false">Falso</option>
-        </select>
+        <BooleanFilterUI
+          boolValue={boolValue}
+          setBoolValue={setBoolValue}
+        />
       );
       break;
     case "array":
       filterUI = (
-        <input
-          type="text"
-          className="input input-sm w-full"
-          placeholder="Valor (separar por coma)"
-          value={arrayValue}
-          onChange={e => setArrayValue(e.target.value)}
+        <ArrayFilterUI
+          arrayValue={arrayValue}
+          setArrayValue={setArrayValue}
+          arrayMode={arrayMode}
+          setArrayMode={setArrayMode}
         />
       );
       break;
@@ -176,7 +135,7 @@ export function ColumnFilterPopover({
   // --- Handler para aplicar filtro ---
   function handleApply(e: React.MouseEvent) {
     e.stopPropagation();
-    let value: string | number | boolean | Array<string | number | boolean> | { op: string; value: string | number | [number, number] } | null = null;
+    let value: ColumnFilterValue['value'] = null;
     switch (type) {
       case "number":
         if (numberOperator === "between") {
@@ -196,17 +155,25 @@ export function ColumnFilterPopover({
         value = stringValue || null;
         break;
       case "date":
-        value = dateValue || null;
+        if (dateMode === "date") {
+          value = typeof dateValue === "string" ? dateValue : dateValue instanceof Date ? format(dateValue, "yyyy-MM-dd") : null;
+        } else if (dateMode === "datetime") {
+          value = dateValue instanceof Date ? dateValue.toISOString() : null;
+        } else if (dateMode === "range") {
+          value = (dateValue && typeof dateValue === "object" && "from" in dateValue && "to" in dateValue && dateValue.from && dateValue.to)
+            ? { from: dateValue.from.toISOString(), to: dateValue.to.toISOString() }
+            : null;
+        }
         break;
       case "boolean":
         value = boolValue === "" ? null : boolValue === "true";
         break;
       case "array":
-        value = arrayValue
+        const arr = arrayValue
           .split(",")
           .map(v => v.trim())
           .filter(v => v.length > 0);
-        if ((value as Array<string | number | boolean>).length === 0) value = null;
+        value = arr.length === 0 ? null : { values: arr, mode: arrayMode };
         break;
       default:
         value = null;
@@ -220,7 +187,8 @@ export function ColumnFilterPopover({
     setNumberValue("");
     setNumberValue2("");
     setStringValue("");
-    setDateValue("");
+    setDateValue(null);
+    setDateMode("date");
     setBoolValue("");
     setArrayValue("");
     setNumberOperator("eq");
