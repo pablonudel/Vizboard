@@ -1,5 +1,6 @@
 'use server';
 
+import { REVALIDATE_SECONDS } from "@/lib/revalidate";
 import { revalidateTag } from 'next/cache';
 
 export async function getProjectSchema(projectId: string) {
@@ -15,7 +16,7 @@ export async function getProjectSchema(projectId: string) {
       },
       body: JSON.stringify({ projectId }),
       next: {
-        revalidate: 60 * 60 * 24 * 7, // Revalidate the scheme every week (7 days)
+        revalidate: REVALIDATE_SECONDS, // Revalidate the scheme every week (7 days)
         tags: [schemaCacheTag],
       },
     });

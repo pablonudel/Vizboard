@@ -8,7 +8,7 @@ export async function GetTableData(encryptedDbAccess: string, tableName: string)
   }
 
   const { result, error } = await withKnexConnection(encryptedDbAccess, async (knex) => {
-    const data = await knex(tableName).select('*').limit(50);
+    const data = await knex(tableName).select('*');
     return data;
     
   });

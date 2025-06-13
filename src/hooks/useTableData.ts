@@ -1,3 +1,4 @@
+import { REVALIDATE_SECONDS } from "@/lib/revalidate";
 import { useCallback } from 'react';
 import useSWR from 'swr';
 
@@ -38,7 +39,7 @@ export function useTableData<T = unknown>({ projectId, tableName, resetKey }: Us
   const swrKey = projectId && tableName 
     ? [`/api/tabledata`, { projectId, tableName }, resetKey] 
     : null;
-  const { data, error, isLoading, mutate, refetch } = useSWR(
+  const { data, error, isLoading, mutate } = useSWR(
     swrKey as [string, { projectId: string; tableName: string }, string?] | null,
     fetcher,
     {
@@ -50,7 +51,7 @@ export function useTableData<T = unknown>({ projectId, tableName, resetKey }: Us
         // Don't retry on 4xx errors (client errors)
         return error.status >= 500;
       },
-      refreshInterval: 120000, // 2 minutos
+      refreshInterval: REVALIDATE_SECONDS * 1000, // Sincronizado con la revalidación global
     }
   );
 

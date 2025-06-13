@@ -39,11 +39,18 @@ import {
 } from "@/components/ui/select"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, GripVertical, SlidersHorizontal } from "lucide-react"
 import { useState } from "react"
+import { ColumnFilterPopover } from "./ColumnFilterPopover"
+import { numberCustomFilterFn } from "./datatableColumns"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   searchPlaceholder?: string
+}
+
+// Utilidad para calcular el ancho mínimo de columna
+function getMinColWidth(headerText: string) {
+  return Math.max(96, headerText.length * 10 + 24 + 20 + 12 + 24);
 }
 
 export function DataTable<TData, TValue>({
@@ -55,7 +62,7 @@ export function DataTable<TData, TValue>({
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [globalFilter, setGlobalFilter] = useState("")
-
+  
   const table = useReactTable({
     data,
     columns,
@@ -66,6 +73,9 @@ export function DataTable<TData, TValue>({
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onGlobalFilterChange: setGlobalFilter,
+    filterFns: {
+      numberCustom: numberCustomFilterFn,
+    },
     state: {
       sorting,
       columnFilters,
@@ -116,48 +126,105 @@ export function DataTable<TData, TValue>({
       </div>
 
       {/* Table */}
-      <div className="rounded-md border overflow-x-auto">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  // Calcular ancho mínimo dinámico basado en el texto del header
-                  const headerText = typeof header.column.columnDef.header === "string"
-                    ? header.column.columnDef.header
-                    : "";
-                  const minColWidth = Math.max(
-                    96,
-                    headerText.length * 8 + 20 + 12 + 8 // texto + icono + resizer + padding
-                  );
-                  return (
-                    <TableHead
-                      key={header.id}
-                      style={{ width: header.getSize(), minWidth: minColWidth, position: 'relative' }}
-                      className={header.column.getCanSort() ? "cursor-pointer select-none group" : undefined}
-                      onClick={e => {
-                        // No sort si el click fue en el resizer o un hijo del resizer
-                        let el = e.target as HTMLElement | null;
-                        while (el) {
-                          if (el.classList?.contains('resize-grip')) return;
-                          el = el.parentElement;
-                        }
-                        header.column.getToggleSortingHandler()?.(e);
-                      }}
-                    >
-                      {header.isPlaceholder ? null : (
-                        <div className="relative w-full h-full">
-                          <div className="flex items-center gap-1 overflow-hidden pr-8 min-w-0 w-full h-full whitespace-nowrap text-ellipsis">
-                            {flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
+      <div className="rounded-md border overflow-x-auto w-full max-w-full" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <div style={{ minWidth: 900 }}>
+          <Table className="min-w-full table-fixed">
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => {
+                    // Calcular ancho mínimo dinámico basado en el texto del header
+                    const headerText = typeof header.column.columnDef.header === "string"
+                      ? header.column.columnDef.header
+                      : "";
+                    const minColWidth = getMinColWidth(headerText);
+                    return (
+                      <TableHead
+                        key={header.id}
+                        style={{ width: header.getSize(), minWidth: minColWidth, position: 'relative' }}
+                        className={header.column.getCanSort() ? "cursor-pointer select-none group" : undefined}
+                        onClick={e => {
+                          // No sort si el click fue en el resizer o un hijo del resizer
+                          let el = e.target as HTMLElement | null;
+                          // Prevent sort if click is from filter popover or trigger
+                          if ((e.target as HTMLElement)?.closest('.filter-trigger, .filter-popover')) return;
+                          while (el) {
+                            if (el.classList?.contains('resize-grip')) return;
+                            el = el.parentElement;
+                          }
+                          header.column.getToggleSortingHandler()?.(e);
+                        }}
+                      >
+                        <div className="flex items-center gap-2 w-full min-w-0">
+                          {/* Header + filtro + sort icon en una sola línea */}
+                          <span className="flex items-center gap-1 min-w-0 truncate">
+                            {typeof header.column.columnDef.header === "string"
+                              ? <span className="truncate font-medium">{header.column.columnDef.header}</span>
+                              : flexRender(header.column.columnDef.header, header.getContext())}
+                            <ColumnFilterPopover
+                              type={header.column.columnDef.meta?.type as "number" | "string" | "date" | "boolean"}
+                              columnId={header.column.id}
+                              currentFilter={(() => {
+                                const f = columnFilters.find(f => f.id === header.column.id);
+                                if (!f) return undefined;
+                                // Pasar operator si existe
+                                const op = (f as { operator?: "eq" | "gt" | "lt" | "between" | "contains" }).operator;
+                                return { id: f.id, value: f.value as string | number | boolean | null, operator: op };
+                              })()}
+                              onApply={(filterValue) => {
+                                if (typeof window !== 'undefined' && window.event) {
+                                  window.event.stopPropagation();
+                                }
+                                setColumnFilters((prev) => {
+                                  const others = prev.filter(f => f.id !== header.column.id);
+                                  if (
+                                    filterValue == null ||
+                                    filterValue.value === undefined ||
+                                    filterValue.value === "" ||
+                                    (Array.isArray(filterValue.value) && filterValue.value.length === 0)
+                                  ) {
+                                    return others;
+                                  }
+                                  // Only number columns use operator, others just use value
+                                  if (header.column.columnDef.meta?.type === "number") {
+                                    return [
+                                      ...others,
+                                      {
+                                        id: header.column.id,
+                                        value: filterValue.value,
+                                        operator: filterValue.operator,
+                                      },
+                                    ];
+                                  } else {
+                                    return [
+                                      ...others,
+                                      {
+                                        id: header.column.id,
+                                        value: filterValue.value,
+                                      },
+                                    ];
+                                  }
+                                });
+                              }}
+                              onReset={() => {
+                                if (typeof window !== 'undefined' && window.event) {
+                                  window.event.stopPropagation();
+                                }
+                                setColumnFilters((prev) => prev.filter(f => f.id !== header.column.id));
+                              }}
+                              triggerProps={{
+                                onClick: (e: React.MouseEvent) => {
+                                  e.stopPropagation();
+                                }
+                              }}
+                            />
                             {header.column.getCanSort() && (
-                              header.column.getIsSorted() === "asc" ? <span>▲</span> :
-                              header.column.getIsSorted() === "desc" ? <span>▼</span> :
-                              <span className="opacity-30">⇅</span>
+                              header.column.getIsSorted() === "asc" ? <span className="ml-1">▲</span> :
+                              header.column.getIsSorted() === "desc" ? <span className="ml-1">▼</span> :
+                              <span className="ml-1 opacity-30">⇅</span>
                             )}
-                          </div>
+                          </span>
+                          {/* Resizer sigue a la derecha */}
                           {header.column.getCanResize() && (
                             <div
                               onMouseDown={e => { e.stopPropagation(); header.getResizeHandler()(e); }}
@@ -169,36 +236,42 @@ export function DataTable<TData, TValue>({
                             </div>
                           )}
                         </div>
-                      )}
-                    </TableHead>
-                  )
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
-                  ))}
+                      </TableHead>
+                    )
+                  })}
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No results.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id} className="max-w-xs truncate align-middle">
+                        {/*
+                          - pe-5: padding-end para aire
+                          - max-w-xs: ancho máximo razonable (puedes ajustar a sm/md/lg)
+                          - truncate: tailwind para elipsis
+                          - align-middle: mejor alineado vertical
+                        */}
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={columns.length} className="h-24 text-center">
+                    No results.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
 
       {/* Pagination */}
@@ -207,7 +280,7 @@ export function DataTable<TData, TValue>({
           Page {table.getState().pagination.pageIndex + 1} of{" "}
           {table.getPageCount()}
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">Rows</span>
           <Select
             value={String(table.getState().pagination.pageSize)}

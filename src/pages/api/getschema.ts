@@ -1,5 +1,6 @@
 import CreateDbSchema from "@/app/actions/project/createDbSchema";
 import prisma from "@/lib/db/prisma";
+import { REVALIDATE_SECONDS } from "@/lib/revalidate";
 import { DatabaseSchema } from "@/types/project";
 import type { NextApiRequest, NextApiResponse } from 'next';
 
@@ -37,10 +38,10 @@ export default async function handler(
       // Check freshness of the schema cached in the internal DB
       const lastIntrospection = project.lastIntrospectionAt;
       const now = new Date();
-      const oneHour = 1000 * 60 * 60; // Ejemplo: 1 hora
+      const revalidateMs = REVALIDATE_SECONDS * 1000; // Usar variable global
 
-      // re-introspect if the schema is very old (more than 1 hour) or undefined
-      if (!lastIntrospection || (now.getTime() - lastIntrospection.getTime() > oneHour)) {
+      // re-introspect if the schema is very old (more than revalidateMs) or undefined
+      if (!lastIntrospection || (now.getTime() - lastIntrospection.getTime() > revalidateMs)) {
         reIntrospectNeeded = true;
       }
     } else {

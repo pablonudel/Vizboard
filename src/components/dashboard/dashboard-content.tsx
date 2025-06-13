@@ -1,13 +1,13 @@
 "use client";
 
-import { Separator } from "@/components/ui/separator";
+import { ProjectSwitcher } from "@/components/dashboard/project-switcher";
 import { useProjectData } from "@/components/providers/ProjectDataProvider";
+import { Separator } from "@/components/ui/separator";
+import { useProjectWidgets } from '@/hooks/useProjectWidgets';
 import { useSession } from "next-auth/react";
 import { SidebarInset, SidebarTrigger } from "../ui/sidebar";
 import { UserMenu } from "../userMenu";
 import { DatatableWidget } from "./widgets/datatable/datatableWidget";
-import { ProjectSwitcher } from "@/components/dashboard/project-switcher";
-import { useProjectWidgets } from '@/hooks/useProjectWidgets';
 
 export default function DashboardContent() {
   const projectData = useProjectData();
@@ -47,10 +47,12 @@ export default function DashboardContent() {
           <UserMenu User={session?.user} />
         </div>
       </header>
-      <div className="grid grid-cols-3 gap-4 p-4 mt-4">
+      <div className="grid grid-cols-3 gap-4 p-4 mt-4 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
         {widgets.map((widget, index) =>
           widget.type === "datatable" ? (
-            <DatatableWidget key={widget.id || index} widget={widget} />
+            <div key={index} className="min-w-0">
+              <DatatableWidget widget={widget} />
+            </div>
           ) : null
         )}
       </div>

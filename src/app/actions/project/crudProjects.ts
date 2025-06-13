@@ -35,7 +35,11 @@ export async function GetProject(projectId: string){
   const project = await prisma.project.findUnique({
     where: {id: projectId},
     include: {
-      widgets: true,
+      widgets: {
+        orderBy: {
+          createdAt: 'asc',
+        },
+      },
     }
   })
   return project
