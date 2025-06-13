@@ -55,7 +55,7 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
   
 
   return (
-    <Card className="col-span-3 bg-muted/50 border-none rounded-md">
+    <Card className="bg-muted/50 border-none rounded-md">
       <CardHeader>
         <CardTitle className="flex gap-3 items-center justify-between">
           <div className="flex gap-3 items-center">

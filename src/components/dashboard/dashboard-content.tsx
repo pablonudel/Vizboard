@@ -50,7 +50,7 @@ export default function DashboardContent() {
       <div className="grid grid-cols-3 gap-4 p-4 mt-4 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
         {widgets.map((widget, index) =>
           widget.type === "datatable" ? (
-            <div key={index} className="min-w-0">
+            <div key={index} className="min-w-0 col-span-3">
               <DatatableWidget widget={widget} />
             </div>
           ) : null
