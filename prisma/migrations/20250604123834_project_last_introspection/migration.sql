@@ -1,2 +1,0 @@
--- AlterTable
-ALTER TABLE "projects" ADD COLUMN     "lastIntrospectionAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;

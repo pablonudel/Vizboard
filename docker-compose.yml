@@ -1,5 +1,4 @@
 services:
-  # Main Database for your Next.js application
   db:
     image: postgres:15
     ports:
@@ -13,31 +12,42 @@ services:
     networks:
       - app-network
 
-  # Additional Database 1 for other application needs
-  data-db-1:
+  db_2:
     image: postgres:15
     ports:
       - "5433:5432"
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=data_db_1
+      - POSTGRES_DB=app_db_v2
     volumes:
       - postgres_data_1:/var/lib/postgresql/data
     networks:
       - app-network
 
-  # Additional Database 2 for other application needs
-  data-db-2:
+  data-db-1:
     image: postgres:15
     ports:
       - "5434:5432"
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=data_db_2
+      - POSTGRES_DB=data_db_1
     volumes:
       - postgres_data_2:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  data-db-2:
+    image: postgres:15
+    ports:
+      - "5435:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=data_db_2
+    volumes:
+      - postgres_data_3:/var/lib/postgresql/data
     networks:
       - app-network
 
@@ -45,9 +55,8 @@ volumes:
   postgres_data:
   postgres_data_1:
   postgres_data_2:
+  postgres_data_3:
 
 networks:
-  # A custom bridge network to allow these services to communicate with each other
-  # and potentially with your Next.js app if it's on the same network.
   app-network:
     driver: bridge
