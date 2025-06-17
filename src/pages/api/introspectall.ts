@@ -1,4 +1,4 @@
-import CreateDbSchema from "@/app/actions/project/createDbSchema";
+import { CreateDbSchema } from "@/app/actions/project";
 import { decrypt } from "@/lib/crypto/crypto";
 import prisma from "@/lib/db/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
@@ -12,13 +12,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   for (const conn of connections) {
     try {
-      const dbAccess = JSON.parse(decrypt(conn.dbAccess));
+      const dbAccess = JSON.parse(decrypt(conn.dbAccess as string));
       const schema = await CreateDbSchema(dbAccess);
+      const schemaJson = JSON.parse(JSON.stringify(schema)); // Convert to valid JSON
       await prisma.dbConnection.update({
         where: { id: conn.id },
-        data: { dbSchema: schema, lastIntrospectionAt: new Date() },
+        data: { dbSchema: schemaJson, lastIntrospectionAt: new Date() },
       });
-      results.push({ connectionId: conn.id, success: true, schema });
+      results.push({ connectionId: conn.id, success: true, schema: schemaJson });
     } catch (error) {
       results.push({ connectionId: conn.id, success: false, error: (error as Error).message });
     }

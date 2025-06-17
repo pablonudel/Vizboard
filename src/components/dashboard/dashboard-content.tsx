@@ -1,6 +1,5 @@
 "use client";
 
-import { ProjectSwitcher } from "@/components/dashboard/project-switcher";
 import { useProjectData } from "@/components/providers/ProjectDataProvider";
 import { Separator } from "@/components/ui/separator";
 import { useProjectWidgets } from '@/hooks/useProjectWidgets';
@@ -24,9 +23,6 @@ export default function DashboardContent() {
     return <div>Error loading widgets</div>;
   }
 
-  // projectList should come from context or props. If not, fallback to empty array.
-  const projectList = projectData.projectList || [];
-
   return (
     <SidebarInset>
       <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
@@ -37,18 +33,14 @@ export default function DashboardContent() {
               orientation="vertical"
               className="mr-2 data-[orientation=vertical]:h-4"
             />
-            {/* ProjectSwitcher for switching projects */}
-            <ProjectSwitcher
-              projectList={projectList}
-              activeProjectId={projectData.id}
-            />
             <span className="ml-4 font-bold">{projectData.title}</span>
           </div>
           <UserMenu User={session?.user} />
         </div>
       </header>
       <div className="grid grid-cols-3 gap-4 p-4 mt-4 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-        {widgets.map((widget, index) =>
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        {widgets.map((widget: any, index: number) =>
           widget.type === "datatable" ? (
             <div key={index} className="min-w-0 col-span-3">
               <DatatableWidget widget={widget} />

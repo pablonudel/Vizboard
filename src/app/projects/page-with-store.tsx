@@ -1,8 +1,7 @@
 // Ejemplo alternativo de projects/page.tsx usando el hook híbrido
 "use client"
 
-import { deleteProject } from "@/app/actions/project/deleteProject";
-import { revalidateProjectConnections } from "@/app/actions/project/revalidateConnections";
+import { deleteProject, revalidateProjectConnections } from "@/app/actions/project";
 import { Navbar } from "@/components/navbar";
 import { ProjectForm, ProjectList } from "@/components/projects";
 import { useProjectsWithStore } from "@/hooks/projects";

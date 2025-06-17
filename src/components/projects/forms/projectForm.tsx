@@ -1,7 +1,6 @@
 "use client"
 
-import { createProjectWithConnections } from "@/app/actions/project/createProjectWithConnections";
-import { updateProject } from "@/app/actions/project/updateProject";
+import { createProjectWithConnections, updateProject } from "@/app/actions/project";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";

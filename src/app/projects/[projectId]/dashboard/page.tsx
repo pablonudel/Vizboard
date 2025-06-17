@@ -1,5 +1,4 @@
-import { GetProject, GetUserProjects } from "@/app/actions/project/crudProjects"
-import { getProjectSchema } from "@/app/actions/project/getProjectSchema"
+import { getProjectWithConnections, getUserProjects, getProjectSchema } from "@/app/actions/project"
 import { AppSidebar } from "@/components/dashboard/app-sidebar"
 import DashboardContent from "@/components/dashboard/dashboard-content"
 import { ProjectDataProvider } from "@/components/providers/ProjectDataProvider"
@@ -18,28 +17,31 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
   const { schema } = await getProjectSchema(projectId)
 
   // Check if the user is authenticated and if they have access to the project
-  const userProject = session.user && await GetProject(projectId)
+  const userProjectResult = session.user && await getProjectWithConnections(projectId, session.user.id)
+  
   if (session.user) {
-    if (!userProject || userProject?.userId !== session.user.id) return <>Not found</> // Todo: Create a NotFound page
+    if (!userProjectResult || !userProjectResult.success || !userProjectResult.data) {
+      return <>Not found</> // Todo: Create a NotFound page
+    }
   }
 
+  const userProject = userProjectResult?.success ? userProjectResult.data : null;
+  
   // Prepare the project data to be passed to client components
   if (!userProject?.userId) {
     throw new Error("Project userId is missing");
   }
 
   // Fetch all projects for the authenticated user
-  const rawProjectList = session.user ? (await GetUserProjects(session.user.id)) ?? [] : []
+  const projectsResult = session.user ? await getUserProjects(session.user.id) : null
+  const rawProjectList = projectsResult?.success ? projectsResult.data : []
   
-  // Convert to match project interface expected by AppSidebar
-  const projectList = rawProjectList.map(p => ({
+  // Convert to match project interface expected by AppSidebar (simplified)
+  const projectList = (rawProjectList || []).map((p) => ({
     id: p.id,
     userId: p.userId,
     title: p.title,
     description: p.description,
-    dbAccess: p.dbconnections[0]?.dbAccess || null, // Use first connection's access
-    dbSchema: p.dbconnections[0]?.dbSchema || null, // Use first connection's schema
-    lastIntrospectionAt: p.dbconnections[0]?.lastIntrospectionAt || null,
     isPublic: p.isPublic,
     createdAt: p.createdAt,
     updatedAt: p.updatedAt,
@@ -54,7 +56,7 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
     lastIntrospectionAt: userProject.updatedAt, // Using updatedAt as fallback
     updatedAt: userProject.updatedAt,
     isPublic: userProject.isPublic,
-    widgets: userProject.widgets || [],
+    widgets: [], // Simplified for dashboard
   }
   
   return (

@@ -1,6 +1,6 @@
 "use client"
 
-import { getProjectWithConnections } from "@/app/actions/project/getProjectWithConnections";
+import { getProjectWithConnections } from "@/app/actions/project";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -63,13 +63,13 @@ export function ProjectList({
     setEditingProject(project);
     
     try {
-      const result = await getProjectWithConnections(project.id);
+      const result = await getProjectWithConnections(project.id, project.userId);
       
-      if (result.success) {
+      if (result.success && result.data) {
         setEditingProjectData(result.data);
         setIsEditDialogOpen(true);
       } else {
-        toast.error("error" in result ? result.error : "Failed to load project data");
+        toast.error(result.error || "Failed to load project data");
       }
     } catch (error) {
       toast.error("Failed to load project data");
