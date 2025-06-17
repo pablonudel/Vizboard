@@ -3,12 +3,15 @@
 import { auth } from "@/lib/auth/auth";
 import { encrypt } from "@/lib/crypto/crypto";
 import prisma from "@/lib/db/prisma";
+import { 
+  ProjectUpdateSchema
+} from "@/lib/projects/schemas";
 import { revalidatePath } from "next/cache";
 import { validateConnectionsQuietly } from "./validateConnectionsQuietly";
 
 export interface UpdateProjectData {
   id: string;
-  title: string;
+  title?: string;
   description?: string;
   isPublic?: boolean;
   connections?: Array<{
@@ -24,6 +27,21 @@ export interface UpdateProjectData {
 
 export async function updateProject(data: UpdateProjectData) {
   try {
+    // Validate input data
+    const projectValidation = ProjectUpdateSchema.safeParse({
+      id: data.id,
+      title: data.title,
+      description: data.description,
+      isPublic: data.isPublic,
+    });
+
+    if (!projectValidation.success) {
+      return { 
+        success: false, 
+        error: "Invalid project data: " + projectValidation.error.message 
+      };
+    }
+
     const session = await auth();
     
     if (!session?.user?.id) {

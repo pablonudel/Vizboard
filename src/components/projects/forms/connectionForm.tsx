@@ -7,19 +7,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
+// Usar schemas unificados
+import { ConnectionFormSchema, type ConnectionFormData } from "@/lib/projects/schemas";
 
-// Define el schema de validación con zod
-const connectionSchema = z.object({
-  title: z.string().min(1, "Title is required"),
-  host: z.string().min(1, "Host is required"),
-  port: z.coerce.number().min(1, "Port is required"),
-  database: z.string().min(1, "Database is required"),
-  user: z.string().min(1, "User is required"),
-  password: z.string().min(1, "Password is required"),
-});
-
-type ConnectionFormValues = z.infer<typeof connectionSchema>;
+type ConnectionFormValues = ConnectionFormData;
 
 type Props = {
   initialData?: ConnectionDraft;
@@ -37,7 +28,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<ConnectionFormValues>({
-    resolver: zodResolver(connectionSchema),
+    resolver: zodResolver(ConnectionFormSchema),
     defaultValues: {
       title: "",
       host: "",

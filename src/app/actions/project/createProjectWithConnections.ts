@@ -2,52 +2,46 @@
 
 import { encrypt } from "@/lib/crypto/crypto";
 import prisma from "@/lib/db/prisma";
-import { z } from "zod";
+import { 
+  type ProjectCreateData,
+  type ProjectCreateDraftData,
+  validateProject,
+  validateProjectDraft
+} from "@/lib/projects/schemas";
 import { validateConnectionsQuietly } from "./validateConnectionsQuietly";
 
-// Define el esquema de validación para las conexiones
-const ConnectionInputSchema = z.object({
-  title: z.string(),
-  host: z.string(),
-  port: z.number(),
-  database: z.string(),
-  user: z.string(),
-  password: z.string(),
-});
-
-const ProjectInputSchema = z.object({
-  title: z.string(),
-  description: z.string().optional(),
-  isPublic: z.boolean().optional(),
-  userId: z.string(),
-  connections: z.array(ConnectionInputSchema), // Permitir array vacío
-});
-
-type ProjectInput = z.infer<typeof ProjectInputSchema>;
+type ProjectInput = (ProjectCreateData | ProjectCreateDraftData) & { userId: string };
 
 export async function createProjectWithConnections(input: ProjectInput) {
-  // Validar datos
-  const parsed = ProjectInputSchema.safeParse(input);
-  if (!parsed.success) {
-    return { success: false, error: parsed.error };
+  // Determine if it's a creation or draft based on connections
+  const hasConnections = input.connections && input.connections.length > 0;
+  
+  // Validate with appropriate schema
+  const validationResult = hasConnections 
+    ? validateProject(input)
+    : validateProjectDraft(input);
+
+  if (!validationResult.success) {
+    return { success: false, error: validationResult.error };
   }
 
-  // Crear el proyecto y las conexiones en una transacción
+  const validatedData = validationResult.data;
 
   // Crear el proyecto y las conexiones en una transacción
   try {
     const project = await prisma.$transaction(async (tx) => {
       const createdProject = await tx.project.create({
         data: {
-          title: input.title,
-          description: input.description,
-          isPublic: input.isPublic ?? false,
+          title: validatedData.title,
+          description: validatedData.description,
+          isPublic: validatedData.isPublic ?? false,
           userId: input.userId,
         },
       });
 
-      // Guardar cada conexión asociada al proyecto
-      for (const conn of input.connections) {
+      // Guardar cada conexión asociada al proyecto (si las hay)
+      const connections = validatedData.connections || [];
+      for (const conn of connections) {
         const encryptedAccess = encrypt(
           JSON.stringify({
             host: conn.host,
@@ -73,7 +67,8 @@ export async function createProjectWithConnections(input: ProjectInput) {
 
     // Validate connections silently after creation (only if there are connections)
     let validationResult = null;
-    if (input.connections.length > 0) {
+    const connections = validatedData.connections || [];
+    if (connections.length > 0) {
       try {
         validationResult = await validateConnectionsQuietly(project.id, input.userId);
       } catch (error) {
