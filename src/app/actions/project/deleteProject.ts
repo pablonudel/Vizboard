@@ -1,9 +1,16 @@
 "use server"
 
 import prisma from "@/lib/db/prisma";
+import { ProjectDeleteSchema } from "@/lib/projects/schemas";
 import { revalidatePath } from "next/cache";
 
 export async function deleteProject(projectId: string, userId: string) {
+  // Validate input
+  const validation = ProjectDeleteSchema.safeParse({ id: projectId });
+  if (!validation.success) {
+    return { success: false, error: "Invalid project ID" };
+  }
+
   try {
     // Verificar que el proyecto pertenece al usuario
     const project = await prisma.project.findUnique({

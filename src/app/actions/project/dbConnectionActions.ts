@@ -1,21 +1,14 @@
 import { encrypt } from "@/lib/crypto/crypto";
 import prisma from "@/lib/db/prisma";
-import { z } from "zod";
+import { 
+  ConnectionCreateSchema, 
+  type ConnectionCreateData 
+} from "@/lib/projects/schemas";
 
-const ConnectionSchema = z.object({
-  projectId: z.string(),
-  title: z.string(),
-  host: z.string(),
-  port: z.number(),
-  database: z.string(),
-  user: z.string(),
-  password: z.string(),
-});
-
-export async function addConnection(data: z.infer<typeof ConnectionSchema>) {
-  const parsed = ConnectionSchema.safeParse(data);
-  if (!parsed.success) {
-    return { success: false, error: parsed.error };
+export async function addConnection(data: ConnectionCreateData & { projectId: string }) {
+  const validation = ConnectionCreateSchema.safeParse(data);
+  if (!validation.success) {
+    return { success: false, error: validation.error };
   }
 
   try {
