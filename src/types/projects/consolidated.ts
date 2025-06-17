@@ -236,12 +236,9 @@ export type UpdateProjectData = Partial<Pick<BaseProject, 'title' | 'description
 
 /** Alias para compatibilidad hacia atrás */
 export type {
-  BaseProject as Project,
-  DatabaseConfig as dbConfig,
-  DbConnection as DatabaseConnection,
-  ConnectionDraft as DbConnectionDraft,
-  ProjectWithConnections as ProjectWithDatabases,
+  DbConnection as DatabaseConnection, DatabaseConfig as dbConfig, ConnectionDraft as DbConnectionDraft, BaseProject as Project, ProjectWithConnections as ProjectWithDatabases
 };
 
 // Exportar tipos de Prisma para conveniencia
-export type { JsonValue };
+  export type { JsonValue };
+

@@ -5,12 +5,9 @@
 // ==========================================
 
 export {
-  createProjectWithConnections,
-  updateProject,
-  deleteProject,
+  createProjectWithConnections, deleteProject,
   getProjectWithConnections,
-  getUserProjects,
-  type UpdateProjectData
+  getUserProjects, updateProject, type UpdateProjectData
 } from "./crud";
 
 // ==========================================
@@ -18,8 +15,7 @@ export {
 // ==========================================
 
 export {
-  validateProjectConnections,
-  validateConnectionsQuietly
+  validateConnectionsQuietly, validateProjectConnections
 } from "./validation";
 
 // ==========================================
@@ -52,9 +48,8 @@ export { default as CreateDbSchema } from "./database";
 // ==========================================
 
 // Re-exportar funciones individuales para compatibilidad con imports existentes
-export { createProjectWithConnections as createProject } from "./crud";
-export { deleteProject as deleteProjectAction } from "./crud";
-export { updateProject as updateProjectAction } from "./crud";
+export { getProjectSchema as getSchema } from "./connections";
+export { createProjectWithConnections as createProject, deleteProject as deleteProjectAction, updateProject as updateProjectAction } from "./crud";
 export { revalidateProjectConnections as revalidateConnections } from "./revalidation";
 export { validateProjectConnections as validateConnections } from "./validation";
-export { getProjectSchema as getSchema } from "./connections";
+

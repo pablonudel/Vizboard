@@ -3,13 +3,13 @@
 import { auth } from "@/lib/auth/auth";
 import { encrypt } from "@/lib/crypto/crypto";
 import prisma from "@/lib/db/prisma";
-import { 
+import {
+  ProjectDeleteSchema,
   ProjectUpdateSchema,
-  type ProjectCreateData,
-  type ProjectCreateDraftData,
   validateProject,
   validateProjectDraft,
-  ProjectDeleteSchema
+  type ProjectCreateData,
+  type ProjectCreateDraftData
 } from "@/lib/projects/schemas";
 import { revalidatePath } from "next/cache";
 import { validateConnectionsQuietly } from "./validation";

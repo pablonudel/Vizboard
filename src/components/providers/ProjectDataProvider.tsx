@@ -1,7 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, ReactNode } from "react";
 import { JsonValue } from '@prisma/client/runtime/library';
+import { createContext, ReactNode, useContext } from "react";
 
 interface ProjectData {
   id: string;

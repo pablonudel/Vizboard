@@ -1,4 +1,4 @@
-import { getProjectWithConnections, getUserProjects, getProjectSchema } from "@/app/actions/project"
+import { getProjectSchema, getProjectWithConnections, getUserProjects } from "@/app/actions/project"
 import { AppSidebar } from "@/components/dashboard/app-sidebar"
 import DashboardContent from "@/components/dashboard/dashboard-content"
 import { ProjectDataProvider } from "@/components/providers/ProjectDataProvider"

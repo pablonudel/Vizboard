@@ -7,39 +7,25 @@
 
 // Tipos de proyecto principales
 export type {
-  BaseProject,
-  ProjectWithConnections,
-  ProjectListItem,
-  ProjectWithDecryptedConnections,
-  ProjectDraft,
-  CreateProjectData,
-  UpdateProjectData,
+  BaseProject, CreateProjectData, ProjectDraft, ProjectListItem, ProjectWithConnections, ProjectWithDecryptedConnections, UpdateProjectData
 } from "./consolidated";
 
 // Tipos de conexión principales
 export type {
-  DbConnection,
-  DbConnectionWithConfig,
   ConnectionDraft,
-  DatabaseConfig,
-  ValidationStatus,
-  ValidationResult,
+  DatabaseConfig, DbConnection,
+  DbConnectionWithConfig, ValidationResult, ValidationStatus
 } from "./consolidated";
 
 // Tipos de esquema de BD
 export type {
-  DatabaseSchema,
-  TableSchema,
-  ColumnSchema,
-  ForeignKeySchema,
+  ColumnSchema, DatabaseSchema, ForeignKeySchema, TableSchema
 } from "./consolidated";
 
 // Tipos de respuesta y stores
 export type {
   ActionResponse,
-  ConnectionValidationResponse,
-  ProjectsStoreState,
-  ProjectDraftStoreState,
+  ConnectionValidationResponse, ProjectDraftStoreState, ProjectsStoreState
 } from "./consolidated";
 
 // ==========================================
@@ -50,21 +36,18 @@ export type {
 export type {
   project,
   projectCard,
-  ProjectCard,
+  ProjectCard
 } from "./consolidated";
 
 // Alias para compatibilidad
 export type {
-  BaseProject as Project,
-  DatabaseConfig as dbConfig,
-  DbConnection as DatabaseConnection,
+  DbConnection as DatabaseConnection, DatabaseConfig as dbConfig, BaseProject as Project
 } from "./consolidated";
 
 // Re-exportar tipos de archivos antiguos solo si es necesario
 export type {
-  project as LegacyProject,
-  projectCard as LegacyProjectCard,
-  dbConfig as LegacyDbConfig,
+  dbConfig as LegacyDbConfig, project as LegacyProject,
+  projectCard as LegacyProjectCard
 } from "./project";
 
 // ==========================================

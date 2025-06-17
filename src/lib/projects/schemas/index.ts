@@ -6,41 +6,25 @@
 
 // Schemas de proyecto
 export {
-  ProjectBaseSchema,
-  ProjectFormSchema,
-  ProjectCreateSchema,
-  ProjectCreateDraftSchema,
-  ProjectUpdateSchema,
-  ProjectDeleteSchema,
-  ProjectRevalidateSchema,
-  ProjectSearchSchema,
+  ProjectBaseSchema, ProjectCreateDraftSchema, ProjectCreateSchema, ProjectDeleteSchema, ProjectFormSchema, ProjectRevalidateSchema,
+  ProjectSearchSchema, ProjectUpdateSchema
 } from "./unified";
 
 // Schemas de conexión
 export {
-  DatabaseConfigSchema,
-  ConnectionValidationSchema,
-  ConnectionCreateSchema,
-  ConnectionFormSchema,
-  ConnectionUpdateSchema,
-  ConnectionDeleteSchema,
+  ConnectionCreateSchema, ConnectionDeleteSchema, ConnectionFormSchema,
+  ConnectionUpdateSchema, ConnectionValidationSchema, DatabaseConfigSchema
 } from "./unified";
 
 // Schemas primitivos (para componentes específicos)
 export {
-  ProjectTitleSchema,
-  ProjectDescriptionSchema,
   ConnectionTitleSchema,
-  DatabaseHostSchema,
-  DatabasePortSchema,
-  DatabaseNameSchema,
-  DatabaseUserSchema,
-  DatabasePasswordSchema,
+  DatabaseHostSchema, DatabaseNameSchema, DatabasePasswordSchema, DatabasePortSchema, DatabaseUserSchema, ProjectDescriptionSchema, ProjectTitleSchema
 } from "./unified";
 
 // Schemas de utilidad
 export {
-  PaginationSchema,
+  PaginationSchema
 } from "./unified";
 
 // ==========================================
@@ -48,21 +32,10 @@ export {
 // ==========================================
 
 export type {
-  DatabaseConfigData,
-  ConnectionValidationData,
-  ConnectionCreateData,
-  ConnectionFormData,
-  ConnectionUpdateData,
-  ConnectionDeleteData,
-  ProjectBaseData,
-  ProjectFormData,
-  ProjectCreateData,
-  ProjectCreateDraftData,
-  ProjectUpdateData,
-  ProjectDeleteData,
-  ProjectRevalidateData,
-  ProjectSearchData,
-  PaginationData,
+  ConnectionCreateData, ConnectionDeleteData, ConnectionFormData,
+  ConnectionUpdateData, ConnectionValidationData, DatabaseConfigData, PaginationData, ProjectBaseData, ProjectCreateData,
+  ProjectCreateDraftData, ProjectDeleteData, ProjectFormData, ProjectRevalidateData,
+  ProjectSearchData, ProjectUpdateData
 } from "./unified";
 
 // ==========================================
@@ -70,8 +43,8 @@ export type {
 // ==========================================
 
 export {
-  validateConnections,
+  PROJECT_RULES, validateConnections,
   validateProject,
-  validateProjectDraft,
-  PROJECT_RULES,
+  validateProjectDraft
 } from "./unified";
+

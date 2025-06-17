@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { ProjectSwitcher } from "@/components/dashboard/project-switcher"
+import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import {
   Sidebar,
   SidebarContent,
@@ -12,7 +13,6 @@ import {
 import { useWidgetDialog } from "@/hooks/useWidgetDialog"
 import { AddWidget } from "./add-widget"
 import { ConfigDialog } from "./widgets/configDialog"
-import { useProjectData } from "@/components/providers/ProjectDataProvider"
 
 interface AppSidebarProps {
   projectList: any[]; // eslint-disable-line @typescript-eslint/no-explicit-any
