@@ -1,6 +1,7 @@
 // types/tanstack-table.d.ts
 import '@tanstack/react-table';
 declare module '@tanstack/react-table' {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData, TValue> {
     type?: "number" | "string" | "date" | "boolean";
   }

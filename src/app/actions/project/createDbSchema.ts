@@ -1,22 +1,20 @@
 "use server"
 
-import { decryptDbConfig } from "@/lib/db/decryptDbConfig";
-import { ColumnSchema, DatabaseSchema, dbConfig, ForeignKeySchema } from "@/types/project";
+import { ColumnSchema, DatabaseSchema, ForeignKeySchema } from "@/types/project";
 import Knex from 'knex';
 import schemaInspector from 'knex-schema-inspector';
 import { ForeignKey } from "knex-schema-inspector/dist/types/foreign-key";
-import { GetProject, SaveDbSchema } from "./crudProjects";
 
+type DbAccess = {
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+  database: string;
+};
 
-export default async function CreateDbSchema(projectId: string) {
-  // Get project by ID
-  const project = await GetProject(projectId)
-  if (!project) throw new Error("Project not found");
-
-  // decrypt dbAccess
-  const dbAccess: dbConfig = decryptDbConfig(project.dbAccess);
-
-  // Start conection to DB
+export default async function CreateDbSchema(dbAccess: DbAccess): Promise<DatabaseSchema> {
+  // Start connection to DB
   const database = Knex({
     client: 'pg',
     connection: {
@@ -35,24 +33,20 @@ export default async function CreateDbSchema(projectId: string) {
     const dbSchema: DatabaseSchema = {};
 
     for (const tableName of tables) {
-      // Skip internal or metadata tables if they are not relevant to the display
       if (tableName.startsWith('_prisma_') || tableName.startsWith('pg_')) {
         continue;
       }
 
-      // get colmuns, PK & FK
       const columns = await inspector.columnInfo(tableName);
       const primaryKeysRaw = await inspector.primary(tableName);
       const foreignKeys = await inspector.foreignKeys(tableName);
 
-      // Ensure that primaryKeys is always an array of strings
       const primaryKeys: string[] = Array.isArray(primaryKeysRaw)
         ? primaryKeysRaw
         : primaryKeysRaw
           ? [primaryKeysRaw]
           : [];
 
-      // Map the column information to our `ColumnSchema` format
       const tableColumns: ColumnSchema[] = columns.map((col) => {
         const isPK = primaryKeys.includes(col.name);
         const isFK = (foreignKeys as ForeignKey[] || []).some(fk => fk.column === col.name);
@@ -68,7 +62,6 @@ export default async function CreateDbSchema(projectId: string) {
         };
       });
 
-      // Map foreign key information to our `ForeignKeySchema` format
       const tableForeignKeys: ForeignKeySchema[] = (foreignKeys as ForeignKey[] || []).map(fk => ({
         constraintName: fk.constraint_name ?? "",
         fromTable: fk.table,
@@ -79,7 +72,6 @@ export default async function CreateDbSchema(projectId: string) {
         onDelete: fk.on_delete === null ? undefined : fk.on_delete,
       }));
 
-      // Save the complete table schema
       dbSchema[tableName] = {
         columns: tableColumns,
         primaryKeys: primaryKeys as string[],
@@ -87,9 +79,7 @@ export default async function CreateDbSchema(projectId: string) {
       };
     }
 
-    // Save the JSON schema to our DB
-    await SaveDbSchema(projectId, dbSchema)
-    return dbSchema
+    return dbSchema;
 
   } catch (err) {
     console.error("Error en CreateDbSchema:", err);

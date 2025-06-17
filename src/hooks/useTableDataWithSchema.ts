@@ -70,6 +70,7 @@ const fetcher = async ({ projectId, tableName }: { projectId: string; tableName:
 };
 
 // Helper: genera una key y arg para SWR
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function getSWRKeyAndArg({ projectId, tableName, resetKey }: { projectId?: string; tableName?: string; resetKey?: string }) {
   if (!projectId || !tableName) return null;
   return [

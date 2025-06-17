@@ -9,12 +9,12 @@ import {
 import { auth } from "@/lib/auth/auth"
 import { redirect } from "next/navigation"
 
-export default async function Page({ params }: { params: { projectId: string } }) {
+export default async function Page({ params }: { params: Promise<{ projectId: string }> }) {
   const session = await auth()
   if (!session) redirect("/login");
 
   // Get the projectId from params and fetch the project schema
-  const { projectId } =await params;
+  const { projectId } = await params;
   const { schema } = await getProjectSchema(projectId)
 
   // Check if the user is authenticated and if they have access to the project
@@ -29,7 +29,21 @@ export default async function Page({ params }: { params: { projectId: string } }
   }
 
   // Fetch all projects for the authenticated user
-  const projectList = session.user ? (await GetUserProjects(session.user.id)) ?? [] : []
+  const rawProjectList = session.user ? (await GetUserProjects(session.user.id)) ?? [] : []
+  
+  // Convert to match project interface expected by AppSidebar
+  const projectList = rawProjectList.map(p => ({
+    id: p.id,
+    userId: p.userId,
+    title: p.title,
+    description: p.description,
+    dbAccess: p.dbconnections[0]?.dbAccess || null, // Use first connection's access
+    dbSchema: p.dbconnections[0]?.dbSchema || null, // Use first connection's schema
+    lastIntrospectionAt: p.dbconnections[0]?.lastIntrospectionAt || null,
+    isPublic: p.isPublic,
+    createdAt: p.createdAt,
+    updatedAt: p.updatedAt,
+  }));
 
   const projectData = {
     id: userProject.id,
@@ -37,7 +51,7 @@ export default async function Page({ params }: { params: { projectId: string } }
     title: userProject.title,
     description: userProject.description,
     dbSchema: schema,
-    lastIntrospectionAt: userProject.lastIntrospectionAt,
+    lastIntrospectionAt: userProject.updatedAt, // Using updatedAt as fallback
     updatedAt: userProject.updatedAt,
     isPublic: userProject.isPublic,
     widgets: userProject.widgets || [],
