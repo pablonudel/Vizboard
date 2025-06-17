@@ -3,9 +3,26 @@
 import { decryptDbConfig } from "@/lib/db/decryptDbConfig";
 import { withPgConnection } from "@/lib/db/pgConnection";
 import prisma from "@/lib/db/prisma";
+import { z } from "zod";
+
+// Schemas de validación
+const ProjectIdSchema = z.string().min(1, "Project ID is required");
+const UserIdSchema = z.string().min(1, "User ID is required");
 
 export async function validateConnectionsQuietly(projectId: string, userId: string) {
   try {
+    // Validar entradas
+    const projectValidation = ProjectIdSchema.safeParse(projectId);
+    const userValidation = UserIdSchema.safeParse(userId);
+    
+    if (!projectValidation.success) {
+      return { success: false, error: "Invalid project ID: " + projectValidation.error.message };
+    }
+    
+    if (!userValidation.success) {
+      return { success: false, error: "Invalid user ID: " + userValidation.error.message };
+    }
+
     // Verificar que el proyecto pertenece al usuario
     const project = await prisma.project.findUnique({
       where: { id: projectId },

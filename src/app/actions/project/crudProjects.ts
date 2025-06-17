@@ -1,8 +1,19 @@
 "use server"
 
 import prisma from "@/lib/db/prisma";
+import { z } from "zod";
+
+// Schemas de validación
+const UserIdSchema = z.string().min(1, "User ID is required");
+const ProjectIdSchema = z.string().min(1, "Project ID is required");
 
 export async function GetUserProjects(userID: string) {
+  // Validar entrada
+  const validation = UserIdSchema.safeParse(userID);
+  if (!validation.success) {
+    throw new Error("Invalid user ID: " + validation.error.message);
+  }
+
   const user = await prisma.user.findUnique({
     where: {
       id: userID,
@@ -34,6 +45,12 @@ export async function GetUserProjects(userID: string) {
 }
 
 export async function GetProject(projectId: string){
+  // Validar entrada
+  const validation = ProjectIdSchema.safeParse(projectId);
+  if (!validation.success) {
+    throw new Error("Invalid project ID: " + validation.error.message);
+  }
+
   const project = await prisma.project.findUnique({
     where: {id: projectId},
     include: {

@@ -3,9 +3,22 @@
 import { auth } from "@/lib/auth/auth";
 import { decryptDbConfig } from "@/lib/db/decryptDbConfig";
 import prisma from "@/lib/db/prisma";
+import { z } from "zod";
+
+// Schema para validar el ID del proyecto
+const ProjectIdSchema = z.string().min(1, "Project ID is required");
 
 export async function getProjectWithConnections(projectId: string) {
   try {
+    // Validar entrada
+    const validation = ProjectIdSchema.safeParse(projectId);
+    if (!validation.success) {
+      return { 
+        success: false, 
+        error: "Invalid project ID: " + validation.error.message
+      };
+    }
+
     const session = await auth();
     
     if (!session?.user?.id) {

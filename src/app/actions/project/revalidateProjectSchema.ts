@@ -1,10 +1,19 @@
 // Server Action para forzar la reintrospección del esquema manualmente
 import { decryptDbConfig } from "@/lib/db/decryptDbConfig";
 import prisma from "@/lib/db/prisma";
+import { z } from "zod";
 import CreateDbSchema from "./createDbSchema";
 
+// Schema de validación
+const ProjectIdSchema = z.string().min(1, "Project ID is required");
+
 export async function revalidateProjectSchema(projectId: string): Promise<{ success: boolean; error?: string; lastIntrospectionAt?: string }> {
-  if (!projectId) return { success: false, error: "Missing projectId" };
+  // Validar entrada
+  const validation = ProjectIdSchema.safeParse(projectId);
+  if (!validation.success) {
+    return { success: false, error: "Invalid project ID: " + validation.error.message };
+  }
+
   try {
     // Get project with its first database connection
     const project = await prisma.project.findUnique({

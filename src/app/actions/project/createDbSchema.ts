@@ -1,29 +1,30 @@
 "use server"
 
 import { ColumnSchema, DatabaseSchema, ForeignKeySchema } from "@/types/project";
+import { DatabaseConfigSchema, type DatabaseConfigData } from "@/lib/projects/schemas";
 import Knex from 'knex';
 import schemaInspector from 'knex-schema-inspector';
 import { ForeignKey } from "knex-schema-inspector/dist/types/foreign-key";
 
-type DbAccess = {
-  host: string;
-  port: number;
-  user: string;
-  password: string;
-  database: string;
-};
+export default async function CreateDbSchema(dbAccess: DatabaseConfigData): Promise<DatabaseSchema> {
+  // Validar entrada
+  const validation = DatabaseConfigSchema.safeParse(dbAccess);
+  if (!validation.success) {
+    throw new Error("Invalid database configuration: " + validation.error.message);
+  }
 
-export default async function CreateDbSchema(dbAccess: DbAccess): Promise<DatabaseSchema> {
+  const validatedConfig = validation.data;
+
   // Start connection to DB
   const database = Knex({
     client: 'pg',
     connection: {
-      host: dbAccess.host,
-      port: dbAccess.port,
-      user: dbAccess.user,
-      password: dbAccess.password,
-      database: dbAccess.database,
-      ssl: dbAccess.host === "localhost" ? false : { rejectUnauthorized: false },
+      host: validatedConfig.host,
+      port: validatedConfig.port,
+      user: validatedConfig.user,
+      password: validatedConfig.password,
+      database: validatedConfig.database,
+      ssl: validatedConfig.host === "localhost" ? false : { rejectUnauthorized: false },
     },
   });
 

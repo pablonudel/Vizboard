@@ -1,9 +1,19 @@
 'use server';
 
 import { REVALIDATE_SECONDS } from "@/lib/revalidate";
+import { z } from "zod";
 import { revalidateTag } from 'next/cache';
 
+// Schema de validación
+const ProjectIdSchema = z.string().min(1, "Project ID is required");
+
 export async function getProjectSchema(projectId: string) {
+  // Validar entrada
+  const validation = ProjectIdSchema.safeParse(projectId);
+  if (!validation.success) {
+    throw new Error("Invalid project ID: " + validation.error.message);
+  }
+
   // Generate a unique cache tag for this project.
   // Using a consistent hash of projectId or encryptedDbAccess is best in production.
   const schemaCacheTag = `db-schema-${projectId}`;

@@ -3,10 +3,24 @@
 import { decryptDbConfig } from "@/lib/db/decryptDbConfig";
 import { withPgConnection } from "@/lib/db/pgConnection";
 import prisma from "@/lib/db/prisma";
+import { ProjectRevalidateSchema } from "@/lib/projects/schemas";
 import { revalidatePath } from "next/cache";
 
 export async function revalidateProjectConnections(projectId: string, userId: string) {
   try {
+    // Validar entrada
+    const validation = ProjectRevalidateSchema.safeParse({ 
+      projectId, 
+      connectionIds: [] // Para compatibilidad, aunque no se use en esta función
+    });
+    
+    if (!validation.success) {
+      return { 
+        success: false, 
+        error: "Invalid parameters: " + validation.error.message 
+      };
+    }
+
     // Verificar que el proyecto pertenece al usuario
     const project = await prisma.project.findUnique({
       where: { id: projectId },
