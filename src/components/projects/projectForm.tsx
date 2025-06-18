@@ -1,7 +1,7 @@
 "use client"
 
 import { createProjectWithConnections, updateProject } from "@/app/actions/project";
-import { useProjectDraftStore } from "@/store/projectDraftStore";
+import { useProjectDraftStore } from "@/store/projects/projectDraftStore";
 import { Pencil, Trash } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -13,7 +13,7 @@ import { Button } from "../ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Label } from "../ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import ConnectionForm from "./connectionForm"; // Debes crear este componente
+import ConnectionForm from "./forms/connectionForm";
 
 interface ProjectFormProps {
   onSuccess?: () => void;

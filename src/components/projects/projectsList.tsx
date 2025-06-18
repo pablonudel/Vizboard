@@ -9,8 +9,8 @@ import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
-import { ProjectCard } from "./projectCard";
-import { ProjectForm } from "./projectForm";
+import { ProjectCard } from "./cards/projectCard";
+import { ProjectForm } from "./forms/projectForm";
 
 interface ProjectListProps {
   projects: ProjectListItem[];

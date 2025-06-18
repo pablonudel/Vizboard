@@ -128,7 +128,7 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
         result = await createProjectWithConnections({
           title: draft.title,
           description: draft.description,
-          isPublic: draft.isPublic,
+          isPublic: draft.isPublic ?? false,
           userId: session.user.id,
           connections: connections, // Enviar todas las conexiones (todas son válidas)
         });

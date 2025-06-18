@@ -4,7 +4,7 @@ import { getProjectWithConnections } from "@/app/actions/project";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { ProjectListItem } from "@/types/projects/projects";
+import { ProjectListItem } from "@/types/projects";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
