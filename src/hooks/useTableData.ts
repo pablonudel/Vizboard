@@ -1,19 +1,7 @@
 import { REVALIDATE_SECONDS } from "@/lib/revalidate";
+import { TableDataResult, UseTableDataOptions } from "@/types/tables";
 import { useCallback } from 'react';
 import useSWR from 'swr';
-
-interface UseTableDataOptions {
-  projectId?: string;
-  tableName?: string;
-  resetKey?: string; // Add this to force resets when project changes
-}
-
-interface TableDataResult<T = unknown> {
-  data: T[] | null;
-  loading: boolean;
-  error: string | null;
-  refetch: () => void;
-}
 
 // Fetcher function for SWR
 const fetcher = async (key: [string, { projectId: string; tableName: string }, string?]) => {

@@ -1,23 +1,7 @@
-// src/hooks/useTableDataWithSchema.ts
 import { REVALIDATE_SECONDS } from "@/lib/revalidate";
+import { TableDataWithSchemaResult, UseTableDataWithSchemaOptions } from "@/types/tables";
 import { useCallback } from 'react';
 import useSWR from 'swr';
-
-interface UseTableDataWithSchemaOptions {
-  projectId?: string;
-  tableName?: string;
-  resetKey?: string;
-}
-
-interface TableDataWithSchemaResult<T = unknown> {
-  data: T[] | null;
-  tableSchema: unknown | null;
-  loading: boolean;
-  error: string | null;
-  refetch: () => void;
-  lastIntrospectionAt?: string;
-  isStale?: boolean;
-}
 
 // Fetcher que obtiene datos y esquema usando tus APIs existentes
 const fetcher = async ({ projectId, tableName }: { projectId: string; tableName: string }) => {
