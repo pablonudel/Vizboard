@@ -11,11 +11,12 @@ import {
   SidebarRail
 } from "@/components/ui/sidebar"
 import { useWidgetDialog } from "@/hooks/useWidgetDialog"
+import { project } from "@/types/project"
 import { AddWidget } from "./add-widget"
 import { ConfigDialog } from "./widgets/configDialog"
 
 interface AppSidebarProps {
-  projectList: any[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+  projectList: project[];
 }
 
 export function AppSidebar({ projectList, ...props }: AppSidebarProps & React.ComponentProps<typeof Sidebar>) {

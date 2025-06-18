@@ -20,6 +20,7 @@ export interface UseTableDataWithSchemaOptions {
   projectId?: string;
   tableName?: string;
   resetKey?: string;
+  connectionId?: string; // V2 feature: specify which connection to use
 }
 
 /** Result type for useTableDataWithSchema hook */

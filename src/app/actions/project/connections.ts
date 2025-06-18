@@ -105,7 +105,22 @@ export async function getProjectSchema(projectId: string) {
       return { success: false, error: "No schema found for this project" };
     }
 
-    const schema = JSON.parse(connectionWithSchema.dbSchema as string);
+    // Handle both JSON string and object formats
+    let schema;
+    if (typeof connectionWithSchema.dbSchema === 'string') {
+      try {
+        schema = JSON.parse(connectionWithSchema.dbSchema);
+      } catch (error) {
+        console.error('JSON parse error for dbSchema:', error, 'Raw dbSchema:', connectionWithSchema.dbSchema);
+        return { success: false, error: "Invalid schema format" };
+      }
+    } else if (typeof connectionWithSchema.dbSchema === 'object' && connectionWithSchema.dbSchema !== null) {
+      // Already an object, use directly
+      schema = connectionWithSchema.dbSchema;
+    } else {
+      console.error('Unexpected dbSchema type:', typeof connectionWithSchema.dbSchema, connectionWithSchema.dbSchema);
+      return { success: false, error: "Invalid schema format" };
+    }
 
     return { 
       success: true, 

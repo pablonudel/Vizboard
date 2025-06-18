@@ -103,10 +103,8 @@ export function ColumnFilterPopover({
     case "date":
       filterUI = (
         <DateFilterUI
-          mode={dateMode}
-          setMode={setDateMode}
-          value={dateValue}
-          setValue={setDateValue}
+          dateValue={typeof dateValue === 'string' ? dateValue : ''}
+          setDateValue={(value) => setDateValue(value)}
         />
       );
       break;

@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronsUpDown, LayoutDashboard } from "lucide-react"
+import { AlertCircle, ChevronsUpDown, Database, LayoutDashboard } from "lucide-react"
 import * as React from "react"
 
 import {
@@ -18,7 +18,6 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { project } from "@/types/project"
-import { Project } from "@prisma/client"
 import { useRouter } from "next/navigation"
 
 interface ProjectSwitcherProps {
@@ -31,17 +30,50 @@ export function ProjectSwitcher({
 }: ProjectSwitcherProps) {
 
   const { isMobile } = useSidebar()
-  const [activeProject, setActiveProject] = React.useState<Project | undefined>(undefined);
+  const [activeProject, setActiveProject] = React.useState<project | undefined>(undefined);
   const router = useRouter()
 
   const availableProjects = projectList.filter(
-    (project): project is Project => typeof project.id === "string" && typeof project.title === "string" && project.dbSchema !== null
+    (project): project is project => typeof project.id === "string" && typeof project.title === "string"
   );
+
+  // Helper function to check if a project has a valid database connection
+  const hasValidDatabase = (project: project): boolean => {
+    // Debug logging (remove after testing)
+    console.log(`[${new Date().toISOString()}] Project validation:`, {
+      title: project.title,
+      hasIntrospectedSchemas: project.hasIntrospectedSchemas,
+      dbSchema: project.dbSchema,
+      lastIntrospectionAt: project.lastIntrospectionAt,
+      hasValidatedConnections: project.hasValidatedConnections,
+      validConnections: project.validConnections,
+      updatedAt: project.updatedAt
+    });
+    
+    // Use the computed fields from getUserProjects for more accurate validation
+    if (project.hasIntrospectedSchemas !== undefined) {
+      return project.hasIntrospectedSchemas;
+    }
+    
+    // Fallback to checking dbSchema and lastIntrospectionAt
+    const hasSchema = project.dbSchema && 
+      typeof project.dbSchema === 'object' && 
+      Object.keys(project.dbSchema).length > 0;
+    
+    const hasValidIntrospection = project.lastIntrospectionAt && 
+      project.lastIntrospectionAt > new Date(0);
+    
+    return !!(hasSchema || hasValidIntrospection);
+  };
+
+  // Separate projects into valid and invalid groups
+  const validProjects = availableProjects.filter(hasValidDatabase);
+  const invalidProjects = availableProjects.filter(p => !hasValidDatabase(p));
 
   const foundProject = React.useCallback(
     (id: string | undefined) =>
       availableProjects.find(
-        (project): project is Project => project.id === id && typeof project.id === "string"
+        (project): project is project => project.id === id && typeof project.id === "string"
       ),
     [availableProjects]
   );
@@ -89,16 +121,27 @@ export function ProjectSwitcher({
             <DropdownMenuLabel className="text-muted-foreground text-xs">
               Projects
             </DropdownMenuLabel>
-            {availableProjects.map((project) => (
+            {/* Valid projects (can be selected) */}
+            {validProjects.map((project) => (
               <DropdownMenuItem
                 key={project.id}
                 onClick={() => switchProject(project.id)}
                 className="gap-2 p-2"
               >
-                {/* <div className="flex size-6 items-center justify-center rounded-md border">
-                  <team.logo className="size-3.5 shrink-0" />
-                </div> */}
-                {project.title}
+                <Database className="size-4 text-green-600" />
+                <span>{project.title}</span>
+              </DropdownMenuItem>
+            ))}
+            {/* Invalid projects (disabled) */}
+            {invalidProjects.map((project) => (
+              <DropdownMenuItem
+                key={project.id}
+                disabled
+                className="gap-2 p-2 opacity-50 cursor-not-allowed"
+              >
+                <AlertCircle className="size-4 text-amber-600" />
+                <span>{project.title}</span>
+                <span className="text-xs text-muted-foreground ml-auto">No DB</span>
               </DropdownMenuItem>
             ))}
             {/* <DropdownMenuSeparator />

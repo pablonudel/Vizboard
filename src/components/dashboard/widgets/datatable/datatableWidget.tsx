@@ -34,25 +34,16 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
   const shouldFetch = Boolean(projectId && selectedTable && tables.includes(selectedTable));
   
   // Usar el hook con esquema y forzar reset con projectId
-  const { data, tableSchema, loading, error } = useTableDataWithSchema({
+  const { data, loading, error } = useTableDataWithSchema({
     projectId: shouldFetch ? projectId : undefined,
     tableName: shouldFetch ? selectedTable : undefined,
     resetKey: `${projectId}-${selectedTable}`, // Clave única que cambia con proyecto y tabla
   });
 
-  const columns = useMemo(() => getTableColumnsFromSchema(projectData?.dbSchema, selectedTable), [projectData?.dbSchema, selectedTable]);
-
-  console.log('DatatableWidget render:', { 
-    projectId, 
-    selectedTable, 
-    shouldFetch, 
-    loading, 
-    hasData: !!data,
-    dataLength: data?.length,
-    hasSchema: !!tableSchema
-  });
-
-  
+  const columns = useMemo(() => getTableColumnsFromSchema(
+    projectData?.dbSchema as Record<string, unknown> | undefined, 
+    selectedTable
+  ), [projectData?.dbSchema, selectedTable]);
 
   return (
     <Card className="bg-muted/50 border-none rounded-md">

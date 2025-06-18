@@ -1,24 +1,91 @@
-// TODO: Dashboard temporarily disabled during refactoring
-import { auth } from "@/lib/auth/auth";
-import { redirect } from "next/navigation";
+import { getProjectSchema, getProjectWithConnections, getUserProjects } from "@/app/actions/project"
+import { AppSidebar } from "@/components/dashboard/app-sidebar"
+import DashboardContent from "@/components/dashboard/dashboard-content"
+import { ProjectDataProvider } from "@/components/providers/ProjectDataProvider"
+import {
+  SidebarProvider
+} from "@/components/ui/sidebar"
+import { auth } from "@/lib/auth/auth"
+import { redirect } from "next/navigation"
 
 export default async function Page({ params }: { params: Promise<{ projectId: string }> }) {
   const session = await auth()
   if (!session) redirect("/login");
+  
+  // Validate authentication and user ID
+  if (!session?.user?.id) {
+    throw new Error('User ID not found in session');
+  }
+  
+  const userId = session.user.id; // Safe to extract after validation
 
+  // Get the projectId from params and fetch the project schema
   const { projectId } = await params;
+  const schemaResult = await getProjectSchema(projectId);
+  const schema = schemaResult.success ? schemaResult.schema : null;
+
+  // Log schema info for debugging
+  console.log('Dashboard Schema Debug:', {
+    projectId,
+    schemaResult: {
+      success: schemaResult.success,
+      hasSchema: !!schemaResult.schema,
+      error: schemaResult.error,
+      schemaKeys: schemaResult.success && schemaResult.schema ? Object.keys(schemaResult.schema) : []
+    }
+  });
+
+  // Check if the user is authenticated and if they have access to the project
+  const projectResult = await getProjectWithConnections(projectId, userId)
+  if (!projectResult || !projectResult.success || !projectResult.data) {
+    return <>Not found</> // Todo: Create a NotFound page
+  }
+
+  const userProject = projectResult.data;
+
+  // Fetch all projects for the authenticated user
+  const projectListResult = await getUserProjects(userId);
+  const projectList = projectListResult.success && projectListResult.data
+    ? projectListResult.data.map(p => ({
+        id: p.id,
+        userId: p.userId,
+        title: p.title,
+        description: p.description,
+        dbAccess: {}, // Default empty object since this is now in DbConnection
+        dbSchema: p.hasIntrospectedSchemas ? { schema: 'available' } : {}, // Use actual schema status
+        lastIntrospectionAt: p.lastSchemaIntrospectionAt, // Use the correct field
+        isPublic: p.isPublic,
+        createdAt: p.createdAt,
+        updatedAt: p.updatedAt,
+        database: 'default', // Default value for compatibility
+        // Additional metadata for better validation
+        hasValidatedConnections: p.hasValidatedConnections,
+        hasIntrospectedSchemas: p.hasIntrospectedSchemas,
+        validConnections: p.validConnections,
+        totalConnections: p.totalConnections
+      }))
+    : [];
+
+  const projectData = {
+    id: userProject.id,
+    userId: userId,
+    title: userProject.title,
+    description: userProject.description,
+    dbSchema: schema,
+    lastIntrospectionAt: new Date(), // TODO: Get from DB
+    updatedAt: new Date(), // TODO: Get from DB
+    isPublic: userProject.isPublic,
+    widgets: [], // TODO: Get from DB
+  }
   
   return (
-    <div id="dashboard-root" className="p-8">
-      <h1 className="text-2xl font-bold mb-4">Dashboard</h1>
-      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-        <p className="text-yellow-800">
-          Dashboard is temporarily disabled while we refactor the project structure.
-        </p>
-        <p className="text-sm text-yellow-600 mt-2">
-          Project ID: {projectId}
-        </p>
-      </div>
+    <div id="dashboard-root">
+      <ProjectDataProvider initialProjectData={projectData}>
+        <SidebarProvider>
+          <AppSidebar variant="floating" projectList={projectList}/>
+          <DashboardContent />
+        </SidebarProvider>
+      </ProjectDataProvider>
     </div>
   )
 }

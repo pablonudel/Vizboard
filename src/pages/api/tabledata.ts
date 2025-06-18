@@ -4,7 +4,12 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { connectionId, tableName } = req.query;
-  if (!connectionId || !tableName) return res.status(400).json({ error: "Missing params" });
+  console.log('tabledata API called with:', { connectionId, tableName, method: req.method, query: req.query });
+  
+  if (!connectionId || !tableName) {
+    console.error('Missing required params:', { connectionId, tableName });
+    return res.status(400).json({ error: "Missing params" });
+  }
 
   const connection = await prisma.dbConnection.findUnique({ where: { id: String(connectionId) } });
   if (!connection) return res.status(404).json({ error: "Connection not found" });

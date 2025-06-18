@@ -51,12 +51,12 @@ model Project {
   title               String
   description         String?
   isPublic            Boolean        @default(false)
-  lastIntrospectionAt DateTime?
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
+  lastIntrospectionAt DateTime?
+  dbconnections       DbConnection[]
   user                User           @relation(fields: [userId], references: [id])
   widgets             Widget[]
-  dbconnections       DbConnection[]
 
   @@map("projects")
 }
@@ -67,11 +67,11 @@ model DbConnection {
   title               String
   dbAccess            Json
   dbSchema            Json?
-  isValid             Boolean?
-  validationError     String?
   lastIntrospectionAt DateTime?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
+  isValid             Boolean?
+  validationError     String?
   project             Project   @relation(fields: [projectId], references: [id])
 
   @@map("dbconnections")

@@ -33,7 +33,7 @@ export default function DashboardContent() {
               orientation="vertical"
               className="mr-2 data-[orientation=vertical]:h-4"
             />
-            <span className="ml-4 font-bold">{projectData.title}</span>
+            <span className="font-bold text-lg">{projectData.title}</span>
           </div>
           <UserMenu User={session?.user} />
         </div>

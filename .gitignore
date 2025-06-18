@@ -46,7 +46,8 @@ check-data.mjs
 migration-test-final.mjs
 .gitignore
 .gitignore
-test-apis.mjs
-test-auto-introspection.mjs
-test-api.js
-test-userprojects.mjs
+reference
+docs
+test*.js
+test*.mjs
+test*.ts

@@ -4,7 +4,10 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { connectionId } = req.query;
+  console.log('getschema API called with:', { connectionId, query: req.query });
+  
   if (!connectionId || typeof connectionId !== "string") {
+    console.error('Missing or invalid connectionId:', connectionId);
     return res.status(400).json({ error: "Missing connectionId" });
   }
   

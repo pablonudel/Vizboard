@@ -11,7 +11,12 @@ export interface project {
   isPublic: boolean,
   createdAt: Date,
   updatedAt: Date,
-  database?: string
+  database?: string,
+  // Additional fields for better validation
+  hasValidatedConnections?: boolean,
+  hasIntrospectedSchemas?: boolean,
+  validConnections?: number,
+  totalConnections?: number
 }
 
 export interface projectCard {

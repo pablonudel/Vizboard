@@ -22,8 +22,10 @@ export default async function handler(
   }
 
   const { projectId } = req.query;
+  console.log('listconnections API called with:', { projectId, query: req.query });
 
-  if (typeof projectId !== "string") {
+  if (!projectId || typeof projectId !== "string" || projectId.trim() === "") {
+    console.error('Missing or invalid projectId:', projectId);
     return res.status(400).json({ connections: [], error: "Missing or invalid projectId in query." });
   }
 

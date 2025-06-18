@@ -30,19 +30,12 @@ export const ConfigDialog: React.FC<ConfigDialogProps> = ({
     return `${selectedItem.type} Widget Settings`;
   };
 
-  // Get the dashboard-root container for the Dialog portal
-  const container =
-    typeof window !== 'undefined'
-      ? document.getElementById('dashboard-root') || undefined
-      : undefined;
-
   return (
     <Dialog
       open={isOpen}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      container={container}
     >
       <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
         <DialogHeader>
