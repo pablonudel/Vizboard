@@ -8,18 +8,12 @@ import { useProjectsWithStore } from "@/hooks/projects";
 import { ProjectListItem } from "@/types/projects";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
 export default function ProjectsPageWithStore() {
   const { data: session, status } = useSession();
   const router = useRouter();
-
-  // State to manage which projects have validated connections
-  const [projectValidationStatus, setProjectValidationStatus] = useState<Record<string, {
-    hasValidatedConnections: boolean;
-    lastValidationDate?: Date;
-  }>>({});
 
   // Use the hybrid hook that combines SWR + Zustand
   const {
@@ -55,23 +49,14 @@ export default function ProjectsPageWithStore() {
   }
 
   // Map projects for visualization
-  const projectsList: ProjectListItem[] = userProjects?.map(project => {
-    const validationStatus = projectValidationStatus[project.id];
-    return {
-      id: project.id,
-      userId: project.userId,
-      title: project.title,
-      description: project.description,
-      isPublic: project.isPublic,
-      createdAt: project.createdAt,
-      updatedAt: project.updatedAt,
-      databases: project.dbconnections?.map(conn => conn.title) || [],
-      totalConnections: project.dbconnections?.length || 0,
-      hasValidatedConnections: validationStatus?.hasValidatedConnections,
-      lastValidationDate: validationStatus?.lastValidationDate,
-    };
-  }) ?? [];
+  const projectsList: ProjectListItem[] = userProjects?.map(project => ({
+    ...project,
+    // Ensure all required fields are present
+    validConnections: project.validConnections || 0,
+    hasValidatedConnections: project.hasValidatedConnections || false,
+  })) ?? [];
 
+  // Function to handle revalidating a project's connections
   // Function to handle revalidating a project's connections
   const handleProjectRevalidated = async (projectId: string) => {
     if (!session?.user?.id) return;
@@ -80,19 +65,9 @@ export default function ProjectsPageWithStore() {
       const result = await revalidateProjectConnections(projectId, session.user.id);
       
       if (result.success) {
-        // Update validation state
-        const hasValidConnections = result.results?.some(r => r.status === "success") || false;
-        setProjectValidationStatus(prev => ({
-          ...prev,
-          [projectId]: {
-            hasValidatedConnections: hasValidConnections,
-            lastValidationDate: new Date()
-          }
-        }));
-        
         toast.success(result.message);
-        // Optional: refresh the entire list
-        // mutate();
+        // Refresh the entire list to get updated validation status
+        mutate();
       } else {
         toast.error(result.error || "Failed to revalidate connections");
       }
@@ -104,8 +79,6 @@ export default function ProjectsPageWithStore() {
 
   // Function for optimistic updates when creating a project
   const handleProjectCreated = () => {
-    // Clear validation state to re-evaluate
-    setProjectValidationStatus({});
     // Refresh from the server
     mutate();
   };

@@ -1,6 +1,6 @@
-import { DatabaseConfig } from '@/types/projects';
 import Knex from 'knex';
 import schemaInspector from 'knex-schema-inspector';
+import { DatabaseConfig } from '../../types/projects/consolidated';
 
 export default async function DbInspector(dbConfig: DatabaseConfig) {
   const database = Knex({

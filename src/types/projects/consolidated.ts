@@ -125,6 +125,7 @@ export interface ProjectWithConnections extends BaseProject {
 export interface ProjectListItem extends BaseProject {
   dbconnections: DbConnection[];
   // Calculated/enriched fields
+  databases: string[]; // Array of database names for UI display
   totalConnections: number;
   validConnections: number;
   hasValidatedConnections: boolean;

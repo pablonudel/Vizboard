@@ -26,20 +26,7 @@ export interface ProjectWithConnections {
   lastValidationDate?: Date;
 }
 
-export interface ProjectListItem {
-  id: string;
-  userId: string;
-  title: string;
-  description: string | null;
-  isPublic: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-  databases: string[];
-  totalConnections: number;
-  validConnections?: number;
-  hasValidatedConnections?: boolean;
-  lastValidationDate?: Date;
-}
+// ProjectListItem moved to consolidated.ts - import from there
 
 export interface ApiProjectsResponse {
   projects: ProjectWithConnections[];

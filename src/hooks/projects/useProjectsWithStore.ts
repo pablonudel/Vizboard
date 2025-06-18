@@ -1,30 +1,7 @@
 import { useProjectsStore } from "@/store/projects/projectsStore";
+import { ProjectWithConnections } from '@/types/projects';
 import { useEffect } from "react";
 import useSWR from "swr";
-
-// Este tipo se mantiene aquí temporalmente hasta que se limpie el store
-interface ProjectWithConnections {
-  id: string;
-  userId: string;
-  title: string;
-  description: string | null;
-  isPublic: boolean;
-  hasValidConnections?: boolean | null;
-  lastIntrospectionAt?: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-  dbconnections: {
-    id: string;
-    title: string;
-    projectId: string;
-    createdAt: Date;
-    updatedAt: Date;
-  }[];
-  totalConnections: number;
-  validConnections?: number;
-  hasValidatedConnections?: boolean;
-  lastValidationDate?: Date;
-}
 
 interface ApiProjectsResponse {
   projects: ProjectWithConnections[];
@@ -65,7 +42,16 @@ export function useProjectsWithStore(userId: string) {
   // Synchronize SWR with Zustand store
   useEffect(() => {
     if (data?.projects) {
-      setProjects(data.projects);
+      // Map ProjectWithConnections to StoreProjectItem (adding databases field)
+      const mappedProjects = data.projects.map(project => ({
+        ...project,
+        databases: project.dbconnections?.map(conn => conn.title) || [],
+        totalConnections: project.totalConnections || project.dbconnections?.length || 0,
+        validConnections: project.validConnections || 0,
+        hasValidatedConnections: project.hasValidatedConnections || false
+      }));
+      
+      setProjects(mappedProjects);
       setLastFetchUserId(userId);
       setError(null);
     }

@@ -4,48 +4,11 @@ import { deleteProject, revalidateProjectConnections } from "@/app/actions/proje
 import { Navbar } from "@/components/navbar";
 import { ProjectForm, ProjectList } from "@/components/projects";
 import { useProjects } from "@/hooks/projects";
+import { ProjectListItem } from "@/types/projects";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
-
-// Types for projects with connections
-interface DbConnection {
-  id: string;
-  title: string;
-  projectId: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-interface ProjectWithConnections {
-  id: string;
-  userId: string;
-  title: string;
-  description: string | null;
-  isPublic: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-  dbconnections: DbConnection[];
-  totalConnections: number;
-  validConnections?: number;
-  hasValidatedConnections?: boolean; 
-  lastValidationDate?: Date;
-}
-
-// Types for project visualization
-interface ProjectListItem {
-  id: string;
-  userId: string;
-  title: string;
-  description: string | null;
-  isPublic: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-  databases: string[];
-  totalConnections: number;
-  validConnections?: number;
-}
 
 export default function ProjectsPage() {
   const { data: session, status } = useSession();
@@ -80,21 +43,8 @@ export default function ProjectsPage() {
     return null;
   }
 
-  // Map projects to include only the fields necessary for visualization
-  const projectsList: ProjectListItem[] = userProjects?.map((project: ProjectWithConnections) => ({
-    id: project.id,
-    userId: project.userId,
-    title: project.title,
-    description: project.description,
-    isPublic: project.isPublic,
-    createdAt: project.createdAt,
-    updatedAt: project.updatedAt,
-    databases: project.dbconnections?.map((conn: DbConnection) => conn.title) || [],
-    totalConnections: project.totalConnections || project.dbconnections?.length || 0,
-    validConnections: project.validConnections,
-    hasValidatedConnections: project.hasValidatedConnections,
-    lastValidationDate: project.lastValidationDate,
-  })) ?? [];
+  // Projects data is already in the correct format from the hook
+  const projectsList: ProjectListItem[] = userProjects || [];
 
   const handleProjectDelete = async (projectId: string) => {
     if (!session?.user?.id) {
