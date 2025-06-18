@@ -7,18 +7,15 @@ import { ProjectRevalidateSchema } from "@/lib/projects/schemas";
 import { revalidatePath, revalidateTag } from "next/cache";
 import CreateDbSchema from "./database";
 
-// ==========================================
-// 🔄 REVALIDATION OPERATIONS - SERVER ACTIONS
-// ==========================================
 
 /**
- * Revalida todas las conexiones de un proyecto
+ * Revalidates all connections of a project
  */
 export async function revalidateProjectConnections(projectId: string, userId: string) {
   // Validate input
   const validation = ProjectRevalidateSchema.safeParse({ 
     projectId, 
-    connectionIds: undefined // Revalidar todas las conexiones
+    connectionIds: undefined // Revalidate all connections
   });
 
   if (!validation.success) {
@@ -29,7 +26,7 @@ export async function revalidateProjectConnections(projectId: string, userId: st
   }
 
   try {
-    // Verificar que el proyecto pertenece al usuario
+    // Verify that the project belongs to the user
     const project = await prisma.project.findFirst({
       where: { id: projectId, userId },
       include: { 
@@ -53,7 +50,7 @@ export async function revalidateProjectConnections(projectId: string, userId: st
 
     for (const connection of project.dbconnections) {
       try {
-        // Desencriptar configuración
+        // Decrypt configuration
         const dbAccess = decryptDbConfig(connection.dbAccess);
         
         // Probar la conexión
@@ -62,7 +59,7 @@ export async function revalidateProjectConnections(projectId: string, userId: st
           return true;
         });
 
-        // Actualizar estado en la BD
+        // Update status in the database
         await prisma.dbConnection.update({
           where: { id: connection.id },
           data: {
@@ -80,7 +77,7 @@ export async function revalidateProjectConnections(projectId: string, userId: st
         });
 
       } catch (connectionError) {
-        // Actualizar estado de error en la BD
+        // Update error status in the database
         await prisma.dbConnection.update({
           where: { id: connection.id },
           data: {
@@ -99,7 +96,7 @@ export async function revalidateProjectConnections(projectId: string, userId: st
       }
     }
 
-    // Revalidar la ruta del proyecto
+    // Revalidate the project path
     revalidatePath(`/projects/${projectId}/dashboard`);
     revalidatePath("/projects");
 
@@ -122,7 +119,7 @@ export async function revalidateProjectConnections(projectId: string, userId: st
 }
 
 /**
- * Revalida el schema de base de datos de un proyecto
+ * Revalidates the database schema of a project
  */
 export async function revalidateProjectSchema(projectId: string): Promise<{ success: boolean; error?: string; lastIntrospectionAt?: string }> {
   // Validate input
@@ -134,7 +131,7 @@ export async function revalidateProjectSchema(projectId: string): Promise<{ succ
   }
 
   try {
-    // Buscar el proyecto y su primera conexión válida
+    // Find the project and its first valid connection
     const project = await prisma.project.findUnique({
       where: { id: projectId },
       include: {
@@ -151,12 +148,12 @@ export async function revalidateProjectSchema(projectId: string): Promise<{ succ
 
     const connection = project.dbconnections[0];
     const dbAccess = decryptDbConfig(connection.dbAccess);
-    
-    // Obtener el schema actualizado
+
+    // Get the updated schema
     const dbSchema = await CreateDbSchema(dbAccess);
     const now = new Date();
-    
-    // Actualizar la conexión con el nuevo schema
+
+    // Update the connection with the new schema
     await prisma.dbConnection.update({
       where: { id: project.dbconnections[0].id },
       data: { 
@@ -172,7 +169,7 @@ export async function revalidateProjectSchema(projectId: string): Promise<{ succ
 }
 
 /**
- * Revalida el cache de schema de un proyecto específico
+ * Revalidates the schema cache of a specific project
  */
 export async function revalidateProjectSchemaCache(projectId: string) {
   // Validate input

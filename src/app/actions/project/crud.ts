@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@/lib/auth/auth";
-import { encrypt } from "@/lib/crypto/crypto";
+import { decrypt, encrypt } from "@/lib/crypto/crypto";
 import prisma from "@/lib/db/prisma";
 import {
   ProjectDeleteSchema,
@@ -14,12 +14,8 @@ import {
 import { revalidatePath } from "next/cache";
 import { validateConnectionsQuietly } from "./validation";
 
-// ==========================================
-// 🔄 CRUD OPERATIONS - SERVER ACTIONS
-// ==========================================
-
 /**
- * Crea un nuevo proyecto con conexiones
+ * Creates a new project with connections
  */
 export async function createProjectWithConnections(input: (ProjectCreateData | ProjectCreateDraftData) & { userId: string }) {
   // Determine if it's a creation or draft based on connections
@@ -36,7 +32,7 @@ export async function createProjectWithConnections(input: (ProjectCreateData | P
 
   const validatedData = validationResult.data;
 
-  // Crear el proyecto y las conexiones en una transacción
+  // Create the project and connections in a transaction
   try {
     const project = await prisma.$transaction(async (tx) => {
       const createdProject = await tx.project.create({
@@ -48,7 +44,7 @@ export async function createProjectWithConnections(input: (ProjectCreateData | P
         },
       });
 
-      // Guardar cada conexión asociada al proyecto (si las hay)
+      // Save each connection associated with the project (if any)
       const connections = validatedData.connections || [];
       for (const conn of connections) {
         const encryptedAccess = encrypt(
@@ -66,7 +62,7 @@ export async function createProjectWithConnections(input: (ProjectCreateData | P
             projectId: createdProject.id,
             title: conn.title,
             dbAccess: encryptedAccess,
-            // dbSchema y lastIntrospectionAt pueden quedar null por ahora
+            // dbSchema and lastIntrospectionAt can be null for now
           },
         });
       }
@@ -100,7 +96,7 @@ export async function createProjectWithConnections(input: (ProjectCreateData | P
 }
 
 /**
- * Actualiza un proyecto existente
+ * Update an existing project
  */
 export interface UpdateProjectData {
   id: string;
@@ -238,7 +234,7 @@ export async function updateProject(data: UpdateProjectData) {
 }
 
 /**
- * Elimina un proyecto y todas sus conexiones relacionadas
+ * Deletes a project and all its related connections
  */
 export async function deleteProject(projectId: string, userId: string) {
   // Validate input
@@ -251,7 +247,7 @@ export async function deleteProject(projectId: string, userId: string) {
   }
 
   try {
-    // Verificar que el proyecto existe y pertenece al usuario
+    // Verify that the project exists and belongs to the user
     const project = await prisma.project.findUnique({
       where: { id: projectId },
       select: { 
@@ -275,11 +271,11 @@ export async function deleteProject(projectId: string, userId: string) {
       };
     }
 
-    // Eliminar en cascada: widgets → conexiones → proyecto
+    // Cascade Delete: Widgets → Connections → Project
     await prisma.$transaction(async (tx) => {
-      // Los widgets se eliminan automáticamente por la relación en cascada
-      
-      // Eliminar conexiones explícitamente
+      // Widgets are automatically deleted by the cascade relationship
+
+      // Explicitly delete connections
       await tx.dbConnection.deleteMany({
         where: { projectId: projectId }
       });
@@ -290,7 +286,7 @@ export async function deleteProject(projectId: string, userId: string) {
       });
     });
 
-    // Revalidar la ruta de proyectos
+    // Revalidate the project route
     revalidatePath("/projects");
 
     return { 
@@ -308,7 +304,7 @@ export async function deleteProject(projectId: string, userId: string) {
 }
 
 /**
- * Obtiene un proyecto con todas sus conexiones
+ * Get a project with all its connections (decrypted)
  */
 export async function getProjectWithConnections(projectId: string, userId: string) {
   // Validate input
@@ -350,9 +346,47 @@ export async function getProjectWithConnections(projectId: string, userId: strin
       };
     }
 
+    // Decrypt the connections and transform to the expected format for the form
+    const databases = project.dbconnections.map(conn => {
+      try {
+        if (!conn.dbAccess || typeof conn.dbAccess !== 'string') {
+          throw new Error('Invalid dbAccess data');
+        }
+        const decryptedAccess = JSON.parse(decrypt(conn.dbAccess));
+        return {
+          id: conn.id,
+          title: conn.title,
+          host: decryptedAccess.host,
+          port: decryptedAccess.port,
+          database: decryptedAccess.database,
+          user: decryptedAccess.user,
+          password: decryptedAccess.password,
+          status: conn.isValid === true ? "valid" : conn.isValid === false ? "invalid" : "pending"
+        };
+      } catch (error) {
+        console.error(`Error decrypting connection ${conn.id}:`, error);
+        return {
+          id: conn.id,
+          title: conn.title,
+          host: "",
+          port: 5432,
+          database: "",
+          user: "",
+          password: "",
+          status: "invalid"
+        };
+      }
+    });
+
     return { 
       success: true, 
-      data: project 
+      data: {
+        id: project.id,
+        title: project.title,
+        description: project.description,
+        isPublic: project.isPublic,
+        databases
+      }
     };
   } catch (error) {
     console.error("Error fetching project with connections:", error);
@@ -364,7 +398,7 @@ export async function getProjectWithConnections(projectId: string, userId: strin
 }
 
 /**
- * Obtiene todos los proyectos de un usuario
+ * Gets all projects for a user
  */
 export async function getUserProjects(userId: string) {
   // Validate input
@@ -392,7 +426,7 @@ export async function getUserProjects(userId: string) {
       orderBy: { updatedAt: 'desc' }
     });
 
-    // Calcular estadísticas para cada proyecto
+    // Calculate statistics for each project
     const projectsWithStats = projects.map(project => ({
       ...project,
       totalConnections: project.dbconnections.length,

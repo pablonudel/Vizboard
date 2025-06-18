@@ -1,8 +1,4 @@
-// src/app/actions/project/index.ts - Exportaciones organizadas de server actions
-
-// ==========================================
-// 🔄 CRUD OPERATIONS
-// ==========================================
+// CRUD OPERATIONS
 
 export {
   createProjectWithConnections, deleteProject,
@@ -10,17 +6,13 @@ export {
   getUserProjects, updateProject, type UpdateProjectData
 } from "./crud";
 
-// ==========================================
-// ✅ VALIDATION OPERATIONS
-// ==========================================
+// VALIDATION OPERATIONS
 
 export {
   validateConnectionsQuietly, validateProjectConnections
 } from "./validation";
 
-// ==========================================
-// 🔄 REVALIDATION OPERATIONS  
-// ==========================================
+// REVALIDATION OPERATIONS
 
 export {
   revalidateProjectConnections,
@@ -28,26 +20,20 @@ export {
   revalidateProjectSchemaCache
 } from "./revalidation";
 
-// ==========================================
-// 🔗 CONNECTION OPERATIONS
-// ==========================================
+// CONNECTION OPERATIONS
 
 export {
   deleteConnection,
   getProjectSchema
 } from "./connections";
 
-// ==========================================
-// 🗄️ DATABASE OPERATIONS
-// ==========================================
+// DATABASE OPERATIONS
 
 export { default as CreateDbSchema } from "./database";
 
-// ==========================================
-// 📋 LEGACY COMPATIBILITY (Temporal)
-// ==========================================
+// LEGACY COMPATIBILITY (Temporal)
 
-// Re-exportar funciones individuales para compatibilidad con imports existentes
+// Re-export individual functions for compatibility with existing imports
 export { getProjectSchema as getSchema } from "./connections";
 export { createProjectWithConnections as createProject, deleteProject as deleteProjectAction, updateProject as updateProjectAction } from "./crud";
 export { revalidateProjectConnections as revalidateConnections } from "./revalidation";

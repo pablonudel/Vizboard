@@ -3,12 +3,8 @@
 import { decryptDbConfig } from "@/lib/db/decryptDbConfig";
 import prisma from "@/lib/db/prisma";
 
-// ==========================================
-// ✅ VALIDATION OPERATIONS - SERVER ACTIONS
-// ==========================================
-
 /**
- * Validación completa de conexiones de un proyecto con resultados detallados
+ * Complete validation of a project's connections with detailed results
  */
 interface ConnectionValidationResult {
   id: string;
@@ -18,7 +14,7 @@ interface ConnectionValidationResult {
 
 export async function validateProjectConnections(projectId: string, userId: string) {
   try {
-    // Verificar que el proyecto pertenece al usuario
+    // Verify that the project belongs to the user
     const project = await prisma.project.findFirst({
       where: { id: projectId, userId },
       include: { 
@@ -33,7 +29,7 @@ export async function validateProjectConnections(projectId: string, userId: stri
     const validationResults = await Promise.allSettled(
       project.dbconnections.map(async (connection) => {
         try {
-          // Desencriptar los datos de conexión del campo JSON dbAccess
+          // Decrypt the connection data from the JSON field dbAccess
           const dbAccess = decryptDbConfig(connection.dbAccess);
           const response = await fetch(`${process.env.NEXTAUTH_URL}/api/testdbconnection`, {
             method: "POST",
@@ -94,7 +90,7 @@ export async function validateProjectConnections(projectId: string, userId: stri
 }
 
 /**
- * Validación silenciosa de conexiones (sin actualizar UI)
+ * Quiet connection validation (no UI refresh)
  */
 export async function validateConnectionsQuietly(projectId: string, userId: string) {
   // Validate input
@@ -113,7 +109,7 @@ export async function validateConnectionsQuietly(projectId: string, userId: stri
   }
 
   try {
-    // Verificar que el proyecto pertenece al usuario
+    // Verify that the project belongs to the user
     const project = await prisma.project.findFirst({
       where: { id: projectId, userId },
       include: { 
@@ -125,7 +121,7 @@ export async function validateConnectionsQuietly(projectId: string, userId: stri
       return { success: false, error: "Project not found or unauthorized" };
     }
 
-    // Si no hay conexiones, retornar éxito
+    // If there are no connections, return success
     if (project.dbconnections.length === 0) {
       return { 
         success: true, 
@@ -151,8 +147,8 @@ export async function validateConnectionsQuietly(projectId: string, userId: stri
           });
           
           const result = await response.json();
-          
-          // Actualizar el estado de la conexión en la BD
+
+          // Update the connection status in the database
           await prisma.dbConnection.update({
             where: { id: connection.id },
             data: {
@@ -168,7 +164,7 @@ export async function validateConnectionsQuietly(projectId: string, userId: stri
             error: result.error,
           };
         } catch (error) {
-          // Marcar como inválida en caso de error
+          // Mark as invalid in case of error
           await prisma.dbConnection.update({
             where: { id: connection.id },
             data: {

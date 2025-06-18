@@ -4,12 +4,8 @@ import prisma from "@/lib/db/prisma";
 import { ConnectionDeleteSchema } from "@/lib/projects/schemas";
 import { revalidatePath } from "next/cache";
 
-// ==========================================
-// 🔗 CONNECTION OPERATIONS - SERVER ACTIONS
-// ==========================================
-
 /**
- * Elimina una conexión de base de datos específica
+ * Deletes a specific database connection
  */
 export async function deleteConnection(connectionId: string, userId: string) {
   // Validate input
@@ -22,7 +18,7 @@ export async function deleteConnection(connectionId: string, userId: string) {
   }
 
   try {
-    // Verificar que la conexión existe y pertenece a un proyecto del usuario
+    // Verify that the connection exists and belongs to a user's project
     const connection = await prisma.dbConnection.findFirst({
       where: { 
         id: connectionId,
@@ -47,12 +43,12 @@ export async function deleteConnection(connectionId: string, userId: string) {
       };
     }
 
-    // Eliminar la conexión
+    // Delete the connection
     await prisma.dbConnection.delete({
       where: { id: connectionId }
     });
 
-    // Revalidar las rutas relevantes
+    // Revalidate relevant paths
     revalidatePath("/projects");
     revalidatePath(`/projects/${connection.project.id}`);
 
@@ -71,7 +67,7 @@ export async function deleteConnection(connectionId: string, userId: string) {
 }
 
 /**
- * Obtiene el schema de base de datos almacenado
+ * Gets the stored database schema
  */
 export async function getProjectSchema(projectId: string) {
   // Validate input
@@ -102,7 +98,7 @@ export async function getProjectSchema(projectId: string) {
       return { success: false, error: "Project not found" };
     }
 
-    // Filtrar conexiones que tengan schema
+    // Filter connections that have a schema
     const connectionWithSchema = project.dbconnections.find(conn => conn.dbSchema !== null);
     
     if (!connectionWithSchema?.dbSchema) {

@@ -3,12 +3,8 @@
 import { withPgConnection } from "@/lib/db/pgConnection";
 import { DatabaseConfigSchema } from "@/lib/projects/schemas";
 
-// ==========================================
-// 🗄️ DATABASE OPERATIONS - SERVER ACTIONS
-// ==========================================
-
 /**
- * Crea el schema de una base de datos analizando su estructura
+ * Creates a database schema by analyzing its structure
  */
 export default async function CreateDbSchema(dbConfig: unknown) {
   // Validate input
@@ -21,7 +17,7 @@ export default async function CreateDbSchema(dbConfig: unknown) {
 
   try {
     return await withPgConnection(config, async (client) => {
-      // Query para obtener información de las tablas
+      // Query to get information about tables
       const tablesQuery = `
         SELECT 
           t.table_name,
@@ -38,7 +34,7 @@ export default async function CreateDbSchema(dbConfig: unknown) {
       const tables = [];
 
       for (const table of tablesResult.rows) {
-        // Query para obtener información de las columnas
+        // Query to get information about columns
         const columnsQuery = `
           SELECT 
             c.column_name,
@@ -58,7 +54,7 @@ export default async function CreateDbSchema(dbConfig: unknown) {
 
         const columnsResult = await client.query(columnsQuery, [table.table_name]);
 
-        // Query para obtener información de las claves primarias
+        // Query to get information about primary keys
         const primaryKeysQuery = `
           SELECT kc.column_name
           FROM information_schema.table_constraints tc
@@ -71,7 +67,7 @@ export default async function CreateDbSchema(dbConfig: unknown) {
 
         const primaryKeysResult = await client.query(primaryKeysQuery, [table.table_name]);
 
-        // Query para obtener información de las claves foráneas
+        // Query to get information about foreign keys
         const foreignKeysQuery = `
           SELECT 
             kc.column_name,
@@ -86,7 +82,7 @@ export default async function CreateDbSchema(dbConfig: unknown) {
 
         const foreignKeysResult = await client.query(foreignKeysQuery, [table.table_name]);
 
-        // Query para obtener índices
+        // Query to get information about indexes
         const indexesQuery = `
           SELECT 
             i.relname as index_name,
