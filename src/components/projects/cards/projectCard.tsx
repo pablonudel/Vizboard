@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ProjectListItem } from "@/types/projects";
-import { Calendar, ChartArea, Check, Database, EllipsisVertical, TriangleAlert } from "lucide-react";
+import { Calendar, ChartNoAxesCombined, Check, Database, EllipsisVertical, FileJson, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -16,11 +16,13 @@ interface ProjectCardProps extends ProjectListItem {
   onDelete?: (projectId: string) => void;
   onShare?: (project: ProjectListItem) => void;
   onRevalidate?: (projectId: string) => void;
+  onRegenerateSchemas?: (projectId: string) => void;
 }
 
 export function ProjectCard(project: ProjectCardProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isRegeneratingSchemas, setIsRegeneratingSchemas] = useState(false);
 
   const handleEdit = () => {
     project.onEdit?.(project);
@@ -52,7 +54,25 @@ export function ProjectCard(project: ProjectCardProps) {
 
   const handleRevalidate = () => {
     project.onRevalidate?.(project.id);
-    toast.success("Revalidating project connections...");
+  };
+
+  const handleRegenerateSchemas = async () => {
+    if ((project.validConnections || 0) === 0) {
+      toast.error("No valid database connections found for schema regeneration");
+      return;
+    }
+    
+    if (isRegeneratingSchemas) return;
+    
+    setIsRegeneratingSchemas(true);
+    try {
+      await project.onRegenerateSchemas?.(project.id);
+      toast.success("Schema regeneration completed successfully");
+    } catch {
+      toast.error("Failed to regenerate schemas");
+    } finally {
+      setIsRegeneratingSchemas(false);
+    }
   };
 
   return (
@@ -84,6 +104,12 @@ export function ProjectCard(project: ProjectCardProps) {
             <DropdownMenuItem onClick={handleRevalidate}>
               Check DB Connections
             </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={handleRegenerateSchemas}
+              disabled={isRegeneratingSchemas || (project.validConnections || 0) === 0}
+            >
+              {isRegeneratingSchemas ? "Regenerating..." : "Regenerate Schemas"}
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleDelete} className="text-destructive">
                 Delete project
@@ -92,51 +118,89 @@ export function ProjectCard(project: ProjectCardProps) {
           </DropdownMenu>
         </CardHeader>
         <CardContent className="h-full">
-          {project.description ? <p className="truncate">{project.description}</p> : <p className="text-muted-foreground">No description</p>}
-        </CardContent>
-        <CardFooter>
-          <div className="flex items-center gap-3 text-xs">
-            {/* Badge for connections with status indicator */}
-            <Badge
-              variant="outline"
+          {project.description ? <p className="truncate mb-6">{project.description}</p> : <p className="text-muted-foreground">No description</p>}
+          <div className="text-xs space-y-3">
+          <Badge
+              // variant="outline"
               className={`flex items-center gap-1.5 px-2 py-1 ${
                 // No connections: gray
                 project.totalConnections === 0
-                  ? "border-gray-300 text-gray-600"
+                  ? "bg-zinc-400"
                   // Green only if ALL connections are valid
                   : (project.hasValidatedConnections === true && (project.validConnections || 0) === project.totalConnections)
-                    ? "border-green-500 text-green-700"
+                    ? "bg-green-500"
                     // Yellow if some are valid but not all, or if there are connections but no validation info
-                    : "border-yellow-500 text-yellow-700"
+                    : "bg-yellow-500"
               }`}
             >
-              <Database size={12}/>
+              <Database size={16} strokeWidth={3}/>
               <span className="font-medium">
                 {project.totalConnections === 0 
-                  ? "No connections" 
+                  ? "0" 
                   : `${project.validConnections || 0}/${project.totalConnections}`
                 }
               </span>
+              Connections
               {/* Green check only if ALL connections are valid */}
               {project.totalConnections > 0 && project.hasValidatedConnections === true && (project.validConnections || 0) === project.totalConnections && (
-                <Check size={12} className="text-green-600" />
+                <Check size={16} strokeWidth={3}/>
               )}
               {/* Yellow alert if there are connections but not all are valid */}
               {project.totalConnections > 0 && ((project.hasValidatedConnections === true && (project.validConnections || 0) < project.totalConnections) || 
                 project.hasValidatedConnections === false || 
                 (project.hasValidatedConnections === undefined && project.totalConnections > 0)) && (
-                <TriangleAlert size={12} className="text-yellow-600" />
+                <TriangleAlert size={16} strokeWidth={3} />
               )}
             </Badge>
             
-            {/* Only show widget indicator if there are connections */}
-            {project.totalConnections > 0 && (
-              <div className="flex items-center gap-1 text-gray-600">
-                <ChartArea size={14}/> 
-                <span>0</span>
-              </div>
-            )}
-            <div className="flex items-center gap-1 text-gray-600">
+            {/* Schema Badge */}
+            <Badge
+              className={`flex items-center gap-1.5 px-2 py-1 ${
+                // No valid connections: gray (no schemas possible)
+                (project.totalSchemas || 0) === 0
+                  ? "bg-zinc-400"
+                  // All valid connections have schemas: green
+                  : (project.validSchemas || 0) === (project.totalSchemas || 0)
+                    ? "bg-green-500"
+                    // Some schemas missing: yellow warning
+                    : "bg-yellow-500"
+              }`}
+            >
+              <FileJson size={16} strokeWidth={3}/>
+              <span className="font-medium">
+                {(project.totalSchemas || 0) === 0 
+                  ? "0" 
+                  : `${project.validSchemas || 0}/${project.totalSchemas || 0}`
+                }
+              </span>
+              Schemas
+              
+              {/* Green check if all valid connections have schemas */}
+              {(project.totalSchemas || 0) > 0 && (project.validSchemas || 0) === (project.totalSchemas || 0) && (
+                <Check size={16} strokeWidth={3}/>
+              )}
+              
+              {/* Alert if some valid connections are missing schemas */}
+              {(project.totalSchemas || 0) > 0 && (project.validSchemas || 0) < (project.totalSchemas || 0) && (
+                <TriangleAlert size={16} strokeWidth={3} />
+              )}
+            </Badge>
+            
+            {/* Widgets Badge */}
+            <Badge
+              className="flex items-center gap-1.5 px-2 py-1 bg-blue-500"
+            >
+              <ChartNoAxesCombined size={16} strokeWidth={3}/>
+              <span className="font-medium">
+                {project.widgetCount || 0}
+              </span>
+              Widgets
+            </Badge>
+          </div>
+        </CardContent>
+        <CardFooter>
+          <div className="flex items-center gap-3 text-xs">
+            <div className="flex items-center gap-1">
               <Calendar size={14}/> 
               <span>{project.updatedAt ? new Date(project.updatedAt).toLocaleDateString() : "Unknown"}</span>
             </div>

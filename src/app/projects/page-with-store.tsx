@@ -1,7 +1,7 @@
 // Alternative example of projects/page.tsx using the hybrid hook
 "use client"
 
-import { deleteProject, revalidateProjectConnections } from "@/app/actions/project";
+import { deleteProject, regenerateProjectSchemas, revalidateProjectConnections } from "@/app/actions/project";
 import { Navbar } from "@/components/navbar";
 import { ProjectForm, ProjectList } from "@/components/projects";
 import { useProjectsWithStore } from "@/hooks/projects";
@@ -57,7 +57,6 @@ export default function ProjectsPageWithStore() {
   })) ?? [];
 
   // Function to handle revalidating a project's connections
-  // Function to handle revalidating a project's connections
   const handleProjectRevalidated = async (projectId: string) => {
     if (!session?.user?.id) return;
     
@@ -103,6 +102,25 @@ export default function ProjectsPageWithStore() {
     }
   };
 
+  // Function to handle schema regeneration
+  const handleProjectSchemasRegenerate = async (projectId: string) => {
+    try {
+      const result = await regenerateProjectSchemas(projectId, session?.user?.id || "");
+      if (result.success && result.data) {
+        toast.success(`Schema regeneration completed: ${result.data.successfulRegeneration}/${result.data.totalConnections} schemas regenerated`);
+        // Refresh projects
+        if (session?.user?.id) {
+          mutate();
+        }
+      } else {
+        toast.error(result.error || "Schema regeneration failed");
+      }
+    } catch (error) {
+      console.error("Error regenerating schemas:", error);
+      toast.error("Failed to regenerate schemas");
+    }
+  };
+
   if (!userProjects || userProjects.length === 0) {
     return (
       <div className="flex flex-col min-h-screen">
@@ -127,6 +145,7 @@ export default function ProjectsPageWithStore() {
         onProjectCreated={handleProjectCreated}
         onProjectDeleted={handleProjectDeleted}
         onProjectRevalidated={handleProjectRevalidated}
+        onProjectSchemasRegenerated={handleProjectSchemasRegenerate}
       />
     </div>
   );

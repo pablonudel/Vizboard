@@ -17,6 +17,7 @@ interface ProjectListProps {
   onProjectDeleted?: (projectId: string) => void;
   onProjectShared?: (project: ProjectListItem) => void;
   onProjectRevalidated?: (projectId: string) => void;
+  onProjectSchemasRegenerated?: (projectId: string) => void;
 }
 
 export function ProjectList({ 
@@ -24,7 +25,8 @@ export function ProjectList({
   onProjectCreated, 
   onProjectDeleted, 
   onProjectShared, 
-  onProjectRevalidated 
+  onProjectRevalidated,
+  onProjectSchemasRegenerated
 }: ProjectListProps) {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -102,7 +104,7 @@ export function ProjectList({
           Create new project
         </Button>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-6 gap-3 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-6">
         {filteredProjects.map(project => (
           <ProjectCard 
             key={project.id} 
@@ -111,6 +113,7 @@ export function ProjectList({
             onDelete={onProjectDeleted}
             onShare={onProjectShared}
             onRevalidate={onProjectRevalidated}
+            onRegenerateSchemas={onProjectSchemasRegenerated}
           />
         ))}
         {filteredProjects.length === 0 && searchTerm && (

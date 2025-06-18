@@ -477,6 +477,12 @@ export async function getUserProjects(userId: string) {
             isValid: true,
             validationError: true,
             lastIntrospectionAt: true,
+            dbSchema: true, // Include schema data to check if introspection was successful
+          }
+        },
+        widgets: {
+          select: {
+            id: true,
           }
         }
       },
@@ -492,6 +498,15 @@ export async function getUserProjects(userId: string) {
       lastValidationDate: project.dbconnections
         .filter(conn => conn.lastIntrospectionAt)
         .sort((a, b) => new Date(b.lastIntrospectionAt!).getTime() - new Date(a.lastIntrospectionAt!).getTime())[0]?.lastIntrospectionAt || undefined,
+      // Schema-related statistics
+      totalSchemas: project.dbconnections.filter(conn => conn.isValid === true).length, // Only count valid connections as potential schemas
+      validSchemas: project.dbconnections.filter(conn => conn.isValid === true && conn.dbSchema !== null && conn.lastIntrospectionAt !== null).length,
+      hasIntrospectedSchemas: project.dbconnections.some(conn => conn.dbSchema !== null && conn.lastIntrospectionAt !== null),
+      lastSchemaIntrospectionAt: project.dbconnections
+        .filter(conn => conn.lastIntrospectionAt && conn.dbSchema !== null)
+        .sort((a, b) => new Date(b.lastIntrospectionAt!).getTime() - new Date(a.lastIntrospectionAt!).getTime())[0]?.lastIntrospectionAt || undefined,
+      // Widget-related fields
+      widgetCount: project.widgets.length,
     }));
 
     return { 
@@ -503,6 +518,101 @@ export async function getUserProjects(userId: string) {
     return { 
       success: false, 
       error: "Failed to fetch projects" 
+    };
+  }
+}
+
+/**
+ * Regenerates database schemas for all valid connections in a project
+ */
+export async function regenerateProjectSchemas(projectId: string, userId: string) {
+  if (!projectId || typeof projectId !== 'string') {
+    return { 
+      success: false, 
+      error: "Valid project ID is required" 
+    };
+  }
+
+  if (!userId || typeof userId !== 'string') {
+    return { 
+      success: false, 
+      error: "Valid user ID is required" 
+    };
+  }
+
+  try {
+    // First, verify the project belongs to the user
+    const project = await prisma.project.findFirst({
+      where: { 
+        id: projectId, 
+        userId 
+      },
+      include: {
+        dbconnections: {
+          where: {
+            isValid: true // Only get valid connections
+          },
+          select: {
+            id: true,
+            title: true,
+            isValid: true,
+          }
+        }
+      }
+    });
+
+    if (!project) {
+      return { 
+        success: false, 
+        error: "Project not found or unauthorized" 
+      };
+    }
+
+    if (project.dbconnections.length === 0) {
+      return { 
+        success: false, 
+        error: "No valid database connections found for schema regeneration" 
+      };
+    }
+
+    // Regenerate schemas for all valid connections
+    const results = [];
+    for (const connection of project.dbconnections) {
+      try {
+        const result = await CreateDbSchema(connection.id);
+        results.push({
+          connectionId: connection.id,
+          connectionTitle: connection.title,
+          success: result.success,
+          error: result.error
+        });
+      } catch (error) {
+        results.push({
+          connectionId: connection.id,
+          connectionTitle: connection.title,
+          success: false,
+          error: error instanceof Error ? error.message : "Unknown error"
+        });
+      }
+    }
+
+    const successfulCount = results.filter(r => r.success).length;
+    const totalCount = results.length;
+
+    return { 
+      success: true, 
+      data: {
+        totalConnections: totalCount,
+        successfulRegeneration: successfulCount,
+        failedRegeneration: totalCount - successfulCount,
+        details: results
+      }
+    };
+  } catch (error) {
+    console.error("Error regenerating project schemas:", error);
+    return { 
+      success: false, 
+      error: "Failed to regenerate schemas" 
     };
   }
 }

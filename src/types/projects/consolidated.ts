@@ -100,6 +100,8 @@ export interface DbConnection {
   id: string;
   title: string;
   projectId: string;
+  // Schema data
+  dbSchema?: KnexDatabaseSchema | null; // JSON schema data from introspection
   // Validation fields
   isValid?: boolean | null;
   validationError?: string | null;
@@ -161,9 +163,17 @@ export interface ProjectListItem extends BaseProject {
   validConnections: number;
   hasValidatedConnections: boolean;
   lastValidationDate?: Date;
+  // Schema-related fields
+  totalSchemas: number; // Total schemas introspected
+  validSchemas: number; // Schemas successfully introspected
+  hasIntrospectedSchemas: boolean; // Whether any schemas have been introspected
+  lastSchemaIntrospectionAt?: Date; // When schemas were last introspected
+  // Widget-related fields
+  widgetCount: number; // Total widgets in project
   // UI state
   isValidating?: boolean;
   validationInProgress?: boolean;
+  isIntrospecting?: boolean; // Whether schemas are being introspected
 }
 
 /** Project with decrypted configurations (for editing) - Currently not used */

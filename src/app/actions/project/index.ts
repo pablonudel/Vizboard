@@ -3,7 +3,7 @@
 export {
   createProjectWithConnections, deleteProject,
   getProjectWithConnections,
-  getUserProjects, updateProject, type UpdateProjectData
+  getUserProjects, regenerateProjectSchemas, updateProject, type UpdateProjectData
 } from "./crud";
 
 // VALIDATION OPERATIONS

@@ -1,6 +1,6 @@
 "use client"
 
-import { deleteProject, revalidateProjectConnections } from "@/app/actions/project";
+import { deleteProject, regenerateProjectSchemas, revalidateProjectConnections } from "@/app/actions/project";
 import { Navbar } from "@/components/navbar";
 import { ProjectForm, ProjectList } from "@/components/projects";
 import { useProjects } from "@/hooks/projects";
@@ -73,23 +73,34 @@ export default function ProjectsPage() {
   };
 
   const handleProjectRevalidate = async (projectId: string) => {
-    if (!session?.user?.id) {
-      toast.error("User not authenticated");
-      return;
-    }
-
     try {
-      const result = await revalidateProjectConnections(projectId, session.user.id);
-      
-      if (result.success) {
-        toast.success(result.message || "Project connections revalidated");
-        mutate(); // Refresh the list to update timestamps
+      const result = await revalidateProjectConnections(projectId, session?.user?.id || "");
+      if (result.success && 'results' in result && result.results) {
+        const successful = result.results.filter(r => r.status === 'success').length;
+        const total = result.results.length;
+        toast.success(`Revalidation completed: ${successful}/${total} connections validated`);
+        mutate(); // Refresh the projects list
       } else {
-        toast.error(result.error || "Failed to revalidate connections");
+        toast.error(result.error || "Revalidation failed");
       }
     } catch (error) {
       console.error("Error revalidating project:", error);
-      toast.error("Failed to revalidate connections");
+      toast.error("Failed to revalidate project connections");
+    }
+  };
+
+  const handleProjectSchemasRegenerate = async (projectId: string) => {
+    try {
+      const result = await regenerateProjectSchemas(projectId, session?.user?.id || "");
+      if (result.success && result.data) {
+        toast.success(`Schema regeneration completed: ${result.data.successfulRegeneration}/${result.data.totalConnections} schemas regenerated`);
+        mutate(); // Refresh the projects list
+      } else {
+        toast.error(result.error || "Schema regeneration failed");
+      }
+    } catch (error) {
+      console.error("Error regenerating schemas:", error);
+      toast.error("Failed to regenerate schemas");
     }
   };
 
@@ -118,6 +129,7 @@ export default function ProjectsPage() {
         onProjectDeleted={handleProjectDelete}
         onProjectShared={handleProjectShare}
         onProjectRevalidated={handleProjectRevalidate}
+        onProjectSchemasRegenerated={handleProjectSchemasRegenerate}
       />
     </div>
   );

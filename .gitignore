@@ -49,3 +49,4 @@ migration-test-final.mjs
 test-apis.mjs
 test-auto-introspection.mjs
 test-api.js
+test-userprojects.mjs

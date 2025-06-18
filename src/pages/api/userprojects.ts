@@ -18,6 +18,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             isValid: true,
             validationError: true,
             lastIntrospectionAt: true,
+            dbSchema: true, // Include schema data to check if introspection was successful
+          }
+        },
+        widgets: {
+          select: {
+            id: true,
           }
         }
       },
@@ -33,6 +39,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       lastValidationDate: project.dbconnections
         .filter(conn => conn.lastIntrospectionAt)
         .sort((a, b) => new Date(b.lastIntrospectionAt!).getTime() - new Date(a.lastIntrospectionAt!).getTime())[0]?.lastIntrospectionAt || undefined,
+      // Schema-related statistics
+      totalSchemas: project.dbconnections.filter(conn => conn.isValid === true).length, // Only count valid connections as potential schemas
+      validSchemas: project.dbconnections.filter(conn => conn.isValid === true && conn.dbSchema !== null && conn.lastIntrospectionAt !== null).length,
+      hasIntrospectedSchemas: project.dbconnections.some(conn => conn.dbSchema !== null && conn.lastIntrospectionAt !== null),
+      lastSchemaIntrospectionAt: project.dbconnections
+        .filter(conn => conn.lastIntrospectionAt && conn.dbSchema !== null)
+        .sort((a, b) => new Date(b.lastIntrospectionAt!).getTime() - new Date(a.lastIntrospectionAt!).getTime())[0]?.lastIntrospectionAt || undefined,
+      // Widget-related fields
+      widgetCount: project.widgets.length,
     }));
 
     res.status(200).json({ projects: projectsWithStats });
