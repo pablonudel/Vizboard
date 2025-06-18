@@ -40,3 +40,12 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 Documentation
+check-data.js
+.gitignore
+check-data.mjs
+migration-test-final.mjs
+.gitignore
+.gitignore
+test-apis.mjs
+test-auto-introspection.mjs
+test-api.js

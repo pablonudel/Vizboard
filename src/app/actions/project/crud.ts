@@ -12,6 +12,7 @@ import {
   type ProjectCreateDraftData
 } from "@/lib/projects/schemas";
 import { revalidatePath } from "next/cache";
+import CreateDbSchema from "./database";
 import { validateConnectionsQuietly } from "./validation";
 
 /**
@@ -76,6 +77,34 @@ export async function createProjectWithConnections(input: (ProjectCreateData | P
     if (connections.length > 0) {
       try {
         validationResult = await validateConnectionsQuietly(project.id, input.userId);
+        
+        // 🔍 AUTO-INTROSPECTION: Introspect schemas for valid connections
+        if (validationResult?.success && validationResult?.connectionStatuses) {
+          const validConnections = validationResult.connectionStatuses.filter(conn => conn.isValid);
+          
+          if (validConnections.length > 0) {
+            console.log(`🔍 Auto-introspecting ${validConnections.length} valid connections for project ${project.id}`);
+            
+            // Introspect each valid connection in parallel
+            const introspectionPromises = validConnections.map(async (connStatus) => {
+              try {
+                await CreateDbSchema(connStatus.id);
+                console.log(`✅ Schema introspected for connection ${connStatus.id}`);
+                return { connectionId: connStatus.id, success: true };
+              } catch (error) {
+                console.warn(`⚠️ Failed to introspect schema for connection ${connStatus.id}:`, error);
+                return { connectionId: connStatus.id, success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+              }
+            });
+            
+            const introspectionResults = await Promise.allSettled(introspectionPromises);
+            const successfulIntrospections = introspectionResults
+              .filter(result => result.status === 'fulfilled' && result.value.success)
+              .length;
+            
+            console.log(`🎯 Auto-introspection completed: ${successfulIntrospections}/${validConnections.length} successful`);
+          }
+        }
       } catch (error) {
         console.error("Error validating connections after creation:", error);
         // Don't fail the creation if validation fails
@@ -212,6 +241,34 @@ export async function updateProject(data: UpdateProjectData) {
     let validationResult = null;
     try {
       validationResult = await validateConnectionsQuietly(data.id, session.user.id);
+      
+      // 🔍 AUTO-INTROSPECTION: Introspect schemas for valid connections after update
+      if (validationResult?.success && validationResult?.connectionStatuses) {
+        const validConnections = validationResult.connectionStatuses.filter(conn => conn.isValid);
+        
+        if (validConnections.length > 0) {
+          console.log(`🔍 Auto-introspecting ${validConnections.length} valid connections for updated project ${data.id}`);
+          
+          // Introspect each valid connection in parallel
+          const introspectionPromises = validConnections.map(async (connStatus) => {
+            try {
+              await CreateDbSchema(connStatus.id);
+              console.log(`✅ Schema introspected for connection ${connStatus.id}`);
+              return { connectionId: connStatus.id, success: true };
+            } catch (error) {
+              console.warn(`⚠️ Failed to introspect schema for connection ${connStatus.id}:`, error);
+              return { connectionId: connStatus.id, success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+            }
+          });
+          
+          const introspectionResults = await Promise.allSettled(introspectionPromises);
+          const successfulIntrospections = introspectionResults
+            .filter(result => result.status === 'fulfilled' && result.value.success)
+            .length;
+          
+          console.log(`🎯 Auto-introspection completed for update: ${successfulIntrospections}/${validConnections.length} successful`);
+        }
+      }
     } catch (error) {
       console.error("Error validating connections after update:", error);
       // Don't fail the update if validation fails

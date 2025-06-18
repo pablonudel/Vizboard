@@ -1,4 +1,4 @@
-import { CreateDbSchema } from "@/app/actions/project";
+import CreateDbSchema from "@/app/actions/project/database";
 import prisma from "@/lib/db/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
 
