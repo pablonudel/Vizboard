@@ -1,5 +1,3 @@
-// src/types/project.ts - Tipos compartidos para proyectos
-
 export interface DbConnection {
   id: string;
   title: string;
@@ -21,7 +19,7 @@ export interface ProjectWithConnections {
   createdAt: Date;
   updatedAt: Date;
   dbconnections: DbConnection[];
-  // Campos enriquecidos del backend
+  // Backend Rich Fields
   totalConnections?: number;
   validConnections?: number;
   hasValidatedConnections?: boolean;

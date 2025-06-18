@@ -1,11 +1,7 @@
-// src/lib/projects/schemas/unified.ts - Schemas de validación unificados
 import * as z from "zod";
 
-// ==========================================
-// 🧩 SCHEMAS BASE REUTILIZABLES
-// ==========================================
 
-/** Patrones de validación comunes */
+/** Common validation patterns */
 const PATTERNS = {
   hostname: /^(?!-)(?:[a-zA-Z0-9-]{1,63}(?<!-)\.)*[a-zA-Z0-9-]{1,63}(?<!-)$/,
   localhost: /^localhost$/i,
@@ -13,7 +9,7 @@ const PATTERNS = {
   title: /^[a-zA-Z0-9\s._-]+$/,
 } as const;
 
-/** Límites de validación */
+/** Validation limits */
 const LIMITS = {
   project: {
     title: { min: 1, max: 100 },
@@ -28,7 +24,7 @@ const LIMITS = {
   },
 } as const;
 
-/** Mensajes de error consistentes */
+/** Consistent error messages */
 const MESSAGES = {
   required: (field: string) => `${field} is required`,
   minLength: (field: string, min: number) => `${field} must be at least ${min} characters`,
@@ -37,27 +33,25 @@ const MESSAGES = {
   invalidRange: (field: string, min: number, max: number) => `${field} must be between ${min} and ${max}`,
 } as const;
 
-// ==========================================
-// 🏗️ SCHEMAS PRIMITIVOS
-// ==========================================
+// PRIMITIVE SCHEMAS
 
-/** Schema para título de proyecto */
+/** Schema for project title */
 export const ProjectTitleSchema = z.string()
   .min(LIMITS.project.title.min, MESSAGES.required("Project title"))
   .max(LIMITS.project.title.max, MESSAGES.maxLength("Project title", LIMITS.project.title.max))
   .regex(PATTERNS.title, MESSAGES.invalidFormat("project title", "Only letters, numbers, spaces, dots, underscores and hyphens allowed"));
 
-/** Schema para descripción de proyecto */
+/** Schema for project description */
 export const ProjectDescriptionSchema = z.string()
   .max(LIMITS.project.description.max, MESSAGES.maxLength("Description", LIMITS.project.description.max))
   .optional();
 
-/** Schema para título de conexión */
+/** Schema for connection title */
 export const ConnectionTitleSchema = z.string()
   .min(LIMITS.connection.title.min, MESSAGES.required("Connection title"))
   .max(LIMITS.connection.title.max, MESSAGES.maxLength("Connection title", LIMITS.connection.title.max));
 
-/** Schema para host de base de datos */
+/** Schema for database host */
 export const DatabaseHostSchema = z.string()
   .min(1, MESSAGES.required("Host"))
   .refine((value) => {
@@ -72,31 +66,29 @@ export const DatabaseHostSchema = z.string()
     return false;
   }, MESSAGES.invalidFormat("host", "Must be a valid IPv4/IPv6 address, 'localhost', or a valid hostname/domain"));
 
-/** Schema para puerto */
+/** Schema for database port */
 export const DatabasePortSchema = z.number()
   .min(LIMITS.connection.port.min, MESSAGES.required("Port"))
   .max(LIMITS.connection.port.max, MESSAGES.invalidRange("Port", LIMITS.connection.port.min, LIMITS.connection.port.max));
 
-/** Schema para nombre de base de datos */
+/** Schema for database name */
 export const DatabaseNameSchema = z.string()
   .min(LIMITS.connection.database.min, MESSAGES.required("Database name"))
   .max(LIMITS.connection.database.max, MESSAGES.maxLength("Database name", LIMITS.connection.database.max))
   .regex(PATTERNS.database, MESSAGES.invalidFormat("database name", "Only letters, numbers, hyphens, and underscores allowed"));
 
-/** Schema para usuario de base de datos */
+/** Schema for database user */
 export const DatabaseUserSchema = z.string()
   .min(LIMITS.connection.user.min, MESSAGES.required("Username"))
   .max(LIMITS.connection.user.max, MESSAGES.maxLength("Username", LIMITS.connection.user.max));
 
-/** Schema para contraseña */
+/** Schema for database password */
 export const DatabasePasswordSchema = z.string()
   .min(LIMITS.connection.password.min, MESSAGES.required("Password"));
 
-// ==========================================
-// 🔗 SCHEMAS DE CONEXIÓN
-// ==========================================
+// CONNECTION SCHEMAS
 
-/** Schema base para configuración de conexión */
+/** Base schema for connection configuration */
 export const DatabaseConfigSchema = z.object({
   title: ConnectionTitleSchema,
   host: DatabaseHostSchema,
@@ -106,15 +98,15 @@ export const DatabaseConfigSchema = z.object({
   password: DatabasePasswordSchema,
 });
 
-/** Schema para validar conexión (incluye SSL) */
+/** Schema for validating connection (includes SSL) */
 export const ConnectionValidationSchema = DatabaseConfigSchema.extend({
   ssl: z.boolean().optional().default(false),
 });
 
-/** Schema para crear conexión */
+/** Schema for creating connection */
 export const ConnectionCreateSchema = DatabaseConfigSchema;
 
-/** Schema para formularios de conexión (con coercion de tipos) */
+/** Schema for connection forms (with type coercion) */
 export const ConnectionFormSchema = z.object({
   title: ConnectionTitleSchema,
   host: DatabaseHostSchema,
@@ -126,62 +118,59 @@ export const ConnectionFormSchema = z.object({
   password: DatabasePasswordSchema,
 });
 
-/** Schema para actualizar conexión */
+/** Schema for updating connection */
 export const ConnectionUpdateSchema = DatabaseConfigSchema.extend({
   id: z.string().min(1, MESSAGES.required("Connection ID")),
 });
 
-/** Schema para eliminar conexión */
+/** Schema for deleting connection */
 export const ConnectionDeleteSchema = z.object({
   id: z.string().min(1, MESSAGES.required("Connection ID")),
 });
 
-// ==========================================
-// 📁 SCHEMAS DE PROYECTO
-// ==========================================
+// PROJECT SCHEMAS
 
-/** Schema base para datos de proyecto */
+/** Base schema for project data */
 export const ProjectBaseSchema = z.object({
   title: ProjectTitleSchema,
   description: ProjectDescriptionSchema,
   isPublic: z.boolean().optional().default(false),
 });
 
-/** Schema para formulario de proyecto (sin conexiones) */
+/** Schema for project form (without connections) */
 export const ProjectFormSchema = ProjectBaseSchema;
 
-/** Schema para crear proyecto (con al menos una conexión) */
+/** Schema for creating project (with at least one connection) */
 export const ProjectCreateSchema = ProjectBaseSchema.extend({
   connections: z.array(DatabaseConfigSchema)
     .min(1, "At least one database connection is required for creating a project"),
 });
 
-/** Schema para crear proyecto como draft (sin conexiones requeridas) */
+/** Schema for creating project as draft (without required connections) */
 export const ProjectCreateDraftSchema = ProjectBaseSchema.extend({
   connections: z.array(DatabaseConfigSchema).optional().default([]),
 });
 
-/** Schema para actualizar proyecto */
+/** Schema for updating project */
 export const ProjectUpdateSchema = ProjectBaseSchema.extend({
   id: z.string().min(1, MESSAGES.required("Project ID")),
 }).partial().required({ id: true });
 
-/** Schema para eliminar proyecto */
+/** Schema for deleting project */
 export const ProjectDeleteSchema = z.object({
   id: z.string().min(1, MESSAGES.required("Project ID")),
 });
 
-// ==========================================
-// 🎯 SCHEMAS ESPECIALIZADOS
+// SPECIALIZED SCHEMAS
 // ==========================================
 
-/** Schema para revalidar conexiones */
+/** Schema for revalidating connections */
 export const ProjectRevalidateSchema = z.object({
   projectId: z.string().min(1, MESSAGES.required("Project ID")),
   connectionIds: z.array(z.string()).optional(),
 });
 
-/** Schema para buscar proyectos */
+/** Schema for searching projects */
 export const ProjectSearchSchema = z.object({
   query: z.string().optional(),
   isPublic: z.boolean().optional(),
@@ -190,15 +179,13 @@ export const ProjectSearchSchema = z.object({
   offset: z.number().min(0).optional().default(0),
 });
 
-/** Schema para paginación */
+/** Schema for pagination */
 export const PaginationSchema = z.object({
   page: z.number().min(1).optional().default(1),
   limit: z.number().min(1).max(100).optional().default(20),
 });
 
-// ==========================================
-// 🔧 TIPOS DERIVADOS
-// ==========================================
+// DERIVED TYPES
 
 export type DatabaseConfigData = z.infer<typeof DatabaseConfigSchema>;
 export type ConnectionValidationData = z.infer<typeof ConnectionValidationSchema>;
@@ -218,37 +205,33 @@ export type ProjectRevalidateData = z.infer<typeof ProjectRevalidateSchema>;
 export type ProjectSearchData = z.infer<typeof ProjectSearchSchema>;
 export type PaginationData = z.infer<typeof PaginationSchema>;
 
-// ==========================================
-// 🚀 HELPERS Y UTILIDADES
-// ==========================================
+// HELPERS AND UTILITIES
 
-/** Validar múltiples conexiones */
+/** Validate multiple connections */
 export const validateConnections = (connections: unknown[]) => {
   return z.array(DatabaseConfigSchema).safeParse(connections);
 };
 
-/** Validar proyecto completo */
+/** Validate complete project */
 export const validateProject = (data: unknown) => {
   return ProjectCreateSchema.safeParse(data);
 };
 
-/** Validar proyecto como draft */
+/** Validate project as draft */
 export const validateProjectDraft = (data: unknown) => {
   return ProjectCreateDraftSchema.safeParse(data);
 };
 
-// ==========================================
-// 📋 REGLAS DE NEGOCIO
-// ==========================================
+// BUSINESS RULES
 
-/** Reglas de negocio para proyectos */
+/** Business rules for projects */
 export const PROJECT_RULES = {
-  /** Un proyecto necesita al menos una conexión válida para ser publicado */
+  /** A project requires at least one valid connection to be published */
   REQUIRES_VALID_CONNECTION_FOR_PUBLISH: true,
-  /** Proyectos pueden existir como draft sin conexiones */
+  /** Projects can exist as drafts without connections */
   ALLOW_DRAFT_WITHOUT_CONNECTIONS: true,
-  /** Máximo número de conexiones por proyecto */
+  /** Maximum number of connections per project */
   MAX_CONNECTIONS_PER_PROJECT: 10,
-  /** Tiempo de timeout para validación de conexión (ms) */
+  /** Timeout for connection validation (ms) */
   CONNECTION_VALIDATION_TIMEOUT: 30000,
 } as const;

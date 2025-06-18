@@ -1,17 +1,16 @@
-// src/store/projectDraftStore.ts
 import { v4 as uuidv4 } from "uuid";
 import { create } from "zustand";
 
-// Caché simple en memoria para validaciones de conexión
+// Simple in-memory cache for connection validations
 const validationCache = new Map<string, { result: boolean; timestamp: number; error?: string }>();
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
-// Función para crear clave de caché basada en datos de conexión
+// Function to create cache key based on connection data
 const createCacheKey = (conn: Omit<ConnectionDraft, "id" | "status" | "error">) => {
   return `${conn.host}:${conn.port}:${conn.database}:${conn.user}:${conn.password}`;
 };
 
-// Función para limpiar entradas expiradas del caché
+// Function to clean expired entries from the cache
 const cleanExpiredCache = () => {
   const now = Date.now();
   for (const [key, value] of validationCache.entries()) {
@@ -80,7 +79,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       database: conn.database,
       user: conn.user,
       password: conn.password,
-      status: "pending" as const, // Cambiar a pending para re-validar
+      status: "pending" as const, // Change to pending to re-validate
     })) || [];
 
     set({
@@ -92,7 +91,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       },
     });
 
-    // Validar todas las conexiones automáticamente
+    // Validate all connections automatically
     connections.forEach(conn => {
       get().validateConnection(conn.id);
     });
@@ -118,7 +117,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
           c.id === id ? { 
             ...c, 
             ...conn,
-            // Resetear status a pending cuando se actualiza la conexión para forzar re-validación
+            // Reset status to pending when updating the connection to force re-validation
             status: "pending" as const,
             error: undefined,
           } : c
@@ -135,17 +134,17 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
   validateConnection: async (id) => {
     const conn = get().draft.connections.find((c) => c.id === id);
     if (!conn) return false;
-    
-    // Limpiar entradas expiradas del caché
+
+    // Clean expired entries from the cache
     cleanExpiredCache();
-    
-    // Crear clave de caché basada en los datos de conexión
+
+    // Create cache key based on connection data
     const cacheKey = createCacheKey(conn);
     const cached = validationCache.get(cacheKey);
-    
-    // Verificar si tenemos un resultado en caché válido
+
+    // Check if we have a valid cached result
     if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
-      // Actualizar el estado con el resultado cacheado
+      // Update state with cached result
       set((state) => ({
         draft: {
           ...state.draft,
@@ -163,7 +162,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       return cached.result;
     }
 
-    // Si no hay caché válido, hacer la validación
+    // If no valid cache, perform validation
     try {
       const res = await fetch("/api/testdbconnection", {
         method: "POST",
@@ -179,15 +178,15 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       const result = await res.json();
       const isValid = result.success;
       const error = isValid ? undefined : result.error;
-      
-      // Guardar en caché
-      validationCache.set(cacheKey, { 
-        result: isValid, 
+
+      // Save to cache
+      validationCache.set(cacheKey, {
+        result: isValid,
         timestamp: Date.now(),
         error 
       });
-      
-      // Actualizar el estado
+
+      // Update state
       set((state) => ({
         draft: {
           ...state.draft,
@@ -205,10 +204,10 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       return isValid;
     } catch {
       const error = "Network error";
-      
-      // Guardar error en caché (por menos tiempo)
-      validationCache.set(cacheKey, { 
-        result: false, 
+
+      // Save error to cache (for shorter time)
+      validationCache.set(cacheKey, {
+        result: false,
         timestamp: Date.now(),
         error 
       });
@@ -234,12 +233,12 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       },
     })),
   clearValidationCache: () => {
-    // Limpiar todo el caché de validaciones
-    // Útil si quieres forzar re-validación de todas las conexiones
+    // Clear all validation cache
+    // Useful if you want to force re-validation of all connections
     validationCache.clear();
   },
   clearDraft: () => {
-    // Limpiar caché cuando se limpia el draft
+    // Clear cache when clearing the draft
     validationCache.clear();
     set({
       draft: { title: "", description: "", isPublic: false, connections: [] },

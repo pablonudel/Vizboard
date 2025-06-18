@@ -1,59 +1,41 @@
-// src/store/projectsStore.ts
+import { ProjectListItem } from '@/types/projects';
 import { create } from 'zustand';
 
-// Tipos para los proyectos con conexiones
-interface DbConnection {
-  id: string;
-  title: string;
-  projectId: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-interface ProjectWithConnections {
-  id: string;
-  userId: string;
-  title: string;
-  description: string | null;
-  isPublic: boolean;
-  hasValidConnections?: boolean | null;
-  lastIntrospectionAt?: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-  dbconnections: DbConnection[];
-  totalConnections: number;
+// Types for projects with connections
+// Using ProjectListItem but keeping some calculated fields optional for store compatibility
+type StoreProjectItem = ProjectListItem & {
+  // Override some fields to make them optional for store flexibility
   validConnections?: number;
   hasValidatedConnections?: boolean;
-  lastValidationDate?: Date;
-}
+};
 
 interface ProjectsState {
-  // Estado
-  projects: ProjectWithConnections[];
+  // State
+  projects: StoreProjectItem[];
   isLoading: boolean;
   error: string | null;
   lastFetchUserId: string | null;
-  
-  // Acciones
-  setProjects: (projects: ProjectWithConnections[]) => void;
+
+  // Actions
+  setProjects: (projects: StoreProjectItem[]) => void;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
-  addProject: (project: ProjectWithConnections) => void;
-  updateProject: (projectId: string, updatedProject: Partial<ProjectWithConnections>) => void;
+  addProject: (project: StoreProjectItem) => void;
+  updateProject: (projectId: string, updatedProject: Partial<StoreProjectItem>) => void;
   removeProject: (projectId: string) => void;
   clearProjects: () => void;
   setLastFetchUserId: (userId: string | null) => void;
 }
 
 export const useProjectsStore = create<ProjectsState>((set) => ({
-  // Estado inicial
+  // Initial state
   projects: [],
   isLoading: false,
   error: null,
   lastFetchUserId: null,
-  
-  // Acciones
-  setProjects: (projects) => 
+
+  // Actions
+  setProjects: (projects) =>
     set({ projects, error: null }),
     
   setLoading: (isLoading) => 
@@ -88,7 +70,7 @@ export const useProjectsStore = create<ProjectsState>((set) => ({
     set({ lastFetchUserId: userId }),
 }));
 
-// Selector helpers para optimizar re-renders
+// Selector helpers to optimize re-renders
 export const useProjectById = (projectId: string) =>
   useProjectsStore((state) => 
     state.projects.find((project) => project.id === projectId)

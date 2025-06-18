@@ -1,35 +1,27 @@
-// src/lib/projects/schemas/index.ts - Exportaciones unificadas de schemas
-
-// ==========================================
-// 🎯 SCHEMAS PRINCIPALES (USAR ESTOS)
-// ==========================================
-
-// Schemas de proyecto
+// Project schemas
 export {
   ProjectBaseSchema, ProjectCreateDraftSchema, ProjectCreateSchema, ProjectDeleteSchema, ProjectFormSchema, ProjectRevalidateSchema,
   ProjectSearchSchema, ProjectUpdateSchema
 } from "./unified";
 
-// Schemas de conexión
+// Connection schemas
 export {
   ConnectionCreateSchema, ConnectionDeleteSchema, ConnectionFormSchema,
   ConnectionUpdateSchema, ConnectionValidationSchema, DatabaseConfigSchema
 } from "./unified";
 
-// Schemas primitivos (para componentes específicos)
+// Primitive schemas (for specific components)
 export {
   ConnectionTitleSchema,
   DatabaseHostSchema, DatabaseNameSchema, DatabasePasswordSchema, DatabasePortSchema, DatabaseUserSchema, ProjectDescriptionSchema, ProjectTitleSchema
 } from "./unified";
 
-// Schemas de utilidad
+// Utility schemas
 export {
   PaginationSchema
 } from "./unified";
 
-// ==========================================
-// 🔧 TIPOS DERIVADOS
-// ==========================================
+// DERIVED TYPES
 
 export type {
   ConnectionCreateData, ConnectionDeleteData, ConnectionFormData,
@@ -38,9 +30,7 @@ export type {
   ProjectSearchData, ProjectUpdateData
 } from "./unified";
 
-// ==========================================
-// 🚀 HELPERS Y REGLAS DE NEGOCIO
-// ==========================================
+// HELPERS AND BUSINESS RULES
 
 export {
   PROJECT_RULES, validateConnections,

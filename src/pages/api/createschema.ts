@@ -24,7 +24,7 @@ export default async function handler(
   }
 
   try {
-    // Buscar la conexión y desencriptar los datos
+    // Find the connection and decrypt the data
     const connection = await prisma.dbConnection.findUnique({ where: { id: connectionId } });
     if (!connection) {
       return res.status(404).json({ tables: null, error: "Connection not found." });
@@ -34,7 +34,7 @@ export default async function handler(
     const schemaResult = await CreateDbSchema(dbAccess);
     const tablesJson = JSON.parse(JSON.stringify(schemaResult)); // Convert to valid JSON
 
-    // Guardar el schema y la fecha de introspección
+    // Save the schema and introspection date
     await prisma.dbConnection.update({
       where: { id: connectionId },
       data: { dbSchema: tablesJson, lastIntrospectionAt: new Date() },

@@ -1,36 +1,8 @@
-// src/hooks/useProjects.ts
+import { ProjectListItem } from "@/types/projects";
 import useSWR from "swr";
 
-// Tipos para los proyectos con conexiones
-interface DbConnection {
-  id: string;
-  title: string;
-  projectId: string;
-  isValid?: boolean | null;
-  validationError?: string | null;
-  lastIntrospectionAt?: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-interface ProjectWithConnections {
-  id: string;
-  userId: string;
-  title: string;
-  description: string | null;
-  isPublic: boolean;
-  lastIntrospectionAt?: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-  dbconnections: DbConnection[];
-  totalConnections: number;
-  validConnections?: number;
-  hasValidatedConnections?: boolean;
-  lastValidationDate?: Date;
-}
-
 interface ApiProjectsResponse {
-  projects: ProjectWithConnections[];
+  projects: ProjectListItem[];
   error?: string;
 }
 

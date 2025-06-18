@@ -1,58 +1,46 @@
-// src/types/projects/index.ts - Tipos consolidados para proyectos
-// Sistema organizado y limpio de tipos
-
-// ==========================================
-// 🎯 EXPORTACIONES PRINCIPALES (USAR ESTOS)
-// ==========================================
-
-// Tipos de proyecto principales
+// Main project types (actively used)
 export type {
-  BaseProject, CreateProjectData, ProjectDraft, ProjectListItem, ProjectWithConnections, ProjectWithDecryptedConnections, UpdateProjectData
+  BaseProject, ProjectDraft, ProjectListItem, ProjectWithConnections
 } from "./consolidated";
 
-// Tipos de conexión principales
+// Main connection types (actively used)
 export type {
   ConnectionDraft,
   DatabaseConfig, DbConnection,
   DbConnectionWithConfig, ValidationResult, ValidationStatus
 } from "./consolidated";
 
-// Tipos de esquema de BD
+// Main database schema types (actively used)
 export type {
-  ColumnSchema, DatabaseSchema, ForeignKeySchema, TableSchema
+  ColumnSchema, DatabaseSchema, TableSchema
 } from "./consolidated";
 
-// Tipos de respuesta y stores
+// Main response types (actively used)
 export type {
   ActionResponse,
-  ConnectionValidationResponse, ProjectDraftStoreState, ProjectsStoreState
+  ConnectionValidationResponse
 } from "./consolidated";
 
-// ==========================================
-// 🔄 COMPATIBILIDAD HACIA ATRÁS (LEGACY)
-// ==========================================
+// BACKWARD COMPATIBILITY (LEGACY) - Avoid using these types in new code
 
-// Legacy types del dashboard - mantener hasta migración completa
+// Legacy dashboard types - these are deprecated
 export type {
   project,
   projectCard,
   ProjectCard
 } from "./consolidated";
 
-// Alias para compatibilidad
+// Aliases for compatibility
 export type {
   DbConnection as DatabaseConnection, DatabaseConfig as dbConfig, BaseProject as Project
 } from "./consolidated";
 
-// Re-exportar tipos de archivos antiguos solo si es necesario
+// Re-export legacy types from old files (for migration period only)
 export type {
   dbConfig as LegacyDbConfig, project as LegacyProject,
   projectCard as LegacyProjectCard
 } from "./project";
 
-// ==========================================
-// 🚀 CONVENIENCIAS
-// ==========================================
 
 // Prisma types
 export type { JsonValue } from "./consolidated";

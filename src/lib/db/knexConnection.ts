@@ -14,14 +14,14 @@ export async function withKnexConnection<T>(
     return { error: error };
   }
 
-  // Knex requiere que ssl sea un objeto en producción si se utiliza
+  // Knex requires ssl to be an object in production if used
   // const isLocal = process.env.NODE_ENV === "development";
   const isLocalhost =
     dbConfig.host === "localhost" ||
     dbConfig.host === "127.0.0.1" ||
     dbConfig.host === "::1";
   const knexConfig: Knex.Config = {
-    client: "pg", // Especifica el cliente de la base de datos (PostgreSQL en este caso)
+    client: "pg", // Specifies the database client (PostgreSQL in this case)
     connection: {
       host: dbConfig.host,
       port: dbConfig.port,
@@ -30,7 +30,7 @@ export async function withKnexConnection<T>(
       database: dbConfig.database,
       ...(isLocalhost ? {} : { ssl: { rejectUnauthorized: false } }),
     },
-    // Opcional: Pool de conexiones para Knex
+    // Optional: Connection pool for Knex
     pool: {
       min: 2,
       max: 10,

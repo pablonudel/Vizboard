@@ -1,9 +1,6 @@
-// src/lib/projects/types/index.ts - Tipos consolidados para proyectos
 import { JsonValue } from '@prisma/client/runtime/library';
 
-// ==========================================
-// TIPOS BÁSICOS DE BASE DE DATOS
-// ==========================================
+// BASIC TYPES OF DATABASE
 
 export interface DbConfig {
   host: string;
@@ -26,9 +23,7 @@ export interface DbConnection {
   updatedAt: Date;
 }
 
-// ==========================================
-// TIPOS DE PROYECTO
-// ==========================================
+// TYPES OF PROJECT
 
 export interface Project {
   id: string;
@@ -45,7 +40,7 @@ export interface Project {
 
 export interface ProjectWithConnections extends Project {
   dbconnections: DbConnection[];
-  // Campos enriquecidos del backend
+  // Backend enriched fields
   totalConnections?: number;
   validConnections?: number;
   hasValidatedConnections?: boolean;
@@ -60,12 +55,12 @@ export interface ProjectListItem {
   createdAt: Date;
   updatedAt: Date;
   dbconnections: DbConnection[];
-  // Campos calculados
+  // Calculated fields
   totalConnections: number;
   validConnections: number;
   hasValidatedConnections: boolean;
   lastValidationDate?: Date;
-  // Estado de validación específico
+  // Specific validation state
   isValidating?: boolean;
   validationInProgress?: boolean;
 }
@@ -77,9 +72,7 @@ export interface ProjectCard {
   database: string;
 }
 
-// ==========================================
-// TIPOS DE ESQUEMA DE BASE DE DATOS
-// ==========================================
+// TYPES OF DATABASE SCHEMA
 
 export interface ColumnSchema {
   name: string;
@@ -114,9 +107,7 @@ export interface DatabaseSchema {
   introspectedAt?: Date;
 }
 
-// ==========================================
-// TIPOS DE FORMULARIOS Y DRAFTS
-// ==========================================
+// TYPES OF FORMS AND DRAFTS
 
 export interface ConnectionDraft {
   id?: string;
@@ -138,9 +129,7 @@ export interface ProjectDraft {
   connections: ConnectionDraft[];
 }
 
-// ==========================================
-// TIPOS DE RESPUESTA DE ACCIONES
-// ==========================================
+// ACTION RESPONSE TYPES
 
 export interface ActionResponse<T = unknown> {
   success: boolean;
@@ -155,9 +144,7 @@ export interface ValidationResult {
   schema?: DatabaseSchema;
 }
 
-// ==========================================
-// TIPOS DE STORE/ESTADO
-// ==========================================
+// TYPES OF STORE/STATE
 
 export interface ProjectsState {
   projects: ProjectListItem[];
@@ -189,8 +176,6 @@ export interface ProjectDraftState {
   setDirty: (dirty: boolean) => void;
 }
 
-// ==========================================
-// EXPORTACIONES POR DEFECTO
-// ==========================================
+// EXPORTS BY DEFAULT
 
 export type { JsonValue };

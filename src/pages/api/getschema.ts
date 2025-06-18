@@ -14,7 +14,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   let schema = connection.dbSchema;
   if (!schema) {
     try {
-      // Introspectar si no hay schema guardado
+      // Introspect if no schema is saved
       const dbAccess = JSON.parse(decrypt(connection.dbAccess as string));
       const schemaResult = await CreateDbSchema(dbAccess);
       const schemaJson = JSON.parse(JSON.stringify(schemaResult)); // Convert to valid JSON

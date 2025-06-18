@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ProjectListItem } from "@/types/projects/projects";
+import { ProjectListItem } from "@/types/projects";
 import { Calendar, ChartArea, Check, Database, EllipsisVertical, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";

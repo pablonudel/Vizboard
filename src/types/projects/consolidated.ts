@@ -1,11 +1,8 @@
-// src/types/projects/consolidated.ts - Sistema de tipos consolidado y organizado
 import { JsonValue } from '@prisma/client/runtime/library';
 
-// ==========================================
-// 🔧 TIPOS BASE Y PRIMITIVOS
-// ==========================================
+// BASE AND PRIMITIVE TYPES
 
-/** Configuración básica de conexión a base de datos */
+/** Basic database connection configuration */
 export interface DatabaseConfig {
   host: string;
   port: number;
@@ -16,21 +13,19 @@ export interface DatabaseConfig {
   ssl?: boolean | { rejectUnauthorized: boolean };
 }
 
-/** Estado de validación de una conexión */
+/** Connection validation status */
 export type ValidationStatus = 'idle' | 'pending' | 'valid' | 'invalid';
 
-/** Resultado de validación */
+/** Validation result */
 export interface ValidationResult {
   isValid: boolean;
   error?: string;
   timestamp?: Date;
 }
 
-// ==========================================
-// 🗄️ TIPOS DE BASE DE DATOS Y SCHEMA
-// ==========================================
+// DATABASE AND SCHEMA TYPES
 
-/** Esquema de columna de base de datos */
+/** Database column schema */
 export interface ColumnSchema {
   name: string;
   type: string;
@@ -43,7 +38,7 @@ export interface ColumnSchema {
   scale?: number;
 }
 
-/** Esquema de foreign key */
+/** Foreign key schema */
 export interface ForeignKeySchema {
   columnName: string;
   referencedTable: string;
@@ -51,7 +46,7 @@ export interface ForeignKeySchema {
   constraintName: string;
 }
 
-/** Esquema de tabla */
+/** Table schema */
 export interface TableSchema {
   name: string;
   columns: ColumnSchema[];
@@ -60,23 +55,21 @@ export interface TableSchema {
   indexes: { name: string; columns: string[]; unique?: boolean }[];
 }
 
-/** Esquema completo de base de datos */
+/** Database schema */
 export interface DatabaseSchema {
   tables: TableSchema[];
   version?: string;
   introspectedAt?: Date;
 }
 
-// ==========================================
-// 🔗 TIPOS DE CONEXIÓN
-// ==========================================
+// CONNECTION TYPES
 
-/** Conexión de base de datos (desde Prisma/DB) */
+/** Database connection (from Prisma/DB) */
 export interface DbConnection {
   id: string;
   title: string;
   projectId: string;
-  // Campos de validación
+  // Validation fields
   isValid?: boolean | null;
   validationError?: string | null;
   lastIntrospectionAt?: Date | null;
@@ -85,13 +78,13 @@ export interface DbConnection {
   updatedAt: Date;
 }
 
-/** Conexión extendida con configuración desencriptada */
+/** Extended connection with decrypted configuration */
 export interface DbConnectionWithConfig extends DbConnection {
   config: DatabaseConfig;
   validationStatus: ValidationStatus;
 }
 
-/** Draft de conexión para formularios */
+/** Connection draft for forms */
 export interface ConnectionDraft {
   id?: string;
   title: string;
@@ -100,23 +93,21 @@ export interface ConnectionDraft {
   database: string;
   user: string;
   password: string;
-  // Estado del formulario
+  // Form state
   validationStatus?: ValidationStatus;
   validationError?: string | null;
 }
 
-// ==========================================
-// 📁 TIPOS DE PROYECTO
-// ==========================================
+// PROJECT TYPES
 
-/** Proyecto base (desde Prisma/DB) */
+/** Base project (from Prisma/DB) */
 export interface BaseProject {
   id: string;
   userId: string;
   title: string;
   description: string | null;
   isPublic: boolean;
-  // Datos JSON encriptados
+  // Encrypted JSON data
   dbAccess?: JsonValue;
   dbSchema?: JsonValue;
   // Timestamps
@@ -125,30 +116,27 @@ export interface BaseProject {
   updatedAt: Date;
 }
 
-/** Proyecto con conexiones */
+/** Project with connections */
 export interface ProjectWithConnections extends BaseProject {
   dbconnections: DbConnection[];
 }
 
-/** Proyecto enriquecido para lista/cards */
+/** Enriched project for list/cards */
 export interface ProjectListItem extends BaseProject {
   dbconnections: DbConnection[];
-  // Campos calculados/enriquecidos
+  // Calculated/enriched fields
   totalConnections: number;
   validConnections: number;
   hasValidatedConnections: boolean;
   lastValidationDate?: Date;
-  // Estado de UI
+  // UI state
   isValidating?: boolean;
   validationInProgress?: boolean;
 }
 
-/** Proyecto con configuraciones desencriptadas (para edición) */
-export interface ProjectWithDecryptedConnections extends BaseProject {
-  connections: DbConnectionWithConfig[];
-}
+/** Project with decrypted configurations (for editing) - Currently not used */
 
-/** Draft de proyecto para formularios */
+/** Project draft for forms */
 export interface ProjectDraft {
   title: string;
   description: string;
@@ -156,11 +144,9 @@ export interface ProjectDraft {
   connections: ConnectionDraft[];
 }
 
-// ==========================================
-// 🃏 TIPOS PARA CARDS/UI (Legacy)
-// ==========================================
+// LEGACY TYPES - These are deprecated and should not be used in new code
 
-/** @deprecated Usar ProjectListItem en su lugar */
+/** @deprecated Use ProjectListItem instead */
 export interface ProjectCard {
   id: string;
   title: string;
@@ -168,20 +154,18 @@ export interface ProjectCard {
   database: string;
 }
 
-/** @deprecated Usar ProjectListItem en su lugar */
+/** @deprecated Use ProjectListItem instead */
 export type projectCard = ProjectCard;
 
-/** @deprecated Usar BaseProject en su lugar */
+/** @deprecated Use BaseProject instead */
 export interface project extends Omit<BaseProject, 'id'> {
   id?: string;
   database?: string;
 }
 
-// ==========================================
-// 📤 TIPOS DE RESPUESTA
-// ==========================================
+// RESPONSE TYPES
 
-/** Respuesta estándar de server actions */
+/** Standard response for server actions */
 export interface ActionResponse<T = unknown> {
   success: boolean;
   data?: T;
@@ -189,7 +173,7 @@ export interface ActionResponse<T = unknown> {
   errors?: Record<string, string[]>;
 }
 
-/** Respuesta de validación de conexión */
+/** Connection validation response */
 export interface ConnectionValidationResponse {
   success: boolean;
   isValid: boolean;
@@ -197,48 +181,17 @@ export interface ConnectionValidationResponse {
   schema?: DatabaseSchema;
 }
 
-// ==========================================
-// 🏪 TIPOS DE ESTADO (STORES)
-// ==========================================
+// STATE TYPES - Currently not used, defined in stores directly
 
-/** Estado del store de proyectos */
-export interface ProjectsStoreState {
-  projects: ProjectListItem[];
-  isLoading: boolean;
-  error: string | null;
-  searchTerm: string;
-  filteredProjects: ProjectListItem[];
-}
+// HELPER TYPES - Currently not used directly
 
-/** Estado del store de drafts */
-export interface ProjectDraftStoreState {
-  draft: ProjectDraft;
-  isDirty: boolean;
-  isSubmitting: boolean;
-}
+// RE-EXPORTS FOR COMPATIBILITY
 
-// ==========================================
-// 🔧 TIPOS HELPER Y UTILIDADES
-// ==========================================
-
-/** Tipo para seleccionar campos específicos de un proyecto */
-export type ProjectFields<T extends keyof BaseProject> = Pick<BaseProject, T>;
-
-/** Tipo para crear un proyecto (sin ID, timestamps automáticos) */
-export type CreateProjectData = Omit<BaseProject, 'id' | 'createdAt' | 'updatedAt' | 'lastIntrospectionAt'>;
-
-/** Tipo para actualizar un proyecto */
-export type UpdateProjectData = Partial<Pick<BaseProject, 'title' | 'description' | 'isPublic'>>;
-
-// ==========================================
-// 🔄 RE-EXPORTACIONES PARA COMPATIBILIDAD
-// ==========================================
-
-/** Alias para compatibilidad hacia atrás */
+/** Alias for backward compatibility */
 export type {
   DbConnection as DatabaseConnection, DatabaseConfig as dbConfig, ConnectionDraft as DbConnectionDraft, BaseProject as Project, ProjectWithConnections as ProjectWithDatabases
 };
 
-// Exportar tipos de Prisma para conveniencia
+// Export Prisma types for convenience
   export type { JsonValue };
 

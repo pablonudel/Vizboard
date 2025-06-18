@@ -1,4 +1,3 @@
-// src/lib/store/datatableFiltersStore.ts
 import { create } from 'zustand';
 
 interface DataTableFiltersStore {

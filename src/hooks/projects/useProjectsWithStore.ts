@@ -1,17 +1,8 @@
-// src/hooks/useProjectsWithStore.ts
 import { useProjectsStore } from "@/store/projects/projectsStore";
 import { useEffect } from "react";
 import useSWR from "swr";
 
-// Tipos para los proyectos con conexiones
-interface DbConnection {
-  id: string;
-  title: string;
-  projectId: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
+// Este tipo se mantiene aquí temporalmente hasta que se limpie el store
 interface ProjectWithConnections {
   id: string;
   userId: string;
@@ -22,7 +13,13 @@ interface ProjectWithConnections {
   lastIntrospectionAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
-  dbconnections: DbConnection[];
+  dbconnections: {
+    id: string;
+    title: string;
+    projectId: string;
+    createdAt: Date;
+    updatedAt: Date;
+  }[];
   totalConnections: number;
   validConnections?: number;
   hasValidatedConnections?: boolean;
@@ -38,8 +35,8 @@ const fetcher = (url: string): Promise<ApiProjectsResponse> =>
   fetch(url).then(res => res.json());
 
 /**
- * Hook híbrido que usa SWR para fetching y Zustand para state management
- * Mantiene los datos sincronizados entre ambos sistemas
+  * Hybrid hook that uses SWR for fetching and Zustand for state management
+  * Keeps data synchronized between both systems
  */
 export function useProjectsWithStore(userId: string) {
   const { 
@@ -54,18 +51,18 @@ export function useProjectsWithStore(userId: string) {
     clearProjects
   } = useProjectsStore();
 
-  // Solo hacer fetch si tenemos userId
+  // Only fetch if we have userId
   const { data, error: swrError, mutate, isLoading: swrLoading } = useSWR<ApiProjectsResponse>(
     userId ? `/api/userprojects?userId=${userId}` : null,
     fetcher,
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: true,
-      dedupingInterval: 5000, // Evitar requests duplicados por 5 segundos
+      dedupingInterval: 5000, // Avoid duplicate requests for 5 seconds
     }
   );
 
-  // Sincronizar SWR con Zustand store
+  // Synchronize SWR with Zustand store
   useEffect(() => {
     if (data?.projects) {
       setProjects(data.projects);
@@ -74,26 +71,26 @@ export function useProjectsWithStore(userId: string) {
     }
   }, [data, setProjects, setLastFetchUserId, setError, userId]);
 
-  // Manejar errores de SWR
+  // Handle SWR errors
   useEffect(() => {
     if (swrError) {
       setError(swrError.message || 'Error fetching projects');
     }
   }, [swrError, setError]);
 
-  // Manejar estado de loading
+  // Handle loading state
   useEffect(() => {
     setLoading(swrLoading);
   }, [swrLoading, setLoading]);
 
-  // Limpiar store si el usuario cambió
+  // Clear store if user changes
   useEffect(() => {
     if (userId && lastFetchUserId && userId !== lastFetchUserId) {
       clearProjects();
     }
   }, [userId, lastFetchUserId, clearProjects]);
 
-  // Funciones para mutar datos
+  // Functions to mutate data
   const refreshProjects = () => mutate();
 
   return {
@@ -101,7 +98,7 @@ export function useProjectsWithStore(userId: string) {
     isLoading: swrLoading || storeLoading,
     error: swrError || storeError,
     mutate: refreshProjects,
-    // Funciones adicionales del store
+    // Additional store functions
     addProject: useProjectsStore(state => state.addProject),
     updateProject: useProjectsStore(state => state.updateProject),
     removeProject: useProjectsStore(state => state.removeProject),
