@@ -35,7 +35,6 @@ export function ProjectCard(project: ProjectCardProps) {
     try {
       await project.onDelete?.(project.id);
       setIsDeleteDialogOpen(false);
-      // Removemos el toast de aquí para evitar duplicación
     } catch {
       toast.error("Failed to delete project");
     } finally {
@@ -58,7 +57,6 @@ export function ProjectCard(project: ProjectCardProps) {
 
   return (
     <>
-    {/* <Link href={`/projects/${project.id}/dashboard`} scroll={false} className="opacity-100 cursor-pointer"> */}
       <Card className="h-full ">
         <CardHeader className="flex gap-3 items-center justify-between">
           <div className="flex gap-3">
@@ -98,17 +96,17 @@ export function ProjectCard(project: ProjectCardProps) {
         </CardContent>
         <CardFooter>
           <div className="flex items-center gap-3 text-xs">
-            {/* Badge para conexiones con indicador de estado */}
-            <Badge 
-              variant="outline" 
+            {/* Badge for connections with status indicator */}
+            <Badge
+              variant="outline"
               className={`flex items-center gap-1.5 px-2 py-1 ${
-                // Sin conexiones: gris
+                // No connections: gray
                 project.totalConnections === 0
                   ? "border-gray-300 text-gray-600"
-                  // Verde solo si TODAS las conexiones son válidas
-                  : (project.hasValidatedConnections === true && (project.validConnections || 0) === project.totalConnections) 
-                    ? "border-green-500 text-green-700" 
-                    // Amarillo si hay algunas válidas pero no todas, o si hay conexiones pero no hay info de validación
+                  // Green only if ALL connections are valid
+                  : (project.hasValidatedConnections === true && (project.validConnections || 0) === project.totalConnections)
+                    ? "border-green-500 text-green-700"
+                    // Yellow if some are valid but not all, or if there are connections but no validation info
                     : "border-yellow-500 text-yellow-700"
               }`}
             >
@@ -119,11 +117,11 @@ export function ProjectCard(project: ProjectCardProps) {
                   : `${project.validConnections || 0}/${project.totalConnections}`
                 }
               </span>
-              {/* Check verde solo si TODAS las conexiones son válidas */}
+              {/* Green check only if ALL connections are valid */}
               {project.totalConnections > 0 && project.hasValidatedConnections === true && (project.validConnections || 0) === project.totalConnections && (
                 <Check size={12} className="text-green-600" />
               )}
-              {/* Alerta amarilla si hay conexiones pero no todas son válidas */}
+              {/* Yellow alert if there are connections but not all are valid */}
               {project.totalConnections > 0 && ((project.hasValidatedConnections === true && (project.validConnections || 0) < project.totalConnections) || 
                 project.hasValidatedConnections === false || 
                 (project.hasValidatedConnections === undefined && project.totalConnections > 0)) && (
@@ -131,7 +129,7 @@ export function ProjectCard(project: ProjectCardProps) {
               )}
             </Badge>
             
-            {/* Solo mostrar indicador de widgets si hay conexiones */}
+            {/* Only show widget indicator if there are connections */}
             {project.totalConnections > 0 && (
               <div className="flex items-center gap-1 text-gray-600">
                 <ChartArea size={14}/> 
@@ -164,9 +162,8 @@ export function ProjectCard(project: ProjectCardProps) {
           )}
         </CardFooter>
       </Card>
-      {/* </Link> */}
-      
-      {/* Dialog de confirmación para eliminar */}
+
+      {/* Confirmation dialog for deletion */}
       <DeleteProjectDialog
         isOpen={isDeleteDialogOpen}
         onClose={() => setIsDeleteDialogOpen(false)}

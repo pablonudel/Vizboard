@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
-// Tipos para los proyectos con conexiones
+// Types for projects with connections
 interface DbConnection {
   id: string;
   title: string;
@@ -33,7 +33,7 @@ interface ProjectWithConnections {
   lastValidationDate?: Date;
 }
 
-// Tipo para la visualización de proyectos
+// Types for project visualization
 interface ProjectListItem {
   id: string;
   userId: string;
@@ -80,7 +80,7 @@ export default function ProjectsPage() {
     return null;
   }
 
-  // Map projects to incluir solo los campos necesarios para la visualización
+  // Map projects to include only the fields necessary for visualization
   const projectsList: ProjectListItem[] = userProjects?.map((project: ProjectWithConnections) => ({
     id: project.id,
     userId: project.userId,
@@ -107,7 +107,7 @@ export default function ProjectsPage() {
       
       if (result.success) {
         toast.success(result.message || "Project deleted successfully");
-        mutate(); // Refrescar la lista
+        mutate(); // Refresh the list
       } else {
         toast.error(result.error || "Failed to delete project");
       }
@@ -118,7 +118,7 @@ export default function ProjectsPage() {
   };
 
   const handleProjectShare = (project: ProjectListItem) => {
-    // TODO: Implementar compartir proyecto
+    // TODO: Implement project sharing
     toast.success(`Share project: ${project.title}`);
   };
 
@@ -133,7 +133,7 @@ export default function ProjectsPage() {
       
       if (result.success) {
         toast.success(result.message || "Project connections revalidated");
-        mutate(); // Refrescar la lista para actualizar timestamps
+        mutate(); // Refresh the list to update timestamps
       } else {
         toast.error(result.error || "Failed to revalidate connections");
       }

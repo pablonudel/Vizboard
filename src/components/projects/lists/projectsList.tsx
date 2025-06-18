@@ -77,7 +77,7 @@ export function ProjectList({
     }
   };
 
-  // Filtrar proyectos basado en el término de búsqueda
+  // Filter projects based on search term
   const filteredProjects = projects.filter(project =>
     project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     project.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -120,7 +120,7 @@ export function ProjectList({
         )}
       </div>
 
-      {/* Dialog para crear nuevo proyecto */}
+      {/* Dialog to create a new project */}
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
         <DialogContent className="sm:max-w-[500px]" aria-describedby={undefined}>
           <DialogHeader>
@@ -130,7 +130,7 @@ export function ProjectList({
         </DialogContent>
       </Dialog>
 
-      {/* Dialog para editar proyecto */}
+      {/* Dialog to edit project */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="sm:max-w-[500px]" aria-describedby={undefined}>
           <DialogHeader>

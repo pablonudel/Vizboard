@@ -1,5 +1,3 @@
-// src/components/projects/index.ts - Exportaciones organizadas de componentes de proyectos
-
 // Forms
 export { default as ConnectionForm } from "./forms/connectionForm";
 export { ProjectForm } from "./forms/projectForm";

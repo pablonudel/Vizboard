@@ -1,4 +1,4 @@
-// Ejemplo alternativo de projects/page.tsx usando el hook híbrido
+// Alternative example of projects/page.tsx using the hybrid hook
 "use client"
 
 import { deleteProject, revalidateProjectConnections } from "@/app/actions/project";
@@ -14,17 +14,17 @@ import { toast } from "sonner";
 export default function ProjectsPageWithStore() {
   const { data: session, status } = useSession();
   const router = useRouter();
-  
-  // Estado para manejar qué proyectos tienen conexiones validadas
+
+  // State to manage which projects have validated connections
   const [projectValidationStatus, setProjectValidationStatus] = useState<Record<string, {
     hasValidatedConnections: boolean;
     lastValidationDate?: Date;
   }>>({});
-  
-  // Usar el hook híbrido que combina SWR + Zustand
-  const { 
-    projects: userProjects, 
-    isLoading, 
+
+  // Use the hybrid hook that combines SWR + Zustand
+  const {
+    projects: userProjects,
+    isLoading,
     mutate
   } = useProjectsWithStore(session?.user?.id || "");
 
@@ -54,7 +54,7 @@ export default function ProjectsPageWithStore() {
     return null;
   }
 
-  // Map projects para la visualización
+  // Map projects for visualization
   const projectsList: ProjectListItem[] = userProjects?.map(project => {
     const validationStatus = projectValidationStatus[project.id];
     return {
@@ -72,7 +72,7 @@ export default function ProjectsPageWithStore() {
     };
   }) ?? [];
 
-  // Función para manejar la revalidación de conexiones de un proyecto
+  // Function to handle revalidating a project's connections
   const handleProjectRevalidated = async (projectId: string) => {
     if (!session?.user?.id) return;
     
@@ -80,7 +80,7 @@ export default function ProjectsPageWithStore() {
       const result = await revalidateProjectConnections(projectId, session.user.id);
       
       if (result.success) {
-        // Actualizar el estado de validación
+        // Update validation state
         const hasValidConnections = result.results?.some(r => r.status === "success") || false;
         setProjectValidationStatus(prev => ({
           ...prev,
@@ -91,7 +91,7 @@ export default function ProjectsPageWithStore() {
         }));
         
         toast.success(result.message);
-        // Opcional: refrescar la lista completa
+        // Optional: refresh the entire list
         // mutate();
       } else {
         toast.error(result.error || "Failed to revalidate connections");
@@ -102,15 +102,15 @@ export default function ProjectsPageWithStore() {
     }
   };
 
-  // Función para optimistic updates al crear proyecto
+  // Function for optimistic updates when creating a project
   const handleProjectCreated = () => {
-    // Limpiar el estado de validación para que se vuelva a evaluar
+    // Clear validation state to re-evaluate
     setProjectValidationStatus({});
-    // Refrescar desde el servidor
+    // Refresh from the server
     mutate();
   };
 
-  // Función para manejar eliminación de proyecto
+  // Function to handle project deletion
   const handleProjectDeleted = async (projectId: string) => {
     if (!session?.user?.id) return;
     
@@ -119,7 +119,7 @@ export default function ProjectsPageWithStore() {
       
       if (result.success) {
         toast.success(result.message);
-        // Refrescar la lista de proyectos
+        // Refresh the project list
         mutate();
       } else {
         toast.error(result.error || "Failed to delete project");

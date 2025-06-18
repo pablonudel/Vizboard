@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import ConnectionForm from "./connectionForm"; // Debes crear este componente
+import ConnectionForm from "./connectionForm";
 
 interface ProjectFormProps {
   onSuccess?: () => void;
@@ -38,8 +38,8 @@ interface ProjectFormProps {
 export function ProjectForm({ onSuccess, initialData, mode = 'create' }: ProjectFormProps) {
   const { data: session } = useSession();
   const router = useRouter();
-  
-  // Selecciona solo lo necesario por separado para evitar re-renders innecesarios
+
+  // Select only the necessary parts separately to avoid unnecessary re-renders
   const draft = useProjectDraftStore((state) => state.draft);
   const setDraft = useProjectDraftStore((state) => state.setDraft);
   const loadProject = useProjectDraftStore((state) => state.loadProject);
@@ -67,7 +67,7 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
     }
   }, [mode, initialData, loadProject, clearDraft]);
 
-  // Formulario solo para los datos del proyecto
+  // Form for project data only
   const form = useForm({
     defaultValues: {
       title: draft.title,
@@ -76,7 +76,7 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
     },
   });
 
-  // Solo actualizamos el store, no el form en el onChange para evitar loops
+  // We only update the store, not the form onChange to avoid loops
   const handleProjectFieldChange = (field: string, value: string | boolean) => {
     setDraft({ [field]: value });
   };
@@ -93,8 +93,8 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
       return;
     }
     
-    // Permitir crear proyectos sin conexiones (modo borrador)
-    // Para creación, si hay conexiones, al menos una debe ser válida
+    // Allow creating projects without connections (draft mode)
+    // For creation, if there are connections, at least one must be valid
     if (mode === 'create' && connections.length > 0) {
       const validConnections = connections.filter(conn => conn.status === "valid");
       if (validConnections.length === 0) {
@@ -130,7 +130,7 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
           description: draft.description,
           isPublic: draft.isPublic ?? false,
           userId: session.user.id,
-          connections: connections, // Enviar todas las conexiones (todas son válidas)
+          connections: connections, // Send all connections (all are valid)
         });
       }
 
@@ -150,9 +150,9 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
     }
   };
 
-  // Handler para prevenir propagación de eventos de formularios anidados
+  // Handler to prevent propagation of nested form events
   const handleFormSubmit = (e: React.FormEvent) => {
-    // Solo procesar si el evento viene del formulario principal
+    // Only process if the event comes from the main form
     if (e.target === e.currentTarget) {
       form.handleSubmit(onSubmit)(e);
     } else {
@@ -177,7 +177,7 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
     setEditingConnectionId(null);
   };
 
-  // Conexión en edición (si corresponde)
+  // Editing connection (if any)
   const editingConnection = useMemo(() => {
     const connection = connections.find((c) => c.id === editingConnectionId);
     console.log("editingConnection memo - found connection:", { editingConnectionId, connection });
@@ -263,7 +263,7 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-96">
-              {/* Forzar re-mount del componente con key y solo renderizar cuando está abierto */}
+              {/* Force remount of the keyed component and only render when it is open */}
               {popoverOpen && (
                 <ConnectionForm 
                   key={editingConnectionId ? `edit-${editingConnectionId}` : 'new'} 
@@ -274,12 +274,12 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
             </PopoverContent>
           </Popover>
           
-          {/* Mensaje de ayuda para validación */}
-          {mode === 'create' && connections.length > 0 && connections.filter(conn => conn.status === "valid").length === 0 && (
+          {/* Help message for validation - NOT USED ANYMORE */}
+          {/* {mode === 'create' && connections.length > 0 && connections.filter(conn => conn.status === "valid").length === 0 && (
             <p className="text-sm text-amber-600 bg-amber-50 p-2 rounded">
               ⚠️ You need at least one valid database connection to create a project. Please validate your connections.
             </p>
-          )}
+          )} */}
           
           {connections.length > 0 && (
             <p className="text-xs text-muted-foreground">
@@ -293,7 +293,7 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
           disabled={
             isSubmitting || 
             !draft.title.trim() || 
-            // Solo requerir conexiones válidas si hay conexiones en modo creación
+            // Only require valid connections if there are connections in create mode
             (mode === 'create' && connections.length > 0 && connections.filter(conn => conn.status === "valid").length === 0)
           }
         >

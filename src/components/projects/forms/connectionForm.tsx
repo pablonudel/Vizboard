@@ -2,13 +2,12 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ConnectionFormSchema, type ConnectionFormData } from "@/lib/projects/schemas";
 import { ConnectionDraft, useProjectDraftStore } from "@/store/projects/projectDraftStore";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-// Usar schemas unificados
-import { ConnectionFormSchema, type ConnectionFormData } from "@/lib/projects/schemas";
 
 type ConnectionFormValues = ConnectionFormData;
 
@@ -39,10 +38,10 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     },
   });
 
-  // Resetea el formulario cuando cambia initialData
+  // Reset the form when initialData changes
   useEffect(() => {
     if (initialData) {
-      // Pre-cargar todos los datos de la conexión para edición
+      // Pre-load all connection data for editing
       const resetData = {
         title: initialData.title || "",
         host: initialData.host || "",
@@ -54,7 +53,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
       
       form.reset(resetData);
     } else {
-      // Valores por defecto para nueva conexión
+      // Default values for new connection
       form.reset({
         title: "",
         host: "",
@@ -79,8 +78,8 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
       } else {
         connectionId = addConnection(values);
       }
-      
-      // Intentar validar la conexión
+
+      // Try to validate the connection
       try {
         const isValid = await validateConnection(connectionId);
         
@@ -90,12 +89,12 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
           toast.warning(`Connection ${isUpdate ? 'updated' : 'added'} but validation failed. Please check the connection details.`);
         }
       } catch (validationError) {
-        // Si la validación falla, todavía permitimos guardar la conexión
+        // If validation fails, we still allow saving the connection
         toast.warning(`Connection ${isUpdate ? 'updated' : 'added'} but could not be validated. Please check the connection details.`);
         console.warn("Connection validation failed:", validationError);
       }
-      
-      // Siempre cerrar el popover después de guardar la conexión
+
+      // Always close the popover after saving the connection
       onClose();
     } catch (error) {
       toast.error("Failed to save connection. Please try again.");
@@ -107,7 +106,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    e.stopPropagation(); // Evita que el evento se propague al formulario padre
+    e.stopPropagation(); // Prevent the event from propagating to the parent form
     form.handleSubmit(onSubmit)(e);
   };
 
@@ -191,7 +190,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
           type="submit"
           disabled={isSubmitting}
           onClick={(e) => {
-            e.stopPropagation(); // Evita propagación al formulario padre
+            e.stopPropagation(); // Prevent propagation to parent form
           }}
         >
           {isSubmitting ? "Validating..." : (editingConnectionId ? "Update & Validate" : "Add & Validate")}
