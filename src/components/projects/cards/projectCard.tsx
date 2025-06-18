@@ -24,6 +24,10 @@ export function ProjectCard(project: ProjectCardProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isRegeneratingSchemas, setIsRegeneratingSchemas] = useState(false);
 
+  // Type assertion to access extended ProjectListItem fields (TypeScript compilation issue workaround)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const projectData = project as any;
+
   const handleEdit = () => {
     project.onEdit?.(project);
   };
@@ -157,10 +161,10 @@ export function ProjectCard(project: ProjectCardProps) {
             <Badge
               className={`flex items-center gap-1.5 px-2 py-1 ${
                 // No valid connections: gray (no schemas possible)
-                (project.totalSchemas || 0) === 0
+                (projectData.totalSchemas || 0) === 0
                   ? "bg-zinc-400"
                   // All valid connections have schemas: green
-                  : (project.validSchemas || 0) === (project.totalSchemas || 0)
+                  : (projectData.validSchemas || 0) === (projectData.totalSchemas || 0)
                     ? "bg-green-500"
                     // Some schemas missing: yellow warning
                     : "bg-yellow-500"
@@ -168,20 +172,20 @@ export function ProjectCard(project: ProjectCardProps) {
             >
               <FileJson size={16} strokeWidth={3}/>
               <span className="font-medium">
-                {(project.totalSchemas || 0) === 0 
+                {(projectData.totalSchemas || 0) === 0 
                   ? "0" 
-                  : `${project.validSchemas || 0}/${project.totalSchemas || 0}`
+                  : `${projectData.validSchemas || 0}/${projectData.totalSchemas || 0}`
                 }
               </span>
               Schemas
               
               {/* Green check if all valid connections have schemas */}
-              {(project.totalSchemas || 0) > 0 && (project.validSchemas || 0) === (project.totalSchemas || 0) && (
+              {(projectData.totalSchemas || 0) > 0 && (projectData.validSchemas || 0) === (projectData.totalSchemas || 0) && (
                 <Check size={16} strokeWidth={3}/>
               )}
               
               {/* Alert if some valid connections are missing schemas */}
-              {(project.totalSchemas || 0) > 0 && (project.validSchemas || 0) < (project.totalSchemas || 0) && (
+              {(projectData.totalSchemas || 0) > 0 && (projectData.validSchemas || 0) < (projectData.totalSchemas || 0) && (
                 <TriangleAlert size={16} strokeWidth={3} />
               )}
             </Badge>
@@ -192,7 +196,7 @@ export function ProjectCard(project: ProjectCardProps) {
             >
               <ChartNoAxesCombined size={16} strokeWidth={3}/>
               <span className="font-medium">
-                {project.widgetCount || 0}
+                {projectData.widgetCount || 0}
               </span>
               Widgets
             </Badge>
