@@ -12,7 +12,7 @@ export type {
 
 // Main database schema types (actively used)
 export type {
-  ColumnSchema, DatabaseSchema, TableSchema
+  ColumnSchema, DatabaseSchema, KnexColumnSchema, KnexDatabaseSchema, KnexForeignKeySchema, TableSchema
 } from "./consolidated";
 
 // Main response types (actively used)

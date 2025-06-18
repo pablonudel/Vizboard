@@ -62,6 +62,37 @@ export interface DatabaseSchema {
   introspectedAt?: Date;
 }
 
+/** Database column schema (for knex-schema-inspector) */
+export interface KnexColumnSchema {
+  name: string;
+  dataType: string;
+  isNullable: boolean | null;
+  defaultValue?: string | number | boolean | null;
+  maxLength?: number | null;
+  isPrimaryKey: boolean;
+  isForeignKey: boolean;
+}
+
+/** Foreign key schema (for knex-schema-inspector) */
+export interface KnexForeignKeySchema {
+  constraintName: string;
+  fromTable: string;
+  fromColumn: string;
+  toTable: string;
+  toColumn: string;
+  onUpdate?: string;
+  onDelete?: string;
+}
+
+/** Database schema using knex-schema-inspector format */
+export interface KnexDatabaseSchema {
+  [tableName: string]: {
+    columns: KnexColumnSchema[];
+    primaryKeys: string[];
+    foreignKeys: KnexForeignKeySchema[];
+  };
+}
+
 // CONNECTION TYPES
 
 /** Database connection (from Prisma/DB) */

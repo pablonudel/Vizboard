@@ -146,23 +146,22 @@ export async function revalidateProjectSchema(projectId: string): Promise<{ succ
       return { success: false, error: "Project not found or no valid connections" };
     }
 
-    const connection = project.dbconnections[0];
-    const dbAccess = decryptDbConfig(connection.dbAccess);
+    const connectionId = project.dbconnections[0].id;
 
-    // Get the updated schema
-    const dbSchema = await CreateDbSchema(dbAccess);
-    const now = new Date();
-
-    // Update the connection with the new schema
-    await prisma.dbConnection.update({
-      where: { id: project.dbconnections[0].id },
-      data: { 
-        dbSchema: JSON.stringify(dbSchema), 
-        lastIntrospectionAt: now 
-      }
+    // Get the updated schema using the improved CreateDbSchema
+    // Note: CreateDbSchema now handles saving to DB and updating lastIntrospectionAt
+    await CreateDbSchema(connectionId);
+    
+    // Get the updated connection to return the lastIntrospectionAt
+    const updatedConnection = await prisma.dbConnection.findUnique({
+      where: { id: connectionId },
+      select: { lastIntrospectionAt: true }
     });
     
-    return { success: true, lastIntrospectionAt: now.toISOString() };
+    return { 
+      success: true, 
+      lastIntrospectionAt: updatedConnection?.lastIntrospectionAt?.toISOString() 
+    };
   } catch (error) {
     return { success: false, error: (error as Error).message };
   }

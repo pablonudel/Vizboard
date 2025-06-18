@@ -1,5 +1,4 @@
 import { CreateDbSchema } from "@/app/actions/project";
-import { decrypt } from "@/lib/crypto/crypto";
 import prisma from "@/lib/db/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
 
@@ -12,17 +11,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   for (const conn of connections) {
     try {
-      const dbAccess = JSON.parse(decrypt(conn.dbAccess as string));
-      const schema = await CreateDbSchema(dbAccess);
-      const schemaJson = JSON.parse(JSON.stringify(schema)); // Convert to valid JSON
-      await prisma.dbConnection.update({
-        where: { id: conn.id },
-        data: { dbSchema: schemaJson, lastIntrospectionAt: new Date() },
-      });
-      results.push({ connectionId: conn.id, success: true, schema: schemaJson });
+      // Use the improved CreateDbSchema with knex-schema-inspector
+      const schema = await CreateDbSchema(conn.id);
+      results.push({ connectionId: conn.id, success: true, schema });
     } catch (error) {
-      results.push({ connectionId: conn.id, success: false, error: (error as Error).message });
+      console.error(`Failed to introspect connection ${conn.id}:`, error);
+      results.push({ 
+        connectionId: conn.id, 
+        success: false, 
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   }
-  res.status(200).json({ results });
+  
+  res.status(200).json({ 
+    results,
+    total: connections.length,
+    successful: results.filter(r => r.success).length,
+    failed: results.filter(r => !r.success).length
+  });
 }
