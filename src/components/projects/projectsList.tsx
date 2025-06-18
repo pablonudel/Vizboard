@@ -3,6 +3,7 @@
 import { getProjectWithConnections } from "@/app/actions/project";
 import { ProjectListItem } from "@/types/projects";
 import { Search } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
@@ -26,6 +27,7 @@ export function ProjectList({
   onProjectShared, 
   onProjectRevalidated 
 }: ProjectListProps) {
+  const { data: session } = useSession();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<ProjectListItem | null>(null);
@@ -60,12 +62,17 @@ export function ProjectList({
   };
 
   const handleEditProject = async (project: ProjectListItem) => {
+    if (!session?.user?.id) {
+      toast.error("You must be logged in to edit projects");
+      return;
+    }
+
     setEditingProject(project);
     
     try {
-      const result = await getProjectWithConnections(project.id);
+      const result = await getProjectWithConnections(project.id, session.user.id);
       
-      if (result.success) {
+      if (result.success && result.data) {
         setEditingProjectData(result.data);
         setIsEditDialogOpen(true);
       } else {
