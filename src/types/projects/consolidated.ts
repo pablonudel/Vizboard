@@ -11,6 +11,7 @@ export interface DatabaseConfig {
   database: string;
   title?: string;
   ssl?: boolean | { rejectUnauthorized: boolean };
+  isExisting?: boolean; // ✅ NUEVO: Flag para conexiones existentes
 }
 
 /** Connection validation status */
@@ -129,6 +130,7 @@ export interface ConnectionDraft {
   // Form state
   validationStatus?: ValidationStatus;
   validationError?: string | null;
+  isExisting?: boolean; // ✅ NUEVO: Flag para conexiones existentes
 }
 
 // PROJECT TYPES
@@ -176,7 +178,15 @@ export interface ProjectListItem extends BaseProject {
   isIntrospecting?: boolean; // Whether schemas are being introspected
 }
 
-/** Project with decrypted configurations (for editing) - Currently not used */
+/** Project with decrypted configurations (for editing) */
+export interface ProjectWithDecryptedConfig extends BaseProject {
+  connections: Array<DatabaseConfig & { 
+    id: string; 
+    validationStatus: ValidationStatus;
+    validationError?: string | null;
+    isExisting?: boolean; // ✅ NUEVO: Flag para conexiones existentes en configuración editada
+  }>;
+}
 
 /** Project draft for forms */
 export interface ProjectDraft {
@@ -221,6 +231,25 @@ export interface ConnectionValidationResponse {
   isValid: boolean;
   error?: string;
   schema?: DatabaseSchema;
+}
+
+/** Project data for editing (returned from getProjectWithConnections) */
+export interface ProjectEditData {
+  id: string;
+  title: string;
+  description: string | null;
+  isPublic: boolean;
+  databases: Array<{
+    id: string; // ✅ YA EXISTE - ID original de la conexión
+    title: string;
+    host: string;
+    port: number;
+    database: string;
+    user: string;
+    password: string; // Será "" por seguridad
+    isExisting: boolean;
+    status: "valid" | "invalid" | "pending";
+  }>;
 }
 
 // STATE TYPES - Currently not used, defined in stores directly

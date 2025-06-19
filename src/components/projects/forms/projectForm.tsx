@@ -3,15 +3,13 @@
 import { createProjectWithConnections, updateProject } from "@/app/actions/project";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useProjectDraftStore } from "@/store/projects/projectDraftStore";
 import { Pencil, Trash } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import ConnectionForm from "./connectionForm";
 
@@ -39,11 +37,10 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
   const { data: session } = useSession();
   const router = useRouter();
 
-  // Select only the necessary parts separately to avoid unnecessary re-renders
   const draft = useProjectDraftStore((state) => state.draft);
+  const connections = useProjectDraftStore((state) => state.draft.connections);
   const setDraft = useProjectDraftStore((state) => state.setDraft);
   const loadProject = useProjectDraftStore((state) => state.loadProject);
-  const connections = useProjectDraftStore((state) => state.draft.connections);
   const editingConnectionId = useProjectDraftStore((state) => state.editingConnectionId);
   const setEditingConnectionId = useProjectDraftStore((state) => state.setEditingConnectionId);
   const removeConnection = useProjectDraftStore((state) => state.removeConnection);
@@ -59,48 +56,20 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
         title: initialData.title,
         description: initialData.description,
         isPublic: initialData.isPublic,
-        connections: initialData.databases,
+        connections: initialData.databases?.map(db => ({
+          ...db,
+          isExisting: true,
+        })),
       });
     } else if (mode === 'create') {
-      // Clear draft when switching to create mode
       clearDraft();
     }
   }, [mode, initialData, loadProject, clearDraft]);
 
-  // Form for project data only
-  const form = useForm({
-    defaultValues: {
-      title: draft.title,
-      description: draft.description || "",
-      isPublic: draft.isPublic || false,
-    },
-  });
-
-  // We only update the store, not the form onChange to avoid loops
-  const handleProjectFieldChange = (field: string, value: string | boolean) => {
-    setDraft({ [field]: value });
-  };
-
-  // --- Handle Form Submission ---
   const onSubmit = async () => {
-    if (!session?.user?.id) {
-      toast.error("User not authenticated. Please log in.");
+    if (!session?.user?.id || !draft.title.trim()) {
+      toast.error("Missing required data");
       return;
-    }
-    
-    if (!draft.title.trim()) {
-      toast.error("Project title is required.");
-      return;
-    }
-    
-    // Allow creating projects without connections (draft mode)
-    // For creation, if there are connections, at least one must be valid
-    if (mode === 'create' && connections.length > 0) {
-      const validConnections = connections.filter(conn => conn.status === "valid");
-      if (validConnections.length === 0) {
-        toast.error("If you add connections, at least one must be valid to create a project.");
-        return;
-      }
     }
     
     setIsSubmitting(true);
@@ -108,130 +77,96 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
       let result;
 
       if (mode === 'edit' && initialData?.id) {
-        // Update existing project
         result = await updateProject({
           id: initialData.id,
           title: draft.title,
           description: draft.description,
           isPublic: draft.isPublic,
           connections: connections.map(conn => ({
+            id: conn.id,
             title: conn.title,
             host: conn.host,
             port: conn.port,
             database: conn.database,
             user: conn.user,
             password: conn.password,
+            isExisting: conn.isExisting,
           })),
         });
       } else {
-        // Create new project
         result = await createProjectWithConnections({
           title: draft.title,
           description: draft.description,
           isPublic: draft.isPublic ?? false,
           userId: session.user.id,
-          connections: connections, // Send all connections (all are valid)
+          connections: connections,
         });
       }
 
       if (result.success) {
         clearDraft();
-        router.refresh();
+        toast.success(`Project ${mode === 'edit' ? 'updated' : 'created'} successfully!`);
         if (onSuccess) onSuccess();
-        toast.success(mode === 'edit' ? "Project updated successfully!" : "Project created successfully!");
         router.push("/projects");
       } else {
-        toast.error(typeof result.error === "string" ? result.error : `Failed to ${mode} project`);
+        toast.error(result.error || `Failed to ${mode} project`);
       }
     } catch {
-      toast.error(`An unexpected error occurred during ${mode === 'edit' ? 'update' : 'creation'}.`);
+      toast.error(`An unexpected error occurred`);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Handler to prevent propagation of nested form events
-  const handleFormSubmit = (e: React.FormEvent) => {
-    // Only process if the event comes from the main form
-    if (e.target === e.currentTarget) {
-      form.handleSubmit(onSubmit)(e);
-    } else {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  };
-
-  // --- Popover handlers ---
   const handleEdit = (id: string) => {
-    const connectionToEdit = connections.find((c) => c.id === id);
-    console.log("handleEdit - clicked connection:", { id, connectionToEdit });
     setEditingConnectionId(id);
     setPopoverOpen(true);
   };
+
   const handleAdd = () => {
     setEditingConnectionId(null);
     setPopoverOpen(true);
   };
+
   const handleClose = () => {
     setPopoverOpen(false);
     setEditingConnectionId(null);
   };
 
-  // Editing connection (if any)
-  const editingConnection = useMemo(() => {
-    const connection = connections.find((c) => c.id === editingConnectionId);
-    console.log("editingConnection memo - found connection:", { editingConnectionId, connection });
-    return connection;
-  }, [connections, editingConnectionId]);
+  const editingConnection = connections.find((c) => c.id === editingConnectionId);
 
   return (
-    <Form {...form}>
-      <form className="space-y-6" onSubmit={handleFormSubmit}>
-        <div className="space-y-4">
-          <FormField
-            control={form.control}
-            name="title"
-            render={() => (
-              <FormItem>
-                <FormControl>
-                  <input
-                    type="text"
-                    placeholder="Project Title *"
-                    className="w-full text-3xl font-extrabold border-b-3 p-1 border-dotted focus:outline-none"
-                    value={draft.title}
-                    onChange={(e) => handleProjectFieldChange("title", e.target.value)}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="description"
-            render={() => (
-              <FormItem>
-                <FormLabel>Description</FormLabel>
-                <FormControl>
-                  <textarea
-                    className="w-full"
-                    value={draft.description || ""}
-                    onChange={(e) => handleProjectFieldChange("description", e.target.value)}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+    <div className="space-y-6">
+      <input
+        type="text"
+        placeholder="Project Title *"
+        className="w-full text-3xl font-extrabold border-b-3 p-1 border-dotted focus:outline-none"
+        value={draft.title}
+        onChange={(e) => setDraft({ title: e.target.value })}
+      />
+      
+      <textarea
+        placeholder="Description"
+        className="w-full p-2 border rounded"
+        value={draft.description || ""}
+        onChange={(e) => setDraft({ description: e.target.value })}
+      />
 
-          <Label>Databases *</Label>
-          <ul className="mb-2">
-            {connections.map((conn) => (
-              <li key={conn.id} className="flex items-center justify-between py-1">
+      <div>
+        <Label>Databases</Label>
+        {connections.length > 0 && (
+          <ul className="mb-2 space-y-1">
+            {connections.map((conn) => {
+              console.log(`🚨 RENDER CONNECTION ${conn.id}:`, {
+                title: conn.title,
+                status: conn.status,
+                database: conn.database,
+                renderTime: new Date().toISOString()
+              });
+              return (
+                <li key={`${conn.id}-${conn.status}-${Date.now()}`} className="flex items-center justify-between py-2 px-3 border rounded">
                 <div className="flex items-center gap-2">
-                  <span>
-                    {conn.title || conn.database}
-                  </span>
+                  <span className="font-medium">{conn.title || conn.database}</span>
                   <Badge 
                     variant={
                       conn.status === "valid" ? "default" : 
@@ -244,65 +179,62 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
                      conn.status === "invalid" ? "Invalid" : 
                      "Pending"}
                   </Badge>
+                  {conn.error && (
+                    <span className="text-xs text-red-500" title={conn.error}>
+                      ⚠️
+                    </span>
+                  )}
                 </div>
-                <div className="flex gap-2">
-                  <Button type="button" variant="ghost" size="icon" onClick={() => handleEdit(conn.id)}>
+                <div className="flex gap-1">
+                  <Button type="button" variant="ghost" size="sm" onClick={() => handleEdit(conn.id)}>
                     <Pencil className="w-4 h-4" />
                   </Button>
-                  <Button type="button" variant="ghost" size="icon" onClick={() => removeConnection(conn.id)}>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => removeConnection(conn.id)}>
                     <Trash className="w-4 h-4 text-red-500" />
                   </Button>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
-          <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-            <PopoverTrigger asChild>
-              <Button type="button" variant="outline" className="w-full" onClick={handleAdd}>
-                + Add Database
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-96">
-              {/* Force remount of the keyed component and only render when it is open */}
-              {popoverOpen && (
-                <ConnectionForm 
-                  key={editingConnectionId ? `edit-${editingConnectionId}` : 'new'} 
-                  initialData={editingConnection} 
-                  onClose={handleClose} 
-                />
-              )}
-            </PopoverContent>
-          </Popover>
-          
-          {/* Help message for validation - NOT USED ANYMORE */}
-          {/* {mode === 'create' && connections.length > 0 && connections.filter(conn => conn.status === "valid").length === 0 && (
-            <p className="text-sm text-amber-600 bg-amber-50 p-2 rounded">
-              ⚠️ You need at least one valid database connection to create a project. Please validate your connections.
-            </p>
-          )} */}
-          
-          {connections.length > 0 && (
-            <p className="text-xs text-muted-foreground">
-              Valid connections: {connections.filter(conn => conn.status === "valid").length} / {connections.length}
-            </p>
-          )}
-        </div>
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={
-            isSubmitting || 
-            !draft.title.trim() || 
-            // Only require valid connections if there are connections in create mode
-            (mode === 'create' && connections.length > 0 && connections.filter(conn => conn.status === "valid").length === 0)
-          }
-        >
-          {isSubmitting 
-            ? (mode === 'edit' ? "Updating Project..." : "Creating Project...") 
-            : (mode === 'edit' ? "Update Project" : "Create Project")
-          }
-        </Button>
-      </form>
-    </Form>
+        )}
+        
+        <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+          <PopoverTrigger asChild>
+            <Button type="button" variant="outline" className="w-full" onClick={handleAdd}>
+              + Add Database
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-96">
+            {popoverOpen && (
+              <ConnectionForm 
+                initialData={editingConnection} 
+                onClose={handleClose} 
+              />
+            )}
+          </PopoverContent>
+        </Popover>
+        
+        {connections.length > 0 && (
+          <p className="text-xs text-muted-foreground mt-2">
+            Valid connections: {connections.filter(conn => conn.status === "valid").length} / {connections.length}
+            {connections.some(conn => conn.status === "pending") && (
+              <span className="text-amber-600 ml-2">• Validating...</span>
+            )}
+          </p>
+        )}
+      </div>
+
+      <Button
+        onClick={onSubmit}
+        className="w-full"
+        disabled={isSubmitting || !draft.title.trim()}
+      >
+        {isSubmitting 
+          ? `${mode === 'edit' ? 'Updating' : 'Creating'} Project...`
+          : `${mode === 'edit' ? 'Update' : 'Create'} Project`
+        }
+      </Button>
+    </div>
   );
 }

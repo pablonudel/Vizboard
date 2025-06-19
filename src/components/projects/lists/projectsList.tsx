@@ -71,7 +71,7 @@ export function ProjectList({
         setEditingProjectData(result.data);
         setIsEditDialogOpen(true);
       } else {
-        toast.error(result.error || "Failed to load project data");
+        toast.error("error" in result ? result.error : "Failed to load project data");
       }
     } catch (error) {
       toast.error("Failed to load project data");
@@ -80,11 +80,18 @@ export function ProjectList({
   };
 
   // Filter projects based on search term
-  const filteredProjects = projects.filter(project =>
-    project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    project.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    project.databases.some(db => db.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  const filteredProjects = projects.filter(project => {
+    if (!project) return false;
+    
+    const searchLower = searchTerm.toLowerCase();
+    const titleMatch = project.title?.toLowerCase().includes(searchLower) || false;
+    const descriptionMatch = project.description?.toLowerCase().includes(searchLower) || false;
+    const databaseMatch = Array.isArray(project.databases) 
+      ? project.databases.some(db => db?.toLowerCase().includes(searchLower))
+      : false;
+    
+    return titleMatch || descriptionMatch || databaseMatch;
+  });
 
   return (
     <div className="mx-6">
@@ -104,24 +111,43 @@ export function ProjectList({
           Create new project
         </Button>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-6">
-        {filteredProjects.map(project => (
-          <ProjectCard 
-            key={project.id} 
-            {...project} 
-            onEdit={handleEditProject}
-            onDelete={onProjectDeleted}
-            onShare={onProjectShared}
-            onRevalidate={onProjectRevalidated}
-            onRegenerateSchemas={onProjectSchemasRegenerated}
-          />
-        ))}
-        {filteredProjects.length === 0 && searchTerm && (
-          <div className="col-span-full text-center py-8 text-muted-foreground">
-            No projects found matching &ldquo;{searchTerm}&rdquo;
-          </div>
-        )}
-      </div>
+      
+      {/* Grid de proyectos o mensaje de "no encontrado" */}
+      {filteredProjects.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-6">
+          {filteredProjects.map(project => (
+            <ProjectCard 
+              key={project.id} 
+              {...project} 
+              onEdit={handleEditProject}
+              onDelete={onProjectDeleted}
+              onShare={onProjectShared}
+              onRevalidate={onProjectRevalidated}
+              onRegenerateSchemas={onProjectSchemasRegenerated}
+            />
+          ))}
+        </div>
+      ) : searchTerm ? (
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <p className="text-muted-foreground mb-4">
+            No projects match your search for <strong>&ldquo;{searchTerm}&rdquo;</strong>
+          </p>
+          <Button variant="outline" onClick={() => setSearchTerm("")}>
+            Clear search
+          </Button>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="text-6xl mb-4">📁</div>
+          <h3 className="text-xl font-semibold mb-2">No projects yet</h3>
+          <p className="text-muted-foreground mb-4">
+            Get started by creating your first project
+          </p>
+          <Button onClick={() => setIsCreateDialogOpen(true)}>
+            Create new project
+          </Button>
+        </div>
+      )}
 
       {/* Dialog to create a new project */}
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>

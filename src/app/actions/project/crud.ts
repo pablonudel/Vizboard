@@ -140,6 +140,7 @@ export interface UpdateProjectData {
     database: string;
     user: string;
     password: string;
+    isExisting?: boolean; // NUEVO: Flag para indicar si es conexión existente
   }>;
 }
 
@@ -203,28 +204,64 @@ export async function updateProject(data: UpdateProjectData) {
 
       // Update connections if provided
       if (data.connections) {
+        // ✅ MEJORADO: Obtener conexiones existentes CON SUS IDs originales
+        const existingConnections = await tx.dbConnection.findMany({
+          where: { projectId: data.id },
+          select: { id: true, title: true, dbAccess: true }
+        });
+  
+        // Create a map of existing connections by their original ID for easier lookup
+        const existingConnectionsMap = new Map(
+          existingConnections.map(conn => [conn.id, conn])
+        );
+  
         // Delete existing connections
         await tx.dbConnection.deleteMany({
           where: { projectId: data.id }
         });
-
+  
         // Create new connections
         if (data.connections.length > 0) {
           for (const conn of data.connections) {
+            let finalPassword = conn.password;
+            
+            // ✅ CORREGIDO: Si es "KEEP_CURRENT_PASSWORD", buscar por ID en lugar de título
+            if (conn.password === "KEEP_CURRENT_PASSWORD") {
+              let existingConnection = null;
+              
+              // Primero intentar buscar por ID si está disponible
+              if (conn.id && existingConnectionsMap.has(conn.id)) {
+                existingConnection = existingConnectionsMap.get(conn.id);
+              } else {
+                // Fallback: buscar por título (para compatibilidad)
+                existingConnection = existingConnections.find(
+                  existing => existing.title === conn.title
+                );
+              }
+              
+              if (existingConnection) {
+                const existingDbAccess = decrypt(existingConnection.dbAccess as string);
+                const existingConfig = JSON.parse(existingDbAccess);
+                finalPassword = existingConfig.password;
+              } else {
+                throw new Error(`Cannot keep password: connection "${conn.title}" not found`);
+              }
+            }
+  
             const encryptedAccess = encrypt(
               JSON.stringify({
                 host: conn.host,
                 port: conn.port,
                 database: conn.database,
                 user: conn.user,
-                password: conn.password,
+                password: finalPassword,
               })
             );
-
+  
             await tx.dbConnection.create({
               data: {
                 projectId: data.id,
-                title: conn.title,
+                title: conn.title, // ✅ Usar el nuevo título (puede haber cambiado)
                 dbAccess: encryptedAccess,
               },
             });
@@ -420,8 +457,12 @@ export async function getProjectWithConnections(projectId: string, userId: strin
           port: decryptedAccess.port,
           database: decryptedAccess.database,
           user: decryptedAccess.user,
-          password: decryptedAccess.password,
-          status: conn.isValid === true ? "valid" : conn.isValid === false ? "invalid" : "pending"
+          password: "", // Siempre vacío por seguridad
+          isExisting: true,
+          // ✅ CORREGIDO: Usar el estado real de la DB
+          status: conn.isValid === true ? "valid" : 
+                  conn.isValid === false ? "invalid" : 
+                  "pending" // null = no validado aún
         };
       } catch (error) {
         console.error(`Error decrypting connection ${conn.id}:`, error);
@@ -433,6 +474,7 @@ export async function getProjectWithConnections(projectId: string, userId: strin
           database: "",
           user: "",
           password: "",
+          isExisting: true, // NUEVO: Marcar como existente incluso si hay error
           status: "invalid"
         };
       }

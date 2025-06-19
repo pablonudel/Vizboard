@@ -1,25 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 import { create } from "zustand";
 
-// Simple in-memory cache for connection validations
-const validationCache = new Map<string, { result: boolean; timestamp: number; error?: string }>();
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
-
-// Function to create cache key based on connection data
-const createCacheKey = (conn: Omit<ConnectionDraft, "id" | "status" | "error">) => {
-  return `${conn.host}:${conn.port}:${conn.database}:${conn.user}:${conn.password}`;
-};
-
-// Function to clean expired entries from the cache
-const cleanExpiredCache = () => {
-  const now = Date.now();
-  for (const [key, value] of validationCache.entries()) {
-    if (now - value.timestamp >= CACHE_DURATION) {
-      validationCache.delete(key);
-    }
-  }
-};
-
 export type ConnectionDraft = {
   id: string;
   title: string;
@@ -30,6 +11,7 @@ export type ConnectionDraft = {
   password: string;
   status: "pending" | "valid" | "invalid";
   error?: string;
+  isExisting?: boolean;
 };
 
 export type ProjectDraft = {
@@ -54,22 +36,30 @@ type ProjectDraftStore = {
       database: string;
       user: string;
       password: string;
+      isExisting?: boolean;
     }>;
   }) => void;
   addConnection: (conn: Omit<ConnectionDraft, "id" | "status">) => string;
   updateConnection: (id: string, conn: Partial<ConnectionDraft>) => void;
   removeConnection: (id: string) => void;
   validateConnection: (id: string) => Promise<boolean>;
-  removeInvalidConnection: (id: string) => void;
-  clearValidationCache: () => void;
   clearDraft: () => void;
   editingConnectionId: string | null;
   setEditingConnectionId: (id: string | null) => void;
 };
 
 export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
-  draft: { title: "", description: "", isPublic: false, connections: [] },
-  setDraft: (draft) => set((state) => ({ draft: { ...state.draft, ...draft } })),
+  draft: { 
+    title: "", 
+    description: "", 
+    isPublic: false, 
+    connections: []
+  },
+
+  setDraft: (draft) => set((state) => ({ 
+    draft: { ...state.draft, ...draft } 
+  })),
+
   loadProject: (project) => {
     const connections = project.connections?.map(conn => ({
       id: conn.id || uuidv4(),
@@ -79,8 +69,16 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       database: conn.database,
       user: conn.user,
       password: conn.password,
-      status: "pending" as const, // Change to pending to re-validate
+      status: (conn as any).status || (conn.isExisting ? "valid" as const : "pending" as const),
+      isExisting: conn.isExisting || false,
     })) || [];
+
+    console.log('🔧 loadProject - loading connections with status:', connections.map(c => ({
+      id: c.id,
+      title: c.title,
+      status: c.status,
+      isExisting: c.isExisting
+    })));
 
     set({
       draft: {
@@ -90,40 +88,74 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
         connections,
       },
     });
-
-    // Validate all connections automatically
-    connections.forEach(conn => {
-      get().validateConnection(conn.id);
-    });
   },
-  addConnection: (conn: Omit<ConnectionDraft, "id" | "status">) => {
+
+  addConnection: (conn) => {
     const id = uuidv4();
     set((state) => ({
       draft: {
         ...state.draft,
         connections: [
           ...state.draft.connections,
-          { ...conn, id, status: "pending" },
+          { 
+            ...conn, 
+            id, 
+            status: "pending",
+            isExisting: conn.isExisting || false
+          },
         ],
       },
     }));
     return id;
   },
-  updateConnection: (id, conn) =>
-    set((state) => ({
-      draft: {
-        ...state.draft,
-        connections: state.draft.connections.map((c) =>
-          c.id === id ? { 
-            ...c, 
-            ...conn,
-            // Reset status to pending when updating the connection to force re-validation
-            status: "pending" as const,
-            error: undefined,
-          } : c
-        ),
-      },
-    })),
+
+  updateConnection: (id, conn) => {
+    console.log('🚨 updateConnection CALLED:', { id, conn });
+    
+    set((state) => {
+      const currentConnection = state.draft.connections.find(c => c.id === id);
+      if (!currentConnection) return state;
+  
+      // ✅ SIMPLIFICAR: Solo detectar cambios críticos
+      const updatedConnection = { ...currentConnection, ...conn };
+      
+      const hasChanges = 
+        currentConnection.host !== updatedConnection.host ||
+        currentConnection.database !== updatedConnection.database ||
+        currentConnection.user !== updatedConnection.user ||
+        currentConnection.port !== updatedConnection.port ||
+        (conn.password && conn.password !== "KEEP_CURRENT_PASSWORD" && conn.password !== currentConnection.password);
+  
+      console.log('🔧 updateConnection - hasChanges:', hasChanges);
+  
+      return {
+        draft: {
+          ...state.draft,
+          connections: state.draft.connections.map((c) =>
+            c.id === id ? { 
+              ...c, 
+              ...conn,
+              // ✅ SOLO cambiar status si hay cambios reales
+              status: hasChanges ? "pending" : c.status,
+              error: hasChanges ? undefined : c.error,
+            } : c
+          ),
+        },
+      };
+    });
+
+    // ✅ REVALIDAR solo si hay cambios
+    const state = get();
+    const updatedConnection = state.draft.connections.find(c => c.id === id);
+    
+    if (updatedConnection?.status === "pending") {
+      console.log('🔧 Triggering validation for:', id);
+      setTimeout(() => {
+        get().validateConnection(id);
+      }, 100);
+    }
+  },
+
   removeConnection: (id) =>
     set((state) => ({
       draft: {
@@ -131,39 +163,17 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
         connections: state.draft.connections.filter((c) => c.id !== id),
       },
     })),
+    
   validateConnection: async (id) => {
     const conn = get().draft.connections.find((c) => c.id === id);
     if (!conn) return false;
 
-    // Clean expired entries from the cache
-    cleanExpiredCache();
+    console.log('🔧 validateConnection starting for:', id, conn.title);
 
-    // Create cache key based on connection data
-    const cacheKey = createCacheKey(conn);
-    const cached = validationCache.get(cacheKey);
-
-    // Check if we have a valid cached result
-    if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
-      // Update state with cached result
-      set((state) => ({
-        draft: {
-          ...state.draft,
-          connections: state.draft.connections.map((c) =>
-            c.id === id
-              ? {
-                  ...c,
-                  status: cached.result ? "valid" : "invalid",
-                  error: cached.error,
-                }
-              : c
-          ),
-        },
-      }));
-      return cached.result;
-    }
-
-    // If no valid cache, perform validation
+    // ✅ NUEVO: Validación real con persistencia en DB
     try {
+      console.log('🔧 Making API call to validate connection');
+      
       const res = await fetch("/api/testdbconnection", {
         method: "POST",
         body: JSON.stringify({
@@ -172,78 +182,62 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
           database: conn.database,
           user: conn.user,
           password: conn.password,
+          // ✅ NUEVO: Enviar ID si es conexión existente para persistir resultado
+          connectionId: conn.isExisting ? conn.id : undefined,
+          useExistingPassword: conn.isExisting && conn.password === "KEEP_CURRENT_PASSWORD" // ✅ AGREGAR ESTA LÍNEA
         }),
         headers: { "Content-Type": "application/json" },
       });
+      
       const result = await res.json();
       const isValid = result.success;
       const error = isValid ? undefined : result.error;
 
-      // Save to cache
-      validationCache.set(cacheKey, {
-        result: isValid,
-        timestamp: Date.now(),
-        error 
-      });
+      console.log('🔧 API response:', { isValid, error });
 
-      // Update state
+      // ✅ FORZAR NUEVA REFERENCIA DEL ARRAY
       set((state) => ({
         draft: {
           ...state.draft,
-          connections: state.draft.connections.map((c) =>
+          connections: [...state.draft.connections.map((c) =>
             c.id === id
-              ? {
-                  ...c,
-                  status: isValid ? "valid" : "invalid",
-                  error,
-                }
+              ? { ...c, status: isValid ? "valid" : "invalid", error }
               : c
-          ),
+          )],
         },
       }));
-      return isValid;
-    } catch {
-      const error = "Network error";
-
-      // Save error to cache (for shorter time)
-      validationCache.set(cacheKey, {
-        result: false,
-        timestamp: Date.now(),
-        error 
-      });
       
+      return isValid;
+    } catch (error) {
+      console.error('🔧 Network error during validation:', error);
+      
+      // ✅ FORZAR NUEVA REFERENCIA DEL ARRAY
       set((state) => ({
         draft: {
           ...state.draft,
-          connections: state.draft.connections.map((c) =>
+          connections: [...state.draft.connections.map((c) =>
             c.id === id
-              ? { ...c, status: "invalid", error }
+              ? { ...c, status: "invalid", error: "Network error" }
               : c
-          ),
+          )],
         },
       }));
+      
       return false;
     }
   },
-  removeInvalidConnection: (id) =>
-    set((state) => ({
-      draft: {
-        ...state.draft,
-        connections: state.draft.connections.filter((c) => c.id !== id),
-      },
-    })),
-  clearValidationCache: () => {
-    // Clear all validation cache
-    // Useful if you want to force re-validation of all connections
-    validationCache.clear();
-  },
+
   clearDraft: () => {
-    // Clear cache when clearing the draft
-    validationCache.clear();
     set({
-      draft: { title: "", description: "", isPublic: false, connections: [] },
+      draft: { 
+        title: "", 
+        description: "", 
+        isPublic: false, 
+        connections: []
+      },
     });
   },
+  
   editingConnectionId: null,
   setEditingConnectionId: (id) => set({ editingConnectionId: id }),
 }));
