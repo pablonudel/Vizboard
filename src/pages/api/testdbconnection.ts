@@ -1,7 +1,7 @@
+import { decrypt } from "@/lib/crypto/crypto"; // ✅ AGREGAR IMPORT
+import prisma from "@/lib/db/prisma";
 import Knex from "knex";
 import type { NextApiRequest, NextApiResponse } from "next";
-import prisma from "@/lib/db/prisma";
-import { decrypt } from "@/lib/crypto/crypto"; // ✅ AGREGAR IMPORT
 
 type Response = { success: boolean; error?: string };
 
@@ -10,7 +10,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
     return res.status(405).json({ success: false, error: "Method Not Allowed" });
   }
 
-  const { host, port, user, password, database, connectionId, useExistingPassword } = req.body;
+  const { host, port, user, password, database, connectionId, useExistingPassword, persistResult } = req.body;
   if (!host || !port || !user || !database) {
     return res.status(400).json({ success: false, error: "Missing connection parameters" });
   }
@@ -71,7 +71,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
   }
 
   // ✅ CORREGIDO: Persistir resultado SIEMPRE si hay connectionId
-  if (connectionId) {
+  // Solo persistir si persistResult es true
+  if (connectionId && persistResult === true) {
     try {
       await prisma.dbConnection.update({
         where: { id: connectionId },

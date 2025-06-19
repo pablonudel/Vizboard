@@ -67,6 +67,13 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     },
   });
 
+  // Obtener todas las conexiones del draft
+  const allConnections = useProjectDraftStore((state) => state.draft.connections);
+  // Buscar la conexión editada si corresponde
+  const liveConnection = editingConnectionId
+    ? allConnections.find(c => c.id === editingConnectionId)
+    : undefined;
+
   const onSubmit = async (values: ConnectionFormValues) => {
     setIsSubmitting(true);
     
@@ -105,6 +112,24 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      {/* Indicador de status en tiempo real */}
+      {liveConnection && (
+        <div className="flex items-center gap-2 mb-2">
+          <span className="text-xs font-semibold">Status:</span>
+          <span className={`text-xs rounded px-2 py-1 ${
+            liveConnection.status === "valid" ? "bg-green-100 text-green-700" :
+            liveConnection.status === "invalid" ? "bg-red-100 text-red-700" :
+            "bg-yellow-100 text-yellow-700"
+          }`}>
+            {liveConnection.status === "valid" ? "Valid" :
+             liveConnection.status === "invalid" ? "Invalid" : "Pending"}
+          </span>
+          {liveConnection.error && (
+            <span className="text-xs text-red-500 ml-2">{liveConnection.error}</span>
+          )}
+        </div>
+      )}
+
       <Input
         {...form.register("title")}
         placeholder="Connection Title"

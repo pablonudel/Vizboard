@@ -135,9 +135,27 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
   const handleClose = () => {
     setPopoverOpen(false);
     setEditingConnectionId(null);
+    // Refuerzo: limpiar draft al cerrar/cancelar en modo edición
+    if (mode === 'edit') {
+      clearDraft();
+      if (initialData) {
+        loadProject({
+          title: initialData.title,
+          description: initialData.description,
+          isPublic: initialData.isPublic,
+          connections: initialData.databases?.map(db => ({
+            ...db,
+            isExisting: true,
+          })),
+        });
+      }
+    }
   };
 
-  const editingConnection = connections.find((c) => c.id === editingConnectionId);
+  // Al editar, nunca pasar 'KEEP_CURRENT_PASSWORD' al form, siempre string vacío
+  const editingConnection = connections.find((c) => c.id === editingConnectionId)
+    ? { ...connections.find((c) => c.id === editingConnectionId)!, password: (connections.find((c) => c.id === editingConnectionId)!.password === "KEEP_CURRENT_PASSWORD" ? "" : connections.find((c) => c.id === editingConnectionId)!.password) }
+    : undefined;
 
   return (
     <div className="space-y-6">

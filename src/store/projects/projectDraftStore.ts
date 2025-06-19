@@ -62,17 +62,32 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
   })),
 
   loadProject: (project) => {
-    const connections = project.connections?.map(conn => ({
-      id: conn.id || uuidv4(),
-      title: conn.title,
-      host: conn.host,
-      port: conn.port,
-      database: conn.database,
-      user: conn.user,
-      password: conn.password,
-      status: conn.status || (conn.isExisting ? "valid" as const : "pending" as const),
-      isExisting: conn.isExisting || false,
-    })) || [];
+    const connections = project.connections?.map(conn => {
+      let status: "pending" | "valid" | "invalid";
+      if (typeof conn.status === "string") {
+        status = conn.status as "pending" | "valid" | "invalid";
+      } else {
+        const isValid = (conn as Record<string, unknown>)["isValid"];
+        if (typeof isValid === "boolean") {
+          status = isValid ? "valid" : "invalid";
+        } else if (conn.isExisting || conn.id) {
+          status = "valid";
+        } else {
+          status = "pending";
+        }
+      }
+      return {
+        id: conn.id || uuidv4(),
+        title: conn.title,
+        host: conn.host,
+        port: conn.port,
+        database: conn.database,
+        user: conn.user,
+        password: conn.isExisting ? "KEEP_CURRENT_PASSWORD" : "",
+        status,
+        isExisting: conn.isExisting || false,
+      };
+    }) || [];
 
     set({
       draft: {
@@ -107,25 +122,34 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
     set((state) => {
       const currentConnection = state.draft.connections.find(c => c.id === id);
       if (!currentConnection) return state;
-  
-      // ✅ SIMPLIFICAR: Solo detectar cambios críticos
-      const updatedConnection = { ...currentConnection, ...conn };
-      
-      const hasChanges = 
+
+      // Si el usuario cambió el password, sobrescribir el valor
+      let newPassword = currentConnection.password;
+      if (typeof conn.password === "string") {
+        if (conn.password && conn.password !== "KEEP_CURRENT_PASSWORD") {
+          newPassword = conn.password;
+        } else if (conn.password === "KEEP_CURRENT_PASSWORD") {
+          newPassword = "KEEP_CURRENT_PASSWORD";
+        }
+      }
+
+      // Detectar cambios críticos
+      const updatedConnection = { ...currentConnection, ...conn, password: newPassword };
+      const hasChanges =
         currentConnection.host !== updatedConnection.host ||
         currentConnection.database !== updatedConnection.database ||
         currentConnection.user !== updatedConnection.user ||
         currentConnection.port !== updatedConnection.port ||
-        (conn.password && conn.password !== "KEEP_CURRENT_PASSWORD" && conn.password !== currentConnection.password);
+        newPassword !== currentConnection.password;
 
       return {
         draft: {
           ...state.draft,
           connections: state.draft.connections.map((c) =>
-            c.id === id ? { 
-              ...c, 
+            c.id === id ? {
+              ...c,
               ...conn,
-              // ✅ SOLO cambiar status si hay cambios reales
+              password: newPassword,
               status: hasChanges ? "pending" : c.status,
               error: hasChanges ? undefined : c.error,
             } : c
@@ -134,10 +158,9 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       };
     });
 
-    // ✅ REVALIDAR solo si hay cambios
+    // REVALIDAR solo si hay cambios
     const state = get();
     const updatedConnection = state.draft.connections.find(c => c.id === id);
-    
     if (updatedConnection?.status === "pending") {
       setTimeout(() => {
         get().validateConnection(id);
@@ -167,9 +190,9 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
           database: conn.database,
           user: conn.user,
           password: conn.password,
-          // ✅ NUEVO: Enviar ID si es conexión existente para persistir resultado
           connectionId: conn.isExisting ? conn.id : undefined,
-          useExistingPassword: conn.isExisting && conn.password === "KEEP_CURRENT_PASSWORD" // ✅ AGREGAR ESTA LÍNEA
+          useExistingPassword: conn.isExisting && conn.password === "KEEP_CURRENT_PASSWORD",
+          persistResult: false, // Nunca persistir desde el draft
         }),
         headers: { "Content-Type": "application/json" },
       });
@@ -184,7 +207,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
           ...state.draft,
           connections: [...state.draft.connections.map((c) =>
             c.id === id
-              ? { ...c, status: isValid ? "valid" : "invalid", error }
+              ? { ...c, status: (isValid ? "valid" : "invalid") as "valid" | "invalid", error }
               : c
           )],
         },
@@ -200,7 +223,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
           ...state.draft,
           connections: [...state.draft.connections.map((c) =>
             c.id === id
-              ? { ...c, status: "invalid", error: "Network error" }
+              ? { ...c, status: ("invalid" as "invalid"), error: "Network error" }
               : c
           )],
         },
