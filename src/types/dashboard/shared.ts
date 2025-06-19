@@ -202,6 +202,50 @@ export function getTableNamesForConnection(
   return schema ? Object.keys(schema.tables) : [];
 }
 
+/**
+ * Type guard for ProjectDataV2 (V2 dashboard project data)
+ * Adjust logic as needed if V2 has more distinguishing fields
+ */
+export function isProjectDataV2(project: ProjectData): boolean {
+  // Heuristic: V2 always has a non-empty connections array and schemas object
+  return Array.isArray(project.connections) &&
+    typeof project.schemas === 'object' &&
+    project.connections.length > 0 &&
+    Object.keys(project.schemas).length > 0;
+}
+
+/**
+ * Type guard for ProjectDataV1 (legacy dashboard project data)
+ */
+export function isProjectDataV1(project: unknown): project is ProjectDataV1 {
+  return typeof project === 'object' && project !== null && 'dbSchema' in project;
+}
+
+// === FEATURE FLAGS ===
+/**
+ * Feature flags for dashboard migration (V1/V2)
+ * Adjust as needed for your environment.
+ */
+export const MIGRATION_FEATURE_FLAGS = {
+  ENABLE_V2_API: true,
+};
+
+// === LEGACY PROJECT TYPES (V1) ===
+import type { JsonValue } from '@prisma/client/runtime/library';
+
+export interface ProjectDataV1 {
+  id: string;
+  userId: string;
+  title: string;
+  description?: string;
+  isPublic: boolean;
+  createdAt?: Date;
+  updatedAt: Date;
+  dbSchema: JsonValue | null;
+  lastIntrospectionAt?: Date;
+  widgets: Widget[];
+}
+
 // === RE-EXPORTS ===
 
 export type { JsonValue } from '@prisma/client/runtime/library';

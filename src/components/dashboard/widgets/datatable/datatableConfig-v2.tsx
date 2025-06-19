@@ -19,24 +19,17 @@ interface DataTableConfigProps {
 }
 
 export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onClose }) => {
+  // Hooks siempre al tope
   const params = useParams();
-  const projectId = params.projectId as string;
-  
-  // Use V2 hooks
+  const projectId = (params?.projectId as string) ?? "";
   const { connections, schemas, project } = useDashboardData({ projectId });
   const { widgets, mutateWidgets } = useProjectWidgets(projectId);
-
-  // Get valid connections (active with schema)
   const validConnections = useMemo(() => {
     return getValidConnections(connections, schemas);
   }, [connections, schemas]);
-
-  // Component state
   const [selectedTables, setSelectedTables] = useState<string[]>([]);
   const [description, setDescription] = useState("");
   const [selectedConnectionId, setSelectedConnectionId] = useState<string | undefined>();
-  
-  // Get available tables from selected connection
   const availableTables = useMemo(() => {
     if (!selectedConnectionId) return [];
     return getTableNamesForConnection(schemas, selectedConnectionId);
@@ -46,7 +39,6 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
   useEffect(() => {
     if (widgetId && widgets.length > 0) {
       const widget = widgets.find((w) => w.id === widgetId);
-      
       if (widget) {
         if (widget.configs?.connectionId) {
           setSelectedConnectionId(widget.configs.connectionId);
@@ -55,17 +47,21 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
         setDescription(widget.description || "");
       }
     } else if (!widgetId && validConnections.length > 0) {
-      // For new widgets, auto-select the first valid connection
       setSelectedConnectionId(validConnections[0].id);
     }
   }, [widgetId, widgets, validConnections]);
 
   // Clear selected tables when connection changes
   useEffect(() => {
-    if (selectedConnectionId) {
+    if (selectedConnectionId && selectedTables.length > 0) {
       setSelectedTables([]);
     }
-  }, [selectedConnectionId]);
+  }, [selectedConnectionId, selectedTables.length]);
+
+  // Si no hay projectId, mostrar mensaje y no renderizar el resto
+  if (!projectId) {
+    return <div className="p-4 text-red-500">No project selected.</div>;
+  }
 
   const handleAllTables = (checked: boolean) => {
     if (checked) {

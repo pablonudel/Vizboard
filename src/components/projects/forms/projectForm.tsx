@@ -109,7 +109,11 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
         if (onSuccess) onSuccess();
         router.push("/projects");
       } else {
-        toast.error(result.error || `Failed to ${mode} project`);
+        // Si el error es un objeto (por ejemplo, ZodError), mostrar su mensaje, si no, mostrar el string
+        const errorMsg = typeof result.error === "string"
+          ? result.error
+          : (result.error?.message || `Failed to ${mode} project`);
+        toast.error(errorMsg);
       }
     } catch {
       toast.error(`An unexpected error occurred`);
@@ -173,11 +177,6 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
                      conn.status === "invalid" ? "Invalid" : 
                      "Pending"}
                   </Badge>
-                  {conn.error && (
-                    <span className="text-xs text-red-500" title={conn.error}>
-                      ⚠️
-                    </span>
-                  )}
                 </div>
                 <div className="flex gap-1">
                   <Button type="button" variant="ghost" size="sm" onClick={() => handleEdit(conn.id)}>

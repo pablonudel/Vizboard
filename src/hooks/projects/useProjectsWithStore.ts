@@ -1,5 +1,5 @@
-import { useProjectsStore } from "@/store/projects/projectsStore";
 import { ProjectWithConnections } from "@/lib/projects/types";
+import { useProjectsStore } from "@/store/projects/projectsStore";
 import { useEffect } from "react";
 import useSWR from "swr";
 
@@ -55,22 +55,26 @@ export function useProjectsWithStore(userId: string) {
   useEffect(() => {
     if (data?.projects) {
       // Map ProjectWithConnections to StoreProjectItem (adding databases field)
-      const mappedProjects = data.projects.map((project: APIProjectResponse) => ({
-        ...project,
-        databases: project.dbconnections?.map(conn => conn.title) || [],
-        // Use existing fields from API response or provide defaults
-        totalConnections: project.totalConnections || project.dbconnections?.length || 0,
-        validConnections: project.validConnections || 0,
-        hasValidatedConnections: project.hasValidatedConnections || false,
-        // Schema-related fields - now coming from API with real data
-        totalSchemas: project.totalSchemas || 0,
-        validSchemas: project.validSchemas || 0,
-        hasIntrospectedSchemas: project.hasIntrospectedSchemas || false,
-        lastSchemaIntrospectionAt: project.lastSchemaIntrospectionAt || undefined,
-        // Widget-related fields - now coming from API
-        widgetCount: project.widgetCount || 0,
-      }));
-      
+      const mappedProjects = data.projects.map((project: APIProjectResponse) => {
+        const dbconnections = project.dbconnections || [];
+        const totalConnections = dbconnections.length;
+        const validConnections = dbconnections.filter((conn) => conn.isValid === true).length;
+        const hasValidatedConnections = dbconnections.length > 0 && dbconnections.every((conn) => conn.isValid !== null && conn.isValid !== undefined);
+        return {
+          ...project,
+          databases: dbconnections.map(conn => conn.title) || [],
+          totalConnections,
+          validConnections,
+          hasValidatedConnections,
+          // Schema-related fields - now coming from API with real data
+          totalSchemas: project.totalSchemas || 0,
+          validSchemas: project.validSchemas || 0,
+          hasIntrospectedSchemas: project.hasIntrospectedSchemas || false,
+          lastSchemaIntrospectionAt: project.lastSchemaIntrospectionAt || undefined,
+          // Widget-related fields - now coming from API
+          widgetCount: project.widgetCount || 0,
+        };
+      });
       setProjects(mappedProjects);
       setLastFetchUserId(userId);
       setError(null);

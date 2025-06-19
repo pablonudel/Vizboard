@@ -9,11 +9,11 @@
 import {
   Connection,
   DashboardApiResponse,
+  isProjectDataV1,
   isProjectDataV2,
   MIGRATION_FEATURE_FLAGS,
   ProjectData,
   ProjectDataV1,
-  ProjectDataV2,
   Schema
 } from '@/types/dashboard/shared';
 import { JsonValue } from '@prisma/client/runtime/library';
@@ -54,7 +54,7 @@ export interface UseDashboardDataResult {
   projectV1: ProjectDataV1 | null;
   
   // V2 enhanced data (may be null in V1 mode)
-  projectV2: ProjectDataV2 | null;
+  projectV2: ProjectData | null;
   connections: Connection[];
   schemas: { [connectionId: string]: Schema };
   
@@ -137,9 +137,9 @@ function processApiResponse(
   response: DashboardApiResponse, 
   enableV2Features: boolean
 ): {
-  project: ProjectData;
+  project: ProjectData | null;
   projectV1: ProjectDataV1;
-  projectV2: ProjectDataV2 | null;
+  projectV2: ProjectData | null;
   connections: Connection[];
   schemas: { [connectionId: string]: Schema };
   isV2Mode: boolean;
@@ -158,9 +158,16 @@ function processApiResponse(
   }
   
   // V1 format response (legacy)
-  const projectV1 = 'project' in response ? response.project as ProjectDataV1 : response as ProjectDataV1;
+  let projectV1: ProjectDataV1;
+  if ('project' in response && isProjectDataV1(response.project)) {
+    // Already V1 shape
+    projectV1 = response.project;
+  } else {
+    // Convert to V1 shape (fallback)
+    projectV1 = downgradeToV1(response.project as ProjectData);
+  }
   return {
-    project: projectV1,
+    project: null, // V1 mode: no V2 project available
     projectV1,
     projectV2: null,
     connections: [], // No connections in V1 mode
@@ -172,17 +179,17 @@ function processApiResponse(
 /**
  * Convert V2 project data to V1 format for backward compatibility
  */
-function downgradeToV1(projectV2: ProjectDataV2): ProjectDataV1 {
+function downgradeToV1(projectV2: ProjectData): ProjectDataV1 {
   // Use the first connection's schema as the legacy dbSchema
   const firstConnection = projectV2.connections?.[0];
   const firstSchema = firstConnection ? projectV2.schemas?.[firstConnection.id] : null;
-  
+
   return {
     id: projectV2.id,
     userId: projectV2.userId,
     title: projectV2.title,
     description: projectV2.description,
-    dbSchema: (firstSchema as unknown as JsonValue) || projectV2.dbSchema || null,
+    dbSchema: (firstSchema as unknown as JsonValue) || null,
     lastIntrospectionAt: projectV2.lastIntrospectionAt,
     updatedAt: projectV2.updatedAt,
     isPublic: projectV2.isPublic,

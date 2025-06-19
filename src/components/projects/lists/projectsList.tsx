@@ -61,12 +61,11 @@ export function ProjectList({
     onProjectCreated?.(); // This will refresh the projects list
   };
 
-  const handleEditProject = async (project: ProjectListItem) => {
+  const handleEditProject = async (project: ProjectListItem & { userId?: string }) => {
     setEditingProject(project);
-    
     try {
-      const result = await getProjectWithConnections(project.id, project.userId);
-      
+      // getProjectWithConnections requiere projectId y userId
+      const result = await getProjectWithConnections(project.id, project.userId || "");
       if (result.success && result.data) {
         setEditingProjectData(result.data);
         setIsEditDialogOpen(true);
@@ -86,11 +85,14 @@ export function ProjectList({
     const searchLower = searchTerm.toLowerCase();
     const titleMatch = project.title?.toLowerCase().includes(searchLower) || false;
     const descriptionMatch = project.description?.toLowerCase().includes(searchLower) || false;
-    const databaseMatch = Array.isArray(project.databases) 
-      ? project.databases.some(db => db?.toLowerCase().includes(searchLower))
+    // Buscar en conexiones por título
+    const dbMatch = Array.isArray(project.dbconnections)
+      ? project.dbconnections.some(conn =>
+          conn.title?.toLowerCase().includes(searchLower)
+        )
       : false;
     
-    return titleMatch || descriptionMatch || databaseMatch;
+    return titleMatch || descriptionMatch || dbMatch;
   });
 
   return (

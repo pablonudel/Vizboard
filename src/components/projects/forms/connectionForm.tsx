@@ -85,6 +85,8 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 
       if (editingConnectionId) {
         updateConnection(editingConnectionId, connectionData);
+        // Validar conexión editada inmediatamente
+        await validateConnection(editingConnectionId);
         toast.success("Connection updated successfully!");
       } else {
         const connectionId = addConnection(connectionData);
