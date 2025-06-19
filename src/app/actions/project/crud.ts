@@ -330,7 +330,10 @@ export async function deleteProject(projectId: string, userId: string) {
 
     // Cascade Delete: Widgets → Connections → Project
     await prisma.$transaction(async (tx) => {
-      // Widgets are automatically deleted by the cascade relationship
+      // Explicitly delete widgets first
+      await tx.widget.deleteMany({
+        where: { projectId: projectId }
+      });
 
       // Explicitly delete connections
       await tx.dbConnection.deleteMany({

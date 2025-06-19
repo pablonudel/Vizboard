@@ -22,8 +22,39 @@ interface ForeignKey {
 
 async function createDbSchemaWithKnex(encryptedDbAccess: unknown): Promise<KnexDatabaseSchema> {
   const { result, error } = await withKnexConnection(encryptedDbAccess, async (knex) => {
+    console.log('=== SCHEMA GENERATION DEBUG ===');
+    
+    // Let's see which database we're inspecting
+    try {
+      const dbNameQuery = await knex.raw('SELECT current_database() as db_name');
+      const dbInfo = dbNameQuery.rows?.[0] || dbNameQuery[0];
+      console.log('Inspecting database:', dbInfo);
+    } catch (dbInfoError) {
+      console.log('Could not get database info:', dbInfoError);
+    }
+    
     const inspector = schemaInspector(knex);
     const tables = await inspector.tables();
+    console.log('Raw tables from inspector:', tables);
+    
+    // Let's also check with direct query to compare
+    try {
+      const directQuery = await knex.raw(`
+        SELECT table_name, table_schema 
+        FROM information_schema.tables 
+        WHERE table_type = 'BASE TABLE' 
+        AND table_schema = 'public'
+        ORDER BY table_name
+      `);
+      const directTables = directQuery.rows?.map((row: { table_name: string }) => row.table_name) || [];
+      console.log('Direct query tables:', directTables);
+      console.log('Inspector vs Direct comparison:');
+      console.log('- Inspector found:', tables);
+      console.log('- Direct query found:', directTables);
+    } catch (directError) {
+      console.log('Direct query failed:', directError);
+    }
+    
     const dbSchema: KnexDatabaseSchema = {};
 
     for (const tableName of tables) {
@@ -79,6 +110,8 @@ async function createDbSchemaWithKnex(encryptedDbAccess: unknown): Promise<KnexD
       };
     }
 
+    console.log('Final schema generated:', Object.keys(dbSchema));
+    console.log('=== END SCHEMA GENERATION DEBUG ===');
     return dbSchema;
   });
 

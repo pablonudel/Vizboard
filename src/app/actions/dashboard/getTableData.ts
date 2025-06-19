@@ -17,43 +17,73 @@ export async function GetTableData(encryptedDbAccess: string, tableName: string)
     console.log('Inside knex connection, attempting to query table:', tableName);
     
     try {
-      // First, let's check what tables actually exist using knex query builder
-      console.log('Checking if table exists:', tableName);
+      // First let's check what database we're connected to
+      try {
+        const dbNameQuery = await knex.raw('SELECT current_database() as db_name');
+        const dbInfo = dbNameQuery.rows?.[0] || dbNameQuery[0];
+        console.log('Connected to database:', dbInfo);
+      } catch (dbInfoError) {
+        console.log('Could not get database info:', dbInfoError);
+      }
       
+      // First try the exact table name as provided
+      console.log('Trying direct query with exact name:', tableName);
+      const data = await knex(tableName).select('*').limit(100);
+      console.log('Direct query successful, data length:', data?.length);
+      return data;
+    } catch {
+      console.log('Direct query failed, trying to find actual table name...');
+      
+      // If direct query fails, let's find what tables actually exist
       const existingTables = await knex('information_schema.tables')
         .select('table_name', 'table_schema')
         .where('table_type', 'BASE TABLE')
-        .whereRaw('LOWER(table_name) = LOWER(?)', [tableName]);
+        .where('table_schema', 'public'); // Focus on public schema
       
-      console.log('Tables matching name:', existingTables);
+      console.log('All available tables:', existingTables.map(t => t.table_name));
+      console.log('Looking for table:', tableName);
       
-      if (existingTables.length === 0) {
-        throw new Error(`Table "${tableName}" not found in any schema`);
+      // Try case-insensitive match
+      const matchingTable = existingTables.find(t => 
+        t.table_name.toLowerCase() === tableName.toLowerCase()
+      );
+      
+      if (matchingTable) {
+        console.log('Found matching table:', matchingTable.table_name);
+        const data = await knex(matchingTable.table_name).select('*').limit(100);
+        console.log('Query successful with matched name, data length:', data?.length);
+        return data;
       }
       
-      // Try to query the table, preferring public schema first
-      const publicTable = existingTables.find((t: { table_schema: string; table_name: string }) => t.table_schema === 'public');
-      const tableToQuery = publicTable || existingTables[0];
+      // If no exact match, try intelligent variations
+      const variations = [
+        tableName.toLowerCase(),
+        tableName.toUpperCase(), 
+        tableName.charAt(0).toUpperCase() + tableName.slice(1).toLowerCase(), // Capitalize first letter
+        tableName.charAt(0).toLowerCase() + tableName.slice(1), // Lowercase first letter
+      ];
       
-      console.log('Querying table:', tableToQuery);
-      
-      let data;
-      if (tableToQuery.table_schema === 'public') {
-        // For public schema, query normally
-        data = await knex(tableName).select('*').limit(100);
+      // Try singular/plural variations
+      if (tableName.endsWith('s')) {
+        variations.push(tableName.slice(0, -1)); // Remove 's' -> "accounts" to "account"
+        variations.push(tableName.slice(0, -1).charAt(0).toUpperCase() + tableName.slice(1, -1)); // "accounts" to "Account"
       } else {
-        // For other schemas, use schema.table format with proper identifier escaping
-        console.log('Using schema.table format:', tableToQuery.table_schema, tableName);
-        const fullTableName = `"${tableToQuery.table_schema}"."${tableName}"`;
-        data = await knex.raw(`SELECT * FROM ${fullTableName} LIMIT 100`);
-        data = data.rows || data; // Handle different response formats
+        variations.push(tableName + 's'); // Add 's' -> "account" to "accounts"  
       }
       
-      console.log('Query successful, data length:', data?.length);
-      return data;
-    } catch (queryError) {
-      console.error('Query error details:', queryError);
-      throw queryError;
+      console.log('Trying variations:', variations);
+      
+      for (const variation of variations) {
+        const varTable = existingTables.find(t => t.table_name === variation);
+        if (varTable) {
+          console.log('Found table with variation:', variation, '→', varTable.table_name);
+          const data = await knex(varTable.table_name).select('*').limit(100);
+          console.log('Query successful with variation, data length:', data?.length);
+          return data;
+        }
+      }
+      
+      throw new Error(`Table "${tableName}" not found. Available tables: ${existingTables.map(t => t.table_name).join(', ')}`);
     }
   });
 

@@ -3,22 +3,55 @@ import prisma from "@/lib/db/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const { connectionId } = req.query;
-  console.log('getschema API called with:', { connectionId, query: req.query });
+  // Support both GET (new) and POST (legacy)
+  const isPost = req.method === 'POST';
+  const params = isPost ? req.body : req.query;
+  const { connectionId, projectId } = params;
   
-  if (!connectionId || typeof connectionId !== "string") {
-    console.error('Missing or invalid connectionId:', connectionId);
-    return res.status(400).json({ error: "Missing connectionId" });
+  console.log('getschema API called with:', { connectionId, projectId, method: req.method });
+  
+  let connection;
+  
+  if (connectionId) {
+    // New way: direct connection lookup
+    connection = await prisma.dbConnection.findUnique({ where: { id: String(connectionId) } });
+    if (!connection) {
+      console.error('Connection not found for connectionId:', connectionId);
+      return res.status(404).json({ error: "Connection not found" });
+    }
+    
+    console.log('Using direct connection:', {
+      connectionId: connection.id,
+      title: connection.title,
+      hasDbSchema: !!connection.dbSchema
+    });
+  } else if (projectId) {
+    // Legacy way: find first connection for project
+    const project = await prisma.project.findUnique({ 
+      where: { id: String(projectId) },
+      include: { dbconnections: true }
+    });
+    
+    if (!project) return res.status(404).json({ error: "Project not found" });
+    
+    connection = project.dbconnections[0];
+    if (!connection) return res.status(404).json({ error: "No database connection found for project" });
+    
+    console.log('Using connection for project:', {
+      projectId,
+      connectionId: connection.id,
+      connectionTitle: connection.title,
+      hasDbSchema: !!connection.dbSchema
+    });
+  } else {
+    return res.status(400).json({ error: "Missing connectionId or projectId" });
   }
-  
-  const connection = await prisma.dbConnection.findUnique({ where: { id: connectionId } });
-  if (!connection) return res.status(404).json({ error: "Connection not found" });
 
   let schema = connection.dbSchema;
   if (!schema) {
     try {
       // Introspect if no schema is saved - now using the improved CreateDbSchema
-      const schemaResult = await CreateDbSchema(connectionId);
+      const schemaResult = await CreateDbSchema(connection.id);
       schema = schemaResult;
     } catch (error) {
       console.error("Failed to introspect database schema:", error);

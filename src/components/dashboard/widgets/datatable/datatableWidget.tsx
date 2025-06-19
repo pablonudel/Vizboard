@@ -11,16 +11,18 @@ import { useEffect, useMemo, useState } from "react";
 import { DataTable } from "./data-table";
 import { getTableColumnsFromSchema } from "./datatableColumns";
 
-type DatatableConfigs = { tables: string[] };
+type DatatableConfigs = { tables: string[]; connectionId?: string };
 
 export function DatatableWidget({ widget }: { widget: Widget }) {
   const projectData = useProjectData();
+  const configs = widget.configs as DatatableConfigs | undefined;
+  
   const tables = useMemo(
-    () => Array.isArray((widget.configs as DatatableConfigs | undefined)?.tables)
-      ? (widget.configs as DatatableConfigs).tables
-      : [],
-    [widget.configs]
+    () => Array.isArray(configs?.tables) ? configs.tables : [],
+    [configs?.tables]
   );
+  
+  const connectionId = configs?.connectionId; // Extract connectionId from widget config
   
   const [selectedTable, setSelectedTable] = useState<string>(tables[0] || "");
 
@@ -33,12 +35,33 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
 
   const shouldFetch = Boolean(projectId && selectedTable && tables.includes(selectedTable));
   
-  // Usar el hook con esquema y forzar reset con projectId
-  const { data, loading, error } = useTableDataWithSchema({
+  console.log('DatatableWidget debug:', { 
+    projectId, 
+    selectedTable, 
+    connectionId, 
+    shouldFetch,
+    hasConnectionId: !!connectionId,
+    widgetId: widget.id
+  });
+  
+  // Usar el hook con esquema - solo pasar connectionId si existe
+  const hookParams: {
+    projectId?: string;
+    tableName?: string;
+    resetKey: string;
+    connectionId?: string;
+  } = {
     projectId: shouldFetch ? projectId : undefined,
     tableName: shouldFetch ? selectedTable : undefined,
-    resetKey: `${projectId}-${selectedTable}`, // Clave única que cambia con proyecto y tabla
-  });
+    resetKey: `${projectId}-${selectedTable}-${connectionId || 'default'}`,
+  };
+  
+  // Only pass connectionId if it exists, otherwise let the hook use projectId fallback
+  if (shouldFetch && connectionId) {
+    hookParams.connectionId = connectionId;
+  }
+  
+  const { data, loading, error } = useTableDataWithSchema(hookParams);
 
   const columns = useMemo(() => getTableColumnsFromSchema(
     projectData?.dbSchema as Record<string, unknown> | undefined, 
