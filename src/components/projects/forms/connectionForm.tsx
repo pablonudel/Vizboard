@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { ConnectionDraft, useProjectDraftStore } from "@/store/projects/projectDraftStore";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Shield } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
@@ -94,7 +94,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
       }
 
       onClose();
-    } catch (error) {
+    } catch {
       toast.error("Failed to save connection");
     } finally {
       setIsSubmitting(false);

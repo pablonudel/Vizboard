@@ -11,7 +11,9 @@ import {
   Connection,
   DashboardApiResponse,
   ProjectData,
-  Schema
+  Schema,
+  TableSchema,
+  WidgetConfig
 } from '@/types/dashboard/shared';
 import { NextApiRequest, NextApiResponse } from 'next';
 
@@ -69,7 +71,7 @@ async function handleGetRequest(req: NextApiRequest, res: NextApiResponse) {
       // Convert legacy schema to V2 format
       schemas['primary'] = {
         connectionId: 'primary',
-        tables: schemaResult.data as any, // This will need proper typing once we have real table schemas
+        tables: schemaResult.data as { [tableName: string]: TableSchema },
         lastIntrospectionAt: project.updatedAt
       };
     }
@@ -92,7 +94,7 @@ async function handleGetRequest(req: NextApiRequest, res: NextApiResponse) {
         title: w.title,
         description: w.description,
         order: w.order,
-        configs: w.configs as any,
+        configs: w.configs as WidgetConfig,
         createdAt: w.createdAt,
         updatedAt: w.updatedAt
       })),

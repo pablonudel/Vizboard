@@ -1,4 +1,4 @@
-import { ProjectListItem } from "@/types/projects";
+import { ProjectListItem } from "@/lib/projects/types";
 import useSWR from "swr";
 
 interface ApiProjectsResponse {

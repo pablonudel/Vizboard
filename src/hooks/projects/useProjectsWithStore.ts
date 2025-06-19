@@ -1,5 +1,5 @@
 import { useProjectsStore } from "@/store/projects/projectsStore";
-import { ProjectWithConnections } from "@/types/projects";
+import { ProjectWithConnections } from "@/lib/projects/types";
 import { useEffect } from "react";
 import useSWR from "swr";
 

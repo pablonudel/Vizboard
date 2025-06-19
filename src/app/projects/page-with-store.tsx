@@ -5,7 +5,7 @@ import { deleteProject, regenerateProjectSchemas, revalidateProjectConnections }
 import { Navbar } from "@/components/navbar";
 import { ProjectForm, ProjectList } from "@/components/projects";
 import { useProjectsWithStore } from "@/hooks/projects";
-import { ProjectListItem } from "@/types/projects";
+import { ProjectListItem } from "@/lib/projects/types";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";

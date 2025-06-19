@@ -37,6 +37,7 @@ type ProjectDraftStore = {
       user: string;
       password: string;
       isExisting?: boolean;
+      status?: "pending" | "valid" | "invalid";
     }>;
   }) => void;
   addConnection: (conn: Omit<ConnectionDraft, "id" | "status">) => string;
@@ -69,16 +70,9 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       database: conn.database,
       user: conn.user,
       password: conn.password,
-      status: (conn as any).status || (conn.isExisting ? "valid" as const : "pending" as const),
+      status: conn.status || (conn.isExisting ? "valid" as const : "pending" as const),
       isExisting: conn.isExisting || false,
     })) || [];
-
-    console.log('🔧 loadProject - loading connections with status:', connections.map(c => ({
-      id: c.id,
-      title: c.title,
-      status: c.status,
-      isExisting: c.isExisting
-    })));
 
     set({
       draft: {
@@ -110,8 +104,6 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
   },
 
   updateConnection: (id, conn) => {
-    console.log('🚨 updateConnection CALLED:', { id, conn });
-    
     set((state) => {
       const currentConnection = state.draft.connections.find(c => c.id === id);
       if (!currentConnection) return state;
@@ -125,9 +117,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
         currentConnection.user !== updatedConnection.user ||
         currentConnection.port !== updatedConnection.port ||
         (conn.password && conn.password !== "KEEP_CURRENT_PASSWORD" && conn.password !== currentConnection.password);
-  
-      console.log('🔧 updateConnection - hasChanges:', hasChanges);
-  
+
       return {
         draft: {
           ...state.draft,
@@ -149,7 +139,6 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
     const updatedConnection = state.draft.connections.find(c => c.id === id);
     
     if (updatedConnection?.status === "pending") {
-      console.log('🔧 Triggering validation for:', id);
       setTimeout(() => {
         get().validateConnection(id);
       }, 100);
@@ -168,12 +157,8 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
     const conn = get().draft.connections.find((c) => c.id === id);
     if (!conn) return false;
 
-    console.log('🔧 validateConnection starting for:', id, conn.title);
-
     // ✅ NUEVO: Validación real con persistencia en DB
     try {
-      console.log('🔧 Making API call to validate connection');
-      
       const res = await fetch("/api/testdbconnection", {
         method: "POST",
         body: JSON.stringify({
@@ -192,8 +177,6 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       const result = await res.json();
       const isValid = result.success;
       const error = isValid ? undefined : result.error;
-
-      console.log('🔧 API response:', { isValid, error });
 
       // ✅ FORZAR NUEVA REFERENCIA DEL ARRAY
       set((state) => ({

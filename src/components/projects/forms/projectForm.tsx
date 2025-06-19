@@ -157,12 +157,6 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
         {connections.length > 0 && (
           <ul className="mb-2 space-y-1">
             {connections.map((conn) => {
-              console.log(`🚨 RENDER CONNECTION ${conn.id}:`, {
-                title: conn.title,
-                status: conn.status,
-                database: conn.database,
-                renderTime: new Date().toISOString()
-              });
               return (
                 <li key={`${conn.id}-${conn.status}-${Date.now()}`} className="flex items-center justify-between py-2 px-3 border rounded">
                 <div className="flex items-center gap-2">
