@@ -39,15 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# folders
 Documentation
-check-data.js
-.gitignore
-check-data.mjs
-migration-test-final.mjs
-.gitignore
-.gitignore
-reference
 docs
-test*.js
-test*.mjs
-test*.ts
