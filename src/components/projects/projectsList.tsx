@@ -2,45 +2,6 @@
 
 import { getProjectWithConnections } from "@/app/actions/project";
 import { ProjectCard } from "@/components/projects";
-      
-      {/* Grid de proyectos o mensaje de "no encontrado" */}
-      {filteredProjects.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-6 gap-3 mb-6">
-          {filteredProjects.map(project => (
-            <ProjectCard 
-              key={project.id} 
-              {...project} 
-              onEdit={handleEditProject}
-              onDelete={onProjectDeleted}
-              onShare={onProjectShared}
-              onRevalidate={onProjectRevalidated}
-              onSchemasRegenerate={onProjectSchemasRegenerated}
-            />
-          ))}
-        </div>
-      ) : searchTerm ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="text-6xl mb-4">🔍</div>
-          <h3 className="text-xl font-semibold mb-2">No projects found</h3>
-          <p className="text-muted-foreground mb-4">
-            No projects match your search for <strong>&ldquo;{searchTerm}&rdquo;</strong>
-          </p>
-          <Button variant="outline" onClick={() => setSearchTerm("")}>
-            Clear search
-          </Button>
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="text-6xl mb-4">📁</div>
-          <h3 className="text-xl font-semibold mb-2">No projects yet</h3>
-          <p className="text-muted-foreground mb-4">
-            Get started by creating your first project
-          </p>
-          <Button onClick={() => setIsCreateDialogOpen(true)}>
-            Create new project
-          </Button>
-        </div>
-      )}";
 import { Search } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
@@ -99,7 +60,6 @@ export function ProjectList({
     setIsEditDialogOpen(false);
     setEditingProject(null);
     setEditingProjectData(null);
-    // Trigger refresh to get updated project data
     onProjectCreated?.(); // This will refresh the projects list
   };
 
@@ -136,13 +96,14 @@ export function ProjectList({
   return (
     <div className="mx-6">
       <h1 className="text-7xl font-thin mb-6">Projects</h1>
-      <div className="flex justify-between">
+      
+      <div className="flex justify-between items-center mb-6">
         <div className="relative flex-1">
-          <Search className="absolute left-2 top-1/4 transform -translate-y-1/4" size={16}/>
+          <Search className="absolute left-2 top-1/2 transform -translate-y-1/2" size={16}/>
           <Input
             type="text"
             placeholder="Search projects..."
-            className="mb-6 w-full md:w-1/2 lg:w-1/4 2xl:w-1/6 pl-8"
+            className="w-full md:w-1/2 lg:w-1/4 2xl:w-1/6 pl-8"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -151,23 +112,47 @@ export function ProjectList({
           Create new project
         </Button>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-6 gap-3 mb-6">
-        {filteredProjects.map(project => (
-          <ProjectCard 
-            key={project.id} 
-            {...project} 
-            onEdit={handleEditProject}
-            onDelete={onProjectDeleted}
-            onShare={onProjectShared}
-            onRevalidate={onProjectRevalidated}
-          />
-        ))}
-        {filteredProjects.length === 0 && searchTerm && (
-          <div className="col-span-full text-center py-8 text-muted-foreground">
-            No projects found matching &ldquo;{searchTerm}&rdquo;
-          </div>
-        )}
-      </div>
+
+      {/* ✅ CORREGIDO: Grid de proyectos con todos los estados */}
+      {filteredProjects.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-6 gap-3 mb-6">
+          {filteredProjects.map(project => (
+            <ProjectCard 
+              key={project.id} 
+              {...project} 
+              onEdit={handleEditProject}
+              onDelete={onProjectDeleted}
+              onShare={onProjectShared}
+              onRevalidate={onProjectRevalidated}
+              onSchemasRegenerate={onProjectSchemasRegenerated} // ✅ AGREGADO
+            />
+          ))}
+        </div>
+      ) : searchTerm ? (
+        // ✅ Estado: hay búsqueda pero no resultados
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="text-6xl mb-4">🔍</div>
+          <h3 className="text-xl font-semibold mb-2">No projects found</h3>
+          <p className="text-muted-foreground mb-4">
+            No projects match your search for <strong>&ldquo;{searchTerm}&rdquo;</strong>
+          </p>
+          <Button variant="outline" onClick={() => setSearchTerm("")}>
+            Clear search
+          </Button>
+        </div>
+      ) : (
+        // ✅ Estado: no hay proyectos
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="text-6xl mb-4">📁</div>
+          <h3 className="text-xl font-semibold mb-2">No projects yet</h3>
+          <p className="text-muted-foreground mb-4">
+            Get started by creating your first project
+          </p>
+          <Button onClick={() => setIsCreateDialogOpen(true)}>
+            Create new project
+          </Button>
+        </div>
+      )}
 
       {/* Dialog para crear nuevo proyecto */}
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
