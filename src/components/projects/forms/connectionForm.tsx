@@ -18,6 +18,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
   const editingConnectionId = useProjectDraftStore((state) => state.editingConnectionId);
   const validateConnection = useProjectDraftStore((state) => state.validateConnection);
   const restoreConnectionDraft = useProjectDraftStore((state) => state.restoreConnectionDraft);
+  const removeConnection = useProjectDraftStore((state) => state.removeConnection);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPasswordChange, setShowPasswordChange] = useState(!initialData?.isExisting);
@@ -90,9 +91,58 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     }
   };
 
-  // Cancelar: restaurar draft solo si es una conexión existente
+  // Deep comparison utility for cancel/restore logic
+  function isObject(obj: unknown): obj is Record<string, unknown> {
+    return typeof obj === "object" && obj !== null && !Array.isArray(obj);
+  }
+
+  function deepEqual(a: unknown, b: unknown): boolean {
+    if (a === b) return true;
+    if (typeof a !== typeof b) return false;
+    if (typeof a !== "object" || a === null || b === null) return false;
+    if (Array.isArray(a) && Array.isArray(b)) {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        if (!deepEqual(a[i], b[i])) return false;
+      }
+      return true;
+    }
+    if (isObject(a) && isObject(b)) {
+      const keysA = Object.keys(a);
+      const keysB = Object.keys(b);
+      if (keysA.length !== keysB.length) return false;
+      for (const key of keysA) {
+        // Special handling for password: treat undefined and empty string as equal if both falsy
+        if (key === "password") {
+          if (((a[key] as string) || "") !== ((b[key] as string) || "")) return false;
+        } else {
+          if (!deepEqual(a[key], b[key])) return false;
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // Cancelar: restaurar draft solo si es una conexión existente, si es nueva (draft local o draft global), eliminarla del draft global
   const handleCancel = () => {
-    if (isEdit && editingConnectionId && liveConnection?.isExisting) restoreConnectionDraft(editingConnectionId);
+    if (isEdit && editingConnectionId) {
+      if (liveConnection?.isExisting) {
+        const backup = useProjectDraftStore.getState().originalConnections?.[editingConnectionId];
+        // Solo restaurar si el draft NO está en estado 'invalid' (si está invalid, el usuario debe corregirlo manualmente)
+        if (backup && liveConnection.status !== "invalid") {
+          const hasChanges = !deepEqual(backup, liveConnection);
+          if (hasChanges) {
+            restoreConnectionDraft(editingConnectionId);
+          }
+        }
+        // Si no hay backup, o el draft está invalid, no restaurar nada
+      } else {
+        // Si la conexión no es existente (fue agregada en este draft), eliminarla SIEMPRE
+        removeConnection(editingConnectionId);
+      }
+    }
+    // Siempre cerrar el modal/form
     onClose();
   };
 

@@ -56,6 +56,11 @@ type ProjectDraftStore = {
    * Backup inmutable de conexiones originales (solo para conexiones existentes)
    */
   originalConnections: Record<string, ConnectionDraft>;
+
+  /**
+   * Devuelve solo las conexiones válidas del draft actual
+   */
+  getValidConnections: () => ConnectionDraft[];
 };
 
 export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
@@ -299,5 +304,12 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
         },
       };
     });
+  },
+
+  /**
+   * Devuelve solo las conexiones válidas del draft actual
+   */
+  getValidConnections: () => {
+    return get().draft.connections.filter((c) => c.status === "valid");
   },
 }));
