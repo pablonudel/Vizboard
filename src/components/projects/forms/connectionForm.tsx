@@ -30,9 +30,6 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     ? allConnections.find(c => c.id === editingConnectionId)
     : undefined;
 
-  // Si no hay liveConnection y no es nuevo, no renderizar
-  if (!liveConnection && initialData?.isExisting) return null;
-
   // Determinar si estamos en modo edición o creación
   const isEdit = !!editingConnectionId;
 
@@ -50,6 +47,10 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
   });
   const connection = isEdit ? liveConnection : localDraft;
 
+  // Calcular si la conexión ya tiene un password guardado (aplica a nuevas y existentes)
+  const hasPassword = !!connection?.password && connection.password !== "";
+  const showKeepPasswordUI = isEdit && hasPassword && !showPasswordChange;
+
   // Resetear draft local cada vez que se abre el form en modo "add"
   useEffect(() => {
     if (!editingConnectionId) {
@@ -66,6 +67,9 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
       });
     }
   }, [editingConnectionId]);
+
+  // Si no hay liveConnection y no es nuevo, no renderizar
+  if (isEdit && !liveConnection && initialData?.isExisting) return null;
 
   // Handlers controlados
   const handleChange = (field: keyof ConnectionDraft) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -124,7 +128,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     return false;
   }
 
-  // Cancelar: restaurar draft solo si es una conexión existente, si es nueva (draft local o draft global), eliminarla del draft global
+  // Cancelar: restaurar draft solo si es una conexión existente, si es nueva (draft local o draft global), solo salir del modo edición
   const handleCancel = () => {
     if (isEdit && editingConnectionId) {
       if (liveConnection?.isExisting) {
@@ -137,10 +141,8 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
           }
         }
         // Si no hay backup, o el draft está invalid, no restaurar nada
-      } else {
-        // Si la conexión no es existente (fue agregada en este draft), eliminarla SIEMPRE
-        removeConnection(editingConnectionId);
       }
+      // Para conexiones nuevas, solo salir del modo edición (no eliminar)
     }
     // Siempre cerrar el modal/form
     onClose();
@@ -230,8 +232,8 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
         placeholder="User"
         disabled={isSubmitting}
       />
-      {/* Password logic */}
-      {initialData?.isExisting && !showPasswordChange ? (
+      {/* Password logic: layout idéntico a la edición de conexiones existentes */}
+      {isEdit && hasPassword && !showPasswordChange ? (
         <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
           <Shield className="h-4 w-4 text-green-600" />
           <span className="text-sm">Current password will be kept</span>
@@ -254,7 +256,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
             type="password"
             disabled={isSubmitting}
           />
-          {initialData?.isExisting && showPasswordChange && (
+          {isEdit && hasPassword && showPasswordChange && (
             <Button
               type="button"
               variant="outline"
