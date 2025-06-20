@@ -3,21 +3,9 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConnectionDraft, useProjectDraftStore } from "@/store/projects/projectDraftStore";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Shield } from "lucide-react";
-import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
 import { toast } from "sonner";
-import * as z from "zod";
-
-type ConnectionFormValues = {
-  title: string;
-  host: string;
-  port: number;
-  database: string;
-  user: string;
-  password?: string;
-};
 
 type Props = {
   initialData?: ConnectionDraft & { isExisting?: boolean };
@@ -29,32 +17,10 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
   const updateConnection = useProjectDraftStore((state) => state.updateConnection);
   const editingConnectionId = useProjectDraftStore((state) => state.editingConnectionId);
   const validateConnection = useProjectDraftStore((state) => state.validateConnection);
-  const restoreConnectionDraft = useProjectDraftStore((state) => state.restoreConnectionDraft); // <-- Debe existir en el store
-  
+  const restoreConnectionDraft = useProjectDraftStore((state) => state.restoreConnectionDraft);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPasswordChange, setShowPasswordChange] = useState(!initialData?.isExisting);
-
-  const validationSchema = useMemo(() => {
-    const baseSchema = {
-      title: z.string().min(1, "Connection title is required"),
-      host: z.string().min(1, "Host is required"),
-      port: z.coerce.number().min(1).max(65535),
-      database: z.string().min(1, "Database is required"),
-      user: z.string().min(1, "User is required"),
-    };
-
-    if (initialData?.isExisting) {
-      return z.object({
-        ...baseSchema,
-        password: z.string().optional(),
-      });
-    } else {
-      return z.object({
-        ...baseSchema,
-        password: z.string().min(1, "Password is required"),
-      });
-    }
-  }, [initialData?.isExisting]);
 
   // Obtener todas las conexiones del draft
   const allConnections = useProjectDraftStore((state) => state.draft.connections);
@@ -63,48 +29,43 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     ? allConnections.find(c => c.id === editingConnectionId)
     : undefined;
 
-  // Usar SIEMPRE los valores del draft para el form si existe la conexión
-  const formValues = liveConnection ? {
-    title: liveConnection.title || "",
-    host: liveConnection.host || "",
-    port: liveConnection.port || 5432,
-    database: liveConnection.database || "",
-    user: liveConnection.user || "",
-    password: "",
-  } : {
-    title: initialData?.title || "",
-    host: initialData?.host || "",
-    port: initialData?.port || 5432,
-    database: initialData?.database || "",
-    user: initialData?.user || "",
-    password: "",
+  // Si no hay liveConnection y no es nuevo, no renderizar
+  if (!liveConnection && initialData?.isExisting) return null;
+
+  // Handlers controlados
+  const handleChange = (field: keyof ConnectionDraft) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!liveConnection) return;
+    let value: any = e.target.value;
+    if (field === "port") value = Number(value);
+    updateConnection(liveConnection.id, { [field]: value });
   };
 
-  const form = useForm<ConnectionFormValues>({
-    resolver: zodResolver(validationSchema),
-    defaultValues: formValues,
-  });
+  // Password controlado
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!liveConnection) return;
+    updateConnection(liveConnection.id, { password: e.target.value });
+  };
 
-  const onSubmit = async (values: ConnectionFormValues) => {
+  // Submit: toma los valores del draft
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!liveConnection) return;
     setIsSubmitting(true);
     try {
-      // Detectar si el usuario está cambiando el password en una conexión existente
-      const isPasswordChange = initialData?.isExisting && showPasswordChange && values.password && values.password !== "";
+      const isPasswordChange = initialData?.isExisting && showPasswordChange && liveConnection.password && liveConnection.password !== "";
       const connectionData = {
-        title: values.title,
-        host: values.host,
-        port: values.port,
-        database: values.database,
-        user: values.user,
+        title: liveConnection.title,
+        host: liveConnection.host,
+        port: Number(liveConnection.port),
+        database: liveConnection.database,
+        user: liveConnection.user,
         password: initialData?.isExisting && !showPasswordChange 
           ? "KEEP_CURRENT_PASSWORD" 
-          : values.password || "",
+          : liveConnection.password || "",
         isExisting: initialData?.isExisting || false
       };
-
       let connectionId = editingConnectionId;
       if (editingConnectionId) {
-        // Si se cambia el password, forzar status a 'pending' y limpiar error antes de validar
         if (isPasswordChange) {
           updateConnection(editingConnectionId, { ...connectionData, status: "pending", error: undefined });
         } else {
@@ -113,7 +74,6 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
       } else {
         connectionId = addConnection(connectionData);
       }
-      // Esperar validación antes de cerrar el form
       await validateConnection(connectionId!);
       toast.success(editingConnectionId ? "Connection updated successfully!" : "Connection added successfully!");
       onClose();
@@ -125,15 +85,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
   };
 
   return (
-    <form
-      key={
-        liveConnection
-          ? `${liveConnection.id}-${liveConnection.title}-${liveConnection.host}-${liveConnection.port}-${liveConnection.database}-${liveConnection.user}`
-          : `new-${formValues.title}-${formValues.host}-${formValues.port}-${formValues.database}-${formValues.user}`
-      }
-      onSubmit={form.handleSubmit(onSubmit)}
-      className="space-y-4"
-    >
+    <form onSubmit={onSubmit} className="space-y-4">
       {/* DEBUG: Mostrar estado y error de la conexión en tiempo real */}
       {liveConnection && (
         <div className="text-xs text-gray-500 mb-1">
@@ -160,44 +112,37 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
           </span>
         </div>
       )}
-
       <Input
-        {...form.register("title")}
+        value={liveConnection?.title || ""}
+        onChange={handleChange("title")}
         placeholder="Connection Title"
         disabled={isSubmitting}
       />
-      {form.formState.errors.title && (
-        <span className="text-xs text-red-500">{form.formState.errors.title.message}</span>
-      )}
-
       <Input
-        {...form.register("host")}
+        value={liveConnection?.host || ""}
+        onChange={handleChange("host")}
         placeholder="Host"
         disabled={isSubmitting}
       />
-      {form.formState.errors.host && (
-        <span className="text-xs text-red-500">{form.formState.errors.host.message}</span>
-      )}
-
       <Input
-        {...form.register("port")}
+        value={liveConnection?.port || 5432}
+        onChange={handleChange("port")}
         placeholder="Port"
         type="number"
         disabled={isSubmitting}
       />
-
       <Input
-        {...form.register("database")}
+        value={liveConnection?.database || ""}
+        onChange={handleChange("database")}
         placeholder="Database"
         disabled={isSubmitting}
       />
-
       <Input
-        {...form.register("user")}
+        value={liveConnection?.user || ""}
+        onChange={handleChange("user")}
         placeholder="User"
         disabled={isSubmitting}
       />
-
       {/* Password logic */}
       {initialData?.isExisting && !showPasswordChange ? (
         <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
@@ -216,14 +161,12 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
       ) : (
         <div>
           <Input
-            {...form.register("password")}
+            value={liveConnection?.password || ""}
+            onChange={handlePasswordChange}
             placeholder="Password"
             type="password"
             disabled={isSubmitting}
           />
-          {form.formState.errors.password && (
-            <span className="text-xs text-red-500">{form.formState.errors.password.message}</span>
-          )}
           {initialData?.isExisting && showPasswordChange && (
             <Button
               type="button"
@@ -231,7 +174,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
               size="sm"
               onClick={() => {
                 setShowPasswordChange(false);
-                form.setValue("password", "");
+                updateConnection(liveConnection.id, { password: "" });
               }}
               disabled={isSubmitting}
               className="mt-2"
@@ -241,7 +184,6 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
           )}
         </div>
       )}
-      
       <div className="flex gap-2 justify-end">
         <Button type="button" variant="ghost" onClick={() => {
           if (editingConnectionId) restoreConnectionDraft(editingConnectionId);

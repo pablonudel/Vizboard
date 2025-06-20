@@ -9,7 +9,7 @@ import { useProjectDraftStore } from "@/store/projects/projectDraftStore";
 import { Pencil, Trash } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import ConnectionForm from "./connectionForm";
 
@@ -48,10 +48,11 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
 
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const didInit = useRef(false);
 
-  // Load initial data when in edit mode
+  // Inicializar draft solo la primera vez en modo edición
   useEffect(() => {
-    if (mode === 'edit' && initialData) {
+    if (mode === 'edit' && initialData && !didInit.current) {
       loadProject({
         title: initialData.title,
         description: initialData.description,
@@ -61,8 +62,10 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
           isExisting: true,
         })),
       });
-    } else if (mode === 'create') {
+      didInit.current = true;
+    } else if (mode === 'create' && !didInit.current) {
       clearDraft();
+      didInit.current = true;
     }
   }, [mode, initialData, loadProject, clearDraft]);
 
@@ -132,24 +135,12 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
     setPopoverOpen(true);
   };
 
+  // En handleClose, si el usuario cancela, resetear didInit para permitir reabrir el form limpio
   const handleClose = () => {
     setPopoverOpen(false);
     setEditingConnectionId(null);
-    // Refuerzo: limpiar draft al cerrar/cancelar en modo edición
-    if (mode === 'edit') {
-      clearDraft();
-      if (initialData) {
-        loadProject({
-          title: initialData.title,
-          description: initialData.description,
-          isPublic: initialData.isPublic,
-          connections: initialData.databases?.map(db => ({
-            ...db,
-            isExisting: true,
-          })),
-        });
-      }
-    }
+    didInit.current = false;
+    // NO restaurar draft aquí. El estado del draft debe persistir hasta que el usuario cancele explícitamente en el form de conexión.
   };
 
   // Al editar, nunca pasar 'KEEP_CURRENT_PASSWORD' al form, siempre string vacío
