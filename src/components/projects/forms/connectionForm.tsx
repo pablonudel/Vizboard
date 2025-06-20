@@ -17,8 +17,6 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
   const updateConnection = useProjectDraftStore((state) => state.updateConnection);
   const editingConnectionId = useProjectDraftStore((state) => state.editingConnectionId);
   const validateConnection = useProjectDraftStore((state) => state.validateConnection);
-  const restoreConnectionDraft = useProjectDraftStore((state) => state.restoreConnectionDraft);
-  const removeConnection = useProjectDraftStore((state) => state.removeConnection);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPasswordChange, setShowPasswordChange] = useState(!initialData?.isExisting);
@@ -45,11 +43,6 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     status: "pending",
     isExisting: false,
   });
-  const connection = isEdit ? liveConnection : localDraft;
-
-  // Calcular si la conexión ya tiene un password guardado (aplica a nuevas y existentes)
-  const hasPassword = !!connection?.password && connection.password !== "";
-  const showKeepPasswordUI = isEdit && hasPassword && !showPasswordChange;
 
   // Resetear draft local cada vez que se abre el form en modo "add"
   useEffect(() => {
@@ -68,16 +61,30 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     }
   }, [editingConnectionId]);
 
+  // --- NUEVA IMPLEMENTACIÓN: Edición local, store global solo al guardar ---
+
+  // Estado local para edición (tanto nueva como existente)
+  const [editDraft, setEditDraft] = useState<ConnectionDraft | null>(null);
+
+  // Al abrir el form, copiar la conexión a editar (o el draft local si es nuevo)
+  useEffect(() => {
+    if (isEdit && liveConnection) {
+      setEditDraft({ ...liveConnection });
+    } else if (!isEdit) {
+      setEditDraft(null); // No usar en modo agregar
+    }
+  }, [isEdit, editingConnectionId, liveConnection]);
+
   // Si no hay liveConnection y no es nuevo, no renderizar
   if (isEdit && !liveConnection && initialData?.isExisting) return null;
 
-  // Handlers controlados
+  // Handlers controlados para edición local
   const handleChange = (field: keyof ConnectionDraft) => (e: React.ChangeEvent<HTMLInputElement>) => {
     if (isEdit) {
-      if (!liveConnection) return;
+      if (!editDraft) return;
       let value: string | number = e.target.value;
       if (field === "port") value = Number(value);
-      updateConnection(liveConnection.id, { [field]: value });
+      setEditDraft((prev) => prev ? { ...prev, [field]: value } : prev);
     } else {
       let value: string | number = e.target.value;
       if (field === "port") value = Number(value);
@@ -88,79 +95,35 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
   // Password controlado
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (isEdit) {
-      if (!liveConnection) return;
-      updateConnection(liveConnection.id, { password: e.target.value });
+      if (!editDraft) return;
+      setEditDraft((prev) => prev ? { ...prev, password: e.target.value } : prev);
     } else {
       setLocalDraft((prev) => ({ ...prev, password: e.target.value }));
     }
   };
 
-  // Deep comparison utility for cancel/restore logic
-  function isObject(obj: unknown): obj is Record<string, unknown> {
-    return typeof obj === "object" && obj !== null && !Array.isArray(obj);
-  }
-
-  function deepEqual(a: unknown, b: unknown): boolean {
-    if (a === b) return true;
-    if (typeof a !== typeof b) return false;
-    if (typeof a !== "object" || a === null || b === null) return false;
-    if (Array.isArray(a) && Array.isArray(b)) {
-      if (a.length !== b.length) return false;
-      for (let i = 0; i < a.length; i++) {
-        if (!deepEqual(a[i], b[i])) return false;
-      }
-      return true;
-    }
-    if (isObject(a) && isObject(b)) {
-      const keysA = Object.keys(a);
-      const keysB = Object.keys(b);
-      if (keysA.length !== keysB.length) return false;
-      for (const key of keysA) {
-        // Special handling for password: treat undefined and empty string as equal if both falsy
-        if (key === "password") {
-          if (((a[key] as string) || "") !== ((b[key] as string) || "")) return false;
-        } else {
-          if (!deepEqual(a[key], b[key])) return false;
-        }
-      }
-      return true;
-    }
-    return false;
-  }
-
-  // Cancelar: restaurar draft solo si es una conexión existente
+  // Cancelar: solo cerrar el modal, nunca tocar el store global
   const handleCancel = () => {
-    if (isEdit && editingConnectionId) {
-      if (liveConnection?.isExisting) {
-        const backup = useProjectDraftStore.getState().originalConnections?.[editingConnectionId];
-        // Siempre restaurar el backup si existe, sin importar el estado
-        if (backup) {
-          restoreConnectionDraft(editingConnectionId);
-        }
-      }
-      // Para conexiones nuevas, solo salir del modo edición (no eliminar)
-    }
-    // Siempre cerrar el modal/form
     onClose();
   };
 
-  // Submit: toma los valores del draft
+  // Submit: solo al guardar se actualiza el store global
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isEdit) {
-      if (!liveConnection) return;
+      if (!editDraft) return;
       setIsSubmitting(true);
       try {
-        const isPasswordChange = initialData?.isExisting && showPasswordChange && liveConnection.password && liveConnection.password !== "";
+        const isPasswordChange = initialData?.isExisting && showPasswordChange && editDraft.password && editDraft.password !== "";
         const connectionData = {
-          title: liveConnection.title,
-          host: liveConnection.host,
-          port: Number(liveConnection.port),
-          database: liveConnection.database,
-          user: liveConnection.user,
+          title: editDraft.title,
+          host: editDraft.host,
+          port: Number(editDraft.port),
+          database: editDraft.database,
+          user: editDraft.user,
           password: initialData?.isExisting && !showPasswordChange 
             ? "KEEP_CURRENT_PASSWORD" 
-            : liveConnection.password || "",
+            : editDraft.password || "",
           isExisting: initialData?.isExisting || false
         };
         const connectionId = editingConnectionId;
@@ -195,41 +158,45 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     }
   };
 
+  // Usar editDraft en modo edición, localDraft en modo agregar
+  const formConnection = isEdit ? editDraft : localDraft;
+  const hasPassword = !!formConnection?.password && formConnection.password !== "";
+
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <Input
-        value={connection?.title || ""}
+        value={formConnection?.title || ""}
         onChange={handleChange("title")}
         placeholder="Connection Title"
         disabled={isSubmitting}
       />
       <Input
-        value={connection?.host || ""}
+        value={formConnection?.host || ""}
         onChange={handleChange("host")}
         placeholder="Host"
         disabled={isSubmitting}
       />
       <Input
-        value={connection?.port || 5432}
+        value={formConnection?.port || 5432}
         onChange={handleChange("port")}
         placeholder="Port"
         type="number"
         disabled={isSubmitting}
       />
       <Input
-        value={connection?.database || ""}
+        value={formConnection?.database || ""}
         onChange={handleChange("database")}
         placeholder="Database"
         disabled={isSubmitting}
       />
       <Input
-        value={connection?.user || ""}
+        value={formConnection?.user || ""}
         onChange={handleChange("user")}
         placeholder="User"
         disabled={isSubmitting}
       />
       {/* Password logic: layout idéntico a la edición de conexiones existentes */}
-      {isEdit && connection?.isExisting && hasPassword && !showPasswordChange ? (
+      {isEdit && formConnection?.isExisting && hasPassword && !showPasswordChange ? (
         <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
           <Shield className="h-4 w-4 text-green-600" />
           <span className="text-sm">Current password will be kept</span>
@@ -237,7 +204,10 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => setShowPasswordChange(true)}
+            onClick={() => {
+              setEditDraft((prev) => prev ? { ...prev, password: "" } : prev);
+              setShowPasswordChange(true);
+            }}
             disabled={isSubmitting}
           >
             Change Password
@@ -246,20 +216,20 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
       ) : (
         <div>
           <Input
-            value={showPasswordChange && connection?.password === "KEEP_CURRENT_PASSWORD" ? "" : connection?.password || ""}
+            value={showPasswordChange && formConnection?.password === "KEEP_CURRENT_PASSWORD" ? "" : formConnection?.password || ""}
             onChange={handlePasswordChange}
             placeholder="Password"
             type="password"
             disabled={isSubmitting}
           />
-          {isEdit && connection?.isExisting && hasPassword && showPasswordChange && (
+          {isEdit && formConnection?.isExisting && hasPassword && showPasswordChange && (
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => {
-                if (liveConnection) updateConnection(liveConnection.id, { password: "" });
-                setShowPasswordChange(true);
+                setEditDraft((prev) => prev ? { ...prev, password: "KEEP_CURRENT_PASSWORD" } : prev);
+                setShowPasswordChange(false);
               }}
               disabled={isSubmitting}
               className="mt-2"
