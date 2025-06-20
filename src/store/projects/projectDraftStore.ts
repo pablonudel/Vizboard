@@ -220,16 +220,32 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       const error = isValid ? undefined : result.error;
 
       // ✅ FORZAR NUEVA REFERENCIA DEL ARRAY
-      set((state) => ({
-        draft: {
-          ...state.draft,
-          connections: [...state.draft.connections.map((c) =>
-            c.id === id
-              ? { ...c, status: (isValid ? "valid" : "invalid") as "valid" | "invalid", error }
-              : c
-          )],
-        },
-      }));
+      set((state) => {
+        const updatedConnections = state.draft.connections.map((c) =>
+          c.id === id
+            ? { ...c, status: (isValid ? "valid" : "invalid") as "valid" | "invalid", error }
+            : c
+        );
+        // Si la conexión es existente y válida, actualizar el backup original
+        let newOriginalConnections = state.originalConnections;
+        if (isValid && conn.isExisting && conn.id) {
+          newOriginalConnections = {
+            ...state.originalConnections,
+            [conn.id]: {
+              ...conn,
+              status: "valid",
+              error: undefined,
+            },
+          };
+        }
+        return {
+          draft: {
+            ...state.draft,
+            connections: [...updatedConnections],
+          },
+          originalConnections: newOriginalConnections,
+        };
+      });
       
       return isValid;
     } catch (error) {

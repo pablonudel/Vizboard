@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConnectionDraft, useProjectDraftStore } from "@/store/projects/projectDraftStore";
 import { Shield } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 type Props = {
@@ -32,93 +32,150 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
   // Si no hay liveConnection y no es nuevo, no renderizar
   if (!liveConnection && initialData?.isExisting) return null;
 
+  // Determinar si estamos en modo edición o creación
+  const isEdit = !!editingConnectionId;
+
+  // Draft local para modo "add" (cuando editingConnectionId es null)
+  const [localDraft, setLocalDraft] = useState<ConnectionDraft>({
+    id: "temp-" + Math.random().toString(36).slice(2),
+    title: "",
+    host: "",
+    port: 5432,
+    database: "",
+    user: "",
+    password: "",
+    status: "pending",
+    isExisting: false,
+  });
+  const connection = isEdit ? liveConnection : localDraft;
+
+  // Resetear draft local cada vez que se abre el form en modo "add"
+  useEffect(() => {
+    if (!editingConnectionId) {
+      setLocalDraft({
+        id: "temp-" + Math.random().toString(36).slice(2),
+        title: "",
+        host: "",
+        port: 5432,
+        database: "",
+        user: "",
+        password: "",
+        status: "pending",
+        isExisting: false,
+      });
+    }
+  }, [editingConnectionId]);
+
   // Handlers controlados
   const handleChange = (field: keyof ConnectionDraft) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!liveConnection) return;
-    let value: string | number = e.target.value;
-    if (field === "port") value = Number(value);
-    updateConnection(liveConnection.id, { [field]: value });
+    if (isEdit) {
+      if (!liveConnection) return;
+      let value: string | number = e.target.value;
+      if (field === "port") value = Number(value);
+      updateConnection(liveConnection.id, { [field]: value });
+    } else {
+      let value: string | number = e.target.value;
+      if (field === "port") value = Number(value);
+      setLocalDraft((prev) => ({ ...prev, [field]: value }));
+    }
   };
 
   // Password controlado
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!liveConnection) return;
-    updateConnection(liveConnection.id, { password: e.target.value });
+    if (isEdit) {
+      if (!liveConnection) return;
+      updateConnection(liveConnection.id, { password: e.target.value });
+    } else {
+      setLocalDraft((prev) => ({ ...prev, password: e.target.value }));
+    }
   };
 
   // Cancelar: restaurar draft solo si es una conexión existente
   const handleCancel = () => {
-    if (editingConnectionId && liveConnection?.isExisting) restoreConnectionDraft(editingConnectionId);
+    if (isEdit && editingConnectionId && liveConnection?.isExisting) restoreConnectionDraft(editingConnectionId);
     onClose();
   };
 
   // Submit: toma los valores del draft
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!liveConnection) return;
-    setIsSubmitting(true);
-    try {
-      const isPasswordChange = initialData?.isExisting && showPasswordChange && liveConnection.password && liveConnection.password !== "";
-      const connectionData = {
-        title: liveConnection.title,
-        host: liveConnection.host,
-        port: Number(liveConnection.port),
-        database: liveConnection.database,
-        user: liveConnection.user,
-        password: initialData?.isExisting && !showPasswordChange 
-          ? "KEEP_CURRENT_PASSWORD" 
-          : liveConnection.password || "",
-        isExisting: initialData?.isExisting || false
-      };
-      let connectionId = editingConnectionId;
-      if (editingConnectionId) {
-        if (isPasswordChange) {
-          updateConnection(editingConnectionId, { ...connectionData, status: "pending", error: undefined });
-        } else {
-          updateConnection(editingConnectionId, connectionData);
+    if (isEdit) {
+      if (!liveConnection) return;
+      setIsSubmitting(true);
+      try {
+        const isPasswordChange = initialData?.isExisting && showPasswordChange && liveConnection.password && liveConnection.password !== "";
+        const connectionData = {
+          title: liveConnection.title,
+          host: liveConnection.host,
+          port: Number(liveConnection.port),
+          database: liveConnection.database,
+          user: liveConnection.user,
+          password: initialData?.isExisting && !showPasswordChange 
+            ? "KEEP_CURRENT_PASSWORD" 
+            : liveConnection.password || "",
+          isExisting: initialData?.isExisting || false
+        };
+        const connectionId = editingConnectionId;
+        if (editingConnectionId) {
+          if (isPasswordChange) {
+            updateConnection(editingConnectionId, { ...connectionData, status: "pending", error: undefined });
+          } else {
+            updateConnection(editingConnectionId, connectionData);
+          }
         }
-      } else {
-        connectionId = addConnection(connectionData);
+        await validateConnection(connectionId!);
+        toast.success("Connection updated successfully!");
+        onClose();
+      } catch {
+        toast.error("Failed to save connection");
+      } finally {
+        setIsSubmitting(false);
       }
-      await validateConnection(connectionId!);
-      toast.success(editingConnectionId ? "Connection updated successfully!" : "Connection added successfully!");
-      onClose();
-    } catch {
-      toast.error("Failed to save connection");
-    } finally {
-      setIsSubmitting(false);
+    } else {
+      // Modo agregar
+      setIsSubmitting(true);
+      try {
+        const connectionId = addConnection(localDraft);
+        await validateConnection(connectionId);
+        toast.success("Connection added successfully!");
+        onClose();
+      } catch {
+        toast.error("Failed to add connection");
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <Input
-        value={liveConnection?.title || ""}
+        value={connection?.title || ""}
         onChange={handleChange("title")}
         placeholder="Connection Title"
         disabled={isSubmitting}
       />
       <Input
-        value={liveConnection?.host || ""}
+        value={connection?.host || ""}
         onChange={handleChange("host")}
         placeholder="Host"
         disabled={isSubmitting}
       />
       <Input
-        value={liveConnection?.port || 5432}
+        value={connection?.port || 5432}
         onChange={handleChange("port")}
         placeholder="Port"
         type="number"
         disabled={isSubmitting}
       />
       <Input
-        value={liveConnection?.database || ""}
+        value={connection?.database || ""}
         onChange={handleChange("database")}
         placeholder="Database"
         disabled={isSubmitting}
       />
       <Input
-        value={liveConnection?.user || ""}
+        value={connection?.user || ""}
         onChange={handleChange("user")}
         placeholder="User"
         disabled={isSubmitting}
@@ -141,7 +198,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
       ) : (
         <div>
           <Input
-            value={liveConnection?.password || ""}
+            value={connection?.password || ""}
             onChange={handlePasswordChange}
             placeholder="Password"
             type="password"
