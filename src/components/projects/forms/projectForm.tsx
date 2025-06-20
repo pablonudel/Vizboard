@@ -216,15 +216,6 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
             )}
           </PopoverContent>
         </Popover>
-        
-        {connections.length > 0 && (
-          <p className="text-xs text-muted-foreground mt-2">
-            Valid connections: {connections.filter(conn => conn.status === "valid").length} / {connections.length}
-            {connections.some(conn => conn.status === "pending") && (
-              <span className="text-amber-600 ml-2">• Validating...</span>
-            )}
-          </p>
-        )}
       </div>
 
       <Button

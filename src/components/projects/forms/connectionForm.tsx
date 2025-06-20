@@ -35,7 +35,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
   // Handlers controlados
   const handleChange = (field: keyof ConnectionDraft) => (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!liveConnection) return;
-    let value: any = e.target.value;
+    let value: string | number = e.target.value;
     if (field === "port") value = Number(value);
     updateConnection(liveConnection.id, { [field]: value });
   };
@@ -44,6 +44,12 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!liveConnection) return;
     updateConnection(liveConnection.id, { password: e.target.value });
+  };
+
+  // Cancelar: restaurar draft solo si es una conexión existente
+  const handleCancel = () => {
+    if (editingConnectionId && liveConnection?.isExisting) restoreConnectionDraft(editingConnectionId);
+    onClose();
   };
 
   // Submit: toma los valores del draft
@@ -86,32 +92,6 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      {/* DEBUG: Mostrar estado y error de la conexión en tiempo real */}
-      {liveConnection && (
-        <div className="text-xs text-gray-500 mb-1">
-          <strong>DEBUG:</strong> status: {liveConnection.status}, error: {String(liveConnection.error)}
-        </div>
-      )}
-      {/* Banner de error de conexión */}
-      {liveConnection && liveConnection.error && (
-        <div className="bg-red-100 text-red-700 rounded px-3 py-2 text-sm font-semibold mb-2">
-          {liveConnection.error}
-        </div>
-      )}
-      {/* Indicador de status en tiempo real */}
-      {liveConnection && (
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-xs font-semibold">Status:</span>
-          <span className={`text-xs rounded px-2 py-1 ${
-            liveConnection.status === "valid" ? "bg-green-100 text-green-700" :
-            liveConnection.status === "invalid" ? "bg-red-100 text-red-700" :
-            "bg-yellow-100 text-yellow-700"
-          }`}>
-            {liveConnection.status === "valid" ? "Valid" :
-             liveConnection.status === "invalid" ? "Invalid" : "Pending"}
-          </span>
-        </div>
-      )}
       <Input
         value={liveConnection?.title || ""}
         onChange={handleChange("title")}
@@ -173,8 +153,8 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
               variant="outline"
               size="sm"
               onClick={() => {
+                if (liveConnection) updateConnection(liveConnection.id, { password: "" });
                 setShowPasswordChange(false);
-                updateConnection(liveConnection.id, { password: "" });
               }}
               disabled={isSubmitting}
               className="mt-2"
@@ -185,10 +165,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
         </div>
       )}
       <div className="flex gap-2 justify-end">
-        <Button type="button" variant="ghost" onClick={() => {
-          if (editingConnectionId) restoreConnectionDraft(editingConnectionId);
-          onClose();
-        }} disabled={isSubmitting}>
+        <Button type="button" variant="ghost" onClick={handleCancel} disabled={isSubmitting}>
           Cancel
         </Button>
         <Button type="submit" disabled={isSubmitting}>

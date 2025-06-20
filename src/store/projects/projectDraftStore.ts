@@ -52,6 +52,10 @@ type ProjectDraftStore = {
    * Solo tiene efecto si la conexión es existente (isExisting)
    */
   restoreConnectionDraft: (id: string) => void;
+  /**
+   * Backup inmutable de conexiones originales (solo para conexiones existentes)
+   */
+  originalConnections: Record<string, ConnectionDraft>;
 };
 
 export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
@@ -61,6 +65,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
     isPublic: false, 
     connections: []
   },
+  originalConnections: {},
 
   setDraft: (draft) => set((state) => ({ 
     draft: { ...state.draft, ...draft } 
@@ -94,6 +99,14 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       };
     }) || [];
 
+    // Backup original connections
+    const originalConnections: Record<string, ConnectionDraft> = {};
+    connections.forEach((c) => {
+      if (c.isExisting && c.id) {
+        originalConnections[c.id] = { ...c };
+      }
+    });
+
     set({
       draft: {
         title: project.title,
@@ -101,6 +114,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
         isPublic: project.isPublic || false,
         connections,
       },
+      originalConnections,
     });
   },
 
@@ -258,19 +272,13 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
    */
   restoreConnectionDraft: (id: string) => {
     set((state) => {
-      // Buscar la conexión original (persistida) si existe
-      // Aquí asumimos que el draft inicial cargado con loadProject es el original
-      // Si tienes un backup del draft original, úsalo aquí
-      // Por simplicidad, restauramos a KEEP_CURRENT_PASSWORD y status 'valid'
-      const conn = state.draft.connections.find((c) => c.id === id);
-      if (!conn || !conn.isExisting) return state;
+      const backup = state.originalConnections?.[id];
+      if (!backup) return state;
       return {
         draft: {
           ...state.draft,
           connections: state.draft.connections.map((c) =>
-            c.id === id
-              ? { ...c, password: "KEEP_CURRENT_PASSWORD", status: "valid", error: undefined }
-              : c
+            c.id === id ? { ...backup } : c
           ),
         },
       };
