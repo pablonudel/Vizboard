@@ -76,6 +76,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
     draft: { ...state.draft, ...draft } 
   })),
 
+  // 1. loadProject: inicializa draft y backup
   loadProject: (project) => {
     const connections = project.connections?.map(conn => {
       let status: "pending" | "valid" | "invalid";
@@ -104,7 +105,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       };
     }) || [];
 
-    // Backup original connections
+    // Backup original connections SOLO aquí
     const originalConnections: Record<string, ConnectionDraft> = {};
     connections.forEach((c) => {
       if (c.isExisting && c.id) {
@@ -142,6 +143,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
     return id;
   },
 
+  // 3. updateConnection: solo draft
   updateConnection: (id, conn) => {
     set((state) => {
       const currentConnection = state.draft.connections.find(c => c.id === id);
@@ -199,11 +201,11 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       },
     })),
     
+  // 2. validateConnection: solo actualiza draft, nunca backup
   validateConnection: async (id) => {
     const conn = get().draft.connections.find((c) => c.id === id);
     if (!conn) return false;
 
-    // ✅ NUEVO: Validación real con persistencia en DB
     try {
       const res = await fetch("/api/testdbconnection", {
         method: "POST",
@@ -215,43 +217,28 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
           password: conn.password,
           connectionId: conn.isExisting ? conn.id : undefined,
           useExistingPassword: conn.isExisting && conn.password === "KEEP_CURRENT_PASSWORD",
-          persistResult: false, // Nunca persistir desde el draft
+          persistResult: false,
         }),
         headers: { "Content-Type": "application/json" },
       });
-      
       const result = await res.json();
       const isValid = result.success;
       const error = isValid ? undefined : result.error;
 
-      // ✅ FORZAR NUEVA REFERENCIA DEL ARRAY
       set((state) => {
         const updatedConnections = state.draft.connections.map((c) =>
           c.id === id
             ? { ...c, status: (isValid ? "valid" : "invalid") as "valid" | "invalid", error }
             : c
         );
-        // Si la conexión es existente y válida, actualizar el backup original
-        let newOriginalConnections = state.originalConnections;
-        if (isValid && conn.isExisting && conn.id) {
-          newOriginalConnections = {
-            ...state.originalConnections,
-            [conn.id]: {
-              ...conn,
-              status: "valid",
-              error: undefined,
-            },
-          };
-        }
         return {
           draft: {
             ...state.draft,
             connections: [...updatedConnections],
           },
-          originalConnections: newOriginalConnections,
+          originalConnections: state.originalConnections,
         };
       });
-      
       return isValid;
     } catch (error) {
       console.error('🔧 Network error during validation:', error);

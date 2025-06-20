@@ -1,12 +1,11 @@
-import { useProjectDraftStore } from "@/store/projects/projectDraftStore";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Database, Pencil, Trash } from "lucide-react";
+import { useProjectDraftStore } from "@/store/projects/projectDraftStore";
+import { Pencil, Trash } from "lucide-react";
 import { useState } from "react";
 import ConnectionForm from "./connectionForm";
-import { type } from "os";
 
 export default function ProjectConnectionsManager() {
   const connections = useProjectDraftStore((state) => state.draft.connections);

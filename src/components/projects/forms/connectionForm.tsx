@@ -128,19 +128,15 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     return false;
   }
 
-  // Cancelar: restaurar draft solo si es una conexión existente, si es nueva (draft local o draft global), solo salir del modo edición
+  // Cancelar: restaurar draft solo si es una conexión existente
   const handleCancel = () => {
     if (isEdit && editingConnectionId) {
       if (liveConnection?.isExisting) {
         const backup = useProjectDraftStore.getState().originalConnections?.[editingConnectionId];
-        // Solo restaurar si el draft NO está en estado 'invalid' (si está invalid, el usuario debe corregirlo manualmente)
-        if (backup && liveConnection.status !== "invalid") {
-          const hasChanges = !deepEqual(backup, liveConnection);
-          if (hasChanges) {
-            restoreConnectionDraft(editingConnectionId);
-          }
+        // Siempre restaurar el backup si existe, sin importar el estado
+        if (backup) {
+          restoreConnectionDraft(editingConnectionId);
         }
-        // Si no hay backup, o el draft está invalid, no restaurar nada
       }
       // Para conexiones nuevas, solo salir del modo edición (no eliminar)
     }
@@ -233,7 +229,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
         disabled={isSubmitting}
       />
       {/* Password logic: layout idéntico a la edición de conexiones existentes */}
-      {isEdit && hasPassword && !showPasswordChange ? (
+      {isEdit && connection?.isExisting && hasPassword && !showPasswordChange ? (
         <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
           <Shield className="h-4 w-4 text-green-600" />
           <span className="text-sm">Current password will be kept</span>
@@ -256,7 +252,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
             type="password"
             disabled={isSubmitting}
           />
-          {isEdit && hasPassword && showPasswordChange && (
+          {isEdit && connection?.isExisting && hasPassword && showPasswordChange && (
             <Button
               type="button"
               variant="outline"

@@ -37,25 +37,35 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
   const setDraft = useProjectDraftStore((state) => state.setDraft);
   const loadProject = useProjectDraftStore((state) => state.loadProject);
   const clearDraft = useProjectDraftStore((state) => state.clearDraft);
+  // Tipado robusto para el backup de conexiones originales
+  const setOriginalConnections = (connections: typeof draft.connections) => {
+    const originals: Record<string, typeof draft.connections[number]> = {};
+    connections.forEach((c) => {
+      if (c.isExisting && c.id) {
+        originals[c.id] = { ...c };
+      }
+    });
+    return originals;
+  };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const didInit = useRef(false);
 
-  // Inicializar draft solo la primera vez en modo edición
   useEffect(() => {
-    if (mode === 'edit' && initialData && !didInit.current) {
-      loadProject({
-        title: initialData.title,
-        description: initialData.description,
-        isPublic: initialData.isPublic,
-        connections: initialData.databases?.map(db => ({
-          ...db,
-          isExisting: true,
-        })),
-      });
-      didInit.current = true;
-    } else if (mode === 'create' && !didInit.current) {
-      clearDraft();
+    if (!didInit.current) {
+      if (mode === 'edit' && initialData) {
+        loadProject({
+          title: initialData.title,
+          description: initialData.description,
+          isPublic: initialData.isPublic,
+          connections: initialData.databases?.map(db => ({
+            ...db,
+            isExisting: true,
+          })),
+        });
+      } else if (mode === 'create') {
+        clearDraft();
+      }
       didInit.current = true;
     }
   }, [mode, initialData, loadProject, clearDraft]);
@@ -65,11 +75,9 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
       toast.error("Missing required data");
       return;
     }
-    
     setIsSubmitting(true);
     try {
       let result;
-
       if (mode === 'edit' && initialData?.id) {
         result = await updateProject({
           id: initialData.id,
@@ -96,14 +104,16 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
           connections: draft.connections,
         });
       }
-
       if (result.success) {
+        // Actualizar backup originalConnections SOLO aquí tras submit exitoso
+        useProjectDraftStore.setState((state) => ({
+          originalConnections: setOriginalConnections(state.draft.connections),
+        }));
         clearDraft();
         toast.success(`Project ${mode === 'edit' ? 'updated' : 'created'} successfully!`);
         if (onSuccess) onSuccess();
         router.push("/projects");
       } else {
-        // Si el error es un objeto (por ejemplo, ZodError), mostrar su mensaje, si no, mostrar el string
         const errorMsg = typeof result.error === "string"
           ? result.error
           : (result.error?.message || `Failed to ${mode} project`);
@@ -125,26 +135,21 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
         value={draft.title}
         onChange={(e) => setDraft({ title: e.target.value })}
       />
-      
       <textarea
         placeholder="Description"
         className="w-full p-2 border rounded"
         value={draft.description || ""}
         onChange={(e) => setDraft({ description: e.target.value })}
       />
-
-      {/* Manejo robusto y unificado de conexiones */}
       <ProjectConnectionsManager />
-
       <Button
         onClick={onSubmit}
         className="w-full"
         disabled={isSubmitting || !draft.title.trim()}
       >
-        {isSubmitting 
+        {isSubmitting
           ? `${mode === 'edit' ? 'Updating' : 'Creating'} Project...`
-          : `${mode === 'edit' ? 'Update' : 'Create'} Project`
-        }
+          : `${mode === 'edit' ? 'Update' : 'Create'} Project`}
       </Button>
     </div>
   );
