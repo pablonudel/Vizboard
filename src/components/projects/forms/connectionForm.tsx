@@ -246,7 +246,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
       ) : (
         <div>
           <Input
-            value={connection?.password || ""}
+            value={showPasswordChange && connection?.password === "KEEP_CURRENT_PASSWORD" ? "" : connection?.password || ""}
             onChange={handlePasswordChange}
             placeholder="Password"
             type="password"
@@ -259,7 +259,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
               size="sm"
               onClick={() => {
                 if (liveConnection) updateConnection(liveConnection.id, { password: "" });
-                setShowPasswordChange(false);
+                setShowPasswordChange(true);
               }}
               disabled={isSubmitting}
               className="mt-2"
