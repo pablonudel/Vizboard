@@ -23,10 +23,10 @@ export function DeleteProjectDialog({
 }: DeleteProjectDialogProps) {
   const [inputValue, setInputValue] = useState("");
   
-  const isConfirmDisabled = inputValue !== "DELETE" || isDeleting;
+  const isConfirmDisabled = inputValue !== projectTitle || isDeleting;
 
   const handleConfirm = () => {
-    if (inputValue === "DELETE") {
+    if (inputValue === projectTitle) {
       onConfirm();
       setInputValue(""); // Reset input
     }
@@ -52,13 +52,13 @@ export function DeleteProjectDialog({
         <div className="space-y-4">
           <div>
             <Label htmlFor="confirm-input" className="text-sm font-medium">
-              To confirm deletion, type <span className="font-mono bg-muted px-2 py-1 rounded font-semibold text-destructive">DELETE</span> below:
+              To confirm deletion, type <span className="font-mono bg-muted px-2 py-1 rounded font-semibold text-destructive">{projectTitle}</span> below:
             </Label>
             <Input
               id="confirm-input"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Type DELETE to confirm"
+              placeholder={`Type ${projectTitle} to confirm`}
               className="mt-2"
               disabled={isDeleting}
             />
