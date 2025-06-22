@@ -10,10 +10,9 @@ import {
   SidebarHeader,
   SidebarRail
 } from "@/components/ui/sidebar"
-import { useWidgetDialog } from "@/hooks/useWidgetDialog"
+import { useDialogActions } from "@/store/dashboard/widgetDialogStore"
 import { project } from "@/types/project"
 import { AddWidget } from "./add-widget"
-import { ConfigDialog } from "./widgets/configDialog"
 
 interface AppSidebarProps {
   projectList: project[];
@@ -21,13 +20,7 @@ interface AppSidebarProps {
 
 export function AppSidebar({ projectList, ...props }: AppSidebarProps & React.ComponentProps<typeof Sidebar>) {
   const projectData = useProjectData(); // Get active project from context
-
-  const {
-    isDialogOpen,
-    selectedItem,
-    handleItemClick,
-    closeDialog,
-  } = useWidgetDialog();
+  const { openCreateDialog } = useDialogActions();
 
   return (
     <Sidebar {...props}>
@@ -37,12 +30,8 @@ export function AppSidebar({ projectList, ...props }: AppSidebarProps & React.Co
         <ProjectSwitcher projectList={projectList} activeProjectId={projectData?.id} />
       </SidebarHeader>
       <SidebarContent className="px-2">
-        <AddWidget onItemClick={handleItemClick} />
-        <ConfigDialog
-          isOpen={isDialogOpen}
-          selectedItem={selectedItem}
-          onClose={closeDialog}
-        />
+        <AddWidget onItemClick={openCreateDialog} />
+        {/* ConfigDialog moved to dashboard content */}
         {/* <NavMain items={data.navMain} /> */}
         {/* <NavProjects projects={data.projects} /> */}
       </SidebarContent>

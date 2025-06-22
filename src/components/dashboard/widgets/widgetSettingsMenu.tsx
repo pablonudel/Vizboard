@@ -1,21 +1,44 @@
+import { deleteWidgetAction } from "@/app/actions/dashboard/deleteWidget";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
+import { revalidateProjectWidgets } from "@/hooks/useProjectWidgets";
+import { useDialogActions } from "@/store/dashboard/widgetDialogStore";
 import { Widget } from "@prisma/client";
 import { EllipsisVertical } from "lucide-react";
 import { useState } from "react";
 
 export default function WidgetSettingsMenu({ widget }: { widget: Widget }) {
-  const [open, setOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const { openEditDialog } = useDialogActions();
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    try {
+      const result = await deleteWidgetAction(widget.id);
+      if (result.success) {
+        await revalidateProjectWidgets(widget.projectId);
+        setDeleteDialogOpen(false);
+      } else {
+        console.error('Error deleting widget:', result.error);
+      }
+    } catch (error) {
+      console.error('Error deleting widget:', error);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <EllipsisVertical size={18} />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-48" align="end">
-        <DropdownMenuItem>
-          Settings
+        <DropdownMenuItem onClick={() => openEditDialog(widget)}>
+          Edit Widget
         </DropdownMenuItem>
         <DropdownMenuItem>
           Refresh Data
@@ -26,13 +49,13 @@ export default function WidgetSettingsMenu({ widget }: { widget: Widget }) {
           onSelect={e => e.preventDefault()}
         >
           <div>
-            <Dialog open={open} onOpenChange={setOpen}>
+            <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
               <DialogTrigger asChild>
                 <button
                   className="w-full text-left"
                   onClick={e => {
                     e.stopPropagation();
-                    setOpen(true);
+                    setDeleteDialogOpen(true);
                   }}
                 >
                   Delete {widget.title}
@@ -42,15 +65,16 @@ export default function WidgetSettingsMenu({ widget }: { widget: Widget }) {
                 <DialogHeader>
                   <DialogTitle>Delete {widget.title} </DialogTitle>
                 </DialogHeader>
-                <p>Are you sure you want to delete this widget?</p>
+                <p>Are you sure you want to delete this widget? This action cannot be undone.</p>
                 <DialogFooter>
-                  <Button variant="destructive" onClick={() => {
-                    // Handle widget deletion logic here
-                    setOpen(false);
-                  }}>
-                    Delete
+                  <Button 
+                    variant="destructive" 
+                    onClick={handleDelete}
+                    disabled={isDeleting}
+                  >
+                    {isDeleting ? 'Deleting...' : 'Delete'}
                   </Button>
-                  <Button onClick={() => setOpen(false)}>
+                  <Button onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting}>
                     Cancel
                   </Button>
                 </DialogFooter>

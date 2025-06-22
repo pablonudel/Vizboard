@@ -1,36 +1,61 @@
 'use client';
 
 import { DataTableConfig } from '@/components/dashboard/widgets/datatable/datatableConfig';
+import { DialogMode } from '@/store/dashboard/widgetDialogStore';
 import { SelectedItem } from '@/types/widgets';
+import { Widget } from '@prisma/client';
 
 interface ConfigRendererProps {
   selectedItem: SelectedItem;
+  mode: DialogMode;
+  editingWidget: Widget | null;
+  editingWidgetId: string | null;
   onClose: () => void;
+  isDialogOpen?: boolean;
 }
 
 export const ConfigRenderer: React.FC<ConfigRendererProps> = ({ 
   selectedItem, 
-  onClose 
+  mode,
+  editingWidget,
+  editingWidgetId,
+  onClose,
+  isDialogOpen
 }) => {
 
   const renderConfig = () => {
+    // Create a unique key based on the widget being edited and dialog state
+    const componentKey = editingWidget ? `edit-${editingWidget.id}` : `create-${selectedItem.type}-${selectedItem.subtype || 'default'}`;
+    
     switch (selectedItem.type) {
       case "DataTable":
-        return <DataTableConfig onClose={onClose} />;
+        return (
+          <DataTableConfig 
+            key={componentKey}
+            mode={mode}
+            editingWidget={editingWidget}
+            editingWidgetId={editingWidgetId}
+            onClose={onClose}
+            isDialogOpen={isDialogOpen}
+          />
+        );
 
       // case "Graph":
       //   return (
       //     <GraphConfig 
+      //       key={componentKey}
       //       subtype={selectedItem.subtype || ""}
+      //       mode={mode}
+      //       editingWidget={editingWidget}
       //       onConfigChange={handleConfigChange}
       //     />
       //   );
       
       // case "Title":
-      //   return <TitleConfig onConfigChange={handleConfigChange} />;
+      //   return <TitleConfig key={componentKey} mode={mode} editingWidget={editingWidget} onConfigChange={handleConfigChange} />;
       
       // case "Text":
-      //   return <TextConfig onConfigChange={handleConfigChange} />;
+      //   return <TextConfig key={componentKey} mode={mode} editingWidget={editingWidget} onConfigChange={handleConfigChange} />;
       
       default:
         return <div>Settings not available</div>;

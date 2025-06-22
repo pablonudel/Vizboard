@@ -1,9 +1,12 @@
-import { ProjectListItem } from '@/types/projects';
+import { project } from '@/types/project';
 import { create } from 'zustand';
 
 // Types for projects with connections
-// Using ProjectListItem but keeping some calculated fields optional for store compatibility
-type StoreProjectItem = ProjectListItem & {
+// Using project but making some fields optional for store compatibility
+type StoreProjectItem = Omit<project, 'dbAccess' | 'dbSchema'> & {
+  // Make dbAccess and dbSchema optional since they might be undefined from API
+  dbAccess?: project['dbAccess'];
+  dbSchema?: project['dbSchema'];
   // Override some fields to make them optional for store flexibility
   validConnections?: number;
   hasValidatedConnections?: boolean;

@@ -1,40 +1,36 @@
 'use client';
 
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/ui/dialog';
-import { SelectedItem } from '@/types/widgets';
+import { useDialogActions, useDialogState, useEditingWidget } from '@/store/dashboard/widgetDialogStore';
 import React from 'react';
 import { ConfigRenderer } from './configRender';
 
-interface ConfigDialogProps {
-  isOpen: boolean;
-  selectedItem: SelectedItem | null;
-  onClose: () => void;
-}
+export const ConfigDialog: React.FC = () => {
+  const { isDialogOpen, mode, selectedItem } = useDialogState();
+  const { editingWidget } = useEditingWidget();
+  const { closeDialog } = useDialogActions();
 
-export const ConfigDialog: React.FC<ConfigDialogProps> = ({
-  isOpen,
-  selectedItem,
-  onClose,
-}) => {
   if (!selectedItem) return null;
 
   const getDialogTitle = () => {
-    if (selectedItem.subtype) {
-      return `${selectedItem.type} - ${selectedItem.subtype} Widget Settings`;
-    }
-    return `${selectedItem.type} Widget Settings`;
+    const isEditing = mode === 'edit';
+    const baseTitle = selectedItem.subtype 
+      ? `${selectedItem.type} - ${selectedItem.subtype}` 
+      : selectedItem.type;
+    
+    return `${isEditing ? 'Edit' : 'Create'} ${baseTitle} Widget`;
   };
 
   return (
     <Dialog
-      open={isOpen}
+      open={isDialogOpen}
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open) closeDialog();
       }}
     >
       <DialogContent
@@ -44,7 +40,15 @@ export const ConfigDialog: React.FC<ConfigDialogProps> = ({
         <DialogHeader>
           <DialogTitle>{getDialogTitle()}</DialogTitle>
         </DialogHeader>
-        <ConfigRenderer selectedItem={selectedItem} onClose={onClose} />
+        
+        <ConfigRenderer
+          selectedItem={selectedItem}
+          mode={mode}
+          editingWidget={editingWidget}
+          editingWidgetId={editingWidget?.id || null}
+          onClose={closeDialog}
+          isDialogOpen={isDialogOpen}
+        />
       </DialogContent>
     </Dialog>
   );

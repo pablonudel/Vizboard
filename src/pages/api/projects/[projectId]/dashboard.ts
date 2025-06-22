@@ -4,7 +4,7 @@
  * Esta es la versión oficial y única del endpoint de dashboard.
  */
 
-import { getProjectSchema, getProjectWithConnections } from '@/app/actions/project';
+import { getProjectWithConnections } from '@/app/actions/project';
 import { auth } from '@/lib/auth/auth';
 import prisma from '@/lib/db/prisma';
 import {
@@ -41,7 +41,7 @@ async function handleGetRequest(req: NextApiRequest, res: NextApiResponse) {
     }
 
     const project = projectResult.data;
-    const schemaResult = await getProjectSchema(projectId, session.user.id);
+    // Note: schema is available via separate getschema API endpoint
 
     // Get widgets from database
     const widgets = await prisma.widget.findMany({

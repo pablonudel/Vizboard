@@ -46,4 +46,7 @@ docs
 
 # Backups de refactor
 src/_backup_connection_form_20250620/
+../backup-before-zustand/
+backup-before-zustand/
+*backup*
 .delete:

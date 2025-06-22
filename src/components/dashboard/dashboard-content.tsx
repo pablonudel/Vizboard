@@ -6,6 +6,7 @@ import { useProjectWidgets } from '@/hooks/useProjectWidgets';
 import { useSession } from "next-auth/react";
 import { SidebarInset, SidebarTrigger } from "../ui/sidebar";
 import { UserMenu } from "../userMenu";
+import { ConfigDialog } from "./widgets/configDialog";
 import { DatatableWidget } from "./widgets/datatable/datatableWidget";
 
 export default function DashboardContent() {
@@ -48,6 +49,9 @@ export default function DashboardContent() {
           ) : null
         )}
       </div>
+      
+      {/* Widget Configuration Dialog */}
+      <ConfigDialog />
     </SidebarInset>
   );
 }

@@ -111,7 +111,9 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
                 <SelectContent>
                   <ScrollArea>
                     <div className="max-h-48">
-                      {tables.map((table: string, index: number) => (
+                      {tables
+                        .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+                        .map((table: string, index: number) => (
                         <SelectItem key={index} value={table}>{table.toUpperCase()}</SelectItem>
                       ))}
                     </div>

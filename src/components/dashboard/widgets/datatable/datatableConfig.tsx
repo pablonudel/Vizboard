@@ -11,20 +11,18 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useProjectConnections } from '@/hooks/projects/useProjectConnections';
 import { revalidateProjectWidgets } from '@/hooks/useProjectWidgets';
+import { useWidget } from '@/hooks/useWidget';
+import { DialogMode, useDialogActions, useEditingWidget } from '@/store/dashboard/widgetDialogStore';
+import { Widget } from '@prisma/client';
 import React, { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 
 interface DataTableConfigProps {
-  widgetId?: string;
+  mode: DialogMode;
+  editingWidget: Widget | null;
+  editingWidgetId: string | null;
   onClose: () => void;
-}
-
-// Temporary widget type for handling both V1 and V2 formats
-interface AnyWidget {
-  id: string;
-  configs?: unknown;
-  description?: string;
-  [key: string]: unknown;
+  isDialogOpen?: boolean;
 }
 
 interface AvailableConnection {
@@ -43,9 +41,38 @@ interface ApiConnection {
   hasSchema: boolean;
 }
 
-export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onClose }) => {
+export const DataTableConfig: React.FC<DataTableConfigProps> = ({ 
+  mode, 
+  editingWidget, 
+  editingWidgetId, 
+  onClose, 
+  isDialogOpen 
+}) => {
   const projectData = useProjectData();
   const projectId = projectData?.id;
+  
+  // Get fresh widget data and actions from Zustand store
+  const { setFreshWidgetData } = useDialogActions();
+  const { currentWidget } = useEditingWidget();
+  
+  // Get fresh widget data from database when editing
+  const { widget: freshWidget, isLoading: widgetLoading, refreshWidget } = useWidget(editingWidgetId);
+  
+  // Update store with fresh widget data when it's loaded
+  useEffect(() => {
+    if (freshWidget) {
+      setFreshWidgetData(freshWidget);
+    }
+  }, [freshWidget, setFreshWidgetData]);
+  
+  console.log('🔧 DataTableConfig RENDER:', {
+    mode,
+    editingWidgetId,
+    freshWidgetAvailable: !!freshWidget,
+    currentWidget: currentWidget ? { id: currentWidget.id, configs: currentWidget.configs } : null,
+    isDialogOpen,
+    widgetLoading
+  });
   
   // Fetch real connections for this project (always call hook)
   const { connections, isLoading: connectionsLoading, isError: connectionsError } = useProjectConnections(projectId || '');
@@ -58,6 +85,13 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
   const [selectedConnectionId, setSelectedConnectionId] = useState<string>('');
   const [selectedTables, setSelectedTables] = useState<string[]>([]);
   const [description, setDescription] = useState('');
+
+  console.log('🔧 DataTableConfig STATE:', {
+    selectedConnectionId,
+    selectedTablesLength: selectedTables.length,
+    selectedTables,
+    description
+  });
 
   // Create connections from real database connections
   const availableConnections: AvailableConnection[] = useMemo(() => {
@@ -101,34 +135,47 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
     return [];
   }, [selectedConnectionId, schemaData]);
 
-  // Get widgets 
-  const widgets = useMemo(() => projectData?.widgets || [], [projectData?.widgets]);
-
-  // Initialize widget data for editing
+  // Initialize widget data for editing - simplified with Zustand
   useEffect(() => {
-    if (widgetId && widgets) {
-      const widgetsList = Array.isArray(widgets) ? widgets : Object.values(widgets);
-      const widget = widgetsList.find((w: unknown) => {
-        return w && typeof w === 'object' && (w as AnyWidget).id === widgetId;
-      }) as AnyWidget | undefined;
-      if (widget && widget.configs) {
-        if (typeof widget.configs === 'object' && widget.configs && 'connectionId' in widget.configs) {
-          const configs = widget.configs as { connectionId?: string; tables?: string[] };
-          setSelectedConnectionId(configs.connectionId || '');
-          setSelectedTables(configs.tables || []);
-        }
-        setDescription(widget.description || '');
+    console.log('🔧 DataTableConfig: Initializing with currentWidget:', {
+      currentWidget: currentWidget ? { id: currentWidget.id, configs: currentWidget.configs } : null,
+      mode,
+      isDialogOpen,
+      availableConnectionsLength: availableConnections.length
+    });
+    
+    if (isDialogOpen && mode === 'edit' && currentWidget && currentWidget.configs) {
+      const configs = currentWidget.configs as { connectionId?: string; tables?: string[] };
+      
+      console.log('🔧 DataTableConfig: Widget configs:', configs);
+      
+      if (configs.connectionId) {
+        setSelectedConnectionId(configs.connectionId);
       }
-    } else if (!widgetId && availableConnections.length > 0) {
+      
+      if (configs.tables && Array.isArray(configs.tables)) {
+        setSelectedTables(configs.tables);
+      }
+      
+      setDescription(currentWidget.description || '');
+    } else if (isDialogOpen && mode === 'create' && availableConnections.length > 0) {
       // For new widgets, auto-select the first available connection
+      console.log('🔧 DataTableConfig: New widget, setting default connection');
       setSelectedConnectionId(availableConnections[0].id);
+      setSelectedTables([]);
+      setDescription('');
     }
-  }, [widgetId, widgets, availableConnections]);
+  }, [currentWidget, mode, isDialogOpen, availableConnections]);
 
-  // Clear selected tables when connection changes
+  // Force refresh widget data when dialog opens for editing
   useEffect(() => {
-    setSelectedTables([]);
-  }, [selectedConnectionId]);
+    if (isDialogOpen && mode === 'edit' && editingWidgetId && refreshWidget) {
+      console.log('🔧 DataTableConfig: Dialog opened for editing, refreshing widget data');
+      refreshWidget().catch((error) => {
+        console.error('🔧 DataTableConfig: Widget refresh failed:', error);
+      });
+    }
+  }, [isDialogOpen, mode, editingWidgetId, refreshWidget]);
 
   const handleAllTables = (checked: boolean) => {
     if (checked) {
@@ -171,11 +218,12 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
       type: "datatable",
       title: "Datatable",
       description,
-      order: widgets.length,
       configs,
+      // Only include order if we're editing an existing widget
+      ...(currentWidget && { order: currentWidget.order })
     };
     
-    await upsertWidgetAction(widgetData, widgetId);
+    await upsertWidgetAction(widgetData, currentWidget?.id);
     await revalidateProjectWidgets(projectId);
     onClose();
   };
@@ -189,10 +237,10 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
     );
   }
 
-  if (dashboardLoading) {
+  if (dashboardLoading || (editingWidgetId && widgetLoading)) {
     return (
       <div className="flex items-center justify-center py-8">
-        <p className="text-muted-foreground">Loading dashboard data...</p>
+        <p className="text-muted-foreground">Loading...</p>
       </div>
     );
   }
@@ -301,7 +349,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
           type="submit" 
           disabled={!selectedConnectionId || selectedTables.length === 0}
         >
-          {widgetId ? "Update Datatable" : "Add Datatable"}
+          {editingWidget ? "Update Datatable" : "Add Datatable"}
         </Button>
       </div>
     </form>
