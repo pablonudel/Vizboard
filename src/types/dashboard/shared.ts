@@ -56,8 +56,8 @@ export interface ProjectData {
   title: string;
   description?: string;
   isPublic: boolean;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
   connections: Connection[];
   schemas: { [connectionId: string]: Schema };
   widgets: Widget[];

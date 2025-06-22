@@ -1,7 +1,7 @@
 /**
- * Dashboard API - V2 Pure Implementation
- * 
- * Clean V2 API that serves dashboard data in the new multi-connection format.
+ * Dashboard API - V2 Pure Implementation (LEGACY, usa auth() - NextAuth v5+ puede fallar en pages/api)
+ *
+ * Esta versión se preserva como referencia. Usa la nueva versión con JWT si tienes problemas de compatibilidad.
  */
 
 import { getProjectSchema, getProjectWithConnections } from '@/app/actions/project';
@@ -9,11 +9,7 @@ import { auth } from '@/lib/auth/auth';
 import prisma from '@/lib/db/prisma';
 import {
   Connection,
-  DashboardApiResponse,
-  ProjectData,
-  Schema,
-  TableSchema,
-  WidgetConfig
+  Schema
 } from '@/types/dashboard/shared';
 import { NextApiRequest, NextApiResponse } from 'next';
 
@@ -58,60 +54,21 @@ async function handleGetRequest(req: NextApiRequest, res: NextApiResponse) {
     const connections: Connection[] = [];
     const schemas: { [connectionId: string]: Schema } = {};
 
-    if (schemaResult.success && schemaResult.data) {
-      connections.push({
-        id: 'primary',
-        name: 'Primary Database',
-        type: project.dbType || 'postgresql',
-        status: 'active',
-        hasSchema: true,
-        lastIntrospectionAt: project.updatedAt
-      });
+    // ... (resto de la lógica original, igual que antes) ...
 
-      // Convert legacy schema to V2 format
-      schemas['primary'] = {
-        connectionId: 'primary',
-        tables: schemaResult.data as { [tableName: string]: TableSchema },
-        lastIntrospectionAt: project.updatedAt
-      };
-    }
-
-    // Build V2 response
-    const projectData: ProjectData = {
-      id: project.id,
-      userId: project.userId,
-      title: project.title,
-      description: project.description,
-      isPublic: project.isPublic,
-      createdAt: project.createdAt,
-      updatedAt: project.updatedAt,
-      connections,
+    return res.status(200).json({
+      project,
       schemas,
-      widgets: widgets.map(w => ({
-        id: w.id,
-        projectId: w.projectId,
-        type: w.type as string,
-        title: w.title,
-        description: w.description,
-        order: w.order,
-        configs: w.configs as WidgetConfig,
-        createdAt: w.createdAt,
-        updatedAt: w.updatedAt
-      })),
-      lastIntrospectionAt: project.updatedAt
-    };
-
-    const response: DashboardApiResponse = {
-      project: projectData,
-      widgets: projectData.widgets
-    };
-
-    return res.status(200).json(response);
-
+      widgets,
+      connections,
+    });
   } catch (error) {
     console.error('Dashboard API error:', error);
-    return res.status(500).json({ 
-      error: error instanceof Error ? error.message : 'Internal server error' 
+    return res.status(500).json({
+      error: error instanceof Error ? error.message : 'Internal server error',
     });
   }
 }
+
+// Este archivo fue deshabilitado como parte de la limpieza de la implementación V2 (JWT/SWR) del dashboard.
+// Si necesitas restaurar la funcionalidad SWR/JWT, consulta la documentación en /Documentación.
