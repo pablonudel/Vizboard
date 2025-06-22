@@ -113,6 +113,27 @@ export const arrayFilterFn = (
   return true;
 };
 
+// Filtro personalizado para fechas (rango inclusivo)
+export const dateRangeFilterFn = (
+  row: { getValue: (colId: string) => unknown },
+  columnId: string,
+  filterValue: string | null
+) => {
+  if (!filterValue) return true;
+  // filterValue: "YYYY-MM-DD,YYYY-MM-DD" o "YYYY-MM-DD"
+  const [from, to] = filterValue.split(",");
+  if (!from) return true;
+  const cellValue = row.getValue(columnId);
+  if (!cellValue) return false;
+  const rowDate = new Date(cellValue as string);
+  if (isNaN(rowDate.getTime())) return false;
+  const fromDate = new Date(from);
+  fromDate.setHours(0,0,0,0);
+  const toDate = to ? new Date(to) : fromDate;
+  toDate.setHours(23,59,59,999);
+  return rowDate >= fromDate && rowDate <= toDate;
+};
+
 export function getTableColumnsFromSchema(
   dbSchema: Record<string, unknown> | undefined,
   tableName: string,
@@ -145,9 +166,6 @@ export function getTableColumnsFromSchema(
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
           }).replace(',', '');
           const width = info.column?.getSize?.() || columnWidths[name] || 180;
           return (
@@ -167,6 +185,7 @@ export function getTableColumnsFromSchema(
             </span>
             );
         };
+        filterFn = dateRangeFilterFn;
       } else if (columnType === "boolean") {
         cell = (info) => {
           const value = info.getValue();
@@ -230,7 +249,7 @@ export function getTableColumnsFromSchema(
         },
         ...columnOverrides[name],
       };
-      if (columnType === "number" || columnType === "array") {
+      if (columnType === "number" || columnType === "array" || columnType === "date") {
         colDef.filterFn = filterFn;
       }
       // NO filterFn para otros tipos

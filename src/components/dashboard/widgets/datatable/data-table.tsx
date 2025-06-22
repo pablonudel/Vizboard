@@ -29,7 +29,6 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
@@ -41,6 +40,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, GripVertical, S
 import { useState } from "react"
 import { ColumnFilterPopover } from "./ColumnFilterPopover"
 import { numberCustomFilterFn } from "./datatableColumns"
+import { Input } from "@/components/ui/input"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
