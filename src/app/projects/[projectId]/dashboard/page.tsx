@@ -6,7 +6,7 @@ import {
   SidebarProvider
 } from "@/components/ui/sidebar"
 import { auth } from "@/lib/auth/auth"
-import type { Connection, Schema } from "@/types/dashboard/shared"
+import type { Connection } from "@/types/dashboard/shared"
 import { redirect } from "next/navigation"
 
 export default async function Page({ params }: { params: Promise<{ projectId: string }> }) {
@@ -76,9 +76,9 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
   }));
 
   // Build schemas object if schema and at least one connection exist
-  const schemas: { [connectionId: string]: Schema } = {};
+  const schemas: { [connectionId: string]: { [tableName: string]: import("@/types/dashboard/shared").TableSchema } } = {};
   if (schema && connections.length > 0) {
-    schemas[connections[0].id] = { ...schema, connectionId: connections[0].id };
+    schemas[connections[0].id] = schema; // schema ya es { [tableName]: TableSchema }
   }
 
   const projectData = {
