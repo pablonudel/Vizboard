@@ -21,17 +21,17 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPasswordChange, setShowPasswordChange] = useState(!initialData?.isExisting);
 
-  // Obtener todas las conexiones del draft
+  // Get all draft connections
   const allConnections = useProjectDraftStore((state) => state.draft.connections);
-  // Buscar la conexión editada si corresponde
+  // Get the edited connection if it exists
   const liveConnection = editingConnectionId
     ? allConnections.find(c => c.id === editingConnectionId)
     : undefined;
 
-  // Determinar si estamos en modo edición o creación
+  // Determine if we are in edit or create mode
   const isEdit = !!editingConnectionId;
 
-  // Draft local para modo "add" (cuando editingConnectionId es null)
+  // Local draft for "add" mode (when editingConnectionId is null)
   const [localDraft, setLocalDraft] = useState<ConnectionDraft>({
     id: "temp-" + Math.random().toString(36).slice(2),
     title: "",
@@ -44,7 +44,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     isExisting: false,
   });
 
-  // Resetear draft local cada vez que se abre el form en modo "add"
+  // Reset local draft every time the form opens in "add" mode
   useEffect(() => {
     if (!editingConnectionId) {
       setLocalDraft({
@@ -61,24 +61,24 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     }
   }, [editingConnectionId]);
 
-  // --- NUEVA IMPLEMENTACIÓN: Edición local, store global solo al guardar ---
+  // Local edit, global store only on save
 
-  // Estado local para edición (tanto nueva como existente)
+  // Local state for editing (both new and existing)
   const [editDraft, setEditDraft] = useState<ConnectionDraft | null>(null);
 
-  // Al abrir el form, copiar la conexión a editar (o el draft local si es nuevo)
+  // When opening the form, copy the connection to edit (or the local draft if it is new)
   useEffect(() => {
     if (isEdit && liveConnection) {
       setEditDraft({ ...liveConnection });
     } else if (!isEdit) {
-      setEditDraft(null); // No usar en modo agregar
+      setEditDraft(null); // Do not use in add mode
     }
   }, [isEdit, editingConnectionId, liveConnection]);
 
-  // Si no hay liveConnection y no es nuevo, no renderizar
+  // If there is no liveConnection and it is not new, do not render
   if (isEdit && !liveConnection && initialData?.isExisting) return null;
 
-  // Handlers controlados para edición local
+  // Handlers controlled for local editing
   const handleChange = (field: keyof ConnectionDraft) => (e: React.ChangeEvent<HTMLInputElement>) => {
     if (isEdit) {
       if (!editDraft) return;
@@ -92,7 +92,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     }
   };
 
-  // Password controlado
+  // Password controlled
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (isEdit) {
       if (!editDraft) return;
@@ -102,12 +102,12 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     }
   };
 
-  // Cancelar: solo cerrar el modal, nunca tocar el store global
+  // Cancel: only close the modal, never touch the global store
   const handleCancel = () => {
     onClose();
   };
 
-  // Submit: solo al guardar se actualiza el store global
+  // Submit: only on save does the global store get updated
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isEdit) {
@@ -143,7 +143,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
         setIsSubmitting(false);
       }
     } else {
-      // Modo agregar
+      // Add mode
       setIsSubmitting(true);
       try {
         const connectionId = addConnection(localDraft);
@@ -158,7 +158,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
     }
   };
 
-  // Usar editDraft en modo edición, localDraft en modo agregar
+  // Use editDraft in edit mode, localDraft in add mode
   const formConnection = isEdit ? editDraft : localDraft;
   const hasPassword = !!formConnection?.password && formConnection.password !== "";
 
@@ -195,7 +195,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
         placeholder="User"
         disabled={isSubmitting}
       />
-      {/* Password logic: layout idéntico a la edición de conexiones existentes */}
+      {/* Password logic: identical layout to editing existing connections */}
       {isEdit && formConnection?.isExisting && hasPassword && !showPasswordChange ? (
         <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
           <Shield className="h-4 w-4 text-green-600" />

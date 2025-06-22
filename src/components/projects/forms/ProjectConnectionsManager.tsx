@@ -30,7 +30,7 @@ export default function ProjectConnectionsManager() {
     setEditingConnectionId(null);
   };
 
-  // Al editar, nunca pasar 'KEEP_CURRENT_PASSWORD' al form, siempre string vacío
+  // When editing pass an empty string to the form
   const editingConnection = connections.find((c) => c.id === editingConnectionId)
     ? { ...connections.find((c) => c.id === editingConnectionId)!, password: (connections.find((c) => c.id === editingConnectionId)!.password === "KEEP_CURRENT_PASSWORD" ? "" : connections.find((c) => c.id === editingConnectionId)!.password) }
     : undefined;

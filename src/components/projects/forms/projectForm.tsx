@@ -105,7 +105,7 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
         });
       }
       if (result.success) {
-        // Actualizar backup originalConnections SOLO aquí tras submit exitoso
+        // Update backup originalConnections ONLY here after successful submit
         useProjectDraftStore.setState((state) => ({
           originalConnections: setOriginalConnections(state.draft.connections),
         }));
