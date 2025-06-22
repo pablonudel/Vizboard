@@ -63,6 +63,9 @@ const fetcher = async ({ projectId, tableName, connectionId }: { projectId: stri
       schemaRes.json()
     ]);
 
+    // LOG: Ver la respuesta cruda de /api/tabledata
+    console.log('RAW /api/tabledata response:', dataJson);
+
     const tableData = dataJson.data || [];
     const fullSchema = schemaJson.schema;
     const tableSchema = fullSchema?.[tableName] || null;

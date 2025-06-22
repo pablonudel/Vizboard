@@ -6,6 +6,7 @@ import {
   SidebarProvider
 } from "@/components/ui/sidebar"
 import { auth } from "@/lib/auth/auth"
+import type { Connection, Schema } from "@/types/dashboard/shared"
 import { redirect } from "next/navigation"
 
 export default async function Page({ params }: { params: Promise<{ projectId: string }> }) {
@@ -66,16 +67,29 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
       }))
     : [];
 
+  // --- FIX: Map databases to connections and strictly type everything ---
+  const connections: Connection[] = (userProject.databases || []).map((db) => ({
+    id: db.id,
+    name: db.title,
+    type: 'postgresql', // fallback, adjust if you have type info
+    status: db.status === 'inactive' ? 'inactive' : db.status === 'error' ? 'error' : 'active',
+  }));
+
+  // Build schemas object if schema and at least one connection exist
+  const schemas: { [connectionId: string]: Schema } = {};
+  if (schema && connections.length > 0) {
+    schemas[connections[0].id] = { ...schema, connectionId: connections[0].id };
+  }
+
   const projectData = {
     id: userProject.id,
     userId: userId,
     title: userProject.title,
-    description: userProject.description,
-    dbSchema: schema,
-    lastIntrospectionAt: new Date(), // TODO: Get from DB
-    updatedAt: new Date(), // TODO: Get from DB
+    description: userProject.description ?? undefined,
     isPublic: userProject.isPublic,
-    widgets: [], // TODO: Get from DB
+    connections,
+    schemas,
+    widgets: [], // No widgets in userProject, fallback to empty array
   }
   
   return (

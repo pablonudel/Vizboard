@@ -1,19 +1,7 @@
 'use client';
 
-import { JsonValue } from '@prisma/client/runtime/library';
+import type { ProjectData } from "@/types/dashboard/shared";
 import { createContext, ReactNode, useContext } from "react";
-
-interface ProjectData {
-  id: string;
-  userId: string;
-  title: string;
-  description: string | null;
-  dbSchema: JsonValue;
-  lastIntrospectionAt: Date;
-  updatedAt: Date;
-  isPublic: boolean;
-  widgets: JsonValue[];
-}
 
 interface ProjectDataProviderProps {
   initialProjectData: ProjectData;

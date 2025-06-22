@@ -58,7 +58,11 @@ export interface ProjectData {
   createdAt?: Date;
   updatedAt?: Date;
   connections: Connection[];
-  schemas: { [connectionId: string]: Schema };
+  /**
+   * Maps connectionId to a map of tableName to TableSchema.
+   * Example: { [connectionId]: { [tableName]: TableSchema } }
+   */
+  schemas: { [connectionId: string]: { [tableName: string]: TableSchema } };
   widgets: Widget[];
   lastIntrospectionAt?: Date;
 }
