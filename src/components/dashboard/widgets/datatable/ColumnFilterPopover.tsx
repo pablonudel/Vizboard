@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { format } from "date-fns";
 import { ListFilter } from "lucide-react";
 import { useState } from "react";
@@ -195,12 +195,14 @@ export function ColumnFilterPopover({
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger {...triggerProps} className={["filter-trigger", triggerProps?.className].filter(Boolean).join(" ")}>
-        <ListFilter size={14}/>
-      </PopoverTrigger>
-      <PopoverContent className="filter-popover" side="top">
-        <div className="mb-2 font-semibold">FILTER BY {columnId.toUpperCase()}</div>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button type="button" {...triggerProps} className={["filter-trigger", triggerProps?.className].filter(Boolean).join(" ")}>
+          <ListFilter size={14} color={currentFilter && currentFilter.value != null && currentFilter.value !== "" ? "#eab308" : "#fff"} />
+        </button>
+      </DialogTrigger>
+      <DialogContent className="filter-dialog" onOpenAutoFocus={e => e.preventDefault()}>
+        <DialogTitle>Filter by {columnId.toUpperCase()}</DialogTitle>
         <div className="mb-2">{filterUI}</div>
         <div className="flex gap-2 mt-4">
           <Button
@@ -216,7 +218,7 @@ export function ColumnFilterPopover({
             Apply
           </Button>
         </div>
-      </PopoverContent>
-    </Popover>
+      </DialogContent>
+    </Dialog>
   );
 }

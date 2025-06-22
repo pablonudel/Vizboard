@@ -29,6 +29,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
@@ -40,7 +41,6 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, GripVertical, S
 import { useState } from "react"
 import { ColumnFilterPopover } from "./ColumnFilterPopover"
 import { numberCustomFilterFn } from "./datatableColumns"
-import { Input } from "@/components/ui/input"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -250,10 +250,9 @@ export function DataTable<TData, TValue>({
                     data-state={row.getIsSelected() && "selected"}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} className="max-w-xs truncate align-middle">
+                      <TableCell key={cell.id} className="truncate align-middle">
                         {/*
                           - pe-5: padding-end para aire
-                          - max-w-xs: ancho máximo razonable (puedes ajustar a sm/md/lg)
                           - truncate: tailwind para elipsis
                           - align-middle: mejor alineado vertical
                         */}

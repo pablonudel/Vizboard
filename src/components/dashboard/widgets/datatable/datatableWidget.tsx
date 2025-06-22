@@ -7,8 +7,9 @@ import { useTableDataWithSchema } from '@/hooks/useTableDataWithSchema';
 import type { Connection } from "@/types/dashboard/shared";
 import { Widget } from "@prisma/client";
 import { ScrollArea } from "@radix-ui/react-scroll-area";
-import { EllipsisVertical, Table2 } from "lucide-react";
+import { Table2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import WidgetSettingsMenu from "../widgetSettingsMenu";
 import { DataTable } from "./data-table";
 import { getTableColumnsFromSchema } from "./datatableColumns";
 
@@ -94,17 +95,6 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
     return getTableColumnsFromSchema(schemaTables, selectedTable);
   }, [projectData.schemas, connectionId, selectedTable]);
 
-  // --- REMOVE DEBUG LOGS ---
-  // console.log({
-  //   data,
-  //   columns,
-  //   selectedTable,
-  //   schemas: projectData.schemas,
-  //   tables,
-  //   projectData
-  // });
-  
-
   return (
     <Card className="bg-muted/50 border-none rounded-md">
       <CardHeader>
@@ -134,7 +124,7 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
             ) : (
               <span className="text-muted-foreground">No tables available</span>
             )}
-            <EllipsisVertical />
+            <WidgetSettingsMenu widget={widget} />
           </div>
         </CardTitle>
         {widget.description && (
@@ -144,23 +134,6 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
         )}
       </CardHeader>
       <CardContent>
-        {/* Debug visual: muestra la primera fila y los nombres de columna generados */}
-        {/*
-        {data && Array.isArray(data) && data.length > 0 && columns.length > 0 && (
-          <div className="text-xs text-blue-700 bg-blue-50 p-2 rounded mb-2">
-            <div><b>Debug:</b> Primera fila: <pre>{JSON.stringify(data[0], null, 2)}</pre></div>
-            <div>Column keys: <pre>{JSON.stringify(columns.map(c => c.accessorKey), null, 2)}</pre></div>
-          </div>
-        )}
-        */}
-        {/* Mensaje de debug visible si no hay datos */}
-        {/*
-        {(!data || !Array.isArray(data)) && (
-          <div className="text-xs text-orange-600 bg-orange-50 p-2 rounded mb-2">
-            Debug: No se recibieron datos del hook o el endpoint. Revisa la consola para más detalles.
-          </div>
-        )}
-        */}
         {tables.length === 0 && (
           <div className="text-muted-foreground">No tables configured for this widget.</div>
         )}
@@ -176,15 +149,6 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
             )}
           </>
         )}
-        {/* Debug visual: muestra schemas y el schema de la conexión seleccionada */}
-        {/*
-        <div className="text-xs text-purple-700 bg-purple-50 p-2 rounded mb-2">
-          <div><b>projectData.schemas:</b> <pre>{JSON.stringify(projectData.schemas, null, 2)}</pre></div>
-          {connectionId && (
-            <div><b>projectData.schemas[connectionId]:</b> <pre>{JSON.stringify(projectData.schemas?.[connectionId], null, 2)}</pre></div>
-          )}
-        </div>
-        */}
       </CardContent>
     </Card>
   )

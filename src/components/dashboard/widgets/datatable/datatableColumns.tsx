@@ -186,6 +186,33 @@ export function getTableColumnsFromSchema(
             );
         };
         filterFn = dateRangeFilterFn;
+      } else if (dataType.toLowerCase() === "json" || dataType.toLowerCase() === "object") {
+        cell = (info) => {
+          const value = info.getValue();
+          if (value == null) return "";
+          try {
+            const str = JSON.stringify(value);
+            const width = info.column?.getSize?.() || columnWidths[name] || 180;
+            return (
+              <span
+                style={{
+                  display: "inline-block",
+                  width,
+                  // maxWidth: width, // Eliminar maxWidth para permitir resize ilimitado
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                  verticalAlign: "bottom"
+                }}
+                title={str}
+              >
+                {str}
+              </span>
+            );
+          } catch {
+            return String(value);
+          }
+        };
       } else if (columnType === "boolean") {
         cell = (info) => {
           const value = info.getValue();
@@ -201,6 +228,31 @@ export function getTableColumnsFromSchema(
       } else if (columnType === "string") {
         cell = (info) => {
           const value = info.getValue();
+          // Si es un objeto plano, mostrar como JSON en una sola línea con elipsis
+          if (value && typeof value === "object" && !Array.isArray(value) && !(value instanceof Date)) {
+            try {
+              const str = JSON.stringify(value);
+              const width = info.column?.getSize?.() || columnWidths[name] || 180;
+              return (
+                <span
+                  style={{
+                    display: "inline-block",
+                    width,
+                    // maxWidth: width, // Eliminar maxWidth para permitir resize ilimitado
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    verticalAlign: "bottom"
+                  }}
+                  title={str}
+                >
+                  {str}
+                </span>
+              );
+            } catch {
+              return String(value);
+            }
+          }
           // Usar el ancho real de la columna desde info.column.getSize()
           const width = info.column?.getSize?.() || columnWidths[name] || 180;
           return (
@@ -208,7 +260,7 @@ export function getTableColumnsFromSchema(
               style={{
                 display: "inline-block",
                 width,
-                maxWidth: width,
+                // maxWidth: width, // Eliminar maxWidth para permitir resize ilimitado
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
