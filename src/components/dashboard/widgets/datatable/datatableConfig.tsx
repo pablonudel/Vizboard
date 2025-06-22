@@ -61,38 +61,21 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
 
   // Create connections from real database connections
   const availableConnections: AvailableConnection[] = useMemo(() => {
-    // Use real connections from individual API
     if (connections && connections.length > 0) {
       return connections
-        .filter((conn: ApiConnection) => conn.hasSchema) // Only show connections that have schema
+        .filter((conn: ApiConnection) => conn.hasSchema)
         .map((conn: ApiConnection): AvailableConnection => ({
           id: conn.id,
-          name: conn.title, // Use the real title from database
+          name: conn.title,
           type: 'postgresql',
           status: 'active',
           hasSchema: conn.hasSchema,
-          tables: [] // Will be loaded when connection is selected
+          tables: []
         }));
     }
-
-    // Fallback to legacy projectData for projects without proper connections
-    if (projectData?.dbSchema && typeof projectData.dbSchema === 'object') {
-      const schemaObj = projectData.dbSchema as Record<string, unknown>;
-      const tables = Object.keys(schemaObj).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
-      
-      return [{
-        id: 'primary',
-        name: 'Primary Database (Legacy)',
-        type: 'postgresql',
-        status: 'active',
-        hasSchema: true,
-        tables
-      }];
-    }
-
     // No data available
     return [];
-  }, [projectData, connections]);
+  }, [connections]);
 
   // Get available tables from selected connection using schema API
   const { data: schemaData } = useSWR(
@@ -112,21 +95,11 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
 
   const availableTables = useMemo(() => {
     if (!selectedConnectionId) return [];
-    
-    const connection = availableConnections.find((c: AvailableConnection) => c.id === selectedConnectionId);
-    
-    if (selectedConnectionId === 'primary') {
-      // For legacy primary connection, use tables from schema
-      return connection?.tables || [];
-    } else {
-      // For real connections, use schema from individual API
-      if (schemaData?.schema && typeof schemaData.schema === 'object') {
-        return Object.keys(schemaData.schema).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
-      }
+    if (schemaData?.schema && typeof schemaData.schema === 'object') {
+      return Object.keys(schemaData.schema).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
     }
-    
     return [];
-  }, [selectedConnectionId, availableConnections, schemaData]);
+  }, [selectedConnectionId, schemaData]);
 
   // Get widgets 
   const widgets = useMemo(() => projectData?.widgets || [], [projectData?.widgets]);
@@ -138,22 +111,11 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({ widgetId, onCl
       const widget = widgetsList.find((w: unknown) => {
         return w && typeof w === 'object' && (w as AnyWidget).id === widgetId;
       }) as AnyWidget | undefined;
-      
       if (widget && widget.configs) {
-        // V2 format: configs has connectionId and tables
         if (typeof widget.configs === 'object' && widget.configs && 'connectionId' in widget.configs) {
           const configs = widget.configs as { connectionId?: string; tables?: string[] };
           setSelectedConnectionId(configs.connectionId || '');
           setSelectedTables(configs.tables || []);
-        } 
-        // Legacy format: configs is a simple object with table names as keys
-        else if (widget.configs && typeof widget.configs === 'object') {
-          const configTables = Object.keys(widget.configs);
-          setSelectedTables(configTables);
-          // Auto-select primary connection for legacy widgets
-          if (availableConnections.length > 0) {
-            setSelectedConnectionId(availableConnections[0].id);
-          }
         }
         setDescription(widget.description || '');
       }

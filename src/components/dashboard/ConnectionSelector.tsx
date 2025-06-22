@@ -9,11 +9,11 @@
 
 import { Badge } from "@/components/ui/badge";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Connection } from '@/types/dashboard/shared';
 import React from 'react';
@@ -85,9 +85,6 @@ export function ConnectionSelector({
               <div className="flex items-center gap-2">
                 <span>🟢</span>
                 <span>Default Database</span>
-                <Badge variant="secondary" className="ml-auto">
-                  Legacy
-                </Badge>
               </div>
             </SelectItem>
           </SelectContent>
@@ -123,9 +120,6 @@ export function ConnectionSelector({
               <div className="flex items-center gap-2">
                 <span>🟢</span>
                 <span>Default Database</span>
-                <Badge variant="secondary" className="ml-auto">
-                  Legacy
-                </Badge>
               </div>
             </SelectItem>
           )}
