@@ -1,4 +1,5 @@
-import type { CellContext, ColumnDef } from "@tanstack/react-table";
+import type { CellContext, ColumnDef } from '@tanstack/react-table';
+import React from 'react';
 
 function mapDbTypeToColumnType(type: unknown) {
   const t = typeof type === "string" ? type.toLowerCase() : "string";
@@ -10,6 +11,10 @@ function mapDbTypeToColumnType(type: unknown) {
     return "date";
   }
   if (t.includes("array") || t.endsWith("[]")) return "array";
+  // Detectar tipos JSON/object
+  if (t === "json" || t === "jsonb" || t === "object") {
+    return "json";
+  }
   switch (t) {
     case "int":
     case "integer":
@@ -24,13 +29,40 @@ function mapDbTypeToColumnType(type: unknown) {
   }
 }
 
+// Filtro robusto para JSON/object: siempre filtra por substring en el JSON.stringify o string plano
+export const jsonSmartFilterFn = (
+  row: { getValue: (colId: string) => unknown },
+  columnId: string,
+  filterValue: string | null
+) => {
+  const cellValue = row.getValue(columnId);
+  if (cellValue == null || filterValue == null || filterValue === "") return true;
+  
+  let str = "";
+  if (typeof cellValue === "string") {
+    // Si es string, intentar parsear como JSON, si falla usar string plano
+    try {
+      const parsed = JSON.parse(cellValue);
+      str = JSON.stringify(parsed);
+    } catch {
+      str = cellValue;
+    }
+  } else {
+    try {
+      str = JSON.stringify(cellValue);
+    } catch {
+      str = String(cellValue);
+    }
+  }
+  
+  return str.toLowerCase().includes(String(filterValue).toLowerCase());
+};
+
 // Puedes definir overrides por nombre de columna si quieres
 const columnOverrides: Record<string, Partial<ColumnDef<unknown, unknown>>> = {
   // Ejemplo:
   // email: { size: 220, enableSorting: true },
 };
-
-type ColumnWidths = Record<string, number>;
 
 // Utilidad para calcular el ancho mínimo de columna (compartida con data-table.tsx)
 function getMinColWidth(headerText: string) {
@@ -137,17 +169,19 @@ export const dateRangeFilterFn = (
 export function getTableColumnsFromSchema(
   dbSchema: Record<string, unknown> | undefined,
   tableName: string,
-  columnWidths: ColumnWidths = {}
+  columnWidths: Record<string, number> = {}
 ): ColumnDef<unknown, unknown>[] {
   const table = dbSchema?.[tableName] as { columns?: unknown } | undefined;
   const columnsArr = Array.isArray(table?.columns) ? (table?.columns as Array<Record<string, unknown>>) : [];
-  return columnsArr.map((col) => {
+  return columnsArr
+    .map((col) => {
       const name = typeof col.name === 'string' ? col.name : '';
       const dataType = typeof col.dataType === 'string' ? col.dataType : '';
       const columnType = mapDbTypeToColumnType(dataType);
 
+      const meta = { ...(columnOverrides[name]?.meta || {}) };
       let cell: (info: CellContext<unknown, unknown>) => React.ReactNode;
-      let filterFn: ColumnDef<unknown, unknown>["filterFn"] | undefined = undefined;
+      
       if (columnType === "array") {
         cell = (info) => {
           const value = info.getValue();
@@ -155,7 +189,6 @@ export function getTableColumnsFromSchema(
           if (typeof value === "string") return value;
           return value == null ? "" : String(value);
         };
-        filterFn = arrayFilterFn;
       } else if (columnType === "date") {
         cell = (info) => {
           const value = info.getValue();
@@ -185,34 +218,66 @@ export function getTableColumnsFromSchema(
             </span>
             );
         };
-        filterFn = dateRangeFilterFn;
-      } else if (dataType.toLowerCase() === "json" || dataType.toLowerCase() === "object") {
-        cell = (info) => {
-          const value = info.getValue();
+      } else if (columnType === "json" || dataType.toLowerCase() === "json" || dataType.toLowerCase() === "object" || dataType.toLowerCase() === "jsonb") {
+        // NUEVA ESTRATEGIA: Convertir JSON a string para usar filtro nativo de TanStack
+        // El accessorFn convierte el valor JSON a string para que el filtro string funcione
+        const accessorFn = (row: unknown) => {
+          const r = row as Record<string, unknown>;
+          const value = r[name];
           if (value == null) return "";
+          if (typeof value === "string") {
+            // Si ya es string, intentar parsear y re-stringify para normalizar
+            try {
+              const parsed = JSON.parse(value);
+              return JSON.stringify(parsed);
+            } catch {
+              return value; // Si no es JSON válido, usar string original
+            }
+          }
+          // Si es objeto, convertir a JSON string
           try {
-            const str = JSON.stringify(value);
-            const width = info.column?.getSize?.() || columnWidths[name] || 180;
-            return (
-              <span
-                style={{
-                  display: "inline-block",
-                  width,
-                  // maxWidth: width, // Eliminar maxWidth para permitir resize ilimitado
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                  verticalAlign: "bottom"
-                }}
-                title={str}
-              >
-                {str}
-              </span>
-            );
+            return JSON.stringify(value);
           } catch {
             return String(value);
           }
         };
+        
+        cell = (info) => {
+          const value = info.getValue(); // Este será el string del accessorFn
+          const str = typeof value === "string" ? value : String(value);
+          const width = info.column?.getSize?.() || columnWidths[name] || 180;
+          return (
+            <span
+              style={{
+                display: "inline-block",
+                width,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+                verticalAlign: "bottom"
+              }}
+              title={str}
+            >
+              {str}
+            </span>
+          );
+        };
+        
+        const colDef: ColumnDef<unknown, unknown> = {
+          id: name,
+          accessorFn, // Solo accessorFn, no accessorKey para evitar conflictos
+          header: name.toUpperCase(),
+          cell,
+          size: columnWidths[name] || 180,
+          minSize: getMinColWidth(name.toUpperCase()),
+          enableResizing: true,
+          // SIN filterFn personalizado - usar el filtro string por defecto de TanStack
+          enableColumnFilter: true,
+          meta: { ...meta, type: "string" }, // Tipo string para usar UI de string
+          ...columnOverrides[name],
+        };
+        
+        return colDef;
       } else if (columnType === "boolean") {
         cell = (info) => {
           const value = info.getValue();
@@ -223,12 +288,10 @@ export function getTableColumnsFromSchema(
           const value = info.getValue();
           return typeof value === "number" ? value : Number(value);
         };
-        // Asignar la función directamente
-        filterFn = numberCustomFilterFn;
+        // El filtro se asigna en la lógica final
       } else if (columnType === "string") {
         cell = (info) => {
           const value = info.getValue();
-          // Si es un objeto plano, mostrar como JSON en una sola línea con elipsis
           if (value && typeof value === "object" && !Array.isArray(value) && !(value instanceof Date)) {
             try {
               const str = JSON.stringify(value);
@@ -238,7 +301,6 @@ export function getTableColumnsFromSchema(
                   style={{
                     display: "inline-block",
                     width,
-                    // maxWidth: width, // Eliminar maxWidth para permitir resize ilimitado
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
@@ -253,14 +315,12 @@ export function getTableColumnsFromSchema(
               return String(value);
             }
           }
-          // Usar el ancho real de la columna desde info.column.getSize()
           const width = info.column?.getSize?.() || columnWidths[name] || 180;
           return (
             <span
               style={{
                 display: "inline-block",
                 width,
-                // maxWidth: width, // Eliminar maxWidth para permitir resize ilimitado
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
@@ -284,27 +344,42 @@ export function getTableColumnsFromSchema(
       // Forzar minSize dinámico según el largo del header, icono y resizer
       const minSize = getMinColWidth(header);
 
-      // Only allow valid TanStack types for meta.type
-      const metaType = ["string", "number", "boolean", "date"].includes(columnType)
-        ? (columnType as "string" | "number" | "boolean" | "date")
-        : "string";
-
-      const colDef: ColumnDef<unknown, unknown> = {
-        accessorKey: name,
-        header: name.toUpperCase(),
-        cell,
-        size: columnWidths[name] || 180,
-        minSize,
-        enableResizing: true,
-        meta: {
-          type: metaType,
-        },
-        ...columnOverrides[name],
-      };
-      if (columnType === "number" || columnType === "array" || columnType === "date") {
-        colDef.filterFn = filterFn;
+      // Solo crear colDef aquí si no es JSON/object/jsonb
+      if ((dataType.toLowerCase() !== "json" && dataType.toLowerCase() !== "object" && dataType.toLowerCase() !== "jsonb")) {
+        const colDef: ColumnDef<unknown, unknown> = {
+          accessorKey: name, // solo accessorKey, nunca accessorFn
+          header: name.toUpperCase(),
+          cell,
+          size: columnWidths[name] || 180,
+          minSize,
+          enableResizing: true,
+          enableColumnFilter: true, // Habilitar filtro por defecto
+          meta, // Meta inicial, se corregirá abajo según el tipo
+          ...columnOverrides[name],
+        };
+        
+        // Asignar filtro específico según el tipo
+        if (columnType === "number") {
+          colDef.filterFn = numberCustomFilterFn;
+          colDef.meta = { ...colDef.meta, type: "number" };
+        } else if (columnType === "array") {
+          colDef.filterFn = arrayFilterFn;
+          colDef.meta = { ...colDef.meta, type: "string" }; // Array se trata como string en TanStack
+        } else if (columnType === "date") {
+          colDef.filterFn = dateRangeFilterFn;
+          colDef.meta = { ...colDef.meta, type: "date" };
+        } else if (columnType === "boolean") {
+          // Boolean usa el filtro por defecto, solo necesita el tipo correcto
+          colDef.meta = { ...colDef.meta, type: "boolean" };
+        } else {
+          // String y otros tipos usan filtro por defecto
+          colDef.meta = { ...colDef.meta, type: "string" };
+        }
+        
+        return colDef;
       }
-      // NO filterFn para otros tipos
-      return colDef;
-    });
+      // Si no corresponde, retornar null
+      return null;
+    })
+    .filter(Boolean) as ColumnDef<unknown, unknown>[];
 }

@@ -37,16 +37,6 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
 
   const shouldFetch = Boolean(projectId && selectedTable && tables.includes(selectedTable));
   
-  // --- REMOVE DEBUG LOGS ---
-  // console.log('DatatableWidget debug:', { 
-  //   projectId, 
-  //   selectedTable, 
-  //   connectionId, 
-  //   shouldFetch,
-  //   hasConnectionId: !!connectionId,
-  //   widgetId: widget.id
-  // });
-  
   // Usar el hook con esquema - solo pasar connectionId si existe
   const hookParams: {
     projectId?: string;
@@ -66,11 +56,10 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
   
   const { data, loading, error } = useTableDataWithSchema(hookParams);
 
-  // Obtener el título de la conexión utilizada de forma segura y con fallback
+  // Eliminar logs de depuración y mejorar tipados
   const connectionTitle = useMemo(() => {
-    const connections = projectData.connections ?? [];
-    if (!connectionId || !Array.isArray(connections)) {
-      console.warn("[DatatableWidget] projectData.connections está vacío o no es un array", projectData);
+    const connections = Array.isArray(projectData.connections) ? projectData.connections : [];
+    if (!connectionId) {
       return undefined;
     }
     const connection = connections.find((conn: Connection) => conn.id === connectionId);
@@ -81,18 +70,26 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
   const columns = useMemo(() => {
     const schemas = projectData.schemas ?? {};
     let schemaTables: Record<string, unknown> | undefined;
-    if (connectionId && schemas[connectionId]) {
-      schemaTables = schemas[connectionId] as Record<string, unknown>; // Forzar tipo
+    if (connectionId && typeof schemas[connectionId] === 'object') {
+      schemaTables = schemas[connectionId] as Record<string, unknown>;
     } else {
       // fallback: use first available schema
       const firstSchema = Object.values(schemas)[0];
-      schemaTables = firstSchema ? (firstSchema as Record<string, unknown>) : undefined;
+      schemaTables = firstSchema && typeof firstSchema === 'object' ? (firstSchema as Record<string, unknown>) : undefined;
+    }
+    // Forzar tipo de columna dbaccess a 'json' para pruebas visuales
+    if (schemaTables && typeof schemaTables === 'object' && schemaTables[selectedTable]) {
+      const table = schemaTables[selectedTable] as { columns?: Record<string, unknown>[] };
+      if (Array.isArray(table.columns)) {
+        table.columns = table.columns.map(col =>
+          col.name === 'dbaccess' ? { ...col, dataType: 'json' } : col
+        );
+      }
     }
     if (!schemaTables || typeof schemaTables !== 'object') {
-      console.warn("[DatatableWidget] No schema tables found for columns", { schemas, connectionId, selectedTable });
       return [];
     }
-    return getTableColumnsFromSchema(schemaTables, selectedTable);
+    return getTableColumnsFromSchema(schemaTables, selectedTable, {});
   }, [projectData.schemas, connectionId, selectedTable]);
 
   return (

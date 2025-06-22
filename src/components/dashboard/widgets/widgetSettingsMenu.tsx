@@ -38,7 +38,7 @@ export default function WidgetSettingsMenu({ widget }: { widget: Widget }) {
                   Delete {widget.title}
                 </button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent description="Delete widget confirmation dialog.">
                 <DialogHeader>
                   <DialogTitle>Delete {widget.title} </DialogTitle>
                 </DialogHeader>

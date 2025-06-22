@@ -2,45 +2,45 @@
 "use client"
 
 import {
-  ColumnDef,
-  ColumnFiltersState,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  SortingState,
-  useReactTable,
+    ColumnDef,
+    ColumnFiltersState,
+    flexRender,
+    getCoreRowModel,
+    getFilteredRowModel,
+    getPaginationRowModel,
+    getSortedRowModel,
+    SortingState,
+    useReactTable
 } from "@tanstack/react-table"
 
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
 } from "@/components/ui/table"
 
 import { Button } from "@/components/ui/button"
 import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
+    DropdownMenu,
+    DropdownMenuCheckboxItem,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, GripVertical, SlidersHorizontal } from "lucide-react"
 import { useState } from "react"
 import { ColumnFilterPopover } from "./ColumnFilterPopover"
-import { numberCustomFilterFn } from "./datatableColumns"
+import { jsonSmartFilterFn, numberCustomFilterFn } from "./datatableColumns"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -75,6 +75,7 @@ export function DataTable<TData, TValue>({
     onGlobalFilterChange: setGlobalFilter,
     filterFns: {
       numberCustom: numberCustomFilterFn,
+      jsonSmart: jsonSmartFilterFn,
     },
     state: {
       sorting,
@@ -89,6 +90,7 @@ export function DataTable<TData, TValue>({
     enableSorting: true,
     enableColumnResizing: true,
     columnResizeMode: "onChange",
+    // El globalFilterFn por defecto de TanStack Table ya usará el filterFn de la columna si está definido
   })
 
   return (
@@ -109,14 +111,16 @@ export function DataTable<TData, TValue>({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {table.getAllLeafColumns().map((column) => (
-              <DropdownMenuCheckboxItem
-                key={column.id}
-                className="capitalize"
-                checked={column.getIsVisible()}
-                onCheckedChange={() => column.toggleVisibility()}
-              >
-                {column.columnDef.header as string}
-              </DropdownMenuCheckboxItem>
+              column.columnDef.enableColumnFilter === false ? null : (
+                <DropdownMenuCheckboxItem
+                  key={column.id}
+                  className="capitalize"
+                  checked={column.getIsVisible()}
+                  onCheckedChange={() => column.toggleVisibility()}
+                >
+                  {column.columnDef.header as string}
+                </DropdownMenuCheckboxItem>
+              )
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
@@ -161,63 +165,42 @@ export function DataTable<TData, TValue>({
                             {typeof header.column.columnDef.header === "string"
                               ? <span className="truncate font-medium">{header.column.columnDef.header}</span>
                               : flexRender(header.column.columnDef.header, header.getContext())}
-                            <ColumnFilterPopover
-                              type={header.column.columnDef.meta?.type as "number" | "string" | "date" | "boolean"}
-                              columnId={header.column.id}
-                              currentFilter={(() => {
-                                const f = columnFilters.find(f => f.id === header.column.id);
-                                if (!f) return undefined;
-                                // Pasar operator si existe
-                                const op = (f as { operator?: "eq" | "gt" | "lt" | "between" | "contains" }).operator;
-                                return { id: f.id, value: f.value as string | number | boolean | null, operator: op };
-                              })()}
-                              onApply={(filterValue) => {
-                                if (typeof window !== 'undefined' && window.event) {
-                                  window.event.stopPropagation();
-                                }
-                                setColumnFilters((prev) => {
-                                  const others = prev.filter(f => f.id !== header.column.id);
-                                  if (
-                                    filterValue == null ||
-                                    filterValue.value === undefined ||
-                                    filterValue.value === "" ||
-                                    (Array.isArray(filterValue.value) && filterValue.value.length === 0)
-                                  ) {
-                                    return others;
+                            {header.column.columnDef.enableColumnFilter !== false && (
+                              <ColumnFilterPopover
+                                type={(() => {
+                                  // Detectar si es columna JSON por filterFn
+                                  if (String(header.column.columnDef.filterFn) === 'jsonSmart') return "json";
+                                  return (header.column.columnDef.meta?.type as "number" | "string" | "date" | "boolean" | "array" | "json") || "string";
+                                })()}
+                                columnId={header.column.id}
+                                currentFilter={(() => {
+                                  const f = columnFilters.find(f => f.id === header.column.id);
+                                  if (!f) return undefined;
+                                  // Pasar operator si existe
+                                  const op = (f as { operator?: "eq" | "gt" | "lt" | "between" | "contains" }).operator;
+                                  return { id: f.id, value: f.value as string | number | boolean | null, operator: op };
+                                })()}
+                                onApply={(filterValue) => {
+                                  if (typeof window !== 'undefined' && window.event) {
+                                    window.event.stopPropagation();
                                   }
-                                  // Only number columns use operator, others just use value
-                                  if (header.column.columnDef.meta?.type === "number") {
-                                    return [
-                                      ...others,
-                                      {
-                                        id: header.column.id,
-                                        value: filterValue.value,
-                                        operator: filterValue.operator,
-                                      },
-                                    ];
-                                  } else {
-                                    return [
-                                      ...others,
-                                      {
-                                        id: header.column.id,
-                                        value: filterValue.value,
-                                      },
-                                    ];
+                                  setColumnFilters((prev) => {
+                                    const others = prev.filter(f => f.id !== header.column.id);
+                                    return filterValue.value == null || filterValue.value === ""
+                                      ? others
+                                      : [...others, filterValue];
+                                  });
+                                }}
+                                onReset={() => {
+                                  setColumnFilters((prev) => prev.filter(f => f.id !== header.column.id));
+                                }}
+                                triggerProps={{
+                                  onClick: (e: React.MouseEvent) => {
+                                    e.stopPropagation();
                                   }
-                                });
-                              }}
-                              onReset={() => {
-                                if (typeof window !== 'undefined' && window.event) {
-                                  window.event.stopPropagation();
-                                }
-                                setColumnFilters((prev) => prev.filter(f => f.id !== header.column.id));
-                              }}
-                              triggerProps={{
-                                onClick: (e: React.MouseEvent) => {
-                                  e.stopPropagation();
-                                }
-                              }}
-                            />
+                                }}
+                              />
+                            )}
                             {header.column.getCanSort() && (
                               header.column.getIsSorted() === "asc" ? <span className="ml-1">▲</span> :
                               header.column.getIsSorted() === "desc" ? <span className="ml-1">▼</span> :

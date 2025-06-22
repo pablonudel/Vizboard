@@ -24,7 +24,7 @@ interface ColumnFilterValue {
 }
 
 interface ColumnFilterPopoverProps {
-  type: "number" | "string" | "date" | "boolean" | "array";
+  type: "number" | "string" | "date" | "boolean" | "array" | "json";
   columnId: string;
   onApply: (filter: ColumnFilterValue) => void;
   onReset: () => void;
@@ -39,7 +39,8 @@ export function ColumnFilterPopover({
   onReset,
   currentFilter,
   triggerProps,
-}: ColumnFilterPopoverProps) {
+  enableColumnFilter = true,
+}: ColumnFilterPopoverProps & { enableColumnFilter?: boolean }) {
   // --- Estados para cada tipo de filtro ---
   const [open, setOpen] = useState(false);
   const [numberOperator, setNumberOperator] = useState<"eq" | "gt" | "lt" | "between" | "contains">(
@@ -79,55 +80,60 @@ export function ColumnFilterPopover({
 
   // --- UI para cada tipo de filtro ---
   let filterUI = null;
-  switch (type) {
-    case "number":
-      filterUI = (
-        <NumberFilterUI
-          operator={numberOperator}
-          setOperator={setNumberOperator}
-          value={numberValue}
-          setValue={setNumberValue}
-          value2={numberValue2}
-          setValue2={setNumberValue2}
-        />
-      );
-      break;
-    case "string":
-      filterUI = (
-        <StringFilterUI
-          stringValue={stringValue}
-          setStringValue={setStringValue}
-        />
-      );
-      break;
-    case "date":
-      filterUI = (
-        <DateFilterUI
-          dateValue={typeof dateValue === 'string' ? dateValue : ''}
-          setDateValue={(value) => setDateValue(value)}
-        />
-      );
-      break;
-    case "boolean":
-      filterUI = (
-        <BooleanFilterUI
-          boolValue={boolValue}
-          setBoolValue={setBoolValue}
-        />
-      );
-      break;
-    case "array":
-      filterUI = (
-        <ArrayFilterUI
-          arrayValue={arrayValue}
-          setArrayValue={setArrayValue}
-          arrayMode={arrayMode}
-          setArrayMode={setArrayMode}
-        />
-      );
-      break;
-    default:
-      filterUI = <div className="text-muted-foreground">Sin filtro disponible</div>;
+  if (!enableColumnFilter) {
+    filterUI = <div className="text-muted-foreground">Sin filtro disponible</div>;
+  } else {
+    switch (type) {
+      case "number":
+        filterUI = (
+          <NumberFilterUI
+            operator={numberOperator}
+            setOperator={setNumberOperator}
+            value={numberValue}
+            setValue={setNumberValue}
+            value2={numberValue2}
+            setValue2={setNumberValue2}
+          />
+        );
+        break;
+      case "string":
+      case "json":
+        filterUI = (
+          <StringFilterUI
+            stringValue={stringValue}
+            setStringValue={setStringValue}
+          />
+        );
+        break;
+      case "date":
+        filterUI = (
+          <DateFilterUI
+            dateValue={typeof dateValue === 'string' ? dateValue : ''}
+            setDateValue={(value) => setDateValue(value)}
+          />
+        );
+        break;
+      case "boolean":
+        filterUI = (
+          <BooleanFilterUI
+            boolValue={boolValue}
+            setBoolValue={setBoolValue}
+          />
+        );
+        break;
+      case "array":
+        filterUI = (
+          <ArrayFilterUI
+            arrayValue={arrayValue}
+            setArrayValue={setArrayValue}
+            arrayMode={arrayMode}
+            setArrayMode={setArrayMode}
+          />
+        );
+        break;
+      default:
+        filterUI = <div className="text-muted-foreground">Sin filtro disponible</div>;
+    }
   }
 
   // --- Handler para aplicar filtro ---
@@ -201,7 +207,7 @@ export function ColumnFilterPopover({
           <ListFilter size={14} color={currentFilter && currentFilter.value != null && currentFilter.value !== "" ? "#eab308" : "#fff"} />
         </button>
       </DialogTrigger>
-      <DialogContent className="filter-dialog" onOpenAutoFocus={e => e.preventDefault()}>
+      <DialogContent className="filter-dialog" onOpenAutoFocus={e => e.preventDefault()} description={`Filter options for column ${columnId.toUpperCase()}.`}>
         <DialogTitle>Filter by {columnId.toUpperCase()}</DialogTitle>
         <div className="mb-2">{filterUI}</div>
         <div className="flex gap-2 mt-4">

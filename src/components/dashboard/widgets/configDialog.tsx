@@ -1,10 +1,10 @@
 'use client';
 
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
 } from '@/components/ui/dialog';
 import { SelectedItem } from '@/types/widgets';
 import React from 'react';
@@ -37,7 +37,10 @@ export const ConfigDialog: React.FC<ConfigDialogProps> = ({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+      <DialogContent
+        className="max-w-md max-h-[80vh] overflow-y-auto"
+        description="Widget configuration dialog."
+      >
         <DialogHeader>
           <DialogTitle>{getDialogTitle()}</DialogTitle>
         </DialogHeader>
