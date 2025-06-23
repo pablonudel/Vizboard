@@ -56,6 +56,11 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
   
   const { data, loading, error } = useTableDataWithSchema(hookParams);
 
+  // LOGS DE TESTEO
+  console.log("DatatableWidget: schemas keys", Object.keys(projectData.schemas ?? {}));
+  console.log("DatatableWidget: connectionId", connectionId);
+  console.log("DatatableWidget: schema for connection", projectData.schemas?.[connectionId]);
+
   // Eliminar logs de depuración y mejorar tipados
   const connectionTitle = useMemo(() => {
     const connections = Array.isArray(projectData.connections) ? projectData.connections : [];

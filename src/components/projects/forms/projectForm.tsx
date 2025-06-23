@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import ProjectConnectionsManager from "./ProjectConnectionsManager";
+import { mutate } from "swr";
 
 interface ProjectFormProps {
   onSuccess?: () => void;
@@ -111,6 +112,12 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
         }));
         clearDraft();
         toast.success(`Project ${mode === 'edit' ? 'updated' : 'created'} successfully!`);
+        // Refresca el dashboard del proyecto si es edición
+        if (mode === 'edit' && initialData?.id) {
+          mutate(`/api/projects/${initialData.id}/dashboard`);
+        }
+        // Refresca la lista de proyectos para el usuario
+        mutate(`/api/userprojects?userId=${session.user.id}`);
         if (onSuccess) onSuccess();
         router.push("/projects");
       } else {

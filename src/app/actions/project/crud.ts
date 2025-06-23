@@ -204,64 +204,77 @@ export async function updateProject(data: UpdateProjectData) {
 
       // Update connections if provided
       if (data.connections) {
-        // IMPROVED: Get existing connections WITH their original IDs
+        // Get existing connections WITH their original IDs
         const existingConnections = await tx.dbConnection.findMany({
           where: { projectId: data.id },
           select: { id: true, title: true, dbAccess: true }
         });
-  
-        // Create a map of existing connections by their original ID for easier lookup
+
+        // Map for quick lookup
         const existingConnectionsMap = new Map(
           existingConnections.map(conn => [conn.id, conn])
         );
-  
-        // Delete existing connections
+
+        // IDs de conexiones nuevas
+        const newConnectionIds = data.connections.map(conn => conn.id).filter(Boolean);
+
+        // Eliminar conexiones que ya no están
         await tx.dbConnection.deleteMany({
-          where: { projectId: data.id }
+          where: {
+            projectId: data.id,
+            // Solo eliminar las que no están en la nueva lista
+            NOT: { id: { in: newConnectionIds } }
+          }
         });
-  
-        // Create new connections
-        if (data.connections.length > 0) {
-          for (const conn of data.connections) {
-            let finalPassword = conn.password;
-            
-            // FIXED: If it's "KEEP_CURRENT_PASSWORD", search by ID instead of title
-            if (conn.password === "KEEP_CURRENT_PASSWORD") {
-              let existingConnection = null;
-              
-              // First try to search by ID if available
-              if (conn.id && existingConnectionsMap.has(conn.id)) {
-                existingConnection = existingConnectionsMap.get(conn.id);
-              } else {
-                // Fallback: search by title (for compatibility)
-                existingConnection = existingConnections.find(
-                  existing => existing.title === conn.title
-                );
-              }
-              
-              if (existingConnection) {
-                const existingDbAccess = decrypt(existingConnection.dbAccess as string);
-                const existingConfig = JSON.parse(existingDbAccess);
-                finalPassword = existingConfig.password;
-              } else {
-                throw new Error(`Cannot keep password: connection "${conn.title}" not found`);
-              }
+
+        // Upsert conexiones
+        for (const conn of data.connections) {
+          let finalPassword = conn.password;
+
+          // Si es "KEEP_CURRENT_PASSWORD", buscar por ID
+          if (conn.password === "KEEP_CURRENT_PASSWORD") {
+            let existingConnection = null;
+            if (conn.id && existingConnectionsMap.has(conn.id)) {
+              existingConnection = existingConnectionsMap.get(conn.id);
+            } else {
+              existingConnection = existingConnections.find(
+                existing => existing.title === conn.title
+              );
             }
-  
-            const encryptedAccess = encrypt(
-              JSON.stringify({
-                host: conn.host,
-                port: conn.port,
-                database: conn.database,
-                user: conn.user,
-                password: finalPassword,
-              })
-            );
-  
+            if (existingConnection) {
+              const existingDbAccess = decrypt(existingConnection.dbAccess as string);
+              const existingConfig = JSON.parse(existingDbAccess);
+              finalPassword = existingConfig.password;
+            } else {
+              throw new Error(`Cannot keep password: connection "${conn.title}" not found`);
+            }
+          }
+
+          const encryptedAccess = encrypt(
+            JSON.stringify({
+              host: conn.host,
+              port: conn.port,
+              database: conn.database,
+              user: conn.user,
+              password: finalPassword,
+            })
+          );
+
+          if (conn.id && existingConnectionsMap.has(conn.id)) {
+            // Update existente
+            await tx.dbConnection.update({
+              where: { id: conn.id },
+              data: {
+                title: conn.title,
+                dbAccess: encryptedAccess,
+              },
+            });
+          } else {
+            // Crear nueva
             await tx.dbConnection.create({
               data: {
                 projectId: data.id,
-                title: conn.title, // Use the new title (may have changed)
+                title: conn.title,
                 dbAccess: encryptedAccess,
               },
             });
