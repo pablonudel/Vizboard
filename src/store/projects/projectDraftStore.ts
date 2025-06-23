@@ -105,7 +105,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       };
     }) || [];
 
-    // Backup original connections SOLO aquí
+    // Backup original connections ONLY here
     const originalConnections: Record<string, ConnectionDraft> = {};
     connections.forEach((c) => {
       if (c.isExisting && c.id) {
@@ -149,7 +149,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       const currentConnection = state.draft.connections.find(c => c.id === id);
       if (!currentConnection) return state;
 
-      // Si el usuario cambió el password, sobrescribir el valor
+      // If the user changed the password, overwrite the value
       const newPassword = conn.password !== undefined ? conn.password : currentConnection.password;
 
       // Sobrescribir SIEMPRE todos los campos del draft con los valores recibidos (o mantener los actuales si no vienen)
@@ -161,7 +161,7 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
         error: conn.error !== undefined ? conn.error : currentConnection.error,
       };
 
-      // Detectar cambios críticos
+      // Detect critical changes
       const hasChanges =
         currentConnection.host !== updatedConnection.host ||
         currentConnection.database !== updatedConnection.database ||
@@ -241,10 +241,10 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
       });
       return isValid;
     } catch (error) {
-      console.error('🔧 Network error during validation:', error);
+      console.error('Network error during validation:', error);
       
       const status = "invalid" as const;
-      // ✅ FORZAR NUEVA REFERENCIA DEL ARRAY
+      // FIXED: Force new array reference
       set((state) => ({
         draft: {
           ...state.draft,

@@ -53,7 +53,7 @@ async function handleGetRequest(req: NextApiRequest, res: NextApiResponse) {
     const connections: Connection[] = [];
     const schemas: { [connectionId: string]: Schema } = {};
 
-    // ... (resto de la lógica original, igual que antes) ...
+    // ... (rest of the original logic, same as before) ...
 
     return res.status(200).json({
       project,

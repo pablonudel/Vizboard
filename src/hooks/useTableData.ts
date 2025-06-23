@@ -39,7 +39,7 @@ export function useTableData<T = unknown>({ projectId, tableName, resetKey }: Us
         // Don't retry on 4xx errors (client errors)
         return error.status >= 500;
       },
-      refreshInterval: REVALIDATE_SECONDS * 1000, // Sincronizado con la revalidación global
+      refreshInterval: REVALIDATE_SECONDS * 1000, // Synchronized with global revalidation
     }
   );
 

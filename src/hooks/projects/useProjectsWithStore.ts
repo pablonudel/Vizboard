@@ -3,7 +3,7 @@ import { useProjectsStore } from "@/store/projects/projectsStore";
 import { useEffect } from "react";
 import useSWR from "swr";
 
-// Tipo específico para la respuesta de la API que incluye campos calculados
+// Specific type for API response that includes calculated fields
 interface APIProjectResponse extends ProjectWithConnections {
   totalConnections?: number;
   validConnections?: number; 

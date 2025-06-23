@@ -1,4 +1,4 @@
-import { decrypt } from "@/lib/crypto/crypto"; // ✅ AGREGAR IMPORT
+import { decrypt } from "@/lib/crypto/crypto"; // ADD IMPORT
 import prisma from "@/lib/db/prisma";
 import Knex from "knex";
 import type { NextApiRequest, NextApiResponse } from "next";
@@ -17,7 +17,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
 
   let actualPassword = password;
 
-  // ✅ CORREGIDO: Lógica para obtener password existente
+  // FIXED: Logic to get existing password
   if (useExistingPassword && connectionId) {
     try {
       const existingConnection = await prisma.dbConnection.findUnique({
@@ -28,12 +28,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
       if (existingConnection?.dbAccess) {
         const decryptedAccess = JSON.parse(decrypt(existingConnection.dbAccess as string));
         actualPassword = decryptedAccess.password;
-        console.log('🔧 Retrieved existing password for validation');
+        console.log('Retrieved existing password for validation');
       } else {
         return res.status(400).json({ success: false, error: "Could not retrieve existing password" });
       }
     } catch (error) {
-      console.error('🔧 Error retrieving existing password:', error);
+      console.error('Error retrieving existing password:', error);
       return res.status(500).json({ success: false, error: "Failed to retrieve existing connection data" });
     }
   }
@@ -48,7 +48,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
       host,
       port: Number(port),
       user,
-      password: actualPassword, // ✅ CORREGIDO: Usar actualPassword
+      password: actualPassword, // FIXED: Use actualPassword
       database,
       ssl: host === "localhost" ? false : { rejectUnauthorized: false },
     },
@@ -61,17 +61,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
   try {
     await knex.raw("SELECT 1");
     isValid = true;
-    console.log('🔧 Connection validation successful for:', { host, database, connectionId });
+    console.log('Connection validation successful for:', { host, database, connectionId });
   } catch (error: unknown) {
     isValid = false;
     errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.log('🔧 Connection validation failed for:', { host, database, error: errorMessage, connectionId });
+    console.log('Connection validation failed for:', { host, database, error: errorMessage, connectionId });
   } finally {
     await knex.destroy();
   }
 
-  // ✅ CORREGIDO: Persistir resultado SIEMPRE si hay connectionId
-  // Solo persistir si persistResult es true
+  // FIXED: Persist result ALWAYS if there is connectionId
+  // Only persist if persistResult is true
   if (connectionId && persistResult === true) {
     try {
       await prisma.dbConnection.update({
@@ -82,14 +82,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
           lastIntrospectionAt: new Date(),
         },
       });
-      console.log('🔧 Persisted validation result for connection:', {
+      console.log('Persisted validation result for connection:', {
         connectionId,
         isValid,
         error: errorMessage
       });
     } catch (dbError) {
-      console.error('🔧 Failed to persist validation result:', dbError);
-      // No fallar la validación si no se puede persistir
+      console.error('Failed to persist validation result:', dbError);
+      // Don't fail validation if unable to persist
     }
   }
 

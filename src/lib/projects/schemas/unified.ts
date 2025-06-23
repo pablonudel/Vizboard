@@ -86,7 +86,7 @@ export const DatabaseUserSchema = z.string()
 export const DatabasePasswordSchema = z.string()
   .min(LIMITS.connection.password.min, MESSAGES.required("Password"));
 
-// ✅ NUEVO: Schema opcional para password (para conexiones existentes)
+// NEW: Optional schema for password (for existing connections)
 export const DatabasePasswordOptionalSchema = z.string().optional();
 
 // CONNECTION SCHEMAS
@@ -121,7 +121,7 @@ export const ConnectionFormSchema = z.object({
   password: DatabasePasswordSchema,
 });
 
-// ✅ NUEVO: Schema para formularios de conexión con password opcional (para edición)
+// NEW: Schema for connection forms with optional password (for editing)
 export const ConnectionFormOptionalPasswordSchema = z.object({
   title: ConnectionTitleSchema,
   host: DatabaseHostSchema,
@@ -171,7 +171,7 @@ export const ProjectUpdateSchema = ProjectBaseSchema.extend({
   id: z.string().min(1, MESSAGES.required("Project ID")),
 }).partial().required({ id: true });
 
-// ✅ NUEVO: Schema para actualizar proyecto con conexiones que pueden tener password opcional
+// NEW: Schema for updating project with connections that may have optional password
 export const ProjectUpdateWithConnectionsSchema = ProjectBaseSchema.extend({
   id: z.string().min(1, MESSAGES.required("Project ID")),
   connections: z.array(
@@ -216,7 +216,7 @@ export const PaginationSchema = z.object({
   limit: z.number().min(1).max(100).optional().default(20),
 });
 
-// ✅ NUEVOS SCHEMAS PARA MANEJO DE CONEXIONES SEGURAS
+// NEW SCHEMAS FOR SECURE CONNECTION MANAGEMENT
 
 /** Schema para validar datos de conexión existente (permite KEEP_CURRENT_PASSWORD) */
 export const ExistingConnectionSchema = z.object({
@@ -251,7 +251,7 @@ export type DatabaseConfigData = z.infer<typeof DatabaseConfigSchema>;
 export type ConnectionValidationData = z.infer<typeof ConnectionValidationSchema>;
 export type ConnectionCreateData = z.infer<typeof ConnectionCreateSchema>;
 export type ConnectionFormData = z.infer<typeof ConnectionFormSchema>;
-// ✅ NUEVO: Tipo para formularios con password opcional
+// NEW: Type for forms with optional password
 export type ConnectionFormOptionalPasswordData = z.infer<typeof ConnectionFormOptionalPasswordSchema>;
 export type ConnectionUpdateData = z.infer<typeof ConnectionUpdateSchema>;
 export type ConnectionDeleteData = z.infer<typeof ConnectionDeleteSchema>;
@@ -261,7 +261,7 @@ export type ProjectFormData = z.infer<typeof ProjectFormSchema>;
 export type ProjectCreateData = z.infer<typeof ProjectCreateSchema>;
 export type ProjectCreateDraftData = z.infer<typeof ProjectCreateDraftSchema>;
 export type ProjectUpdateData = z.infer<typeof ProjectUpdateSchema>;
-// ✅ NUEVO: Tipo para actualización con conexiones
+// NEW: Type for updates with connections
 export type ProjectUpdateWithConnectionsData = z.infer<typeof ProjectUpdateWithConnectionsSchema>;
 export type ProjectDeleteData = z.infer<typeof ProjectDeleteSchema>;
 
@@ -269,7 +269,7 @@ export type ProjectRevalidateData = z.infer<typeof ProjectRevalidateSchema>;
 export type ProjectSearchData = z.infer<typeof ProjectSearchSchema>;
 export type PaginationData = z.infer<typeof PaginationSchema>;
 
-// ✅ NUEVOS TIPOS
+// NEW TYPES
 export type ExistingConnectionData = z.infer<typeof ExistingConnectionSchema>;
 
 // HELPERS AND UTILITIES
@@ -289,7 +289,7 @@ export const validateProjectDraft = (data: unknown) => {
   return ProjectCreateDraftSchema.safeParse(data);
 };
 
-// ✅ NUEVAS FUNCIONES HELPER
+// NEW HELPER FUNCTIONS
 
 /** Validate connection based on whether it's existing or new */
 export const validateConnectionForm = (data: unknown, isExisting: boolean = false) => {
@@ -327,7 +327,7 @@ export const PROJECT_RULES = {
   MAX_CONNECTIONS_PER_PROJECT: 10,
   /** Timeout for connection validation (ms) */
   CONNECTION_VALIDATION_TIMEOUT: 30000,
-  // ✅ NUEVAS REGLAS DE NEGOCIO
+  // NEW BUSINESS RULES
   /** Allow keeping existing passwords when updating connections */
   ALLOW_KEEP_CURRENT_PASSWORD: true,
   /** Placeholder string for keeping current password */

@@ -40,7 +40,7 @@ export const jsonSmartFilterFn = (
   
   let str = "";
   if (typeof cellValue === "string") {
-    // Si es string, intentar parsear como JSON, si falla usar string plano
+    // If it's a string, try to parse as JSON, if it fails use plain string
     try {
       const parsed = JSON.parse(cellValue);
       str = JSON.stringify(parsed);
@@ -226,15 +226,15 @@ export function getTableColumnsFromSchema(
           const value = r[name];
           if (value == null) return "";
           if (typeof value === "string") {
-            // Si ya es string, intentar parsear y re-stringify para normalizar
+            // If it's already a string, try to parse and re-stringify to normalize
             try {
               const parsed = JSON.parse(value);
               return JSON.stringify(parsed);
             } catch {
-              return value; // Si no es JSON válido, usar string original
+              return value; // If it's not valid JSON, use original string
             }
           }
-          // Si es objeto, convertir a JSON string
+          // If it's an object, convert to JSON string
           try {
             return JSON.stringify(value);
           } catch {
@@ -378,7 +378,7 @@ export function getTableColumnsFromSchema(
         
         return colDef;
       }
-      // Si no corresponde, retornar null
+      // If it doesn't match, return null
       return null;
     })
     .filter(Boolean) as ColumnDef<unknown, unknown>[];

@@ -2,10 +2,10 @@
   // Prevenir auto-imports agresivos durante refactoring
   "typescript.suggest.autoImports": false,
   "javascript.suggest.autoImports": false,
-  // Desactivar auto-generación de archivos
+  // Disable auto-generation of files
   "typescript.suggest.includeAutomaticOptionalChainCompletions": false,
   "typescript.suggest.includeCompletionsWithSnippetText": false,
-  // Configuración más conservadora para IntelliSense
+  // More conservative configuration for IntelliSense
   "typescript.suggest.completeFunctionCalls": false,
   "typescript.preferences.includePackageJsonAutoImports": "off",
   // Desactivar auto-fix agresivo

@@ -148,7 +148,7 @@ export function DataTable<TData, TValue>({
                         style={{ width: header.getSize(), minWidth: minColWidth, position: 'relative' }}
                         className={header.column.getCanSort() ? "cursor-pointer select-none group" : undefined}
                         onClick={e => {
-                          // No sort si el click fue en el resizer o un hijo del resizer
+                          // Don't sort if the click was on the resizer or a child of the resizer
                           let el = e.target as HTMLElement | null;
                           // Prevent sort if click is from filter popover or trigger
                           if ((e.target as HTMLElement)?.closest('.filter-trigger, .filter-popover')) return;

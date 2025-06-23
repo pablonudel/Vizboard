@@ -53,7 +53,7 @@ export async function revalidateProjectConnections(projectId: string, userId: st
         // Decrypt configuration
         const dbAccess = decryptDbConfig(connection.dbAccess);
         
-        // Probar la conexión
+        // Test the connection
         await withPgConnection(dbAccess, async (client) => {
           await client.query('SELECT 1 as test');
           return true;

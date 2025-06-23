@@ -78,21 +78,21 @@ export async function createProjectWithConnections(input: (ProjectCreateData | P
       try {
         validationResult = await validateConnectionsQuietly(project.id, input.userId);
         
-        // 🔍 AUTO-INTROSPECTION: Introspect schemas for valid connections
+        // AUTO-INTROSPECTION: Introspect schemas for valid connections
         if (validationResult?.success && validationResult?.connectionStatuses) {
           const validConnections = validationResult.connectionStatuses.filter(conn => conn.isValid);
           
           if (validConnections.length > 0) {
-            console.log(`🔍 Auto-introspecting ${validConnections.length} valid connections for project ${project.id}`);
+            console.log(`Auto-introspecting ${validConnections.length} valid connections for project ${project.id}`);
             
             // Introspect each valid connection in parallel
             const introspectionPromises = validConnections.map(async (connStatus) => {
               try {
                 await CreateDbSchema(connStatus.id);
-                console.log(`✅ Schema introspected for connection ${connStatus.id}`);
+                console.log(`Schema introspected for connection ${connStatus.id}`);
                 return { connectionId: connStatus.id, success: true };
               } catch (error) {
-                console.warn(`⚠️ Failed to introspect schema for connection ${connStatus.id}:`, error);
+                console.warn(`Failed to introspect schema for connection ${connStatus.id}:`, error);
                 return { connectionId: connStatus.id, success: false, error: error instanceof Error ? error.message : 'Unknown error' };
               }
             });
@@ -102,7 +102,7 @@ export async function createProjectWithConnections(input: (ProjectCreateData | P
               .filter(result => result.status === 'fulfilled' && result.value.success)
               .length;
             
-            console.log(`🎯 Auto-introspection completed: ${successfulIntrospections}/${validConnections.length} successful`);
+            console.log(`Auto-introspection completed: ${successfulIntrospections}/${validConnections.length} successful`);
           }
         }
       } catch (error) {
@@ -140,7 +140,7 @@ export interface UpdateProjectData {
     database: string;
     user: string;
     password: string;
-    isExisting?: boolean; // NUEVO: Flag para indicar si es conexión existente
+    isExisting?: boolean; // NEW: Flag to indicate if it's an existing connection
   }>;
 }
 
@@ -204,7 +204,7 @@ export async function updateProject(data: UpdateProjectData) {
 
       // Update connections if provided
       if (data.connections) {
-        // ✅ MEJORADO: Obtener conexiones existentes CON SUS IDs originales
+        // IMPROVED: Get existing connections WITH their original IDs
         const existingConnections = await tx.dbConnection.findMany({
           where: { projectId: data.id },
           select: { id: true, title: true, dbAccess: true }
@@ -225,15 +225,15 @@ export async function updateProject(data: UpdateProjectData) {
           for (const conn of data.connections) {
             let finalPassword = conn.password;
             
-            // ✅ CORREGIDO: Si es "KEEP_CURRENT_PASSWORD", buscar por ID en lugar de título
+            // FIXED: If it's "KEEP_CURRENT_PASSWORD", search by ID instead of title
             if (conn.password === "KEEP_CURRENT_PASSWORD") {
               let existingConnection = null;
               
-              // Primero intentar buscar por ID si está disponible
+              // First try to search by ID if available
               if (conn.id && existingConnectionsMap.has(conn.id)) {
                 existingConnection = existingConnectionsMap.get(conn.id);
               } else {
-                // Fallback: buscar por título (para compatibilidad)
+                // Fallback: search by title (for compatibility)
                 existingConnection = existingConnections.find(
                   existing => existing.title === conn.title
                 );
@@ -261,7 +261,7 @@ export async function updateProject(data: UpdateProjectData) {
             await tx.dbConnection.create({
               data: {
                 projectId: data.id,
-                title: conn.title, // ✅ Usar el nuevo título (puede haber cambiado)
+                title: conn.title, // Use the new title (may have changed)
                 dbAccess: encryptedAccess,
               },
             });
@@ -279,21 +279,21 @@ export async function updateProject(data: UpdateProjectData) {
     try {
       validationResult = await validateConnectionsQuietly(data.id, session.user.id);
       
-      // 🔍 AUTO-INTROSPECTION: Introspect schemas for valid connections after update
+      // AUTO-INTROSPECTION: Introspect schemas for valid connections after update
       if (validationResult?.success && validationResult?.connectionStatuses) {
         const validConnections = validationResult.connectionStatuses.filter(conn => conn.isValid);
         
         if (validConnections.length > 0) {
-          console.log(`🔍 Auto-introspecting ${validConnections.length} valid connections for updated project ${data.id}`);
+          console.log(`Auto-introspecting ${validConnections.length} valid connections for updated project ${data.id}`);
           
           // Introspect each valid connection in parallel
           const introspectionPromises = validConnections.map(async (connStatus) => {
             try {
               await CreateDbSchema(connStatus.id);
-              console.log(`✅ Schema introspected for connection ${connStatus.id}`);
+              console.log(`Schema introspected for connection ${connStatus.id}`);
               return { connectionId: connStatus.id, success: true };
             } catch (error) {
-              console.warn(`⚠️ Failed to introspect schema for connection ${connStatus.id}:`, error);
+              console.warn(`Failed to introspect schema for connection ${connStatus.id}:`, error);
               return { connectionId: connStatus.id, success: false, error: error instanceof Error ? error.message : 'Unknown error' };
             }
           });
@@ -303,7 +303,7 @@ export async function updateProject(data: UpdateProjectData) {
             .filter(result => result.status === 'fulfilled' && result.value.success)
             .length;
           
-          console.log(`🎯 Auto-introspection completed for update: ${successfulIntrospections}/${validConnections.length} successful`);
+          console.log(`Auto-introspection completed for update: ${successfulIntrospections}/${validConnections.length} successful`);
         }
       }
     } catch (error) {
@@ -457,12 +457,12 @@ export async function getProjectWithConnections(projectId: string, userId: strin
           port: decryptedAccess.port,
           database: decryptedAccess.database,
           user: decryptedAccess.user,
-          password: "", // Siempre vacío por seguridad
+          password: "", // Always empty for security
           isExisting: true,
-          // ✅ CORREGIDO: Usar el estado real de la DB
+          // FIXED: Use the real state from DB
           status: conn.isValid === true ? "valid" : 
                   conn.isValid === false ? "invalid" : 
-                  "pending" // null = no validado aún
+                  "pending" // null = not validated yet
         };
       } catch (error) {
         console.error(`Error decrypting connection ${conn.id}:`, error);

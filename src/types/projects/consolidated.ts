@@ -11,7 +11,7 @@ export interface DatabaseConfig {
   database: string;
   title?: string;
   ssl?: boolean | { rejectUnauthorized: boolean };
-  isExisting?: boolean; // ✅ NUEVO: Flag para conexiones existentes
+  isExisting?: boolean; // NEW: Flag for existing connections
 }
 
 /** Connection validation status */
@@ -130,7 +130,7 @@ export interface ConnectionDraft {
   // Form state
   validationStatus?: ValidationStatus;
   validationError?: string | null;
-  isExisting?: boolean; // ✅ NUEVO: Flag para conexiones existentes
+  isExisting?: boolean; // NEW: Flag for existing connections
 }
 
 // PROJECT TYPES
@@ -184,7 +184,7 @@ export interface ProjectWithDecryptedConfig extends BaseProject {
     id: string; 
     validationStatus: ValidationStatus;
     validationError?: string | null;
-    isExisting?: boolean; // ✅ NUEVO: Flag para conexiones existentes en configuración editada
+    isExisting?: boolean; // NEW: Flag for existing connections in edited configuration
   }>;
 }
 
@@ -240,13 +240,13 @@ export interface ProjectEditData {
   description: string | null;
   isPublic: boolean;
   databases: Array<{
-    id: string; // ✅ YA EXISTE - ID original de la conexión
+    id: string; // ALREADY EXISTS - Original connection ID
     title: string;
     host: string;
     port: number;
     database: string;
     user: string;
-    password: string; // Será "" por seguridad
+    password: string; // Will be "" for security
     isExisting: boolean;
     status: "valid" | "invalid" | "pending";
   }>;

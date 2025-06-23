@@ -27,7 +27,7 @@ export function useWidget(widgetId: string | null) {
   // Function to force refresh the widget data
   const refreshWidget = async () => {
     if (widgetId) {
-      console.log('🔄 useWidget: Forcing refresh for widget', widgetId);
+      console.log('useWidget: Forcing refresh for widget', widgetId);
       await mutateWidget();
     }
   };

@@ -65,7 +65,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
     }
   }, [freshWidget, setFreshWidgetData]);
   
-  console.log('🔧 DataTableConfig RENDER:', {
+  console.log('DataTableConfig RENDER:', {
     mode,
     editingWidgetId,
     freshWidgetAvailable: !!freshWidget,
@@ -86,7 +86,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
   const [selectedTables, setSelectedTables] = useState<string[]>([]);
   const [description, setDescription] = useState('');
 
-  console.log('🔧 DataTableConfig STATE:', {
+  console.log('DataTableConfig STATE:', {
     selectedConnectionId,
     selectedTablesLength: selectedTables.length,
     selectedTables,
@@ -137,7 +137,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 
   // Initialize widget data for editing - simplified with Zustand
   useEffect(() => {
-    console.log('🔧 DataTableConfig: Initializing with currentWidget:', {
+    console.log('DataTableConfig: Initializing with currentWidget:', {
       currentWidget: currentWidget ? { id: currentWidget.id, configs: currentWidget.configs } : null,
       mode,
       isDialogOpen,
@@ -147,7 +147,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
     if (isDialogOpen && mode === 'edit' && currentWidget && currentWidget.configs) {
       const configs = currentWidget.configs as { connectionId?: string; tables?: string[] };
       
-      console.log('🔧 DataTableConfig: Widget configs:', configs);
+      console.log('DataTableConfig: Widget configs:', configs);
       
       if (configs.connectionId) {
         setSelectedConnectionId(configs.connectionId);
@@ -160,7 +160,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
       setDescription(currentWidget.description || '');
     } else if (isDialogOpen && mode === 'create' && availableConnections.length > 0) {
       // For new widgets, auto-select the first available connection
-      console.log('🔧 DataTableConfig: New widget, setting default connection');
+      console.log('DataTableConfig: New widget, setting default connection');
       setSelectedConnectionId(availableConnections[0].id);
       setSelectedTables([]);
       setDescription('');
@@ -170,9 +170,9 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
   // Force refresh widget data when dialog opens for editing
   useEffect(() => {
     if (isDialogOpen && mode === 'edit' && editingWidgetId && refreshWidget) {
-      console.log('🔧 DataTableConfig: Dialog opened for editing, refreshing widget data');
+      console.log('DataTableConfig: Dialog opened for editing, refreshing widget data');
       refreshWidget().catch((error) => {
-        console.error('🔧 DataTableConfig: Widget refresh failed:', error);
+        console.error('DataTableConfig: Widget refresh failed:', error);
       });
     }
   }, [isDialogOpen, mode, editingWidgetId, refreshWidget]);

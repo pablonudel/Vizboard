@@ -37,7 +37,7 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
 
   const shouldFetch = Boolean(projectId && selectedTable && tables.includes(selectedTable));
   
-  // Usar el hook con esquema - solo pasar connectionId si existe
+  // Use the hook with schema - only pass connectionId if it exists
   const hookParams: {
     projectId?: string;
     tableName?: string;
@@ -66,7 +66,7 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
     return connection?.name;
   }, [connectionId, projectData]);
 
-  // Usar schemas estrictamente tipado, con fallback
+  // Use strictly typed schemas, with fallback
   const columns = useMemo(() => {
     const schemas = projectData.schemas ?? {};
     let schemaTables: Record<string, unknown> | undefined;

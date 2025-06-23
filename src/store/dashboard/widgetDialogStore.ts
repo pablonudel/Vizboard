@@ -88,7 +88,7 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
       },
 
       setFreshWidgetData: (widget: Widget | null) => {
-        console.log('🔄 Zustand: Setting fresh widget data', widget?.id);
+        console.log('Zustand: Setting fresh widget data', widget?.id);
         set({ freshWidgetData: widget });
       },
     }),
