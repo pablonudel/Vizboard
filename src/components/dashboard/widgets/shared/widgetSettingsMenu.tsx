@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
-import { revalidateProjectWidgets } from "@/hooks/useProjectWidgets";
+import { revalidateProjectWidgets } from "@/hooks/dashboard";
 import { useDialogActions } from "@/store/dashboard/widgetDialogStore";
 import { Widget } from "@prisma/client";
 import { EllipsisVertical } from "lucide-react";

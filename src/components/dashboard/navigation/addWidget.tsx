@@ -1,6 +1,7 @@
 "use client"
 
 
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +18,6 @@ import {
   useSidebar
 } from "@/components/ui/sidebar"
 import { widgets } from "@/lib/widget"
-import { Button } from "../ui/button"
 
 interface WidgetDropdownProps {
   onItemClick: (type: string, subtype?: string) => void;

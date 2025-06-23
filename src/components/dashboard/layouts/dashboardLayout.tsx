@@ -1,13 +1,13 @@
 "use client";
 
+import { DatatableWidget } from "@/components/dashboard/widgets/datatable/datatableWidget";
+import { ConfigDialog } from "@/components/dashboard/widgets/shared";
 import { useProjectData } from "@/components/providers/ProjectDataProvider";
 import { Separator } from "@/components/ui/separator";
-import { useProjectWidgets } from '@/hooks/useProjectWidgets';
+import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
+import { UserMenu } from "@/components/userMenu";
+import { useProjectWidgets } from '@/hooks/dashboard';
 import { useSession } from "next-auth/react";
-import { SidebarInset, SidebarTrigger } from "../ui/sidebar";
-import { UserMenu } from "../userMenu";
-import { ConfigDialog } from "./widgets/configDialog";
-import { DatatableWidget } from "./widgets/datatable/datatableWidget";
 
 export default function DashboardContent() {
   const projectData = useProjectData();

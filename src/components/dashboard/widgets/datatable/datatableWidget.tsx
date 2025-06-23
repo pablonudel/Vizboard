@@ -9,7 +9,7 @@ import { Widget } from "@prisma/client";
 import { ScrollArea } from "@radix-ui/react-scroll-area";
 import { Table2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import WidgetSettingsMenu from "../widgetSettingsMenu";
+import { WidgetSettingsMenu } from "../shared";
 import { DataTable } from "./data-table";
 import { getTableColumnsFromSchema } from "./datatableColumns";
 

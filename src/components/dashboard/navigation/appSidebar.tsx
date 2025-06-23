@@ -2,7 +2,6 @@
 
 import * as React from "react"
 
-import { ProjectSwitcher } from "@/components/dashboard/project-switcher"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import {
   Sidebar,
@@ -10,9 +9,10 @@ import {
   SidebarHeader,
   SidebarRail
 } from "@/components/ui/sidebar"
-import { useDialogActions } from "@/store/dashboard/widgetDialogStore"
+import { useDialogActions } from "@/store/dashboard"
 import { project } from "@/types/project"
-import { AddWidget } from "./add-widget"
+import { AddWidget } from "./addWidget"
+import { ProjectSwitcher } from "./projectSwitcher"
 
 interface AppSidebarProps {
   projectList: project[];

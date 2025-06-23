@@ -1,6 +1,6 @@
 import { getProjectSchema, getProjectWithConnections, getUserProjects } from "@/app/actions/project"
-import { AppSidebar } from "@/components/dashboard/app-sidebar"
-import DashboardContent from "@/components/dashboard/dashboard-content"
+import DashboardLayout from "@/components/dashboard/layouts/dashboardLayout"
+import { AppSidebar } from "@/components/dashboard/navigation/appSidebar"
 import { ProjectDataProvider } from "@/components/providers/ProjectDataProvider"
 import {
   SidebarProvider
@@ -97,7 +97,7 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
       <ProjectDataProvider initialProjectData={projectData}>
         <SidebarProvider>
           <AppSidebar variant="floating" projectList={projectList}/>
-          <DashboardContent />
+          <DashboardLayout />
         </SidebarProvider>
       </ProjectDataProvider>
     </div>
