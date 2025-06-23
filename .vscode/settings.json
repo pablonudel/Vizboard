@@ -13,5 +13,27 @@
   // Configuración específica para refactoring
   "typescript.preferences.generateReturnStatement": false,
   "typescript.suggest.enabled": true,
-  "typescript.validate.enable": true
+  "typescript.validate.enable": true,
+  // Configuraciones adicionales para evitar restauración de archivos
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/node_modules/**": true,
+    "**/.next/**": true,
+    "**/dist/**": true,
+    "**/build/**": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.git": true,
+    "**/.next": true,
+    "**/dist": true,
+    "**/build": true
+  },
+  // Evitar auto-save agresivo durante refactoring
+  "files.autoSave": "onFocusChange",
+  // Configurar git para VS Code
+  "git.autoStash": false,
+  "git.autorefresh": true,
+  "git.confirmSync": false
 }
