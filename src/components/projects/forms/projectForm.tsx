@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import ProjectConnectionsManager from "./ProjectConnectionsManager";
+import { Textarea } from "@/components/ui/textarea"
 import { mutate } from "swr";
 
 interface ProjectFormProps {
@@ -142,9 +143,9 @@ export function ProjectForm({ onSuccess, initialData, mode = 'create' }: Project
         value={draft.title}
         onChange={(e) => setDraft({ title: e.target.value })}
       />
-      <textarea
+      <Textarea
         placeholder="Description"
-        className="w-full p-2 border rounded"
+        className="w-full p-2 border rounded-md"
         value={draft.description || ""}
         onChange={(e) => setDraft({ description: e.target.value })}
       />

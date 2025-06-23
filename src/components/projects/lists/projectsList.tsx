@@ -153,7 +153,7 @@ export function ProjectList({
 
       {/* Dialog to create a new project */}
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]" description="Create a new project.">
+        <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>Create New Project</DialogTitle>  
           </DialogHeader>
@@ -163,7 +163,7 @@ export function ProjectList({
 
       {/* Dialog to edit project */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]" description={`Edit project: ${editingProject?.title}`}>
+        <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>Edit Project: {editingProject?.title}</DialogTitle>  
           </DialogHeader>

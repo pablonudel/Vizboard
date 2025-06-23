@@ -3,13 +3,13 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ProjectListItem } from "@/lib/projects/types";
-import { Calendar, ChartNoAxesCombined, Check, Database, EllipsisVertical, FileJson, TriangleAlert } from "lucide-react";
+import { Calendar, ChartNoAxesCombined, Check, Database, FileJson, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DeleteProjectDialog } from "../dialogs/deleteProjectDialog";
+import { ProjectDropdownMenu } from "./ProjectDropdownMenu";
 
 interface ProjectCardProps extends ProjectListItem {
   onEdit?: (project: ProjectListItem) => void;
@@ -93,37 +93,15 @@ export function ProjectCard(project: ProjectCardProps) {
               {project.isPublic ? "Public" : "Private"}
             </Badge>
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <EllipsisVertical size={18}/>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-48" align="end">
-            <DropdownMenuItem onClick={handleEdit}>
-              Edit Project
-            </DropdownMenuItem>
-            <DropdownMenuItem 
-              onClick={handleShare}
-              disabled={(project.validConnections || 0) === 0}
-              className={(project.validConnections || 0) === 0 ? "opacity-50 cursor-not-allowed" : ""}
-            >
-              Share Project
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleRevalidate}>
-              Check DB Connections
-            </DropdownMenuItem>
-            <DropdownMenuItem 
-              onClick={handleRegenerateSchemas}
-              disabled={isRegeneratingSchemas || (project.validConnections || 0) === 0}
-            >
-              {isRegeneratingSchemas ? "Regenerating..." : "Regenerate Schemas"}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleDelete} className="text-destructive">
-                Delete project
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <ProjectDropdownMenu
+            onEdit={handleEdit}
+            onShare={handleShare}
+            onRevalidate={handleRevalidate}
+            onRegenerateSchemas={handleRegenerateSchemas}
+            onDelete={handleDelete}
+            isRegeneratingSchemas={isRegeneratingSchemas}
+            validConnections={project.validConnections || 0}
+          />
         </CardHeader>
         <CardContent className="h-full">
           {project.description ? <p className="truncate mb-6">{project.description}</p> : <p className="text-muted-foreground">No description</p>}
