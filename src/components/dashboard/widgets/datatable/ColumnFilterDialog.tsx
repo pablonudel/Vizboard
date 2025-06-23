@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { format } from "date-fns";
 import { ListFilter } from "lucide-react";
 import { useState } from "react";
@@ -23,7 +23,7 @@ interface ColumnFilterValue {
   operator?: "eq" | "gt" | "lt" | "between" | "contains";
 }
 
-interface ColumnFilterPopoverProps {
+interface ColumnFilterDialogProps {
   type: "number" | "string" | "date" | "boolean" | "array" | "json";
   columnId: string;
   onApply: (filter: ColumnFilterValue) => void;
@@ -32,7 +32,7 @@ interface ColumnFilterPopoverProps {
   triggerProps?: React.HTMLAttributes<HTMLButtonElement>;
 }
 
-export function ColumnFilterPopover({
+export function ColumnFilterDialog({
   type,
   columnId,
   onApply,
@@ -40,9 +40,23 @@ export function ColumnFilterPopover({
   currentFilter,
   triggerProps,
   enableColumnFilter = true,
-}: ColumnFilterPopoverProps & { enableColumnFilter?: boolean }) {
+}: ColumnFilterDialogProps & { enableColumnFilter?: boolean }) {
   // --- Estados para cada tipo de filtro ---
   const [open, setOpen] = useState(false);
+
+  // --- Control global para evitar sort cuando el filtro está abierto o recién cerrado ---
+  function handleDialogOpenChange(isOpen: boolean) {
+    setOpen(isOpen);
+    if (typeof window !== 'undefined') {
+      if (isOpen) {
+        (window as Window & { __datatableFilterDialogLastActive?: number }).__datatableFilterDialogLastActive = Date.now();
+      } else {
+        // Al cerrar, marca el último cierre
+        (window as Window & { __datatableFilterDialogLastActive?: number }).__datatableFilterDialogLastActive = Date.now();
+      }
+    }
+  }
+
   const [numberOperator, setNumberOperator] = useState<"eq" | "gt" | "lt" | "between" | "contains">(
     (currentFilter && currentFilter.operator) || "eq"
   );
@@ -81,7 +95,7 @@ export function ColumnFilterPopover({
   // --- UI para cada tipo de filtro ---
   let filterUI = null;
   if (!enableColumnFilter) {
-    filterUI = <div className="text-muted-foreground">Sin filtro disponible</div>;
+    filterUI = <div className="text-muted-foreground">Filter not available</div>;
   } else {
     switch (type) {
       case "number":
@@ -132,7 +146,7 @@ export function ColumnFilterPopover({
         );
         break;
       default:
-        filterUI = <div className="text-muted-foreground">Sin filtro disponible</div>;
+        filterUI = <div className="text-muted-foreground">Filter not available</div>;
     }
   }
 
@@ -183,7 +197,7 @@ export function ColumnFilterPopover({
         value = null;
     }
     onApply({ id: columnId, value });
-    setOpen(false); // Close popover after apply
+    setOpen(false); // Close Dialog after apply
   }
 
   function handleReset(e: React.MouseEvent) {
@@ -197,33 +211,39 @@ export function ColumnFilterPopover({
     setArrayValue("");
     setNumberOperator("eq");
     onReset();
-    setOpen(false); // Close popover after reset
+    setOpen(false); // Close Dialog after reset
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogTrigger asChild>
         <button type="button" {...triggerProps} className={["filter-trigger", triggerProps?.className].filter(Boolean).join(" ")}>
           <ListFilter size={14} color={currentFilter && currentFilter.value != null && currentFilter.value !== "" ? "#eab308" : "#fff"} />
         </button>
       </DialogTrigger>
-      <DialogContent className="filter-dialog" onOpenAutoFocus={e => e.preventDefault()} description={`Filter options for column ${columnId.toUpperCase()}.`}>
+      <DialogContent 
+        className={`filter-dialog ${
+          type === "date" ? "!max-w-[600px]" : 
+          type === "boolean" ? "!max-w-[300px]" :
+          "max-w-[500px]"
+        }`} 
+        onOpenAutoFocus={e => e.preventDefault()}>
         <DialogTitle>Filter by {columnId.toUpperCase()}</DialogTitle>
         <div className="mb-2">{filterUI}</div>
-        <div className="flex gap-2 mt-4">
+        <DialogFooter>
           <Button
-            className="px-2 py-1 text-xs rounded-md"
-            onClick={handleReset}
-          >
-            Reset
-          </Button>
-          <Button
-            className="px-2 py-1 text-xs rounded-md"
-            onClick={handleApply}
-          >
-            Apply
-          </Button>
-        </div>
+              className="px-2 py-1 text-xs rounded-md"
+              onClick={handleReset}
+            >
+              Reset
+            </Button>
+            <Button
+              className="px-2 py-1 text-xs rounded-md"
+              onClick={handleApply}
+            >
+              Apply
+            </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

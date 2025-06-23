@@ -39,7 +39,7 @@ import {
 } from "@/components/ui/select"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, GripVertical, SlidersHorizontal } from "lucide-react"
 import { useState } from "react"
-import { ColumnFilterPopover } from "./ColumnFilterPopover"
+import { ColumnFilterDialog } from "./ColumnFilterDialog"
 import { jsonSmartFilterFn, numberCustomFilterFn } from "./datatableColumns"
 
 interface DataTableProps<TData, TValue> {
@@ -148,6 +148,11 @@ export function DataTable<TData, TValue>({
                         style={{ width: header.getSize(), minWidth: minColWidth, position: 'relative' }}
                         className={header.column.getCanSort() ? "cursor-pointer select-none group" : undefined}
                         onClick={e => {
+                          // Ignora sort si el filtro estuvo activo en los últimos 250ms
+                          if (typeof window !== 'undefined') {
+                            const last = (window as Window & { __datatableFilterDialogLastActive?: number }).__datatableFilterDialogLastActive;
+                            if (last && Date.now() - last < 250) return;
+                          }
                           // Don't sort if the click was on the resizer or a child of the resizer
                           let el = e.target as HTMLElement | null;
                           // Prevent sort if click is from filter popover or trigger
@@ -166,7 +171,7 @@ export function DataTable<TData, TValue>({
                               ? <span className="truncate font-medium">{header.column.columnDef.header}</span>
                               : flexRender(header.column.columnDef.header, header.getContext())}
                             {header.column.columnDef.enableColumnFilter !== false && (
-                              <ColumnFilterPopover
+                              <ColumnFilterDialog
                                 type={(() => {
                                   // Detectar si es columna JSON por filterFn
                                   if (String(header.column.columnDef.filterFn) === 'jsonSmart') return "json";

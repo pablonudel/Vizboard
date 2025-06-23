@@ -6,7 +6,7 @@ import { DatabaseSchema } from '@/types/project';
 
 type DBSchema = DatabaseSchema;
 
-export async function GET(request: NextRequest, { params }: { params: { projectId: string } }) {
+export async function GET(request: NextRequest, context: { params: { projectId: string } }) {
   try {
     // Authentication
     const session = await auth();
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest, { params }: { params: { projectI
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { projectId } = params;
+    const { projectId } = await context.params;
     if (!projectId || typeof projectId !== 'string') {
       return NextResponse.json({ error: 'Missing projectId' }, { status: 400 });
     }
