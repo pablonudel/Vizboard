@@ -37,7 +37,7 @@ export default function ProjectConnectionsManager() {
 
   return (
     <div>
-      <Label>Databases</Label>
+      {connections.length > 0 && <Label className="mb-3">Databases</Label>}
       {connections.length > 0 && (
         <ul className="mb-2 space-y-1">
           {connections.map((conn) => (
@@ -72,7 +72,7 @@ export default function ProjectConnectionsManager() {
       <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
         <PopoverTrigger asChild>
           <Button type="button" variant="outline" className="w-full" onClick={handleAdd}>
-            + Add Database
+            + Add Database Connection
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-96">
