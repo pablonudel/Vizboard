@@ -35,7 +35,6 @@ export const ConfigDialog: React.FC = () => {
     >
       <DialogContent
         className="max-w-md max-h-[80vh] overflow-y-auto"
-        description="Widget configuration dialog."
       >
         <DialogHeader>
           <DialogTitle>{getDialogTitle()}</DialogTitle>

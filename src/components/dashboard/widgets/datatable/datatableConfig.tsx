@@ -277,9 +277,6 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
               <SelectItem key={connection.id} value={connection.id}>
                 <div className="flex flex-col items-start">
                   <span>{connection.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {connection.type} • {connection.tables.length} tables
-                  </span>
                 </div>
               </SelectItem>
             ))}

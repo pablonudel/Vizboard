@@ -24,8 +24,8 @@ export function AppSidebar({ projectList, ...props }: AppSidebarProps & React.Co
 
   return (
     <Sidebar {...props}>
-      Vizboard
       <SidebarHeader>
+        <h1>Vizboard</h1>
         {/* ProjectSwitcher with activeProjectId for highlighting */}
         <ProjectSwitcher projectList={projectList} activeProjectId={projectData?.id} />
       </SidebarHeader>

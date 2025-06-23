@@ -96,7 +96,7 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
     <div id="dashboard-root">
       <ProjectDataProvider initialProjectData={projectData}>
         <SidebarProvider>
-          <AppSidebar variant="floating" projectList={projectList}/>
+          <AppSidebar projectList={projectList}/>
           <DashboardLayout />
         </SidebarProvider>
       </ProjectDataProvider>

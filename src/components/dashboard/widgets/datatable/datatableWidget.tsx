@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 import { WidgetSettingsMenu } from "../shared";
 import { DataTable } from "./data-table";
 import { getTableColumnsFromSchema } from "./datatableColumns";
+import { Badge } from "@/components/ui/badge"
 
 type DatatableConfigs = { tables: string[]; connectionId?: string };
 
@@ -68,7 +69,7 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
       return undefined;
     }
     const connection = connections.find((conn: Connection) => conn.id === connectionId);
-    return connection?.name;
+    return connection?.title;
   }, [connectionId, projectData]);
 
   // Use strictly typed schemas, with fallback
@@ -102,7 +103,11 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
       <CardHeader>
         <CardTitle className="flex gap-3 items-center justify-between">
           <div className="flex gap-3 items-center">
-            <Table2 /> {widget.title} | {connectionTitle && connectionTitle}
+            <Table2 />
+            {widget.title}
+            <Badge variant="secondary">
+              {connectionTitle && connectionTitle}
+            </Badge>
           </div>
           <div className="flex items-center gap-3">
             {tables.length > 0 ? (
