@@ -55,7 +55,7 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
     hookParams.connectionId = connectionId;
   }
   
-  const { data, loading, error } = useTableDataWithSchema(hookParams);
+  const { data, loading, error, refetch } = useTableDataWithSchema(hookParams);
 
   // LOGS DE TESTEO
   console.log("DatatableWidget: schemas keys", Object.keys(projectData.schemas ?? {}));
@@ -133,7 +133,7 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
             ) : (
               <span className="text-muted-foreground">No tables available</span>
             )}
-            <WidgetSettingsMenu widget={widget} />
+            <WidgetSettingsMenu widget={widget} onRefresh={refetch} />
           </div>
         </CardTitle>
         {widget.description && (

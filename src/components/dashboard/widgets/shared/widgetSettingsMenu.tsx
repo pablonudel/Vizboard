@@ -9,9 +9,10 @@ import { Widget } from "@prisma/client";
 import { EllipsisVertical } from "lucide-react";
 import { useState } from "react";
 
-export default function WidgetSettingsMenu({ widget }: { widget: Widget }) {
+export default function WidgetSettingsMenu({ widget, onRefresh }: { widget: Widget, onRefresh?: () => Promise<void> | void }) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const { openEditDialog } = useDialogActions();
 
   const handleDelete = async () => {
@@ -31,6 +32,18 @@ export default function WidgetSettingsMenu({ widget }: { widget: Widget }) {
     }
   };
 
+  const handleRefresh = async () => {
+    if (!onRefresh) return;
+    setIsRefreshing(true);
+    try {
+      await onRefresh();
+    } catch (error) {
+      console.error('Error refreshing data:', error);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -40,8 +53,8 @@ export default function WidgetSettingsMenu({ widget }: { widget: Widget }) {
         <DropdownMenuItem onClick={() => openEditDialog(widget)}>
           Edit Widget
         </DropdownMenuItem>
-        <DropdownMenuItem>
-          Refresh Data
+        <DropdownMenuItem onClick={handleRefresh} disabled={isRefreshing || !onRefresh}>
+          {isRefreshing ? 'Refreshing...' : 'Refresh Data'}
         </DropdownMenuItem>
         <Separator />
         <DropdownMenuItem

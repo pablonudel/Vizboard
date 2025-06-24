@@ -42,7 +42,7 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
   // Usar estado local para los filtros de columna (como la tabla tradicional)
   const [columnFilters, setColumnFilters] = useState<{ id: string; value: unknown }[]>([]);
 
-  const { data, error, isLoading } = useSWR(
+  const { data, error, isLoading, mutate } = useSWR(
     config && config.connectionIds && config.table
       ? ["/api/integrated-datatable", config]
       : null,
@@ -96,7 +96,7 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
             </Badge>
           </div>
           <div className="flex items-center gap-3">
-            <WidgetSettingsMenu widget={widget} />
+            <WidgetSettingsMenu widget={widget} onRefresh={mutate} />
           </div>
         </CardTitle>
         {widget?.description && (
