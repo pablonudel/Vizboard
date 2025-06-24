@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useProjectData } from "@/components/providers/ProjectDataProvider";
 import { useProjectConnections } from '@/hooks/projects/useProjectConnections';
 import { upsertWidgetAction } from '@/app/actions/dashboard/upsertWidget';
 import { revalidateProjectWidgets } from '@/hooks/dashboard';
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Switch } from "@/components/ui/switch";
 
 // Puedes ajustar los tipos según tu modelo real
 interface ConnectionOption {
@@ -20,15 +20,11 @@ interface CompatibleTablesResponse {
 }
 
 const IntegratedDatatableConfigDialog = ({
-  mode,
   editingWidget,
-  editingWidgetId,
   onClose,
   isDialogOpen
 }: {
-  mode: string;
   editingWidget: any;
-  editingWidgetId: string | null;
   onClose: () => void;
   isDialogOpen?: boolean;
 }) => {
@@ -40,17 +36,15 @@ const IntegratedDatatableConfigDialog = ({
   const initialConfig = editingWidget?.configs || {};
   const [selectedConnections, setSelectedConnections] = useState<string[]>(initialConfig.connectionIds || []);
   const [compatibleTables, setCompatibleTables] = useState<string[]>([]);
-  const [selectedTable, setSelectedTable] = useState<string>(initialConfig.table || "");
-  const [loadingTables, setLoadingTables] = useState(false);
+  const [selectedTables, setSelectedTables] = useState<string[]>(initialConfig.tables || (initialConfig.table ? [initialConfig.table] : []));
 
   // Fetch tablas compatibles cuando cambian las conexiones seleccionadas
   useEffect(() => {
     if (selectedConnections.length < 2) {
       setCompatibleTables([]);
-      setSelectedTable("");
+      setSelectedTables([]);
       return;
     }
-    setLoadingTables(true);
     fetch("/api/compatible-tables", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -59,19 +53,17 @@ const IntegratedDatatableConfigDialog = ({
       .then(res => res.json())
       .then((data: CompatibleTablesResponse) => {
         setCompatibleTables(data.compatibleTables || []);
-        if (!data.compatibleTables.includes(selectedTable)) setSelectedTable("");
-      })
-      .finally(() => setLoadingTables(false));
-  }, [selectedConnections]);
+        setSelectedTables(prev => prev.filter(t => data.compatibleTables.includes(t)));
+      });
+  }, [selectedConnections, selectedTables]);
 
   const handleSave = async () => {
-    if (selectedConnections.length < 2 || !selectedTable) return;
+    if (selectedConnections.length < 2 || selectedTables.length === 0) return;
     // Construir la configuración a guardar
-    const configs = { connectionIds: selectedConnections, table: selectedTable };
-    // Si estamos editando, pasar el id, si no, crear nuevo
+    const configs = { connectionIds: selectedConnections, tables: selectedTables };
     await upsertWidgetAction({
       type: "Integrated DataTable",
-      title: `Integración: ${selectedTable}`,
+      title: `Integración: ${selectedTables.join(", ")}`,
       configs,
       projectId: projectId,
       // ...otros campos necesarios (orden, etc.)
@@ -89,38 +81,51 @@ const IntegratedDatatableConfigDialog = ({
         <div className="space-y-4">
           <div>
             <div className="font-medium mb-1">Conexiones a integrar</div>
-            <div className="flex flex-col gap-2 max-h-40 overflow-y-auto">
-              {connections.map((conn: any) => (
-                <label key={conn.id} className="flex items-center gap-2">
-                  <Checkbox
-                    checked={selectedConnections.includes(conn.id)}
-                    onCheckedChange={checked => {
-                      setSelectedConnections(prev =>
-                        checked ? [...prev, conn.id] : prev.filter(id => id !== conn.id)
-                      );
-                    }}
-                  />
-                  <span>{conn.title}</span>
-                </label>
-              ))}
-            </div>
+            <ScrollArea className={`w-full bg-sidebar rounded-md ${connections.length > 4 ? 'pb-6' : ''}`}>
+              <div className="space-y-3 p-6 max-h-48">
+                {connections.map((conn: ConnectionOption, index: number) => (
+                  <div key={conn.id} className="space-y-3">
+                    {index !== 0 && <hr className="border-muted" />}
+                    <div className="flex gap-3 items-center">
+                      <Switch
+                        id={conn.id}
+                        checked={selectedConnections.includes(conn.id)}
+                        onCheckedChange={checked => {
+                          setSelectedConnections(prev =>
+                            checked ? [...prev, conn.id] : prev.filter(id => id !== conn.id)
+                          );
+                        }}
+                      />
+                      <label htmlFor={conn.id} className="cursor-pointer">{conn.title}</label>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
           </div>
           <div>
-            <div className="font-medium mb-1">Tabla a integrar</div>
-            <Select
-              value={selectedTable}
-              onValueChange={setSelectedTable}
-              disabled={compatibleTables.length === 0 || loadingTables}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder={loadingTables ? "Cargando tablas..." : "Selecciona una tabla"} />
-              </SelectTrigger>
-              <SelectContent>
-                {compatibleTables.map(table => (
-                  <SelectItem key={table} value={table}>{table}</SelectItem>
+            <div className="font-medium mb-1">Tablas a integrar</div>
+            <ScrollArea className={`w-full bg-sidebar rounded-md ${compatibleTables.length > 4 ? 'pb-6' : ''}`}>
+              <div className="space-y-3 p-6 max-h-48">
+                {compatibleTables.map((table, index) => (
+                  <div key={table} className="space-y-3">
+                    {index !== 0 && <hr className="border-muted" />}
+                    <div className="flex gap-3 items-center">
+                      <Switch
+                        id={table}
+                        checked={selectedTables.includes(table)}
+                        onCheckedChange={checked => {
+                          setSelectedTables(prev =>
+                            checked ? [...prev, table] : prev.filter(t => t !== table)
+                          );
+                        }}
+                      />
+                      <label htmlFor={table} className="cursor-pointer">{table}</label>
+                    </div>
+                  </div>
                 ))}
-              </SelectContent>
-            </Select>
+              </div>
+            </ScrollArea>
             {selectedConnections.length < 2 && (
               <div className="text-xs text-muted-foreground mt-1">Selecciona al menos dos conexiones.</div>
             )}
@@ -128,7 +133,7 @@ const IntegratedDatatableConfigDialog = ({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={handleSave} disabled={selectedConnections.length < 2 || !selectedTable}>Guardar</Button>
+          <Button onClick={handleSave} disabled={selectedConnections.length < 2 || selectedTables.length === 0}>Guardar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

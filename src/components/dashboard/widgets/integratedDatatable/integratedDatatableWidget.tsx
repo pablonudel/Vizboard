@@ -12,6 +12,7 @@ import type { ConfigData } from '@/types/widgets';
 import { useProjectData } from "@/components/providers/ProjectDataProvider";
 import { getTableColumnsFromSchema } from "@/components/dashboard/widgets/datatable/datatableColumns";
 import { withSourceColumn } from "./integratedDatatableColumns";
+import { Select, SelectTrigger, SelectContent, SelectItem } from "@/components/ui/select";
 
 // Utilidad para limpiar headers
 function cleanHeader(header: string) {
@@ -39,12 +40,24 @@ interface IntegratedDatatableWidgetProps {
 
 const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidgetProps) => {
   const projectData = useProjectData();
+  // Tablas seleccionadas en la config (memoizado para dependencias estables)
+  const tables = useMemo(
+    () => Array.isArray(config?.tables) ? config.tables : (config?.table ? [config.table] : []),
+    [config?.tables, config?.table]
+  );
+  // Estado local para la tabla seleccionada
+  const [selectedTable, setSelectedTable] = useState<string>(tables[0] || "");
   // Usar estado local para los filtros de columna (como la tabla tradicional)
   const [columnFilters, setColumnFilters] = useState<{ id: string; value: unknown }[]>([]);
 
+  // Actualizar tabla seleccionada si cambia la config
+  React.useEffect(() => {
+    setSelectedTable(tables[0] || "");
+  }, [tables]);
+
   const { data, error, isLoading, mutate } = useSWR(
-    config && config.connectionIds && config.table
-      ? ["/api/integrated-datatable", config]
+    config && config.connectionIds && selectedTable
+      ? ["/api/integrated-datatable", { ...config, table: selectedTable }]
       : null,
     ([url, body]) => fetch(url, {
       method: "POST",
@@ -55,10 +68,10 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
 
   // Get schema from the first connection as reference
   const schema: TableSchema | undefined = useMemo(() => {
-    if (!projectData || !config?.connectionIds?.length || !config?.table) return undefined;
+    if (!projectData || !config?.connectionIds?.length || !selectedTable) return undefined;
     const firstConnId = config.connectionIds[0];
-    return projectData.schemas?.[firstConnId]?.[config.table];
-  }, [projectData, config]);
+    return projectData.schemas?.[firstConnId]?.[selectedTable];
+  }, [projectData, config, selectedTable]);
 
   // Get connection names for source column
   const sourceNames = useMemo(() => {
@@ -74,7 +87,7 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
     if (schema) {
       baseCols = getTableColumnsFromSchema(
         projectData.schemas?.[config.connectionIds[0]],
-        config.table
+        selectedTable
       );
     } else if (data && data.columns) {
       baseCols = getIntegratedColumns(data.columns);
@@ -82,7 +95,7 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
     // Para forzar filtro tipo string en dbsource, lo haremos en el archivo de columnas
     const cols = withSourceColumn(baseCols, sourceNames);
     return cols;
-  }, [schema, data, config, projectData, sourceNames]);
+  }, [schema, data, config, projectData, sourceNames, selectedTable]);
 
   return (
     <Card className="bg-muted/50 border-none rounded-md">
@@ -92,10 +105,26 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
             <Table2 />
             {widget?.title || "Datatable Integrada"}
             <Badge variant="secondary">
-              {config?.table ? config.table.toUpperCase() : "Sin tabla"}
+              {selectedTable ? selectedTable.toUpperCase() : "Sin tabla"}
             </Badge>
           </div>
           <div className="flex items-center gap-3">
+            {tables.length > 1 ? (
+              <Select value={selectedTable} onValueChange={setSelectedTable}>
+                <SelectTrigger className="w-[200px]">
+                  {selectedTable ? selectedTable.toUpperCase() : 'Selecciona tabla'}
+                </SelectTrigger>
+                <SelectContent>
+                  {tables
+                    .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+                    .map((table: string, index: number) => (
+                      <SelectItem key={index} value={table}>{table.toUpperCase()}</SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              selectedTable && <span className="font-mono text-sm px-2 py-1 bg-muted rounded">{selectedTable.toUpperCase()}</span>
+            )}
             <WidgetSettingsMenu widget={widget} onRefresh={mutate} />
           </div>
         </CardTitle>
@@ -106,8 +135,8 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
         )}
       </CardHeader>
       <CardContent>
-        {!config || !config.connectionIds || !config.table ? (
-          <div className="text-muted-foreground">Configura las conexiones y tabla desde el menú de settings.</div>
+        {!config || !config.connectionIds || tables.length === 0 ? (
+          <div className="text-muted-foreground">Configura las conexiones y tablas desde el menú de settings.</div>
         ) : isLoading ? (
           <div className="text-muted-foreground">Cargando datos integrados...</div>
         ) : error ? (
@@ -118,7 +147,7 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
           <DataTable
             columns={columns}
             data={data.rows}
-            searchPlaceholder="Buscar en todas las conexiones..."
+            searchPlaceholder={`Buscar en ${selectedTable}`}
             columnFilters={columnFilters}
             onColumnFiltersChange={setColumnFilters}
           />

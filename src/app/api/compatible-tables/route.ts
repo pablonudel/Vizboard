@@ -38,12 +38,30 @@ export async function POST(req: NextRequest) {
     }
     // Encontrar tablas presentes en todas las conexiones
     const allTableNames = Object.values(tablesByConn).map(conn => Object.keys(conn));
-    const compatibleTables = allTableNames.reduce((a, b) => a.filter(t => b.includes(t)));
-    // Detalles solo de las compatibles
+    const candidateTables = allTableNames.reduce((a, b) => a.filter(t => b.includes(t)));
+
+    // Filtrar solo las tablas que tienen las mismas columnas y tipos en todas las conexiones (sin importar el orden)
+    const compatibleTables: string[] = [];
     const details: CompatibleTablesResponse["details"] = {};
-    for (const table of compatibleTables) {
-      // Tomar columnas de la primera conexión como referencia
-      details[table] = { columns: tablesByConn[connectionIds[0]][table] };
+    function normalizeColumns(cols: TableColumn[]): string {
+      return JSON.stringify(
+        [...cols].sort((a, b) => a.name.localeCompare(b.name)).map(col => ({ name: col.name, type: col.type }))
+      );
+    }
+    for (const table of candidateTables) {
+      const refColumnsNorm = normalizeColumns(tablesByConn[connectionIds[0]][table]);
+      let allMatch = true;
+      for (const connId of connectionIds) {
+        const colsNorm = normalizeColumns(tablesByConn[connId][table]);
+        if (colsNorm !== refColumnsNorm) {
+          allMatch = false;
+          break;
+        }
+      }
+      if (allMatch) {
+        compatibleTables.push(table);
+        details[table] = { columns: tablesByConn[connectionIds[0]][table] };
+      }
     }
     return NextResponse.json({ compatibleTables, details });
   } catch (error) {
