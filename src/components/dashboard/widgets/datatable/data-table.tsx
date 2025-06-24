@@ -37,6 +37,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import { Separator } from "@/components/ui/separator"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, GripVertical, SlidersHorizontal } from "lucide-react"
 import { useState } from "react"
 import { ColumnFilterDialog } from "./ColumnFilterDialog"
@@ -124,9 +125,9 @@ export function DataTable<TData, TValue>({
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        <div className="text-sm text-muted-foreground ml-auto">
+        {/* <div className="text-sm text-muted-foreground ml-auto">
           {table.getFilteredRowModel().rows.length} of {data.length} row(s)
-        </div>
+        </div> */}
       </div>
 
       {/* Table */}
@@ -263,9 +264,15 @@ export function DataTable<TData, TValue>({
 
       {/* Pagination */}
       <div className="flex items-center justify-between">
-        <div className="text-sm text-muted-foreground">
-          Page {table.getState().pagination.pageIndex + 1} of{" "}
-          {table.getPageCount()}
+        <div className="flex items-center gap-2 h-5">
+          <div className="text-sm text-muted-foreground ml-auto">
+            {table.getFilteredRowModel().rows.length} of {data.length} row(s)
+          </div>
+          <Separator orientation="vertical" className="h-full bg-muted-foreground"/>
+          <div className="text-sm text-muted-foreground">
+            Page {table.getState().pagination.pageIndex + 1} of{" "}
+            {table.getPageCount()}
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">Rows</span>
