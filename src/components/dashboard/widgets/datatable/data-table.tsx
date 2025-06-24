@@ -47,6 +47,8 @@ interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   searchPlaceholder?: string
+  columnFilters?: ColumnFiltersState
+  onColumnFiltersChange?: (filters: ColumnFiltersState) => void
 }
 
 // Utilidad para calcular el ancho mínimo de columna
@@ -58,12 +60,17 @@ export function DataTable<TData, TValue>({
   columns,
   data,
   searchPlaceholder = "Filter...",
-  tableKey
+  tableKey,
+  columnFilters: externalColumnFilters,
+  onColumnFiltersChange,
 }: DataTableProps<TData, TValue> & { tableKey?: string }) {
   const [sorting, setSorting] = useState<SortingState>([])
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  const [internalColumnFilters, setInternalColumnFilters] = useState<ColumnFiltersState>([])
   const [globalFilter, setGlobalFilter] = useState("")
-  
+
+  const columnFilters = externalColumnFilters !== undefined ? externalColumnFilters : internalColumnFilters;
+  const setColumnFilters = onColumnFiltersChange || setInternalColumnFilters;
+
   const table = useReactTable({
     data,
     columns,
@@ -176,7 +183,7 @@ export function DataTable<TData, TValue>({
                                 type={(() => {
                                   // Detectar si es columna JSON por filterFn
                                   if (String(header.column.columnDef.filterFn) === 'jsonSmart') return "json";
-                                  return (header.column.columnDef.meta?.type as "number" | "string" | "date" | "boolean" | "array" | "json") || "string";
+                                  return (header.column.columnDef.meta?.type as "number" | "string" | "date" | "boolean" | "array" | "json" | "select") || "string";
                                 })()}
                                 columnId={header.column.id}
                                 currentFilter={(() => {
@@ -205,6 +212,7 @@ export function DataTable<TData, TValue>({
                                     e.stopPropagation();
                                   }
                                 }}
+                                meta={header.column.columnDef.meta}
                               />
                             )}
                             {header.column.getCanSort() && (

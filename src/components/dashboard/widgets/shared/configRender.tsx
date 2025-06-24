@@ -1,6 +1,7 @@
 'use client';
 
 import { DataTableConfig } from '@/components/dashboard/widgets/datatable/datatableConfig';
+import IntegratedDatatableConfigDialog from '@/components/dashboard/widgets/integratedDatatable/integratedDatatableConfigDialog';
 import { DialogMode } from '@/store/dashboard/widgetDialogStore';
 import { SelectedItem } from '@/types/widgets';
 import { Widget } from '@prisma/client';
@@ -31,6 +32,17 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
       case "DataTable":
         return (
           <DataTableConfig 
+            key={componentKey}
+            mode={mode}
+            editingWidget={editingWidget}
+            editingWidgetId={editingWidgetId}
+            onClose={onClose}
+            isDialogOpen={isDialogOpen}
+          />
+        );
+      case "Integrated DataTable":
+        return (
+          <IntegratedDatatableConfigDialog
             key={componentKey}
             mode={mode}
             editingWidget={editingWidget}

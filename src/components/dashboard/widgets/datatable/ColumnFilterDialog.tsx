@@ -2,12 +2,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { format } from "date-fns";
 import { ListFilter } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ArrayFilterUI } from "./filters/arrayFilterUI";
 import { BooleanFilterUI } from "./filters/booleanFilterUI";
 import { DateFilterUI } from "./filters/dateFilterUI";
 import { NumberFilterUI } from "./filters/numberFilterUI";
 import { StringFilterUI } from "./filters/stringFilterUI";
+import { SelectFilterUI } from "./filters/selectFilterUI";
 
 interface ColumnFilterValue {
   id: string;
@@ -40,6 +41,7 @@ export function ColumnFilterDialog({
   currentFilter,
   triggerProps,
   enableColumnFilter = true,
+  meta,
 }: ColumnFilterDialogProps & { enableColumnFilter?: boolean }) {
   // --- Estados para cada tipo de filtro ---
   const [open, setOpen] = useState(false);
@@ -75,6 +77,10 @@ export function ColumnFilterDialog({
   const [stringValue, setStringValue] = useState<string>(
     typeof currentFilter?.value === "string" ? currentFilter.value : ""
   );
+  // Ref to always hold the latest selected value for select filters
+  const lastSelectValue = useRef<string>(
+    typeof currentFilter?.value === "string" ? currentFilter.value : ""
+  );
   // --- NUEVO: Estados para date filter ---
   const [dateMode, setDateMode] = useState<"date" | "datetime" | "range">("date");
   const [dateValue, setDateValue] = useState<string | Date | { from: Date; to: Date } | null>(null);
@@ -96,6 +102,28 @@ export function ColumnFilterDialog({
   let filterUI = null;
   if (!enableColumnFilter) {
     filterUI = <div className="text-muted-foreground">Filter not available</div>;
+  } else if (meta?.filterType === "select" && Array.isArray(meta?.filterOptions)) {
+    // Siempre usar string para el valor, nunca array
+    const selectValue = typeof currentFilter?.value === "string"
+      ? currentFilter.value
+      : Array.isArray(currentFilter?.value) && currentFilter.value.length > 0
+        ? String(currentFilter.value[0])
+        : "";
+    filterUI = (
+      <SelectFilterUI
+        value={selectValue ? [selectValue] : []}
+        setValue={vals => {
+          if (vals[0] === "__ALL__" || !vals[0]) {
+            setStringValue("");
+            lastSelectValue.current = undefined;
+          } else {
+            setStringValue(vals[0]);
+            lastSelectValue.current = vals[0];
+          }
+        }}
+        options={meta.filterOptions as { label: string; value: string }[]}
+      />
+    );
   } else {
     switch (type) {
       case "number":
@@ -170,7 +198,8 @@ export function ColumnFilterDialog({
         }
         break;
       case "string":
-        value = stringValue || null;
+        // For select filters, always use the latest value from lastSelectValue
+        value = meta?.filterType === "select" ? (lastSelectValue.current ?? undefined) : stringValue || undefined;
         break;
       case "date":
         if (dateMode === "date") {
@@ -196,6 +225,10 @@ export function ColumnFilterDialog({
       default:
         value = null;
     }
+    // For select, force string or undefined
+    if (meta?.filterType === "select") {
+      value = typeof value === "string" ? value : undefined;
+    }
     onApply({ id: columnId, value });
     setOpen(false); // Close Dialog after apply
   }
@@ -213,6 +246,20 @@ export function ColumnFilterDialog({
     onReset();
     setOpen(false); // Close Dialog after reset
   }
+
+  // Sincroniza stringValue con el filtro actual al abrir el diálogo o cambiar currentFilter
+  useEffect(() => {
+    if (meta?.filterType === "select") {
+      if (typeof currentFilter?.value === "string") {
+        setStringValue(currentFilter.value);
+        lastSelectValue.current = currentFilter.value;
+      } else {
+        setStringValue("");
+        lastSelectValue.current = "";
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, currentFilter?.value]);
 
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>

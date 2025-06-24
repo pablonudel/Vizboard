@@ -9,6 +9,7 @@ import { UserMenu } from "@/components/userMenu";
 import { useProjectWidgets } from '@/hooks/dashboard';
 import { useSession } from "next-auth/react";
 import { useMemo } from "react";
+import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget";
 
 export default function DashboardContent() {
   const projectData = useProjectData();
@@ -49,13 +50,23 @@ export default function DashboardContent() {
       </header>
       <div className="grid grid-cols-3 gap-4 p-4 mt-4 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        {orderedWidgets.map((widget: any) =>
-          widget.type === "datatable" ? (
-            <div key={widget.id} className="min-w-0 col-span-3">
-              <DatatableWidget widget={widget} />
-            </div>
-          ) : null
-        )}
+        {orderedWidgets.map((widget: any) => {
+          if (widget.type === "datatable") {
+            return (
+              <div key={widget.id} className="min-w-0 col-span-3">
+                <DatatableWidget widget={widget} />
+              </div>
+            );
+          } else if (widget.type === "Integrated DataTable") {
+            return (
+              <div key={widget.id} className="min-w-0 col-span-3">
+                <IntegratedDatatableWidget config={widget.configs} widget={widget} />
+              </div>
+            );
+          }
+          // ...add more widget types as needed...
+          return null;
+        })}
       </div>
       
       {/* Widget Configuration Dialog */}
