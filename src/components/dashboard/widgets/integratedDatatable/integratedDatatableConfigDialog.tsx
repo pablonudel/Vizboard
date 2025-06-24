@@ -51,7 +51,7 @@ const IntegratedDatatableConfigDialog = ({
       return;
     }
     setLoadingTables(true);
-    fetch("/api/integrated-datatable/compatible-tables", {
+    fetch("/api/compatible-tables", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ connectionIds: selectedConnections })

@@ -13,6 +13,7 @@ export function StringFilterUI ({ stringValue, setStringValue }: StringFilterUIP
       placeholder="Search string..."
       value={stringValue}
       onChange={e => setStringValue(e.target.value)}
+      onClick={e => e.stopPropagation()}
     />
   )
 }

@@ -47,6 +47,7 @@ export function NumberFilterUI({
             placeholder="Min"
             value={value}
             onChange={e => setValue(e.target.value)}
+            onClick={e => e.stopPropagation()}
           />
           <Input
             type="number"
@@ -54,6 +55,7 @@ export function NumberFilterUI({
             placeholder="Max"
             value={value2}
             onChange={e => setValue2(e.target.value)}
+            onClick={e => e.stopPropagation()}
           />
         </div>
       ) : (
@@ -63,6 +65,7 @@ export function NumberFilterUI({
           placeholder={operator === "contains" ? "Search substring..." : "Number..."}
           value={value}
           onChange={e => setValue(e.target.value)}
+          onClick={e => e.stopPropagation()}
         />
       )}
     </div>
