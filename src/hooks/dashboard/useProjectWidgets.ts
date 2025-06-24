@@ -19,6 +19,7 @@ export function useProjectWidgets(projectId: string) {
   );
   return {
     widgets: data?.widgets || [],
+    orderedWidgetIds: data?.orderedWidgetIds || [],
     isLoading,
     error,
     mutateWidgets,

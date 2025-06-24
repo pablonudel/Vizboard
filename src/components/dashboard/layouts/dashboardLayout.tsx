@@ -8,11 +8,19 @@ import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { UserMenu } from "@/components/userMenu";
 import { useProjectWidgets } from '@/hooks/dashboard';
 import { useSession } from "next-auth/react";
+import { useMemo } from "react";
 
 export default function DashboardContent() {
   const projectData = useProjectData();
   const { data: session } = useSession();
-  const { widgets, isLoading, error } = useProjectWidgets(projectData.id);
+  const { widgets, orderedWidgetIds, isLoading, error } = useProjectWidgets(projectData.id);
+
+  // Ordenar widgets según orderedWidgetIds del hook
+  const orderedWidgets = useMemo(() => {
+    if (!orderedWidgetIds || orderedWidgetIds.length === 0) return widgets;
+    const widgetMap = Object.fromEntries(widgets.map((w: any) => [w.id, w]));
+    return orderedWidgetIds.map((id: string) => widgetMap[id]).filter(Boolean);
+  }, [widgets, orderedWidgetIds]);
 
   if (!projectData) {
     return <div>Loading project data...</div>;
@@ -41,9 +49,9 @@ export default function DashboardContent() {
       </header>
       <div className="grid grid-cols-3 gap-4 p-4 mt-4 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        {widgets.map((widget: any, index: number) =>
+        {orderedWidgets.map((widget: any) =>
           widget.type === "datatable" ? (
-            <div key={index} className="min-w-0 col-span-3">
+            <div key={widget.id} className="min-w-0 col-span-3">
               <DatatableWidget widget={widget} />
             </div>
           ) : null

@@ -16,8 +16,18 @@ export async function createWidget(data: Prisma.WidgetCreateInput | Prisma.Widge
         data = { ...data, order: newOrder };
       }
     }
-    
-    return await prisma.widget.create({ data });
+    // Crear el widget
+    const widget = await prisma.widget.create({ data });
+    // Agregar el id del widget al final del array orderedWidgetIds del proyecto
+    await prisma.project.update({
+      where: { id: widget.projectId },
+      data: {
+        orderedWidgetIds: {
+          push: widget.id
+        }
+      }
+    });
+    return widget;
   } catch (error) {
     console.error("Error creating widget:", error);
     throw error;
@@ -59,9 +69,29 @@ export async function getWidgetById(widgetId: string) {
 }
 export async function deleteWidget(widgetId: string) {
   try {
-    return await prisma.widget.delete({
+    // Obtener el widget para saber el projectId
+    const widget = await prisma.widget.findUnique({
+      where: { id: widgetId },
+      select: { projectId: true }
+    });
+    if (!widget) throw new Error("Widget not found");
+    // Eliminar el widget
+    await prisma.widget.delete({
       where: { id: widgetId },
     });
+    // Quitar el id del widget del array orderedWidgetIds del proyecto
+    await prisma.project.update({
+      where: { id: widget.projectId },
+      data: {
+        orderedWidgetIds: {
+          set: (await prisma.project.findUnique({
+            where: { id: widget.projectId },
+            select: { orderedWidgetIds: true }
+          }))?.orderedWidgetIds.filter((id) => id !== widgetId) || []
+        }
+      }
+    });
+    return true;
   } catch (error) {
     console.error("Error deleting widget:", error);
     throw error;
