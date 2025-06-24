@@ -55,7 +55,7 @@ const IntegratedDatatableConfigDialog = ({
         setCompatibleTables(data.compatibleTables || []);
         setSelectedTables(prev => prev.filter(t => data.compatibleTables.includes(t)));
       });
-  }, [selectedConnections, selectedTables]);
+  }, [selectedConnections]);
 
   const handleSave = async () => {
     if (selectedConnections.length < 2 || selectedTables.length === 0) return;
