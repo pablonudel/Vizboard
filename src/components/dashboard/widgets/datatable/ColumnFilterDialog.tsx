@@ -218,7 +218,7 @@ export function ColumnFilterDialog({
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogTrigger asChild>
         <button type="button" {...triggerProps} className={["filter-trigger", triggerProps?.className].filter(Boolean).join(" ")}>
-          <ListFilter size={14} color={currentFilter && currentFilter.value != null && currentFilter.value !== "" ? "#eab308" : "#fff"} />
+          <ListFilter size={14} strokeWidth={3} className={currentFilter && currentFilter.value != null && currentFilter.value !== "" ? "text-yellow-600" : "text-zinc-400 dark:text-zinc-500"} />
         </button>
       </DialogTrigger>
       <DialogContent 
