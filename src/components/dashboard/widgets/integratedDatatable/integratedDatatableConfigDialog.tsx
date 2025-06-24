@@ -76,11 +76,11 @@ const IntegratedDatatableConfigDialog = ({
     <Dialog open={isDialogOpen} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Configurar Datatable Integrada</DialogTitle>
+          <DialogTitle>Edit Integrated DataTable</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <div className="font-medium mb-1">Conexiones a integrar</div>
+            <div className="font-medium mb-1">Select Connections</div>
             <ScrollArea className={`w-full bg-sidebar rounded-md ${connections.length > 4 ? 'pb-6' : ''}`}>
               <div className="space-y-3 p-6 max-h-48">
                 {connections.map((conn: ConnectionOption, index: number) => (
@@ -103,37 +103,41 @@ const IntegratedDatatableConfigDialog = ({
               </div>
             </ScrollArea>
           </div>
-          <div>
-            <div className="font-medium mb-1">Tablas a integrar</div>
-            <ScrollArea className={`w-full bg-sidebar rounded-md ${compatibleTables.length > 4 ? 'pb-6' : ''}`}>
-              <div className="space-y-3 p-6 max-h-48">
-                {compatibleTables.map((table, index) => (
-                  <div key={table} className="space-y-3">
-                    {index !== 0 && <hr className="border-muted" />}
-                    <div className="flex gap-3 items-center">
-                      <Switch
-                        id={table}
-                        checked={selectedTables.includes(table)}
-                        onCheckedChange={checked => {
-                          setSelectedTables(prev =>
-                            checked ? [...prev, table] : prev.filter(t => t !== table)
-                          );
-                        }}
-                      />
-                      <label htmlFor={table} className="cursor-pointer">{table}</label>
+          {selectedConnections.length < 2 && (
+            <div className="text-xs text-muted-foreground mt-1">Select at least two connections</div>
+          )}
+          {selectedConnections.length >= 2 && (
+            compatibleTables.length === 0 ? 
+            "No compatible tables for the selected connections" : 
+            <div>
+              <div className="font-medium mb-1">Select Tables</div>
+              <ScrollArea className={`w-full bg-sidebar rounded-md ${compatibleTables.length > 4 ? 'pb-6' : ''}`}>
+                <div className="space-y-3 p-6 max-h-48">
+                  {compatibleTables.map((table, index) => (
+                    <div key={table} className="space-y-3">
+                      {index !== 0 && <hr className="border-muted" />}
+                      <div className="flex gap-3 items-center">
+                        <Switch
+                          id={table}
+                          checked={selectedTables.includes(table)}
+                          onCheckedChange={checked => {
+                            setSelectedTables(prev =>
+                              checked ? [...prev, table] : prev.filter(t => t !== table)
+                            );
+                          }}
+                        />
+                        <label htmlFor={table} className="cursor-pointer">{table}</label>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </ScrollArea>
-            {selectedConnections.length < 2 && (
-              <div className="text-xs text-muted-foreground mt-1">Selecciona al menos dos conexiones.</div>
-            )}
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
+          )}
           </div>
-        </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={handleSave} disabled={selectedConnections.length < 2 || selectedTables.length === 0}>Guardar</Button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={handleSave} disabled={selectedConnections.length < 2 || selectedTables.length === 0}>Save</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

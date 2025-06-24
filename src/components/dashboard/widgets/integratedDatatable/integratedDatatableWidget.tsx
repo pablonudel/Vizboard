@@ -109,22 +109,18 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
             </Badge>
           </div>
           <div className="flex items-center gap-3">
-            {tables.length > 1 ? (
-              <Select value={selectedTable} onValueChange={setSelectedTable}>
-                <SelectTrigger className="w-[200px]">
-                  {selectedTable ? selectedTable.toUpperCase() : 'Selecciona tabla'}
-                </SelectTrigger>
-                <SelectContent>
-                  {tables
-                    .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
-                    .map((table: string, index: number) => (
-                      <SelectItem key={index} value={table}>{table.toUpperCase()}</SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              selectedTable && <span className="font-mono text-sm px-2 py-1 bg-muted rounded">{selectedTable.toUpperCase()}</span>
-            )}
+            <Select value={selectedTable} onValueChange={setSelectedTable}>
+              <SelectTrigger className="w-[200px]">
+                {selectedTable ? selectedTable.toUpperCase() : 'Selecciona tabla'}
+              </SelectTrigger>
+              <SelectContent>
+                {tables
+                  .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+                  .map((table: string, index: number) => (
+                    <SelectItem key={index} value={table}>{table.toUpperCase()}</SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
             <WidgetSettingsMenu widget={widget} onRefresh={mutate} />
           </div>
         </CardTitle>
