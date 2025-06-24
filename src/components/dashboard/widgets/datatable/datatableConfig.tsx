@@ -219,8 +219,6 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
       title: "Datatable",
       description,
       configs,
-      // Only include order if we're editing an existing widget
-      ...(currentWidget && { order: currentWidget.order })
     };
     
     await upsertWidgetAction(widgetData, currentWidget?.id);

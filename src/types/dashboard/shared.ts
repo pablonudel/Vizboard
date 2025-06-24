@@ -72,10 +72,9 @@ export interface ProjectData {
 export interface Widget {
   id: string;
   projectId: string;
-  type: string;
   title: string;
   description?: string;
-  order: number;
+  type: string;
   configs: WidgetConfig;
   createdAt: Date;
   updatedAt: Date;

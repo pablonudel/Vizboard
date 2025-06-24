@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from "react";
 import useSWR from "swr";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Table2 } from "lucide-react";
 import { WidgetSettingsMenu } from "../shared";
 import { DataTable } from "@/components/dashboard/widgets/datatable/data-table";
@@ -103,10 +102,7 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
         <CardTitle className="flex gap-3 items-center justify-between">
           <div className="flex gap-3 items-center">
             <Table2 />
-            {widget?.title || "Datatable Integrada"}
-            <Badge variant="secondary">
-              {selectedTable ? selectedTable.toUpperCase() : "Sin tabla"}
-            </Badge>
+            {widget?.title || "Integrated DataTable"}
           </div>
           <div className="flex items-center gap-3">
             <Select value={selectedTable} onValueChange={setSelectedTable}>

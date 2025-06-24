@@ -241,7 +241,6 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
       title: `${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
       description,
       configs,
-      order: currentWidget?.order || undefined
     };
     
     await upsertWidgetAction(widgetData, currentWidget?.id);

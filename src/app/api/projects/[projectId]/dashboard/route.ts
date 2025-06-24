@@ -30,7 +30,6 @@ export async function GET(request: NextRequest, context: { params: { projectId: 
     // Get widgets from database
     const widgets = await prisma.widget.findMany({
       where: { projectId: projectId },
-      orderBy: { order: 'asc' },
     });
 
     // Get schemas for each valid connection

@@ -1,6 +1,12 @@
 export interface Widget {
+  id: string;
+  projectId: string;
+  title: string;
+  description?: string;
   type: string;
-  subtypes?: string[];
+  configs: any;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface SelectedItem {
