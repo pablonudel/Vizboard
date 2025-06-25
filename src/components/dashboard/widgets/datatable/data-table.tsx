@@ -39,7 +39,7 @@ import {
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, GripVertical, SlidersHorizontal } from "lucide-react"
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { ColumnFilterDialog } from "./ColumnFilterDialog"
 import { jsonSmartFilterFn, numberCustomFilterFn } from "./datatableColumns"
 
@@ -63,13 +63,55 @@ export function DataTable<TData, TValue>({
   tableKey,
   columnFilters: externalColumnFilters,
   onColumnFiltersChange,
-}: DataTableProps<TData, TValue> & { tableKey?: string }) {
+  columnVisibility: externalColumnVisibility,
+  onColumnVisibilityChange,
+  columnOrder: externalColumnOrder,
+  onColumnOrderChange,
+}: DataTableProps<TData, TValue> & {
+  tableKey?: string,
+  columnVisibility?: Record<string, boolean>,
+  onColumnVisibilityChange?: (v: Record<string, boolean>) => void,
+  columnOrder?: string[],
+  onColumnOrderChange?: (o: string[]) => void,
+}) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [internalColumnFilters, setInternalColumnFilters] = useState<ColumnFiltersState>([])
   const [globalFilter, setGlobalFilter] = useState("")
+  const [internalColumnVisibility, setInternalColumnVisibility] = useState<Record<string, boolean>>({})
+  const [internalColumnOrder, setInternalColumnOrder] = useState<string[]>([])
 
-  const columnFilters = externalColumnFilters !== undefined ? externalColumnFilters : internalColumnFilters;
+  // IDs válidos de columnas
+  const validColumnIds = useMemo(() => columns.map(c => typeof c.accessorKey === "string" ? c.accessorKey : c.id).filter(Boolean), [columns]);
+
+  // Memoizar y sanitizar filtros: solo los que existen en columns
+  const rawColumnFilters = externalColumnFilters !== undefined ? externalColumnFilters : internalColumnFilters;
+  const columnFilters = useMemo(() =>
+    Array.isArray(rawColumnFilters)
+      ? rawColumnFilters.filter(f => validColumnIds.includes(f.id))
+      : [],
+    [rawColumnFilters, validColumnIds]
+  );
   const setColumnFilters = onColumnFiltersChange || setInternalColumnFilters;
+
+  // Memoizar y sanitizar columnVisibility
+  const rawColumnVisibility = externalColumnVisibility !== undefined ? externalColumnVisibility : internalColumnVisibility;
+  const columnVisibility = useMemo(() =>
+    rawColumnVisibility
+      ? Object.fromEntries(Object.entries(rawColumnVisibility).filter(([k]) => validColumnIds.includes(k)))
+      : {},
+    [rawColumnVisibility, validColumnIds]
+  );
+  const setColumnVisibility = onColumnVisibilityChange || setInternalColumnVisibility;
+
+  // Memoizar y sanitizar columnOrder
+  const rawColumnOrder = externalColumnOrder !== undefined ? externalColumnOrder : internalColumnOrder;
+  const columnOrder = useMemo(() =>
+    Array.isArray(rawColumnOrder)
+      ? rawColumnOrder.filter(id => validColumnIds.includes(id))
+      : [],
+    [rawColumnOrder, validColumnIds]
+  );
+  const setColumnOrder = onColumnOrderChange || setInternalColumnOrder;
 
   const table = useReactTable({
     data,
@@ -81,6 +123,8 @@ export function DataTable<TData, TValue>({
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onGlobalFilterChange: setGlobalFilter,
+    onColumnVisibilityChange: setColumnVisibility,
+    onColumnOrderChange: setColumnOrder,
     filterFns: {
       numberCustom: numberCustomFilterFn,
       jsonSmart: jsonSmartFilterFn,
@@ -89,6 +133,8 @@ export function DataTable<TData, TValue>({
       sorting,
       columnFilters,
       globalFilter,
+      columnVisibility,
+      columnOrder,
     },
     initialState: {
       pagination: {
