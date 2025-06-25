@@ -1,17 +1,12 @@
 "use server";
 
-/**
- * Creates a database schema by analyzing its structure via API call
- * Now uses the improved knex-schema-inspector implementation
- */
+// Creates a database schema using knex-schema-inspector
 export default async function CreateDbSchema(connectionId: string) {
-  // Validate input
   if (!connectionId || typeof connectionId !== 'string') {
     throw new Error("Invalid connection ID provided");
   }
 
   try {
-    // Call the API endpoint that uses knex-schema-inspector
     const response = await fetch(`${process.env.NEXTAUTH_URL}/api/createschema`, {
       method: 'POST',
       headers: {

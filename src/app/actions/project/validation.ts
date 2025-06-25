@@ -3,9 +3,7 @@
 import { decryptDbConfig } from "@/lib/db/decryptDbConfig";
 import prisma from "@/lib/db/prisma";
 
-/**
- * Complete validation of a project's connections with detailed results
- */
+// Complete validation of a project's connections with detailed results
 interface ConnectionValidationResult {
   id: string;
   isValid: boolean;
@@ -14,7 +12,6 @@ interface ConnectionValidationResult {
 
 export async function validateProjectConnections(projectId: string, userId: string) {
   try {
-    // Verify that the project belongs to the user
     const project = await prisma.project.findFirst({
       where: { id: projectId, userId },
       include: { 
@@ -29,7 +26,6 @@ export async function validateProjectConnections(projectId: string, userId: stri
     const validationResults = await Promise.allSettled(
       project.dbconnections.map(async (connection) => {
         try {
-          // Decrypt the connection data from the JSON field dbAccess
           const dbAccess = decryptDbConfig(connection.dbAccess);
           const response = await fetch(`${process.env.NEXTAUTH_URL}/api/testdbconnection`, {
             method: "POST",
@@ -89,11 +85,8 @@ export async function validateProjectConnections(projectId: string, userId: stri
   }
 }
 
-/**
- * Quiet connection validation (no UI refresh)
- */
+// Connection validation without UI refresh
 export async function validateConnectionsQuietly(projectId: string, userId: string) {
-  // Validate input
   if (!projectId || typeof projectId !== 'string') {
     return { 
       success: false, 
@@ -109,7 +102,6 @@ export async function validateConnectionsQuietly(projectId: string, userId: stri
   }
 
   try {
-    // Verify that the project belongs to the user
     const project = await prisma.project.findFirst({
       where: { id: projectId, userId },
       include: { 

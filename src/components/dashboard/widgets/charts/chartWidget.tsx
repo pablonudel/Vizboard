@@ -11,6 +11,7 @@ import { useMemo } from "react";
 import { WidgetSettingsMenu } from "../shared";
 import { BarChartWidget } from "./barChart";
 import { transformToChartData } from "./utils/dataTransformer";
+import { LineChartWidget } from "./lineChart";
 
 type ChartWidgetConfigs = ChartConfig & { description?: string };
 
@@ -106,9 +107,18 @@ export function ChartWidget({ widget }: { widget: Widget }) {
                     yAxisColumns={yAxisColumns}
                   />
                 )}
-                {chartType !== "bar" && (
+                {chartType === "Line" && (
+                  <LineChartWidget
+                    data={chartData}
+                    xAxisKey={xAxisColumn}
+                    yAxisKeys={yAxisColumns}
+                    title={widget.title}
+                    description={widget.description}
+                  />
+                )}
+                {!["Bar", "Line"].includes(chartType) && (
                   <div className="text-muted-foreground">
-                    Chart type &quot;{chartType}&quot; not yet implemented.
+                    Chart type &quot;{chartType}&quot; is not supported yet.
                   </div>
                 )}
               </>

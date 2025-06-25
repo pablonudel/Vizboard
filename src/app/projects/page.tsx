@@ -14,17 +14,17 @@ export default function ProjectsPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
   
-  // Always call the hook, but with empty string if no user
+  // Hook for fetching user projects
   const { projects: userProjects, isLoading, mutate } = useProjects(session?.user?.id || "");
 
-  // Handle authentication redirect
+
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/login");
     }
   }, [status, router]);
   
-  // Show loading state
+  // loading state
   if (status === "loading" || isLoading) {
     return (
       <div className="flex flex-col min-h-screen">
@@ -38,12 +38,10 @@ export default function ProjectsPage() {
     );
   }
 
-  // Don't render anything if not authenticated (will redirect)
   if (status === "unauthenticated") {
     return null;
   }
 
-  // Projects data is already in the correct format from the hook
   const projectsList: ProjectListItem[] = userProjects || [];
 
   const handleProjectDelete = async (projectId: string) => {
@@ -57,7 +55,7 @@ export default function ProjectsPage() {
       
       if (result.success) {
         toast.success(result.message || "Project deleted successfully");
-        mutate(); // Refresh the list
+        mutate();
       } else {
         toast.error(result.error || "Failed to delete project");
       }
@@ -79,7 +77,7 @@ export default function ProjectsPage() {
         const successful = result.results.filter(r => r.status === 'success').length;
         const total = result.results.length;
         toast.success(`Revalidation completed: ${successful}/${total} connections validated`);
-        mutate(); // Refresh the projects list
+        mutate();
       } else {
         toast.error(result.error || "Revalidation failed");
       }
@@ -94,7 +92,7 @@ export default function ProjectsPage() {
       const result = await regenerateProjectSchemas(projectId, session?.user?.id || "");
       if (result.success && result.data) {
         toast.success(`Schema regeneration completed: ${result.data.successfulRegeneration}/${result.data.totalConnections} schemas regenerated`);
-        mutate(); // Refresh the projects list
+        mutate();
       } else {
         toast.error(result.error || "Schema regeneration failed");
       }

@@ -15,9 +15,7 @@ import { revalidatePath } from "next/cache";
 import CreateDbSchema from "./database";
 import { validateConnectionsQuietly } from "./validation";
 
-/**
- * Creates a new project with connections
- */
+//Creates a new project with connections
 export async function createProjectWithConnections(input: (ProjectCreateData | ProjectCreateDraftData) & { userId: string }) {
   // Determine if it's a creation or draft based on connections
   const hasConnections = input.connections && input.connections.length > 0;
@@ -107,7 +105,6 @@ export async function createProjectWithConnections(input: (ProjectCreateData | P
         }
       } catch (error) {
         console.error("Error validating connections after creation:", error);
-        // Don't fail the creation if validation fails
       }
     }
 
@@ -124,9 +121,7 @@ export async function createProjectWithConnections(input: (ProjectCreateData | P
   }
 }
 
-/**
- * Update an existing project
- */
+//Update an existing project
 export interface UpdateProjectData {
   id: string;
   title?: string;
@@ -140,7 +135,7 @@ export interface UpdateProjectData {
     database: string;
     user: string;
     password: string;
-    isExisting?: boolean; // NEW: Flag to indicate if it's an existing connection
+    isExisting?: boolean;
   }>;
 }
 
@@ -215,23 +210,23 @@ export async function updateProject(data: UpdateProjectData) {
           existingConnections.map(conn => [conn.id, conn])
         );
 
-        // IDs de conexiones nuevas
+        // new connection IDs to keep track of which ones are new
         const newConnectionIds = data.connections.map(conn => conn.id).filter(Boolean);
 
-        // Eliminar conexiones que ya no están
+        // Delete connections that are not in the new list
         await tx.dbConnection.deleteMany({
           where: {
             projectId: data.id,
-            // Solo eliminar las que no están en la nueva lista
+            // Only delete those not in the new list
             NOT: { id: { in: newConnectionIds } }
           }
         });
 
-        // Upsert conexiones
+        // Upsert connections
         for (const conn of data.connections) {
           let finalPassword = conn.password;
 
-          // Si es "KEEP_CURRENT_PASSWORD", buscar por ID
+          // If "KEEP_CURRENT_PASSWORD", find by ID
           if (conn.password === "KEEP_CURRENT_PASSWORD") {
             let existingConnection = null;
             if (conn.id && existingConnectionsMap.has(conn.id)) {
@@ -261,7 +256,7 @@ export async function updateProject(data: UpdateProjectData) {
           );
 
           if (conn.id && existingConnectionsMap.has(conn.id)) {
-            // Update existente
+            // Update existing connection
             await tx.dbConnection.update({
               where: { id: conn.id },
               data: {
@@ -270,7 +265,7 @@ export async function updateProject(data: UpdateProjectData) {
               },
             });
           } else {
-            // Crear nueva
+            // Create new connection
             await tx.dbConnection.create({
               data: {
                 projectId: data.id,
@@ -321,7 +316,6 @@ export async function updateProject(data: UpdateProjectData) {
       }
     } catch (error) {
       console.error("Error validating connections after update:", error);
-      // Don't fail the update if validation fails
     }
 
     return { 
@@ -340,9 +334,7 @@ export async function updateProject(data: UpdateProjectData) {
   }
 }
 
-/**
- * Deletes a project and all its related connections
- */
+// Deletes a project and all its related connections
 export async function deleteProject(projectId: string, userId: string) {
   // Validate input
   const validation = ProjectDeleteSchema.safeParse({ id: projectId });
@@ -378,19 +370,19 @@ export async function deleteProject(projectId: string, userId: string) {
       };
     }
 
-    // Cascade Delete: Widgets → Connections → Project
+    // Cascade Delete
     await prisma.$transaction(async (tx) => {
-      // Explicitly delete widgets first
+      // delete widgets first
       await tx.widget.deleteMany({
         where: { projectId: projectId }
       });
 
-      // Explicitly delete connections
+      // delete connections
       await tx.dbConnection.deleteMany({
         where: { projectId: projectId }
       });
 
-      // Eliminar el proyecto
+      // delete the project
       await tx.project.delete({
         where: { id: projectId }
       });
@@ -413,9 +405,7 @@ export async function deleteProject(projectId: string, userId: string) {
   }
 }
 
-/**
- * Get a project with all its connections (decrypted)
- */
+//Get a project with all its connections (decrypted)
 export async function getProjectWithConnections(projectId: string, userId: string) {
   // Validate input
   if (!projectId || typeof projectId !== 'string') {
@@ -472,7 +462,6 @@ export async function getProjectWithConnections(projectId: string, userId: strin
           user: decryptedAccess.user,
           password: "", // Always empty for security
           isExisting: true,
-          // FIXED: Use the real state from DB
           status: conn.isValid === true ? "valid" : 
                   conn.isValid === false ? "invalid" : 
                   "pending" // null = not validated yet
@@ -487,7 +476,7 @@ export async function getProjectWithConnections(projectId: string, userId: strin
           database: "",
           user: "",
           password: "",
-          isExisting: true, // NUEVO: Marcar como existente incluso si hay error
+          isExisting: true,
           status: "invalid"
         };
       }
@@ -512,9 +501,7 @@ export async function getProjectWithConnections(projectId: string, userId: strin
   }
 }
 
-/**
- * Gets all projects for a user
- */
+//Gets all projects for a user
 export async function getUserProjects(userId: string) {
   // Validate input
   if (!userId || typeof userId !== 'string') {
@@ -535,7 +522,7 @@ export async function getUserProjects(userId: string) {
             isValid: true,
             validationError: true,
             lastIntrospectionAt: true,
-            dbSchema: true, // Include schema data to check if introspection was successful
+            dbSchema: true,
           }
         },
         widgets: {
@@ -557,7 +544,7 @@ export async function getUserProjects(userId: string) {
         .filter(conn => conn.lastIntrospectionAt)
         .sort((a, b) => new Date(b.lastIntrospectionAt!).getTime() - new Date(a.lastIntrospectionAt!).getTime())[0]?.lastIntrospectionAt || undefined,
       // Schema-related statistics
-      totalSchemas: project.dbconnections.filter(conn => conn.isValid === true).length, // Only count valid connections as potential schemas
+      totalSchemas: project.dbconnections.filter(conn => conn.isValid === true).length,
       validSchemas: project.dbconnections.filter(conn => conn.isValid === true && conn.dbSchema !== null && conn.lastIntrospectionAt !== null).length,
       hasIntrospectedSchemas: project.dbconnections.some(conn => conn.dbSchema !== null && conn.lastIntrospectionAt !== null),
       lastSchemaIntrospectionAt: project.dbconnections
@@ -580,9 +567,7 @@ export async function getUserProjects(userId: string) {
   }
 }
 
-/**
- * Regenerates database schemas for all valid connections in a project
- */
+//Regenerates database schemas for all valid connections in a project
 export async function regenerateProjectSchemas(projectId: string, userId: string) {
   if (!projectId || typeof projectId !== 'string') {
     return { 
@@ -608,7 +593,7 @@ export async function regenerateProjectSchemas(projectId: string, userId: string
       include: {
         dbconnections: {
           where: {
-            isValid: true // Only get valid connections
+            isValid: true,
           },
           select: {
             id: true,

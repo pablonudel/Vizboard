@@ -7,18 +7,17 @@ import {
 } from "@/components/ui/sidebar"
 import { auth } from "@/lib/auth/auth"
 import type { Connection } from "@/types/dashboard/shared"
+import type { TableSchema } from "@/types/dashboard/shared";
 import { redirect } from "next/navigation"
 
 export default async function Page({ params }: { params: Promise<{ projectId: string }> }) {
   const session = await auth()
   if (!session) redirect("/login");
-  
-  // Validate authentication and user ID
   if (!session?.user?.id) {
     throw new Error('User ID not found in session');
   }
   
-  const userId = session.user.id; // Safe to extract after validation
+  const userId = session.user.id;
 
   // Get the projectId from params and fetch the project schema
   const { projectId } = await params;
@@ -26,15 +25,15 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
   const schema = schemaResult.success ? schemaResult.schema : null;
 
   // Log schema info for debugging
-  console.log('Dashboard Schema Debug:', {
-    projectId,
-    schemaResult: {
-      success: schemaResult.success,
-      hasSchema: !!schemaResult.schema,
-      error: schemaResult.error,
-      schemaKeys: schemaResult.success && schemaResult.schema ? Object.keys(schemaResult.schema) : []
-    }
-  });
+  // console.log('Dashboard Schema Debug:', {
+  //   projectId,
+  //   schemaResult: {
+  //     success: schemaResult.success,
+  //     hasSchema: !!schemaResult.schema,
+  //     error: schemaResult.error,
+  //     schemaKeys: schemaResult.success && schemaResult.schema ? Object.keys(schemaResult.schema) : []
+  //   }
+  // });
 
   // Check if the user is authenticated and if they have access to the project
   const projectResult = await getProjectWithConnections(projectId, userId)
@@ -52,13 +51,13 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
         userId: p.userId,
         title: p.title,
         description: p.description,
-        dbAccess: {}, // Default empty object since this is now in DbConnection
-        dbSchema: p.hasIntrospectedSchemas ? { schema: 'available' } : {}, // Use actual schema status
-        lastIntrospectionAt: p.lastSchemaIntrospectionAt, // Use the correct field
+        dbAccess: {},
+        dbSchema: p.hasIntrospectedSchemas ? { schema: 'available' } : {},
+        lastIntrospectionAt: p.lastSchemaIntrospectionAt,
         isPublic: p.isPublic,
         createdAt: p.createdAt,
         updatedAt: p.updatedAt,
-        database: 'default', // Default value for compatibility
+        database: 'default',
         // Additional metadata for better validation
         hasValidatedConnections: p.hasValidatedConnections,
         hasIntrospectedSchemas: p.hasIntrospectedSchemas,
@@ -67,18 +66,25 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
       }))
     : [];
 
-  // --- FIX: Map databases to connections and strictly type everything ---
+  
+  // const connections: Connection[] = (userProject.databases || []).map((db) => ({
+  //   id: db.id,
+  //   name: db.title,
+  //   type: 'postgresql', // fallback, adjust if you have type info
+  //   status: db.status === 'inactive' ? 'inactive' : db.status === 'error' ? 'error' : 'active',
+  // }));
+
+  // Using explicit mapping from backend status to frontend Connection type:
   const connections: Connection[] = (userProject.databases || []).map((db) => ({
     id: db.id,
     name: db.title,
-    type: 'postgresql', // fallback, adjust if you have type info
-    status: db.status === 'inactive' ? 'inactive' : db.status === 'error' ? 'error' : 'active',
+    status: db.status === 'valid' ? 'active' : db.status === 'invalid' ? 'error' : 'inactive',
   }));
 
   // Build schemas object if schema and at least one connection exist
-  const schemas: { [connectionId: string]: { [tableName: string]: import("@/types/dashboard/shared").TableSchema } } = {};
+  const schemas: { [connectionId: string]: { [tableName: string]: TableSchema } } = {};
   if (schema && connections.length > 0) {
-    schemas[connections[0].id] = schema; // schema ya es { [tableName]: TableSchema }
+    schemas[connections[0].id] = schema;
   }
 
   const projectData = {
@@ -89,7 +95,7 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
     isPublic: userProject.isPublic,
     connections,
     schemas,
-    widgets: [], // No widgets in userProject, fallback to empty array
+    widgets: [],
   }
   
   return (

@@ -8,6 +8,7 @@ export const widgets = [
   {
     type: "Charts",
     subtypes: [
+      "Bar",
       "Line",
       "Pie",
       "Area"
@@ -20,3 +21,7 @@ export const widgets = [
     type: "Text"
   },
 ]
+
+// add more widget types as needed
+export type WidgetType = typeof widgets[number]['type'];
+export type ChartSubtype = typeof widgets[1]['subtypes'][number];

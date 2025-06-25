@@ -21,7 +21,6 @@ export async function GET(
       return NextResponse.json({ error: 'Widget ID is required' }, { status: 400 });
     }
 
-    // Get the widget and verify it belongs to a project owned by the user
     const widget = await prisma.widget.findFirst({
       where: {
         id: widgetId,

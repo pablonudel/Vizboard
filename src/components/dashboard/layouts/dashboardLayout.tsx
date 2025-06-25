@@ -10,6 +10,7 @@ import { useProjectWidgets } from '@/hooks/dashboard';
 import { useSession } from "next-auth/react";
 import { useMemo } from "react";
 import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget";
+import { ChartWidget } from "@/components/dashboard/widgets/charts/chartWidget";
 
 export default function DashboardContent() {
   const projectData = useProjectData();
@@ -48,28 +49,31 @@ export default function DashboardContent() {
           <UserMenu User={session?.user} />
         </div>
       </header>
-      <div className="grid grid-cols-3 gap-4 p-4 mt-4 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+      <div className="grid grid-cols-4 gap-4 p-4 mt-4 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         {orderedWidgets.map((widget: any) => {
           if (widget.type === "datatable") {
             return (
-              <div key={widget.id} className="min-w-0 col-span-3">
+              <div key={widget.id} className="min-w-0 col-span-4">
                 <DatatableWidget widget={widget} />
               </div>
             );
           } else if (widget.type === "Integrated DataTable") {
             return (
-              <div key={widget.id} className="min-w-0 col-span-3">
+              <div key={widget.id} className="min-w-0 col-span-4">
                 <IntegratedDatatableWidget config={widget.configs} widget={widget} />
               </div>
             );
+          } else if (widget.type === "chart" || widget.type === "line") {
+            return (
+              <div key={widget.id} className="min-w-0 col-span-4 xl:col-span-2">
+                <ChartWidget widget={widget} />
+              </div>
+            );
           }
-          // ...add more widget types as needed...
           return null;
         })}
       </div>
-      
-      {/* Widget Configuration Dialog */}
       <ConfigDialog />
     </SidebarInset>
   );

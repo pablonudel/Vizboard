@@ -43,10 +43,10 @@ export function ColumnFilterDialog({
   enableColumnFilter = true,
   meta,
 }: ColumnFilterDialogProps & { enableColumnFilter?: boolean }) {
-  // --- Estados para cada tipo de filtro ---
+
   const [open, setOpen] = useState(false);
 
-  // --- Control global para evitar sort cuando el filtro está abierto o recién cerrado ---
+  // Global handler to manage dialog open state and track last active time
   function handleDialogOpenChange(isOpen: boolean) {
     setOpen(isOpen);
     if (typeof window !== 'undefined') {
@@ -81,7 +81,7 @@ export function ColumnFilterDialog({
   const lastSelectValue = useRef<string>(
     typeof currentFilter?.value === "string" ? currentFilter.value : ""
   );
-  // --- NUEVO: Estados para date filter ---
+  // State for date filters
   const [dateMode, setDateMode] = useState<"date" | "datetime" | "range">("date");
   const [dateValue, setDateValue] = useState<string | Date | { from: Date; to: Date } | null>(null);
   const [boolValue, setBoolValue] = useState<"" | "true" | "false">(
@@ -98,7 +98,7 @@ export function ColumnFilterDialog({
   );
   const [arrayMode, setArrayMode] = useState<"any" | "all">("any");
 
-  // --- UI para cada tipo de filtro ---
+  // UI for each filter type
   let filterUI = null;
   if (!enableColumnFilter) {
     filterUI = <div className="text-muted-foreground">Filter not available</div>;
@@ -178,7 +178,7 @@ export function ColumnFilterDialog({
     }
   }
 
-  // --- Handler para aplicar filtro ---
+  // handleApply function to apply the filter
   function handleApply(e: React.MouseEvent) {
     e.stopPropagation();
     let value: ColumnFilterValue['value'] = null;
@@ -230,7 +230,7 @@ export function ColumnFilterDialog({
       value = typeof value === "string" ? value : undefined;
     }
     onApply({ id: columnId, value });
-    setOpen(false); // Close Dialog after apply
+    setOpen(false);
   }
 
   function handleReset(e: React.MouseEvent) {
@@ -244,10 +244,10 @@ export function ColumnFilterDialog({
     setArrayValue("");
     setNumberOperator("eq");
     onReset();
-    setOpen(false); // Close Dialog after reset
+    setOpen(false);
   }
 
-  // Sincroniza stringValue con el filtro actual al abrir el diálogo o cambiar currentFilter
+  // Sync stringValue with the current filter when opening the dialog or changing currentFilter
   useEffect(() => {
     if (meta?.filterType === "select") {
       if (typeof currentFilter?.value === "string") {

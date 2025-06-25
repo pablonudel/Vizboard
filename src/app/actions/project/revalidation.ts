@@ -8,14 +8,11 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import CreateDbSchema from "./database";
 
 
-/**
- * Revalidates all connections of a project
- */
+//Revalidates all connections of a project
 export async function revalidateProjectConnections(projectId: string, userId: string) {
-  // Validate input
   const validation = ProjectRevalidateSchema.safeParse({ 
     projectId, 
-    connectionIds: undefined // Revalidate all connections
+    connectionIds: undefined,
   });
 
   if (!validation.success) {
@@ -26,7 +23,6 @@ export async function revalidateProjectConnections(projectId: string, userId: st
   }
 
   try {
-    // Verify that the project belongs to the user
     const project = await prisma.project.findFirst({
       where: { id: projectId, userId },
       include: { 
@@ -118,11 +114,8 @@ export async function revalidateProjectConnections(projectId: string, userId: st
   }
 }
 
-/**
- * Revalidates the database schema of a project
- */
+// Revalidates the database schema of a project
 export async function revalidateProjectSchema(projectId: string): Promise<{ success: boolean; error?: string; lastIntrospectionAt?: string }> {
-  // Validate input
   if (!projectId || typeof projectId !== 'string') {
     return { 
       success: false, 
@@ -148,11 +141,9 @@ export async function revalidateProjectSchema(projectId: string): Promise<{ succ
 
     const connectionId = project.dbconnections[0].id;
 
-    // Get the updated schema using the improved CreateDbSchema
-    // Note: CreateDbSchema now handles saving to DB and updating lastIntrospectionAt
+    // Get the updated schema with CreateDbSchema
     await CreateDbSchema(connectionId);
     
-    // Get the updated connection to return the lastIntrospectionAt
     const updatedConnection = await prisma.dbConnection.findUnique({
       where: { id: connectionId },
       select: { lastIntrospectionAt: true }
@@ -167,11 +158,8 @@ export async function revalidateProjectSchema(projectId: string): Promise<{ succ
   }
 }
 
-/**
- * Revalidates the schema cache of a specific project
- */
+// Revalidates the schema cache of a specific project
 export async function revalidateProjectSchemaCache(projectId: string) {
-  // Validate input
   if (!projectId || typeof projectId !== 'string') {
     return { success: false, error: "Valid project ID is required" };
   }

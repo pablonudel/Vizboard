@@ -50,12 +50,10 @@ export function ProjectSwitcher({
       updatedAt: project.updatedAt
     });
     
-    // Use the computed fields from getUserProjects for more accurate validation
     if (project.hasIntrospectedSchemas !== undefined) {
       return project.hasIntrospectedSchemas;
     }
     
-    // Fallback to checking dbSchema and lastIntrospectionAt
     const hasSchema = project.dbSchema && 
       typeof project.dbSchema === 'object' && 
       Object.keys(project.dbSchema).length > 0;
@@ -121,7 +119,7 @@ export function ProjectSwitcher({
             <DropdownMenuLabel className="text-muted-foreground text-xs">
               Projects
             </DropdownMenuLabel>
-            {/* Valid projects (can be selected) */}
+            {/* Valid projects */}
             {validProjects.map((project) => (
               <DropdownMenuItem
                 key={project.id}
@@ -144,13 +142,6 @@ export function ProjectSwitcher({
                 <span className="text-xs text-muted-foreground ml-auto">No DB</span>
               </DropdownMenuItem>
             ))}
-            {/* <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2 p-2">
-              <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
-                <Plus className="size-4" />
-              </div>
-              <div className="text-muted-foreground font-medium">Add project</div>
-            </DropdownMenuItem> */}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

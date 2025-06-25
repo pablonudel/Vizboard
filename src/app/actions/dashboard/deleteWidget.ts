@@ -2,6 +2,7 @@
 
 import { deleteWidget } from "./crudWidgets";
 
+// Server action to delete a widget by its ID
 export async function deleteWidgetAction(widgetId: string) {
   try {
     await deleteWidget(widgetId);

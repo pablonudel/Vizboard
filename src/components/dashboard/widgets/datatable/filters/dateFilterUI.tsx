@@ -15,7 +15,7 @@ export function DateFilterUI({ dateValue, setDateValue }: DateFilterUIProps) {
     if (!str) return undefined;
     const [y, m, d] = str.split("-").map(Number);
     if (!y || !m || !d) return undefined;
-    return new Date(y, m - 1, d); // monthIndex es base 0
+    return new Date(y, m - 1, d);
   };
   const parseRange = (val: string): DateRange | undefined => {
     if (!val) return undefined;
@@ -27,10 +27,9 @@ export function DateFilterUI({ dateValue, setDateValue }: DateFilterUIProps) {
     };
   };
   const [dateRange, setDateRange] = React.useState<DateRange | undefined>(parseRange(dateValue));
-  // Siempre usar 'dropdown' para permitir selección de mes y año
   const captionLayout = "dropdown" as const;
 
-  // Solo actualizar el estado local si el valor serializado cambió
+  // Only update dateRange if dateValue changed
   React.useEffect(() => {
     const parsed = parseRange(dateValue);
     if (
@@ -44,7 +43,7 @@ export function DateFilterUI({ dateValue, setDateValue }: DateFilterUIProps) {
     // eslint-disable-next-line
   }, [dateValue]);
 
-  // Solo actualizar el prop si el valor serializado cambió
+  // Only update dateValue if dateRange changed
   React.useEffect(() => {
     let newVal = "";
     if (dateRange?.from && dateRange?.to) {

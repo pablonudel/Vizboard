@@ -4,11 +4,8 @@ import prisma from "@/lib/db/prisma";
 import { ConnectionDeleteSchema } from "@/lib/projects/schemas";
 import { revalidatePath } from "next/cache";
 
-/**
- * Deletes a specific database connection
- */
+//Deletes a specific database connection
 export async function deleteConnection(connectionId: string, userId: string) {
-  // Validate input
   const validation = ConnectionDeleteSchema.safeParse({ id: connectionId });
   if (!validation.success) {
     return { 
@@ -18,7 +15,6 @@ export async function deleteConnection(connectionId: string, userId: string) {
   }
 
   try {
-    // Verify that the connection exists and belongs to a user's project
     const connection = await prisma.dbConnection.findFirst({
       where: { 
         id: connectionId,
@@ -66,11 +62,8 @@ export async function deleteConnection(connectionId: string, userId: string) {
   }
 }
 
-/**
- * Gets the stored database schema
- */
+//Gets the stored database schema
 export async function getProjectSchema(projectId: string) {
-  // Validate input
   if (!projectId || typeof projectId !== 'string') {
     return { 
       success: false, 
@@ -115,7 +108,6 @@ export async function getProjectSchema(projectId: string) {
         return { success: false, error: "Invalid schema format" };
       }
     } else if (typeof connectionWithSchema.dbSchema === 'object' && connectionWithSchema.dbSchema !== null) {
-      // Already an object, use directly
       schema = connectionWithSchema.dbSchema;
     } else {
       console.error('Unexpected dbSchema type:', typeof connectionWithSchema.dbSchema, connectionWithSchema.dbSchema);

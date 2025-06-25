@@ -5,6 +5,7 @@ import IntegratedDatatableConfigDialog from '@/components/dashboard/widgets/inte
 import { DialogMode } from '@/store/dashboard/widgetDialogStore';
 import { SelectedItem } from '@/types/widgets';
 import { Widget } from '@prisma/client';
+import { ChartConfigComponent } from '@/components/dashboard/widgets/charts/chartConfig';
 
 interface ConfigRendererProps {
   selectedItem: SelectedItem;
@@ -49,6 +50,19 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
             editingWidgetId={editingWidgetId}
             onClose={onClose}
             isDialogOpen={isDialogOpen}
+          />
+        );
+
+      case 'Charts':
+        return (
+          <ChartConfigComponent
+            key={componentKey}
+            mode={mode}
+            editingWidget={editingWidget}
+            editingWidgetId={editingWidgetId}
+            onClose={onClose}
+            isDialogOpen={isDialogOpen}
+            chartType={(selectedItem.subtype || 'Bar') as 'Bar' | 'Line' | 'Area' | 'Pie'}
           />
         );
 

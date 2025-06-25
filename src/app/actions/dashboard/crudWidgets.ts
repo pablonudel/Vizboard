@@ -4,23 +4,9 @@ import type { Prisma } from "@prisma/client";
 
 export async function createWidget(data: Prisma.WidgetCreateInput | Prisma.WidgetUncheckedCreateInput) {
   try {
-    // If no order is specified, get the highest order for this project and add 1
-    // Eliminado: lógica de order
-    // if (!('order' in data) || data.order === undefined || data.order === 0) {
-    //   const projectId = 'projectId' in data ? data.projectId : data.project?.connect?.id;
-    //   if (projectId) {
-    //     const lastWidget = await prisma.widget.findFirst({
-    //       where: { projectId: projectId as string },
-    //       orderBy: { order: 'desc' }
-    //     });
-    //     const newOrder = (lastWidget?.order || 0) + 1;
-    //     data = { ...data, order: newOrder };
-    //   }
-    // }
-    // Ahora el orden lo maneja orderedWidgetIds en Project
-    // Crear el widget
+    // Create widget
     const widget = await prisma.widget.create({ data });
-    // Agregar el id del widget al final del array orderedWidgetIds del proyecto
+    // Add the widget ID to project's orderedWidgetIds array
     await prisma.project.update({
       where: { id: widget.projectId },
       data: {
@@ -71,17 +57,17 @@ export async function getWidgetById(widgetId: string) {
 }
 export async function deleteWidget(widgetId: string) {
   try {
-    // Obtener el widget para saber el projectId
+    // Get the widget to know the projectId
     const widget = await prisma.widget.findUnique({
       where: { id: widgetId },
       select: { projectId: true }
     });
     if (!widget) throw new Error("Widget not found");
-    // Eliminar el widget
+    // Delete the widget
     await prisma.widget.delete({
       where: { id: widgetId },
     });
-    // Quitar el id del widget del array orderedWidgetIds del proyecto
+    // Remove the widget ID from project's orderedWidgetIds array
     await prisma.project.update({
       where: { id: widget.projectId },
       data: {
