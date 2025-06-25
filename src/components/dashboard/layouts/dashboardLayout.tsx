@@ -64,7 +64,7 @@ export default function DashboardContent() {
                 <IntegratedDatatableWidget config={widget.configs} widget={widget} />
               </div>
             );
-          } else if (widget.type === "chart" || widget.type === "line") {
+          } else if (widget.type === "Charts" || widget.type === "Line") {
             return (
               <div key={widget.id} className="min-w-0 col-span-4 xl:col-span-2">
                 <ChartWidget widget={widget} />

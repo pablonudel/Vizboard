@@ -100,7 +100,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
             {error && <div className="text-destructive">Error: {error}</div>}
             {!loading && !error && chartData && (
               <>
-                {chartType === "bar" && (
+                {chartType === "Bar" && (
                   <BarChartWidget
                     data={chartData}
                     xAxisColumn={xAxisColumn}

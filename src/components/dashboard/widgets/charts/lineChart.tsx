@@ -67,7 +67,7 @@ export function LineChartWidget({
   data,
   xAxisKey,
   yAxisKeys,
-  showYAxis = false,
+  showYAxis = true,
 }: LineChartWidgetProps) {
   const chartConfig = generateChartConfig(yAxisKeys);
 
@@ -77,8 +77,8 @@ export function LineChartWidget({
     if (!data || data.length === 0 || !yAxisKeys.length) return 20;
     const allValues = data.flatMap(d => yAxisKeys.map(key => d[key]));
     const maxLabel = Math.max(...allValues.map(v => (typeof v === 'number' ? v : 0)));
-    // Estimate width: 8px per digit + 12px padding, minus Card padding
-    return Math.max(String(maxLabel).length * 3 + 12 - CARD_HORIZONTAL_PADDING, 8);
+    // Estimate width: 3px per digit + 12px padding, minus Card padding
+    return Math.max(String(maxLabel).length- CARD_HORIZONTAL_PADDING, 8);
   }, [data, yAxisKeys]);
 
   return (

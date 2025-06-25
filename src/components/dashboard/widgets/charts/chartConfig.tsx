@@ -21,7 +21,7 @@ interface ChartConfigProps {
   editingWidgetId: string | null;
   onClose: () => void;
   isDialogOpen?: boolean;
-  chartType: 'bar' | 'line' | 'area' | 'pie';
+  chartType: 'Bar' | 'Line' | 'Area' | 'Pie';
 }
 
 interface AvailableConnection {
@@ -237,7 +237,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
     
     const widgetData = {
       projectId,
-      type: "chart",
+      type: "Charts",
       title: `${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
       description,
       configs,
