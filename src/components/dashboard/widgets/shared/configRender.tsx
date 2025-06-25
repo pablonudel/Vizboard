@@ -53,7 +53,7 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
           />
         );
 
-      case 'Charts':
+      case 'Chart':
         return (
           <ChartConfigComponent
             key={componentKey}
