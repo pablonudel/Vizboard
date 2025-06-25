@@ -53,7 +53,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
   }
 
   // Fetch data
-  const { data, loading, error } = useTableDataWithSchema(hookParams);
+  const { data, loading, error, refetch } = useTableDataWithSchema(hookParams);
 
   // Get connection title for display
   const connectionTitle = useMemo(() => {
@@ -81,7 +81,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
             {connectionTitle && <span className="text-sm text-muted-foreground">| {connectionTitle}</span>}
           </div>
           <div className="flex items-center gap-3">
-            <WidgetSettingsMenu widget={widget} />
+            <WidgetSettingsMenu widget={widget} onRefresh={refetch} />
           </div>
         </CardTitle>
         {widget.description && (
