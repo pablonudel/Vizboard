@@ -8,7 +8,7 @@ import type { Connection } from "@/types/dashboard/shared";
 import { Widget } from "@prisma/client";
 import { ScrollArea } from "@radix-ui/react-scroll-area";
 import { Table2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { WidgetSettingsMenu } from "../shared";
 import { DataTable } from "./data-table";
 import { getTableColumnsFromSchema } from "./datatableColumns";
@@ -27,14 +27,34 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
   
   const connectionId = configs?.connectionId; // Extract connectionId from widget config
   
-  const [selectedTable, setSelectedTable] = useState<string>(tables[0] || "");
+  // Key única para persistencia local
+  const widgetKey = `datatable_selectedTable_${widget.id}`;
+
+  // Estado local para la tabla seleccionada, inicializado desde localStorage si existe y es válida
+  const [selectedTable, setSelectedTableState] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = window.localStorage.getItem(widgetKey);
+      if (stored && tables.includes(stored)) return stored;
+    }
+    return tables[0] || "";
+  });
+
+  // Persistir selección en localStorage
+  const setSelectedTable = useCallback((table: string) => {
+    setSelectedTableState(table);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(widgetKey, table);
+    }
+  }, [widgetKey]);
+
+  // Reset selectedTable solo si la tabla guardada ya no existe
+  useEffect(() => {
+    if (!tables.includes(selectedTable)) {
+      setSelectedTable(tables[0] || "");
+    }
+  }, [tables, selectedTable, setSelectedTable]);
 
   const projectId = projectData?.id;
-
-  // Reset selectedTable when projectId or tables change
-  useEffect(() => {
-    setSelectedTable(tables[0] || "");
-  }, [projectId, tables]);
 
   const shouldFetch = Boolean(projectId && selectedTable && tables.includes(selectedTable));
   

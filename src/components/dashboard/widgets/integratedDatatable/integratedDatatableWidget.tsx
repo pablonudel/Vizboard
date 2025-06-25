@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Table2 } from "lucide-react";
@@ -44,15 +44,36 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
     () => Array.isArray(config?.tables) ? config.tables : (config?.table ? [config.table] : []),
     [config?.tables, config?.table]
   );
-  // Estado local para la tabla seleccionada
-  const [selectedTable, setSelectedTable] = useState<string>(tables[0] || "");
+  // Key única para persistencia local
+  const widgetKey = `integrateddatatable_selectedTable_${widget?.id || config?.table || ''}`;
+
+  // Estado local para la tabla seleccionada, inicializado desde localStorage si existe y es válida
+  const [selectedTable, setSelectedTableState] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = window.localStorage.getItem(widgetKey);
+      if (stored && tables.includes(stored)) return stored;
+    }
+    return tables[0] || "";
+  });
+
+  // Persistir selección en localStorage
+  const setSelectedTable = useCallback((table: string) => {
+    setSelectedTableState(table);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(widgetKey, table);
+    }
+  }, [widgetKey]);
+
+  // Elimino el useEffect anterior que tenía dependencias incorrectas
+  // Reset selectedTable solo si la tabla guardada ya no existe
+  React.useEffect(() => {
+    if (!tables.includes(selectedTable)) {
+      setSelectedTable(tables[0] || "");
+    }
+  }, [tables, selectedTable, setSelectedTable]);
+
   // Usar estado local para los filtros de columna (como la tabla tradicional)
   const [columnFilters, setColumnFilters] = useState<{ id: string; value: unknown }[]>([]);
-
-  // Actualizar tabla seleccionada si cambia la config
-  React.useEffect(() => {
-    setSelectedTable(tables[0] || "");
-  }, [tables]);
 
   const { data, error, isLoading, mutate } = useSWR(
     config && config.connectionIds && selectedTable
