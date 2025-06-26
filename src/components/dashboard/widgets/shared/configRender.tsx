@@ -53,7 +53,22 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
           />
         );
 
-      case 'Charts':
+      case 'Charts': {
+        // Determinar chartType: si estamos editando, usar el del widget, si no, usar el del menú
+        let chartType: 'Bar' | 'Line' | 'Area' | 'Pie' = 'Bar';
+        if (
+          mode === 'edit' &&
+          editingWidget &&
+          editingWidget.configs &&
+          typeof (editingWidget.configs as { chartType?: string }).chartType === 'string'
+        ) {
+          const ct = (editingWidget.configs as { chartType?: string }).chartType;
+          if (['Bar', 'Line', 'Area', 'Pie'].includes(ct!)) {
+            chartType = ct as 'Bar' | 'Line' | 'Area' | 'Pie';
+          }
+        } else if (selectedItem.subtype && ['Bar', 'Line', 'Area', 'Pie'].includes(selectedItem.subtype)) {
+          chartType = selectedItem.subtype as 'Bar' | 'Line' | 'Area' | 'Pie';
+        }
         return (
           <ChartConfigComponent
             key={componentKey}
@@ -62,9 +77,10 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
             editingWidgetId={editingWidgetId}
             onClose={onClose}
             isDialogOpen={isDialogOpen}
-            chartType={(selectedItem.subtype || 'Bar') as 'Bar' | 'Line' | 'Area' | 'Pie'}
+            chartType={chartType}
           />
         );
+      }
 
       // case "Graph":
       //   return (
