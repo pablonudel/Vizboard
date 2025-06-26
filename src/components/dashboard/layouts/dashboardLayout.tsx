@@ -34,7 +34,7 @@ export default function DashboardContent() {
   }
 
   return (
-    <div className="grid grid-cols-4 gap-4 p-4 mt-4 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+    <div className="grid grid-cols-4 gap-4 p-4 mt-16 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
       {orderedWidgets.map((widget: any) => {
         if (widget.type === "datatable") {

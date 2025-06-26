@@ -68,6 +68,11 @@ export default function DashboardSidebarClient({ visualizations }: DashboardSide
         return;
       }
     }
+    // Map bar chart group to Charts type with Bar subtype
+    if (type === t('bar_charts')) {
+      openCreateDialog('Charts', 'Bar');
+      return;
+    }
     // For all other chart types, pass through
     openCreateDialog(type, subtype);
   };
