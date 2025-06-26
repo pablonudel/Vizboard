@@ -1,7 +1,6 @@
 "use client"
 
 import { deleteProject, regenerateProjectSchemas, revalidateProjectConnections } from "@/app/actions/project";
-import { Navbar } from "@/components/navbar";
 import { ProjectForm, ProjectList } from "@/components/projects";
 import { useProjects } from "@/hooks/projects";
 import { ProjectListItem } from "@/lib/projects/types";
@@ -28,7 +27,6 @@ export default function ProjectsPage() {
   if (status === "loading" || isLoading) {
     return (
       <div className="flex flex-col min-h-screen">
-        <Navbar />
         <div className="flex items-center justify-center grow">
           <div className="text-center">
             {status === "loading" ? "Loading..." : "Loading your projects..."}
@@ -105,7 +103,6 @@ export default function ProjectsPage() {
   if (!userProjects || userProjects.length === 0) {
     return (
       <div className="flex flex-col min-h-screen">
-        <Navbar />
         <div className="flex items-center justify-center grow">
           <div className="sm:max-w-[500px] mx-6">
             <h1 className="text-center mb-3 text-2xl">Ready to see your data come to life?<br /> Create your first project now!</h1>
@@ -120,7 +117,6 @@ export default function ProjectsPage() {
 
   return (
     <div>
-      <Navbar />
       <ProjectList 
         projects={projectsList} 
         onProjectCreated={() => mutate()} 

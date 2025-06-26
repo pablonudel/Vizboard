@@ -16,6 +16,10 @@ export default function LoginPage() {
     }, [session, router]);
 
   return (
-    <LoginForm />
+    <div className="flex min-h-screen items-center justify-center bg-muted p-6">
+      <div className="w-full max-w-sm">
+        <LoginForm />
+      </div>
+    </div>
   )
 }

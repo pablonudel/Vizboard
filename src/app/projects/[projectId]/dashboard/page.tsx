@@ -1,6 +1,6 @@
 import { getProjectSchema, getProjectWithConnections, getUserProjects } from "@/app/actions/project"
 import DashboardLayout from "@/components/dashboard/layouts/dashboardLayout"
-import { AppSidebar } from "@/components/dashboard/navigation/appSidebar"
+import { AppSidebar } from "@/components/app-sidebar"
 import { ProjectDataProvider } from "@/components/providers/ProjectDataProvider"
 import {
   SidebarProvider
@@ -9,6 +9,9 @@ import { auth } from "@/lib/auth/auth"
 import type { Connection } from "@/types/dashboard/shared"
 import type { TableSchema } from "@/types/dashboard/shared";
 import { redirect } from "next/navigation"
+import { useDialogActions } from "@/store/dashboard/widgetDialogStore"
+import { useMemo } from "react"
+import DashboardSidebarClient from "@/components/dashboard/DashboardSidebarClient"
 
 export default async function Page({ params }: { params: Promise<{ projectId: string }> }) {
   const session = await auth()
@@ -78,6 +81,7 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
   const connections: Connection[] = (userProject.databases || []).map((db) => ({
     id: db.id,
     name: db.title,
+    type: 'postgresql', // valeur par défaut, à ajuster si tu as le type réel
     status: db.status === 'valid' ? 'active' : db.status === 'invalid' ? 'error' : 'inactive',
   }));
 
@@ -97,15 +101,20 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
     schemas,
     widgets: [],
   }
-  
+
   return (
-    <div id="dashboard-root">
-      <ProjectDataProvider initialProjectData={projectData}>
-        <SidebarProvider>
-          <AppSidebar projectList={projectList}/>
-          <DashboardLayout />
-        </SidebarProvider>
-      </ProjectDataProvider>
-    </div>
+    <ProjectDataProvider initialProjectData={projectData}>
+      <SidebarProvider>
+        <div className="flex min-h-screen">
+          <DashboardSidebarClient
+            visualizations={[]}
+            chartTypes={[]}
+          />
+          <div className="flex-1">
+            <DashboardLayout />
+          </div>
+        </div>
+      </SidebarProvider>
+    </ProjectDataProvider>
   )
 }

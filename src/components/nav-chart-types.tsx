@@ -37,9 +37,10 @@ interface ChartType {
 // Define props interface for NavChartTypes
 interface NavChartTypesProps {
   chartTypes: ChartType[];
+  onChartTypeClick?: (type: string, subtype?: string) => void;
 }
 
-function DraggableChartItem({ name, url }: { name: string; url: string }) {
+function DraggableChartItem({ name, url, onClick }: { name: string; url: string; onClick?: () => void }) {
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id: name,
     data: {
@@ -59,7 +60,8 @@ function DraggableChartItem({ name, url }: { name: string; url: string }) {
       style={style}
       {...listeners}
       {...attributes}
-      className="cursor-grab select-none"
+      className="select-none"
+      onClick={onClick}
     >
       <span className="text-sm text-muted-foreground hover:text-foreground transition-colors">
         {name}
@@ -70,7 +72,8 @@ function DraggableChartItem({ name, url }: { name: string; url: string }) {
 
 // Update function signature to accept chartTypes prop
 export function NavChartTypes({
-  chartTypes
+  chartTypes,
+  onChartTypeClick
 }: NavChartTypesProps) {
   const { t } = useLanguage()
 
@@ -94,7 +97,12 @@ export function NavChartTypes({
             <CollapsibleContent>
               <SidebarMenuSub>
                 {type.charts.map((chart) => (
-                  <DraggableChartItem key={t(chart.name)} name={t(chart.name)} url={chart.url} />
+                  <DraggableChartItem
+                    key={t(chart.name)}
+                    name={t(chart.name)}
+                    url={chart.url}
+                    onClick={onChartTypeClick ? () => onChartTypeClick(type.name, chart.name) : undefined}
+                  />
                 ))}
               </SidebarMenuSub>
             </CollapsibleContent>

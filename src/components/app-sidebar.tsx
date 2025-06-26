@@ -48,6 +48,7 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   onAddVisualization: (name: string, icon: string) => void;
   onDeleteVisualization: (id: string) => void;
   onEditVisualization: (id: string, name: string, icon: string) => void;
+  onChartTypeClick?: (type: string, subtype?: string) => void;
 }
 
 // This is sample data - Keeping teams and user here for now
@@ -78,6 +79,7 @@ export function AppSidebar({
   onAddVisualization,
   onDeleteVisualization,
   onEditVisualization,
+  onChartTypeClick,
   ...props 
 }: AppSidebarProps) {
   return (
@@ -89,7 +91,7 @@ export function AppSidebar({
           </div>
         </SidebarHeader>
         <SidebarContent>
-          <NavChartTypes chartTypes={chartTypes} />
+          <NavChartTypes chartTypes={chartTypes} onChartTypeClick={onChartTypeClick} />
           <Separator className="my-2" />
           {/* Pass visualizations and handlers down to NavVisualizations */}
           <NavVisualizations 
