@@ -52,7 +52,7 @@ export default function DashboardSidebarClient({ visualizations }: DashboardSide
       icon: Table as LucideIcon,
       charts: [
         { name: t('data_tables'), url: "/datatable" },
-        { name: t('pivot_tables'), url: "/integrated-datatable" },
+        { name: t('multiples_datatables'), url: "/integrated-datatable" },
       ],
     },
   ];
@@ -63,7 +63,7 @@ export default function DashboardSidebarClient({ visualizations }: DashboardSide
       if (subtype === t('data_tables')) {
         openCreateDialog('DataTable');
         return;
-      } else if (subtype === t('pivot_tables')) {
+      } else if (subtype === t('multiples_datatables')) {
         openCreateDialog('Integrated DataTable');
         return;
       }

@@ -38,7 +38,7 @@ type TranslationKey =
   | 'pie_charts'
   | 'tables'
   | 'data_tables'
-  | 'pivot_tables'
+  | 'multiples_datatables'
   | 'basic_bar'
   | 'stacked_bar'
   | 'grouped_bar'
@@ -333,7 +333,7 @@ const translations: Record<Language, Translations> = {
     'pie_charts': 'Pie Charts',
     'tables': 'Tables',
     'data_tables': 'Data Tables',
-    'pivot_tables': 'Pivot Tables',
+    'multiples_datatables': 'Multiples Datatables',
     'basic_bar': 'Basic Bar',
     'stacked_bar': 'Stacked Bar',
     'grouped_bar': 'Grouped Bar',
@@ -632,7 +632,7 @@ const translations: Record<Language, Translations> = {
     'pie_charts': 'Graphiques circulaires',
     'tables': 'Tableaux',
     'data_tables': 'Tableaux de données',
-    'pivot_tables': 'Tableaux croisés dynamiques',
+    'multiples_datatables': 'Multiples Databases',
     'basic_bar': 'Barre basique',
     'stacked_bar': 'Barre empilée',
     'grouped_bar': 'Barre groupée',
