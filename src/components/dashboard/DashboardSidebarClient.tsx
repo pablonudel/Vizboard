@@ -73,6 +73,11 @@ export default function DashboardSidebarClient({ visualizations }: DashboardSide
       openCreateDialog('Charts', 'Bar');
       return;
     }
+    // Map line chart group to Charts type with Line subtype
+    if (type === t('line_charts')) {
+      openCreateDialog('Charts', 'Line');
+      return;
+    }
     // For all other chart types, pass through
     openCreateDialog(type, subtype);
   };
