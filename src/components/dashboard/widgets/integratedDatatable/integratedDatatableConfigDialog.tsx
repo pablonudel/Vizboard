@@ -84,7 +84,7 @@ const IntegratedDatatableConfigDialog = ({
 
   return (
     <Dialog open={isDialogOpen} onOpenChange={onClose}>
-      <DialogContent>
+      <DialogContent onClick={e => e.stopPropagation()}>
         <DialogHeader>
           <DialogTitle>Edit Integrated DataTable</DialogTitle>
         </DialogHeader>

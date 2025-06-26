@@ -5,9 +5,11 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
 } from "@/components/ui/chart";
 import { ChartDataPoint } from "@/types/dashboard/charts";
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis, LabelList } from "recharts";
 
 interface BarChartWidgetProps {
   data: ChartDataPoint[];
@@ -54,13 +56,21 @@ export function BarChartWidget({
           }}
         />
         <ChartTooltip content={<ChartTooltipContent />} />
+        <ChartLegend content={<ChartLegendContent />} />
         {yAxisColumns.map((column, index) => (
           <Bar
             key={column}
             dataKey={column}
             fill={`var(--chart-${(index % 5) + 1})`}
             radius={4}
-          />
+          >
+            <LabelList
+                position="top"
+                offset={12}
+                className="fill-foreground"
+                fontSize={12}
+              />
+          </Bar>
         ))}
       </BarChart>
     </ChartContainer>

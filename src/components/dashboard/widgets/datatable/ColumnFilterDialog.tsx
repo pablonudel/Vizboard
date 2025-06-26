@@ -274,7 +274,9 @@ export function ColumnFilterDialog({
           type === "boolean" ? "!max-w-[300px]" :
           "max-w-[500px]"
         }`} 
-        onOpenAutoFocus={e => e.preventDefault()}>
+        onOpenAutoFocus={e => e.preventDefault()}
+        onClick={e => e.stopPropagation()} // Previene que el click burbujee y active el ordenamiento
+      >
         <DialogTitle>Filter by {columnId.toUpperCase()}</DialogTitle>
         <div className="mb-2">{filterUI}</div>
         <DialogFooter>
