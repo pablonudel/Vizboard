@@ -1,9 +1,11 @@
 import { signIn } from "next-auth/react"
 import { Button } from "../ui/button"
 import { useState } from "react"
+import { useLanguage } from "@/contexts/language-context"
 
 export const OAuths = ({formsubtitle}: {formsubtitle:string}) => {
   const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
+  const { t } = useLanguage();
 
   const handleOAuth = async (provider: string) => {
     setLoadingProvider(provider);
@@ -31,7 +33,7 @@ export const OAuths = ({formsubtitle}: {formsubtitle:string}) => {
               />
             </svg>
           )}
-          Continue with Google
+          {t('continue_with_google')}
         </Button>
         <Button
           variant="outline"
@@ -50,7 +52,7 @@ export const OAuths = ({formsubtitle}: {formsubtitle:string}) => {
               />
             </svg>
           )}
-          Continue with GitHub
+          {t('continue_with_github')}
         </Button>
         <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
             <span className="bg-card text-muted-foreground relative z-10 px-2">

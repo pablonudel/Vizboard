@@ -1,7 +1,10 @@
 import { signIn } from "@/lib/auth/auth"
 import { Button } from "@/components/ui/button"
- 
+import { useLanguage } from "@/contexts/language-context"
+
 export default function SignIn() {
+  const { t } = useLanguage()
+
   return (
     <form
       action={async () => {
@@ -16,7 +19,7 @@ export default function SignIn() {
             fill="currentColor"
           />
         </svg>
-        <span className="sr-only">Login with Google</span>
+        <span className="sr-only">{t('continue_with_google')}</span>
       </Button>
     </form>
   )

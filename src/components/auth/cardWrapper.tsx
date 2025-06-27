@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../ui/card"
 import { OAuths } from "./oAuths"
+import { useLanguage } from "@/contexts/language-context"
 
 interface CardWrapperProps {
   title: string
@@ -13,6 +14,8 @@ interface CardWrapperProps {
 }
 
 export const CardWrapper = ({title, subtitle, formsubtitle, backButtonHref, backButtonLabel, backText, children}: CardWrapperProps) => {
+  const { t } = useLanguage();
+
   return (
     <>
     <Card>
@@ -28,7 +31,7 @@ export const CardWrapper = ({title, subtitle, formsubtitle, backButtonHref, back
       </CardContent>
       <CardFooter className="flex justify-center">
         <div className="text-sm">
-          {backText}{" "}
+          {backText} {" "}
           <Link href={backButtonHref} className="underline underline-offset-4">
             {backButtonLabel}
           </Link>

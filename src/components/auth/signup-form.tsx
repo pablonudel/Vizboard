@@ -13,10 +13,12 @@ import z from "zod";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { CardWrapper } from "./cardWrapper";
+import { useLanguage } from "@/contexts/language-context";
 
 export function SignupForm() {
   const { data: session } = useSession()
   const router = useRouter();
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (session) {
@@ -48,12 +50,12 @@ export function SignupForm() {
 
   return (
     <CardWrapper
-      title="Create you account"
-      subtitle="Sign up with your Google or GitHub account"
-      formsubtitle="Or fill the following form"
+      title={t('sign_up')}
+      subtitle={t('login_with_oauth')}
+      formsubtitle={t('or_continue_with')}
       backButtonHref="/login"
-      backButtonLabel="Sign in"
-      backText="Already have an account?"
+      backButtonLabel={t('login')}
+      backText={t('already_have_account')}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(HandleSignup)} className="space-y-6">

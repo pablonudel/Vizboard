@@ -10,6 +10,7 @@ import { z } from "zod";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { CardWrapper } from "./cardWrapper";
+import { useLanguage } from "@/contexts/language-context";
 
 export function LoginForm() {
   const form = useForm({
@@ -19,6 +20,8 @@ export function LoginForm() {
       password: ""
     }
   });
+
+  const { t } = useLanguage();
 
   async function CredentialsLogin(data: z.infer<typeof LoginSchema>) {
     const result = await signIn("credentials", {
@@ -37,12 +40,12 @@ export function LoginForm() {
 
   return (
     <CardWrapper
-      title="Welcome back"
-      subtitle="Login with your Google or GitHub account"
-      formsubtitle="Or continue with"
+      title={t('welcome_back')}
+      subtitle={t('login_with_oauth')}
+      formsubtitle={t('or_continue_with')}
       backButtonHref="/signup"
-      backButtonLabel="Sign up"
-      backText="Don&apos;t have an account?"
+      backButtonLabel={t('sign_up')}
+      backText={t('already_have_account')}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(CredentialsLogin)} className="space-y-6">
@@ -75,7 +78,7 @@ export function LoginForm() {
             />
           </div>
           <Button type="submit" className="w-full">
-            Login
+            {t('login')}
           </Button>
         </form>
       </Form>

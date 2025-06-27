@@ -284,6 +284,17 @@ type TranslationKey =
   | 'remove'
   | 'at_least_one_database_required'
   | 'delete_project'
+  | 'continue_with_google'
+  | 'continue_with_github'
+  | 'login'
+  | 'register'
+  | 'create_account'
+  | 'or'
+  | 'welcome_back'
+  | 'login_with_oauth'
+  | 'or_continue_with'
+  | 'sign_up'
+  | 'already_have_account'
 
 interface Translations {
   [key: string]: string
@@ -588,7 +599,20 @@ const translations: Record<Language, Translations> = {
     'add_database': 'Add Database',
     'remove': 'Remove',
     'at_least_one_database_required': 'At least one database connection is required.',
-    'delete_project': 'Delete Project'
+    'delete_project': 'Delete Project',
+
+    // Auth
+    'continue_with_google': 'Continue with Google',
+    'continue_with_github': 'Continue with GitHub',
+    'login': 'Login',
+    'register': 'Register',
+    'create_account': 'Create an account',
+    'or': 'or',
+    'welcome_back': 'Welcome back',
+    'login_with_oauth': 'Login with your Google or GitHub account',
+    'or_continue_with': 'Or continue with',
+    'sign_up': 'Sign up',
+    'already_have_account': 'Already have an account?'
   },
   fr: {
     // Common
@@ -888,7 +912,20 @@ const translations: Record<Language, Translations> = {
     'add_database': 'Ajouter une base',
     'remove': 'Supprimer',
     'at_least_one_database_required': 'Au moins une connexion à une base de données est requise.',
-    'delete_project': 'Supprimer le projet'
+    'delete_project': 'Supprimer le projet',
+
+    // Auth
+    'continue_with_google': 'Continuer avec Google',
+    'continue_with_github': 'Continuer avec GitHub',
+    'login': 'Connexion',
+    'register': 'Inscription',
+    'create_account': 'Créer un compte',
+    'or': 'ou',
+    'welcome_back': 'Bon retour',
+    'login_with_oauth': 'Connectez-vous avec Google ou GitHub',
+    'or_continue_with': 'Ou continuez avec',
+    'sign_up': 'S\'inscrire',
+    'already_have_account': 'Vous avez déjà un compte ?'
   },
 }
 
