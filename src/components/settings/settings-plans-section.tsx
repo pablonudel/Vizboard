@@ -96,11 +96,15 @@ const PlanCard: React.FC<PlanCardProps> = ({
       >
         {buttonText}
       </button>
-      <p className="mt-2 text-sm text-center text-muted-foreground">
-        {t("start_free_trial_message", {
-          days: isCurrentPlan || isPopular ? "7" : "15",
-        })}
-      </p>
+      {!isCompanyPlan ? (
+        <p className="mt-2 text-sm text-center text-muted-foreground">
+          {t("start_free_trial_message", {
+            days: isCurrentPlan || isPopular ? "7" : "15",
+          })}
+        </p>
+      ) : (
+        <div className="mt-2 h-[20px]" />
+      )}
       <Separator className="my-6" />
       <h4 className="text-lg font-semibold text-foreground">
         {t("plan_features_title")}
