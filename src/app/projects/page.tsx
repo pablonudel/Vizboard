@@ -1,6 +1,6 @@
 "use client"
 
-import { deleteProject, regenerateProjectSchemas, revalidateProjectConnections, updateProject } from "@/app/actions/project";
+import { deleteProject, regenerateProjectSchemas, revalidateProjectConnections, updateProject, getProjectWithConnections } from "@/app/actions/project";
 import { ProjectForm } from "@/components/projects";
 import { useProjects } from "@/hooks/projects";
 import { ProjectListItem } from "@/lib/projects/types";
@@ -35,6 +35,7 @@ export default function ProjectsPage() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<ProjectListItem | null>(null);
+  const [editingProjectData, setEditingProjectData] = useState<any>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deletingProject, setDeletingProject] = useState<ProjectListItem | null>(null);
   const [deleteInput, setDeleteInput] = useState("");
@@ -99,10 +100,18 @@ export default function ProjectsPage() {
   }, [userProjects, searchQuery, sortBy, favorites, isFavorite]);
   const openCreateDialog = useCallback(() => setIsCreateDialogOpen(true), []);
   const closeCreateDialog = useCallback(() => setIsCreateDialogOpen(false), []);
-  const openEditDialog = useCallback((project: ProjectListItem) => {
+  const openEditDialog = useCallback(async (project: ProjectListItem) => {
     setEditingProject(project);
     setIsEditDialogOpen(true);
-  }, []);
+    // Charge les infos détaillées du projet (y compris connexions)
+    const result = await getProjectWithConnections(project.id, session?.user?.id || "");
+    if (result.success && result.data) {
+      setEditingProjectData(result.data);
+    } else {
+      toast.error("Impossible de charger les détails du projet");
+      setEditingProjectData(null);
+    }
+  }, [session]);
   const closeEditDialog = useCallback(() => {
     setEditingProject(null);
     setIsEditDialogOpen(false);
@@ -502,10 +511,10 @@ export default function ProjectsPage() {
             <DialogHeader>
               <DialogTitle>{t("edit_project")}</DialogTitle>
             </DialogHeader>
-            {editingProject && (
+            {editingProjectData && (
               <ProjectForm
                 onSuccess={closeEditDialog}
-                initialData={editingProject}
+                initialData={editingProjectData}
                 mode="edit"
               />
             )}
