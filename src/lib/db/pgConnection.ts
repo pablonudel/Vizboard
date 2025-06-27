@@ -4,10 +4,14 @@ export async function withPgConnection<T>(
   dbConfig: ClientConfig,
   fn: (client: Client) => Promise<T>
 ): Promise<{ result?: T; error?: unknown }> {
-  const isLocal = process.env.NODE_ENV === "development";
+  // Ajoute SSL uniquement si ce n'est pas une connexion locale
+  const needsSSL =
+    dbConfig.host &&
+    !["localhost", "127.0.0.1", "::1"].includes(dbConfig.host);
+
   const config: ClientConfig = {
     ...dbConfig,
-    ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } })
+    ...(needsSSL ? { ssl: { rejectUnauthorized: false } } : {})
   };
   const client = new Client(config);
   try {
