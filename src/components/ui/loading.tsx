@@ -5,9 +5,10 @@ import { motion } from "framer-motion"
 interface LoadingProps {
   text?: string
   className?: string
+  hideText?: boolean
 }
 
-export function Loading({ text = "Loading...", className }: LoadingProps) {
+export function Loading({ text = "Loading...", className, hideText }: LoadingProps) {
   return (
     <div className={`flex flex-col items-center justify-center min-h-[200px] w-full ${className}`}>
       <motion.div
@@ -24,7 +25,7 @@ export function Loading({ text = "Loading...", className }: LoadingProps) {
           duration: 1,
         }}
       />
-      <p className="mt-4 text-xl font-semibold">{text}</p>
+      {!hideText && <p className="mt-4 text-xl font-semibold">{text}</p>}
     </div>
   )
 } 

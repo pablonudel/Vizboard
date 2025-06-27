@@ -1,6 +1,6 @@
 "use client"
 
-import { deleteProject, regenerateProjectSchemas, revalidateProjectConnections } from "@/app/actions/project";
+import { deleteProject, regenerateProjectSchemas, revalidateProjectConnections, updateProject } from "@/app/actions/project";
 import { ProjectForm } from "@/components/projects";
 import { useProjects } from "@/hooks/projects";
 import { ProjectListItem } from "@/lib/projects/types";
@@ -14,7 +14,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Edit, Globe, MoreHorizontal, Plus, Star, StarOff, Trash2, Folder, Search, ArrowUpDown, FileText, Calendar, Grid, List, BarChart2, Database, Check, TriangleAlert, History } from "lucide-react";
+import { Edit, Globe, MoreHorizontal, Plus, Star, StarOff, Trash2, Folder, Search, ArrowUpDown, FileText, Calendar, Grid, List, BarChart2, Database, Check, TriangleAlert, History, Eye, EyeOff } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/contexts/language-context";
@@ -38,6 +38,7 @@ export default function ProjectsPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deletingProject, setDeletingProject] = useState<ProjectListItem | null>(null);
   const [deleteInput, setDeleteInput] = useState("");
+  const [isLoadingProjectId, setIsLoadingProjectId] = useState<string | null>(null);
   useEffect(() => {
     const savedFavorites = localStorage.getItem("project-favorites");
     if (savedFavorites) {
@@ -117,7 +118,11 @@ export default function ProjectsPage() {
   }, []);
   // All hooks above, now do conditional returns
   if (status === "loading" || isLoading) {
-    return <div className="flex min-h-screen items-center justify-center text-muted-foreground text-xl">Loading your projects...</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loading />
+      </div>
+    );
   }
   if (!session?.user?.id) {
     return <div>{t("not_authenticated")}</div>;
@@ -155,6 +160,7 @@ export default function ProjectsPage() {
   };
 
   const handleProjectRevalidate = async (projectId: string) => {
+    setIsLoadingProjectId(projectId);
     try {
       const result = await revalidateProjectConnections(projectId, session?.user?.id || "");
       if (result.success && 'results' in result && result.results) {
@@ -168,10 +174,13 @@ export default function ProjectsPage() {
     } catch (error) {
       console.error("Error revalidating project:", error);
       toast.error("Failed to revalidate project connections");
+    } finally {
+      setIsLoadingProjectId(null);
     }
   };
 
   const handleProjectSchemasRegenerate = async (projectId: string) => {
+    setIsLoadingProjectId(projectId);
     try {
       const result = await regenerateProjectSchemas(projectId, session?.user?.id || "");
       if (result.success && result.data) {
@@ -183,6 +192,36 @@ export default function ProjectsPage() {
     } catch (error) {
       console.error("Error regenerating schemas:", error);
       toast.error("Failed to regenerate schemas");
+    } finally {
+      setIsLoadingProjectId(null);
+    }
+  };
+
+  const handleTogglePublic = async (project: ProjectListItem) => {
+    if (!session?.user?.id) {
+      toast.error("User not authenticated");
+      return;
+    }
+    setIsLoadingProjectId(project.id);
+    try {
+      const result = await updateProject({
+        id: project.id,
+        isPublic: !project.isPublic,
+      });
+      if (result.success) {
+        toast.success(
+          !project.isPublic
+            ? t("Le projet est maintenant public !")
+            : t("Le projet est maintenant privé !")
+        );
+        mutate();
+      } else {
+        toast.error(result.error || "Failed to update project");
+      }
+    } catch (error) {
+      toast.error("Failed to update project");
+    } finally {
+      setIsLoadingProjectId(null);
     }
   };
 
@@ -278,6 +317,11 @@ export default function ProjectsPage() {
           ) : (
             filteredProjects.map(project => (
               <Card key={project.id} className="relative overflow-hidden transition-all duration-200 border border-transparent hover:border-primary/40 hover:shadow-2xl hover:scale-[1.025] group h-[340px] min-h-[340px] max-h-[340px] flex flex-col">
+                {isLoadingProjectId === project.id && (
+                  <div className="absolute inset-0 z-20 bg-black/40 flex items-center justify-center">
+                    <Loading hideText className="w-8 h-8 text-white animate-spin" />
+                  </div>
+                )}
                 <CardHeader className="flex flex-col gap-2 pb-2 relative">
                   <div className="flex flex-row items-start justify-between w-full">
                     <div className="flex flex-col gap-1">
@@ -308,8 +352,22 @@ export default function ProjectsPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-56">
+                          <DropdownMenuItem
+                            className={`font-semibold px-2 py-2 rounded transition-colors focus:outline-none focus:ring-0 focus:ring-offset-0
+                              ${project.isPublic
+                                ? 'bg-green-700 hover:bg-green-800 text-white'
+                                : 'bg-orange-700 hover:bg-orange-800 text-white'}
+                            `}
+                            onClick={() => !isLoadingProjectId && handleTogglePublic(project)}
+                            disabled={isLoadingProjectId === project.id}
+                          >
+                            <span className="flex items-center gap-2 flex-1">
+                              {project.isPublic ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                              {project.isPublic ? 'Make Private' : 'Make Public'}
+                            </span>
+                            <span className={`text-xs font-bold uppercase opacity-80 ml-2`}>{project.isPublic ? 'PUBLIC' : 'PRIVATE'}</span>
+                          </DropdownMenuItem>
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuSeparator />
                           <DropdownMenuItem onClick={() => openEditDialog(project)}>
                             <Edit className="mr-2 h-4 w-4" />
                             Edit Project
@@ -319,11 +377,11 @@ export default function ProjectsPage() {
                             Delete Project
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem onClick={() => handleProjectRevalidate(project.id)}>
+                          <DropdownMenuItem onClick={() => handleProjectRevalidate(project.id)} disabled={isLoadingProjectId === project.id}>
                             <Database className="mr-2 h-4 w-4" />
                             Check DB Connections
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleProjectSchemasRegenerate(project.id)}>
+                          <DropdownMenuItem onClick={() => handleProjectSchemasRegenerate(project.id)} disabled={isLoadingProjectId === project.id}>
                             <BarChart2 className="mr-2 h-4 w-4" />
                             Regenerate Schemas
                           </DropdownMenuItem>
