@@ -85,7 +85,7 @@ export function ProjectCard(project: ProjectCardProps) {
 
   return (
     <>
-      <Card className="h-full ">
+      <Card className="h-full transition-transform duration-200 ease-in-out hover:scale-[1.025] hover:shadow-lg hover:border-primary/60 cursor-pointer">
         <CardHeader className="flex gap-3 items-center justify-between">
           <div className="flex gap-3">
             <CardTitle className="text-lg truncate">{project.title}</CardTitle>

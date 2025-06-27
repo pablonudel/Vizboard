@@ -8,6 +8,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { Loading } from "@/components/ui/loading";
 
 export default function ProjectsPage() {
   const { data: session, status } = useSession();
@@ -28,9 +29,7 @@ export default function ProjectsPage() {
     return (
       <div className="flex flex-col min-h-screen">
         <div className="flex items-center justify-center grow">
-          <div className="text-center">
-            {status === "loading" ? "Loading..." : "Loading your projects..."}
-          </div>
+          <Loading text="Loading your projects..." />
         </div>
       </div>
     );
