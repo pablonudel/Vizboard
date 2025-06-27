@@ -108,7 +108,6 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
         <div className="flex min-h-screen">
           <DashboardSidebarClient
             visualizations={[]}
-            chartTypes={[]}
           />
           <div className="flex-1">
             <DashboardLayout />
