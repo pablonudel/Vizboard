@@ -485,7 +485,13 @@ export default function ProjectsPage() {
                       variant="outline"
                       size="sm"
                       className="w-full"
-                      onClick={() => router.push(`/projects/${project.id}/dashboard`)}
+                      disabled={isLoadingProjectId === project.id}
+                      onClick={async () => {
+                        setIsLoadingProjectId(project.id);
+                        // Petite pause pour montrer le spinner si navigation très rapide
+                        await new Promise(res => setTimeout(res, 200));
+                        router.push(`/projects/${project.id}/dashboard`);
+                      }}
                     >
                       <BarChart2 className="mr-2 h-4 w-4" />
                       Open Dashboard
