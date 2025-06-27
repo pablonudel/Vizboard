@@ -37,6 +37,7 @@ export default function ProjectsPage() {
   const [editingProject, setEditingProject] = useState<ProjectListItem | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deletingProject, setDeletingProject] = useState<ProjectListItem | null>(null);
+  const [deleteInput, setDeleteInput] = useState("");
   useEffect(() => {
     const savedFavorites = localStorage.getItem("project-favorites");
     if (savedFavorites) {
@@ -112,6 +113,7 @@ export default function ProjectsPage() {
   const closeDeleteDialog = useCallback(() => {
     setDeletingProject(null);
     setIsDeleteDialogOpen(false);
+    setDeleteInput("");
   }, []);
   // All hooks above, now do conditional returns
   if (status === "loading" || isLoading) {
@@ -457,15 +459,35 @@ export default function ProjectsPage() {
             <DialogHeader>
               <DialogTitle>{t("delete_project")}</DialogTitle>
             </DialogHeader>
-            <div className="py-4">{t("confirm_delete_project")}</div>
+            <div className="py-4">{t("confirm_delete_project_description")}</div>
+            {deletingProject && (
+              <div className="mb-4">
+                <Input
+                  placeholder={deletingProject.title}
+                  value={deleteInput}
+                  onChange={(e) => setDeleteInput(e.target.value)}
+                  autoFocus
+                />
+                <div className="text-xs text-muted-foreground mt-2">
+                  {t("confirm_delete_project")}: <span className="font-mono bg-muted px-2 py-1 rounded font-semibold text-destructive">{deletingProject.title}</span>
+                </div>
+              </div>
+            )}
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={closeDeleteDialog}>{t("cancel")}</Button>
-              <Button variant="destructive" onClick={async () => {
-                if (deletingProject) {
-                  await handleProjectDelete(deletingProject.id);
-                  closeDeleteDialog();
-                }
-              }}>{t("delete")}</Button>
+              <Button
+                variant="destructive"
+                disabled={!deletingProject || deleteInput !== deletingProject.title}
+                onClick={async () => {
+                  if (deletingProject && deleteInput === deletingProject.title) {
+                    await handleProjectDelete(deletingProject.id);
+                    closeDeleteDialog();
+                    setDeleteInput("");
+                  }
+                }}
+              >
+                {t("delete")}
+              </Button>
             </div>
           </DialogContent>
         </Dialog>

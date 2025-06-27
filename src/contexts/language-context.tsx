@@ -283,6 +283,7 @@ type TranslationKey =
   | 'add_database'
   | 'remove'
   | 'at_least_one_database_required'
+  | 'delete_project'
 
 interface Translations {
   [key: string]: string
@@ -545,7 +546,7 @@ const translations: Record<Language, Translations> = {
     'no_projects_yet': 'No projects yet',
     'start_by_creating_one': 'Start by creating one!',
     'confirm_delete_project': 'Confirm Delete Project',
-    'confirm_delete_project_description': 'Are you sure you want to delete "{projectName}"? This action cannot be undone.',
+    'confirm_delete_project_description': 'To confirm deletion, type the project name below:',
     'account': 'Account',
     'billing': 'Billing',
     'plans': 'Plans',
@@ -586,7 +587,8 @@ const translations: Record<Language, Translations> = {
     'db_name': 'Database Name',
     'add_database': 'Add Database',
     'remove': 'Remove',
-    'at_least_one_database_required': 'At least one database connection is required.'
+    'at_least_one_database_required': 'At least one database connection is required.',
+    'delete_project': 'Delete Project'
   },
   fr: {
     // Common
@@ -844,7 +846,7 @@ const translations: Record<Language, Translations> = {
     'no_projects_yet': 'Aucun projet pour l\'instant',
     'start_by_creating_one': 'Commencez par en créer un !',
     'confirm_delete_project': 'Confirmer la suppression du projet',
-    'confirm_delete_project_description': 'Êtes-vous sûr de vouloir supprimer ce projet ? Cette action est irréversible.',
+    'confirm_delete_project_description': 'Pour confirmer la suppression, saisissez le nom du projet ci-dessous :',
     'account': 'Compte',
     'billing': 'Facturation',
     'plans': 'Plans',
@@ -885,7 +887,8 @@ const translations: Record<Language, Translations> = {
     'db_name': 'Nom de la base',
     'add_database': 'Ajouter une base',
     'remove': 'Supprimer',
-    'at_least_one_database_required': 'Au moins une connexion à une base de données est requise.'
+    'at_least_one_database_required': 'Au moins une connexion à une base de données est requise.',
+    'delete_project': 'Supprimer le projet'
   },
 }
 
