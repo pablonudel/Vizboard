@@ -157,17 +157,8 @@ export default function ProjectsPage() {
       const result = await revalidateProjectConnections(projectId, session?.user?.id || "");
       if (result.success && 'results' in result && result.results) {
         const successful = result.results.filter(r => r.status === 'success').length;
-        const failed = result.results.filter(r => r.status === 'failed').length;
         const total = result.results.length;
-
-        if (failed === 0) {
-          toast.success(`✅ Toutes les connexions (${total}) sont valides !`);
-        } else if (successful === 0) {
-          toast.error(`❌ Toutes les connexions (${total}) ont échoué.`);
-        } else {
-          toast.warning(`⚠️ ${successful}/${total} connexions valides, ${failed} en échec.`);
-        }
-
+        toast.success(`Revalidation completed: ${successful}/${total} connections validated`);
         mutate();
       } else {
         toast.error(result.error || "Revalidation failed");
