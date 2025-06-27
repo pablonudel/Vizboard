@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/language-context";
+import { Loading } from "@/components/ui/loading";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -29,6 +30,7 @@ export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("account");
   const [prevTab, setPrevTab] = useState("account");
   const { t } = useLanguage();
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const tab = searchParams?.get("tab");
@@ -36,6 +38,11 @@ export default function SettingsPage() {
       setActiveTab(tab);
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 700);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleTabChange = (tab: string) => {
     setPrevTab(activeTab);
@@ -61,6 +68,10 @@ export default function SettingsPage() {
     { id: "notifications", label: t("notifications"), icon: Bell },
     { id: "api", label: t("api"), icon: Zap },
   ];
+
+  if (loading) {
+    return <div className="flex min-h-screen items-center justify-center"><Loading text="Loading your settings..." /></div>;
+  }
 
   return (
     <div className="hidden flex-col md:flex">
