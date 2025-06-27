@@ -50,28 +50,46 @@ export async function revalidateProjectConnections(projectId: string, userId: st
         const dbAccess = decryptDbConfig(connection.dbAccess);
         
         // Test the connection
-        await withPgConnection(dbAccess, async (client) => {
+        const { result, error } = await withPgConnection(dbAccess, async (client) => {
           await client.query('SELECT 1 as test');
           return true;
         });
 
-        // Update status in the database
-        await prisma.dbConnection.update({
-          where: { id: connection.id },
-          data: {
-            isValid: true,
-            validationError: null,
-            lastIntrospectionAt: new Date(),
-          }
-        });
+        if (error) {
+          // Update error status in the database
+          await prisma.dbConnection.update({
+            where: { id: connection.id },
+            data: {
+              isValid: false,
+              validationError: error instanceof Error ? error.message : "Unknown error",
+              lastIntrospectionAt: new Date(),
+            }
+          });
 
-        results.push({
-          connectionId: connection.id,
-          connectionTitle: connection.title,
-          status: "success" as const,
-          message: "Connection validated successfully"
-        });
+          results.push({
+            connectionId: connection.id,
+            connectionTitle: connection.title,
+            status: "failed" as const,
+            error: error instanceof Error ? error.message : "Unknown error"
+          });
+        } else {
+          // Update status in the database
+          await prisma.dbConnection.update({
+            where: { id: connection.id },
+            data: {
+              isValid: true,
+              validationError: null,
+              lastIntrospectionAt: new Date(),
+            }
+          });
 
+          results.push({
+            connectionId: connection.id,
+            connectionTitle: connection.title,
+            status: "success" as const,
+            message: "Connection validated successfully"
+          });
+        }
       } catch (connectionError) {
         // Update error status in the database
         await prisma.dbConnection.update({
