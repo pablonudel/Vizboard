@@ -295,6 +295,20 @@ type TranslationKey =
   | 'or_continue_with'
   | 'sign_up'
   | 'already_have_account'
+  | 'multi_db_widget_config_title'
+  | 'multi_db_widget_help_title'
+  | 'multi_db_widget_help_1'
+  | 'multi_db_widget_help_2'
+  | 'multi_db_widget_no_compatible_tables'
+  | 'multi_db_widget_select_tables'
+  | 'multi_db_widget_tables_help'
+  | 'multi_db_widget_title'
+  | 'multi_db_widget_description'
+  | 'multi_db_widget_configure_help'
+  | 'multi_db_widget_loading'
+  | 'multi_db_widget_error'
+  | 'multi_db_widget_no_data'
+  | 'multi_db_widget_search_placeholder'
 
 interface Translations {
   [key: string]: string
@@ -612,7 +626,23 @@ const translations: Record<Language, Translations> = {
     'login_with_oauth': 'Login with your Google or GitHub account',
     'or_continue_with': 'Or continue with',
     'sign_up': 'Sign up',
-    'already_have_account': 'Already have an account?'
+    'already_have_account': 'Already have an account?',
+
+    // Multi-database Widget
+    'multi_db_widget_config_title': 'Configure the "Multi-database Table" widget',
+    'multi_db_widget_help_title': 'What is this widget for?',
+    'multi_db_widget_help_1': 'This widget allows you to display and cross-reference data from several different databases in a single integrated table.',
+    'multi_db_widget_help_2': 'Select at least two connections: only tables present in all selected connections will be available for comparison and analysis.',
+    'multi_db_widget_no_compatible_tables': 'No compatible tables for the selected connections.',
+    'multi_db_widget_select_tables': 'Select tables',
+    'multi_db_widget_tables_help': 'Only tables present in all selected connections are shown below.',
+    'multi_db_widget_title': 'Multi-database Table',
+    'multi_db_widget_description': 'This widget allows you to display and cross-reference data from several different databases in a single integrated table. Select compatible connections and tables to view and compare your data in a unified way.',
+    'multi_db_widget_configure_help': 'Configure connections and tables from the settings menu to use this multi-database widget.',
+    'multi_db_widget_loading': 'Loading integrated data...',
+    'multi_db_widget_error': 'Error loading integrated data',
+    'multi_db_widget_no_data': 'No data to display.',
+    'multi_db_widget_search_placeholder': 'Search in {{table}}',
   },
   fr: {
     // Common
@@ -925,7 +955,23 @@ const translations: Record<Language, Translations> = {
     'login_with_oauth': 'Connectez-vous avec Google ou GitHub',
     'or_continue_with': 'Ou continuez avec',
     'sign_up': 'S\'inscrire',
-    'already_have_account': 'Vous avez déjà un compte ?'
+    'already_have_account': 'Vous avez déjà un compte ?',
+
+    // Multi-database Widget
+    'multi_db_widget_config_title': 'Configurer le widget « Tableau multi-bases de données »',
+    'multi_db_widget_help_title': 'À quoi sert ce widget ?',
+    'multi_db_widget_help_1': 'Ce widget vous permet d\'afficher et de croiser des données provenant de plusieurs bases de données différentes, dans un seul tableau intégré.',
+    'multi_db_widget_help_2': 'Sélectionnez au moins deux connexions : seules les tables présentes dans toutes les connexions seront disponibles pour comparaison et analyse.',
+    'multi_db_widget_no_compatible_tables': 'Aucune table compatible pour les connexions sélectionnées.',
+    'multi_db_widget_select_tables': 'Sélectionnez les tables',
+    'multi_db_widget_tables_help': 'Seules les tables présentes dans toutes les connexions sélectionnées sont affichées ci-dessous.',
+    'multi_db_widget_title': 'Tableau multi-bases de données',
+    'multi_db_widget_description': 'Ce widget permet d\'afficher et de croiser des données provenant de plusieurs bases de données différentes, dans un seul tableau intégré. Sélectionnez les connexions et les tables compatibles pour visualiser et comparer vos données de façon unifiée.',
+    'multi_db_widget_configure_help': 'Configurez les connexions et tables depuis le menu de configuration pour utiliser ce widget multi-bases.',
+    'multi_db_widget_loading': 'Chargement des données intégrées...',
+    'multi_db_widget_error': 'Erreur lors du chargement des données intégrées',
+    'multi_db_widget_no_data': 'Aucune donnée à afficher.',
+    'multi_db_widget_search_placeholder': 'Rechercher dans {{table}}',
   },
 }
 

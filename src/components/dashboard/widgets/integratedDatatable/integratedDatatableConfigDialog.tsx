@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea"
 import { Widget, WidgetConfig } from "@/types";
 import { Label } from "@/components/ui/label"
+import { useLanguage } from "@/contexts/language-context";
 
 // Puedes ajustar los tipos según tu modelo real
 interface ConnectionOption {
@@ -37,6 +38,7 @@ const IntegratedDatatableConfigDialog = ({
   isDialogOpen?: boolean;
 }) => {
   const projectData = useProjectData();
+  const { t } = useLanguage();
   const projectId = projectData?.id;
   const { connections } = useProjectConnections(projectId || "");
 
@@ -86,8 +88,13 @@ const IntegratedDatatableConfigDialog = ({
     <Dialog open={isDialogOpen} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Integrated DataTable</DialogTitle>
+          <DialogTitle>{t('multi_db_widget_config_title')}</DialogTitle>
         </DialogHeader>
+        <div className="mb-4 p-3 rounded bg-muted/50 border text-sm text-muted-foreground">
+          <b>{t('multi_db_widget_help_title')}</b><br/>
+          {t('multi_db_widget_help_1')}<br/>
+          {t('multi_db_widget_help_2')}
+        </div>
         <ScrollArea className="max-h-[80vh]">
           <div className="space-y-4">
             {/* Eliminado el input de título, solo descripción */}
@@ -131,9 +138,10 @@ const IntegratedDatatableConfigDialog = ({
             )}
             {selectedConnections.length >= 2 && (
               compatibleTables.length === 0 ? 
-              "No compatible tables for the selected connections" : 
-              <div>
-                <Label htmlFor="widget-description" className="block font-medium mb-3">Select Tables</Label>
+              <div className="text-xs text-muted-foreground">{t('multi_db_widget_no_compatible_tables')}</div>
+              : <div>
+                <Label htmlFor="widget-description" className="block font-medium mb-3">{t('multi_db_widget_select_tables')}</Label>
+                <div className="text-xs text-muted-foreground mb-2">{t('multi_db_widget_tables_help')}</div>
                 <ScrollArea className={`w-full bg-sidebar rounded-md ${compatibleTables.length > 4 ? 'pb-6' : ''}`}>
                   <div className="space-y-3 p-6 max-h-48">
                     {compatibleTables.map((table, index) => (

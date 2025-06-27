@@ -12,6 +12,7 @@ import { useProjectData } from "@/components/providers/ProjectDataProvider";
 import { getTableColumnsFromSchema } from "@/components/dashboard/widgets/datatable/datatableColumns";
 import { withSourceColumn } from "./integratedDatatableColumns";
 import { Select, SelectTrigger, SelectContent, SelectItem } from "@/components/ui/select";
+import { useLanguage } from "@/contexts/language-context";
 
 // Utilidad para limpiar headers
 function cleanHeader(header: string) {
@@ -39,6 +40,7 @@ interface IntegratedDatatableWidgetProps {
 
 const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidgetProps) => {
   const projectData = useProjectData();
+  const { t } = useLanguage();
   // Tablas seleccionadas en la config (memoizado para dependencias estables)
   const tables = useMemo(
     () => Array.isArray(config?.tables) ? config.tables : (config?.table ? [config.table] : []),
@@ -123,12 +125,14 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
         <CardTitle className="flex gap-3 items-center justify-between">
           <div className="flex gap-3 items-center">
             <Table2 />
-            {widget?.title || "Integrated DataTable"}
+            {widget?.type === 'Integrated DataTable' || widget?.title === 'Integrated Datatable'
+              ? t('multi_db_widget_title')
+              : (widget?.title || t('multi_db_widget_title'))}
           </div>
           <div className="flex items-center gap-3">
             <Select value={selectedTable} onValueChange={setSelectedTable}>
               <SelectTrigger className="w-[200px]">
-                {selectedTable ? selectedTable.toUpperCase() : 'Selecciona tabla'}
+                {selectedTable ? selectedTable.toUpperCase() : 'Sélectionnez une table'}
               </SelectTrigger>
               <SelectContent>
                 {tables
@@ -141,6 +145,9 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
             <WidgetSettingsMenu widget={widget} onRefresh={mutate} />
           </div>
         </CardTitle>
+        <CardDescription>
+          {t('multi_db_widget_description')}
+        </CardDescription>
         {widget?.description && (
           <CardDescription>
             {widget.description}
@@ -149,18 +156,18 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
       </CardHeader>
       <CardContent>
         {!config || !config.connectionIds || tables.length === 0 ? (
-          <div className="text-muted-foreground">Configura las conexiones y tablas desde el menú de settings.</div>
+          <div className="text-muted-foreground">{t('multi_db_widget_configure_help')}</div>
         ) : isLoading ? (
-          <div className="text-muted-foreground">Cargando datos integrados...</div>
+          <div className="text-muted-foreground">{t('multi_db_widget_loading')}</div>
         ) : error ? (
-          <div className="text-destructive">Error al cargar datos integrados</div>
+          <div className="text-destructive">{t('multi_db_widget_error')}</div>
         ) : !data || !data.rows || !data.columns ? (
-          <div className="text-muted-foreground">No hay datos para mostrar.</div>
+          <div className="text-muted-foreground">{t('multi_db_widget_no_data')}</div>
         ) : (
           <DataTable
             columns={columns}
             data={data.rows}
-            searchPlaceholder={`Buscar en ${selectedTable}`}
+            searchPlaceholder={t('multi_db_widget_search_placeholder', { table: selectedTable })}
             columnFilters={columnFilters}
             onColumnFiltersChange={setColumnFilters}
           />
