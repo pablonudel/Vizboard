@@ -49,26 +49,20 @@ export default function DashboardContent() {
           <UserMenu User={session?.user} />
         </div>
       </header>
-      <div className="grid grid-cols-4 gap-4 p-4 mt-4 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+      <div className="grid grid-cols-2 gap-4 p-4 mt-4 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         {orderedWidgets.map((widget: any) => {
           if (widget.type === "datatable") {
             return (
-              <div key={widget.id} className="min-w-0 col-span-4">
-                <DatatableWidget widget={widget} />
-              </div>
+              <DatatableWidget widget={widget} key={widget.id}/>
             );
           } else if (widget.type === "Integrated DataTable") {
             return (
-              <div key={widget.id} className="min-w-0 col-span-4">
-                <IntegratedDatatableWidget config={widget.configs} widget={widget} />
-              </div>
+              <IntegratedDatatableWidget config={widget.configs} widget={widget} key={widget.id}/>
             );
           } else if (widget.type === "Charts" || widget.type === "Line") {
             return (
-              <div key={widget.id} className="min-w-0 col-span-4 xl:col-span-2">
-                <ChartWidget widget={widget} />
-              </div>
+              <ChartWidget widget={widget} key={widget.id}/>
             );
           }
           return null;
