@@ -35,7 +35,7 @@ export function BarChartWidget({
     setBrushRange(range);
   };
 
-  const showLabels = (brushRange.endIndex - brushRange.startIndex + 1) <= 10;
+  const showLabels = (brushRange.endIndex - brushRange.startIndex + 1) <= 11  ;
 
   // Generate chart configuration for colors
   const chartConfig: ChartConfig = {};

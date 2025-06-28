@@ -24,9 +24,18 @@ export async function createWidget(data: Prisma.WidgetCreateInput | Prisma.Widge
 
 export async function updateWidget(data: Prisma.WidgetUpdateInput, widgetId: string) {
   try {
+    // Si el objeto data tiene un campo 'config', forzamos el reemplazo completo
+    let updateData = { ...data };
+    if (data && typeof data === 'object' && 'config' in data) {
+      // Reemplazo completo del objeto config
+      updateData = {
+        ...data,
+        config: (data as any).config // Asegura que config no se mergea, sino que se reemplaza
+      };
+    }
     return await prisma.widget.update({
       where: { id: widgetId },
-      data,
+      data: updateData,
     });
   } catch (error) {
     console.error("Error updating widget:", error);

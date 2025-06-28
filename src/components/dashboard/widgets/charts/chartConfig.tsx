@@ -196,12 +196,18 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
     }
   }, [selectedConnectionId, selectedTable, mode]);
 
+  // Limpiar yAxisColumns si cambian las columnas disponibles
+  useEffect(() => {
+    setYAxisColumns(prev => prev.filter(col => numericColumns.includes(col)));
+  }, [numericColumns]);
+
   const handleYAxisChange = (column: string, checked: boolean) => {
-    setYAxisColumns(prev => 
-      checked 
+    setYAxisColumns(prev => {
+      const next = checked 
         ? [...prev, column]
-        : prev.filter(col => col !== column)
-    );
+        : prev.filter(col => col !== column);
+      return next;
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -227,11 +233,13 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
       throw new Error("At least one Y-axis column is required");
     }
     
+    // Filtrar yAxisColumns para evitar columnas residuales
+    const filteredYAxisColumns = yAxisColumns.filter(col => numericColumns.includes(col));
     const configs: ChartConfig = {
       connectionId: selectedConnectionId,
       tableName: selectedTable,
       xAxisColumn,
-      yAxisColumns,
+      yAxisColumns: filteredYAxisColumns,
       chartType
     };
     
@@ -242,7 +250,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
       description,
       configs,
     };
-    
+
     await upsertWidgetAction(widgetData, currentWidget?.id);
     await revalidateProjectWidgets(projectId);
     onClose();
