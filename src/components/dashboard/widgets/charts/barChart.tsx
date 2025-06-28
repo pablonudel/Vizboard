@@ -11,6 +11,7 @@ import {
 import { ChartDataPoint } from "@/types/dashboard/charts";
 import { Bar, BarChart, CartesianGrid, XAxis, LabelList, Brush } from "recharts";
 import {useState} from 'react';
+import { useTheme } from "next-themes";
 
 interface BarChartWidgetProps {
   data: ChartDataPoint[];
@@ -24,6 +25,9 @@ export function BarChartWidget({
   xAxisColumn, 
   yAxisColumns
 }: BarChartWidgetProps) {
+
+  const { theme } = useTheme();
+  const isDark = theme === "dark" || theme === "system";
 
   const [brushRange, setBrushRange] = useState({ startIndex: 0, endIndex: 9 });
 
@@ -69,9 +73,9 @@ export function BarChartWidget({
         <Brush 
           dataKey={xAxisColumn} 
           height={20} 
-          stroke="#232323" 
+          stroke={isDark ? "oklch(62.3% 0.214 259.815)" : "#F54900"} 
           travellerWidth={6} 
-          fill="#8884d8"
+          fill="transparent"
           alwaysShowText={true}
           startIndex={brushRange.startIndex}
           endIndex={brushRange.endIndex}
