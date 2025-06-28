@@ -9,7 +9,8 @@ import {
   ChartLegendContent,
 } from "@/components/ui/chart";
 import { ChartDataPoint } from "@/types/dashboard/charts";
-import { Bar, BarChart, CartesianGrid, XAxis, LabelList } from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis, LabelList, Brush } from "recharts";
+import {useState} from 'react';
 
 interface BarChartWidgetProps {
   data: ChartDataPoint[];
@@ -21,9 +22,17 @@ interface BarChartWidgetProps {
 export function BarChartWidget({ 
   data, 
   xAxisColumn, 
-  yAxisColumns, 
-  className = "min-h-[300px]" 
+  yAxisColumns
 }: BarChartWidgetProps) {
+
+  const [brushRange, setBrushRange] = useState({ startIndex: 0, endIndex: 9 });
+
+  const handleBrushChange = (range: { startIndex: number; endIndex: number }) => {
+    setBrushRange(range);
+  };
+
+  const showLabels = (brushRange.endIndex - brushRange.startIndex + 1) <= 10;
+
   // Generate chart configuration for colors
   const chartConfig: ChartConfig = {};
   yAxisColumns.forEach((column, index) => {
@@ -42,9 +51,9 @@ export function BarChartWidget({
   }
 
   return (
-    <ChartContainer config={chartConfig} className={className}>
+    <ChartContainer config={chartConfig}>
       <BarChart accessibilityLayer data={data}>
-        <CartesianGrid vertical={false} />
+        <CartesianGrid vertical={false}/>
         <XAxis
           dataKey={xAxisColumn}
           tickLine={false}
@@ -57,6 +66,17 @@ export function BarChartWidget({
         />
         <ChartTooltip content={<ChartTooltipContent />} />
         <ChartLegend content={<ChartLegendContent />} />
+        <Brush 
+          dataKey={xAxisColumn} 
+          height={20} 
+          stroke="#232323" 
+          travellerWidth={6} 
+          fill="#8884d8"
+          alwaysShowText={true}
+          startIndex={brushRange.startIndex}
+          endIndex={brushRange.endIndex}
+          onChange={handleBrushChange}
+        />
         {yAxisColumns.map((column, index) => (
           <Bar
             key={column}
@@ -64,12 +84,14 @@ export function BarChartWidget({
             fill={`var(--chart-${(index % 5) + 1})`}
             radius={4}
           >
-            <LabelList
+            {showLabels && (
+              <LabelList
                 position="top"
                 offset={12}
                 className="fill-foreground"
                 fontSize={12}
               />
+            )}
           </Bar>
         ))}
       </BarChart>

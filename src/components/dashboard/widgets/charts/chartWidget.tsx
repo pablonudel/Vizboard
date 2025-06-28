@@ -105,6 +105,8 @@ export function ChartWidget({ widget }: { widget: Widget }) {
                     data={chartData}
                     xAxisColumn={xAxisColumn}
                     yAxisColumns={yAxisColumns}
+                    title={widget.title}
+                    description={widget.description}
                   />
                 )}
                 {chartType === "Line" && (
