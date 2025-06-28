@@ -71,7 +71,7 @@ export default function WidgetSettingsMenu({ widget, onRefresh }: { widget: Widg
                     setDeleteDialogOpen(true);
                   }}
                 >
-                  Delete {widget.title}
+                  Delete Widget
                 </button>
               </DialogTrigger>
               <DialogContent>
