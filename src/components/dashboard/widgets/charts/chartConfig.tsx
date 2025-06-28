@@ -3,6 +3,7 @@
 import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget";
 import { useProjectData } from "@/components/providers/ProjectDataProvider";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -77,6 +78,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
   const [xAxisColumn, setXAxisColumn] = useState<string>('');
   const [yAxisColumns, setYAxisColumns] = useState<string[]>([]);
   const [description, setDescription] = useState('');
+  const [title, setTitle] = useState('');
 
   // Create connections from real database connections
   const availableConnections: AvailableConnection[] = useMemo(() => {
@@ -169,6 +171,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
       }
       
       setDescription(currentWidget.description || '');
+      setTitle(currentWidget.title || '');
     } else if (isDialogOpen && mode === 'create' && availableConnections.length > 0) {
       // For new widgets, auto-select the first available connection
       setSelectedConnectionId(availableConnections[0].id);
@@ -176,6 +179,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
       setXAxisColumn('');
       setYAxisColumns([]);
       setDescription('');
+      setTitle('');
     }
   }, [currentWidget, mode, isDialogOpen, availableConnections]);
 
@@ -246,7 +250,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
     const widgetData = {
       projectId,
       type: "Charts",
-      title: `${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
+      title: title || `${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
       description,
       configs,
     };
@@ -284,6 +288,15 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className='space-y-6'>
+      <div className="space-y-3">
+        <Label>Title <span className="text-red-500">*</span></Label>
+        <Input
+          placeholder={`Title for this ${chartType} chart widget`}
+          value={title}
+          onChange={e => setTitle(e.target.value)}
+          required
+        />
+      </div>
       <div className="space-y-3">
         <Label>Description</Label>
         <Textarea

@@ -2,6 +2,7 @@
 
 import { useProjectData } from "@/components/providers/ProjectDataProvider";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { useTableDataWithSchema } from "@/hooks/useTableDataWithSchema";
 import { ChartConfig } from "@/types/dashboard/charts";
 import { Connection } from "@/types/dashboard/shared";
@@ -62,7 +63,8 @@ export function ChartWidget({ widget }: { widget: Widget }) {
       return undefined;
     }
     const connection = connections.find((conn: Connection) => conn.id === connectionId);
-    return connection?.name;
+    // Usar 'title' en vez de 'name'
+    return connection?.title;
   }, [connectionId, projectData]);
 
   // Transform data for chart
@@ -77,8 +79,10 @@ export function ChartWidget({ widget }: { widget: Widget }) {
         <CardTitle className="flex gap-3 items-center justify-between">
           <div className="flex gap-3 items-center">
             <BarChart3 />
-            {widget.title}
-            {connectionTitle && <span className="text-sm text-muted-foreground">| {connectionTitle}</span>}
+            <span>{widget.title}</span>
+            {connectionTitle && (
+              <Badge variant="outline" className="ml-1">{connectionTitle}</Badge>
+            )}
           </div>
           <div className="flex items-center gap-3">
             <WidgetSettingsMenu widget={widget} onRefresh={refetch} />
