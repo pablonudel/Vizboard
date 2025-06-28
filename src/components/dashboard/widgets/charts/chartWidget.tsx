@@ -112,8 +112,8 @@ export function ChartWidget({ widget }: { widget: Widget }) {
                 {chartType === "Line" && (
                   <LineChartWidget
                     data={chartData}
-                    xAxisKey={xAxisColumn}
-                    yAxisKeys={yAxisColumns}
+                    xAxisColumn={xAxisColumn}
+                    yAxisColumns={yAxisColumns}
                     title={widget.title}
                     description={widget.description}
                   />

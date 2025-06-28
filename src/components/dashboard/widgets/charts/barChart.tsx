@@ -36,6 +36,7 @@ export function BarChartWidget({
   };
 
   const showLabels = (brushRange.endIndex - brushRange.startIndex + 1) <= 11  ;
+  
 
   // Generate chart configuration for colors
   const chartConfig: ChartConfig = {};
@@ -63,8 +64,17 @@ export function BarChartWidget({
           tickLine={false}
           tickMargin={10}
           axisLine={false}
-          tickFormatter={(value) => {
+          tickFormatter={(value: string | number) => {
             const str = String(value);
+            // Regex simple para YYYY-MM-DD
+            if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+              const date = new Date(str);
+              if (!isNaN(date.getTime())) {
+                // Formato local corto (xx/xx/xxxx)
+                return date.toLocaleDateString();
+              }
+            }
+            // Si no, trunca a 10 caracteres
             return str.length > 10 ? `${str.slice(0, 10)}...` : str;
           }}
         />
@@ -80,6 +90,19 @@ export function BarChartWidget({
           startIndex={brushRange.startIndex}
           endIndex={brushRange.endIndex}
           onChange={handleBrushChange}
+          tickFormatter={(value: string | number) => {
+            const str = String(value);
+            // Regex simple para YYYY-MM-DD
+            if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+              const date = new Date(str);
+              if (!isNaN(date.getTime())) {
+                // Formato local corto (xx/xx/xxxx)
+                return date.toLocaleDateString();
+              }
+            }
+            // Si no, trunca a 10 caracteres
+            return str.length > 10 ? `${str.slice(0, 10)}...` : str;
+          }}
         />
         {yAxisColumns.map((column, index) => (
           <Bar
@@ -94,6 +117,10 @@ export function BarChartWidget({
                 offset={12}
                 className="fill-foreground"
                 fontSize={12}
+                formatter={(value: string | number) => {
+                  const str = String(value);
+                  return str.length > 6 ? `${str.slice(0, 6)}...` : str;
+                }}
               />
             )}
           </Bar>
