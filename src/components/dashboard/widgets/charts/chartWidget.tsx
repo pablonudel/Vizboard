@@ -13,6 +13,12 @@ import { WidgetSettingsMenu } from "../shared";
 import { BarChartWidget } from "./barChart";
 import { transformToChartData } from "./utils/dataTransformer";
 import { LineChartWidget } from "./lineChart";
+import { Info } from "lucide-react";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card"
 
 type ChartWidgetConfigs = ChartConfig & { description?: string };
 
@@ -85,14 +91,24 @@ export function ChartWidget({ widget }: { widget: Widget }) {
             )}
           </div>
           <div className="flex items-center gap-3">
+            {widget.description && 
+              <HoverCard>
+              <HoverCardTrigger asChild>
+                <Info size={18}/>
+              </HoverCardTrigger>
+              <HoverCardContent className="w-96">
+                <p>{widget.description}</p>
+              </HoverCardContent>
+            </HoverCard>
+            }
             <WidgetSettingsMenu widget={widget} onRefresh={refetch} />
           </div>
         </CardTitle>
-        {widget.description && (
+        {/* {widget.description && (
           <CardDescription>
             {widget.description}
           </CardDescription>
-        )}
+        )} */}
       </CardHeader>
       <CardContent>
         {!shouldFetch && (
