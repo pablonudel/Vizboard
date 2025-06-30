@@ -131,8 +131,8 @@ export function ProjectCard(project: ProjectCardProps) {
         <CardHeader className="flex gap-3 items-center justify-between">
           <div className="flex gap-3">
             <CardTitle className="text-lg truncate">{project.title}</CardTitle>
-            <Badge className="text-xs" variant={project.isPublic ? "secondary" : "outline"}>
-              {project.isPublic ? "Public" : "Private"}
+            <Badge className="text-xs" variant={localProject.isPublic ? "secondary" : "outline"}>
+              {localProject.isPublic ? "Public" : "Private"}
             </Badge>
           </div>
           <ProjectDropdownMenu

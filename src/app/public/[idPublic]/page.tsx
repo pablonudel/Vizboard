@@ -22,7 +22,9 @@ export default async function Page({ params }: { params: { idPublic: string } })
   // Construir projectData (ajusta según tus necesidades)
   const connections = project.dbconnections.map((db) => ({
     id: db.id,
-    name: db.title,
+    name: db.name || db.title, // Asegura compatibilidad
+    title: db.title,           // Para badge en widgets
+    type: db.type,             // Si usas el tipo en el badge
     status: db.isValid ? "active" : "inactive",
   }));
 
