@@ -1,7 +1,7 @@
 "use client";
 
 import { useProjectData } from "@/components/providers/ProjectDataProvider";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useTableDataWithSchema } from "@/hooks/useTableDataWithSchema";
 import { ChartConfig } from "@/types/dashboard/charts";
@@ -13,6 +13,7 @@ import { WidgetSettingsMenu } from "../shared";
 import { BarChartWidget } from "./barChart";
 import { transformToChartData } from "./utils/dataTransformer";
 import { LineChartWidget } from "./lineChart";
+import { AreaChartWidget } from "./areaChart";
 import { Info } from "lucide-react";
 import {
   HoverCard,
@@ -138,7 +139,16 @@ export function ChartWidget({ widget }: { widget: Widget }) {
                     description={widget.description}
                   />
                 )}
-                {!["Bar", "Line"].includes(chartType) && (
+                {chartType === "Area" && (
+                  <AreaChartWidget
+                    data={chartData}
+                    xAxisColumn={xAxisColumn}
+                    yAxisColumns={yAxisColumns}
+                    title={widget.title}
+                    description={widget.description}
+                  />
+                )}
+                {!["Bar", "Line", "Area"].includes(chartType) && (
                   <div className="text-muted-foreground">
                     Chart type &quot;{chartType}&quot; is not supported yet.
                   </div>
