@@ -12,7 +12,7 @@ import {
 import { useDialogActions } from "@/store/dashboard"
 import { project } from "@/types/project"
 import { AddWidget } from "./addWidget"
-import { ProjectSwitcher } from "./projectSwitcher"
+import { ProjectSwitcher } from "../../projectSwitcher"
 
 interface AppSidebarProps {
   projectList: project[];

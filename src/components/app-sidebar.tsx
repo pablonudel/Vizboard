@@ -9,7 +9,7 @@ import {
 import { NavVisualizations } from "@/components/nav-visualizations"
 import { NavChartTypes } from "@/components/nav-chart-types"
 import { NavUser } from "@/components/nav-user"
-import { TeamSwitcher } from "@/components/team-switcher"
+import { ProjectSwitcher } from "./projectSwitcher"
 import {
   Sidebar,
   SidebarContent,
@@ -19,6 +19,11 @@ import {
 } from "@/components/ui/sidebar"
 import { Separator } from "@/components/ui/separator"
 import { LanguageProvider } from "@/contexts/language-context"
+import { useProjectData } from "@/components/providers/ProjectDataProvider"
+import { useDialogActions } from "@/store/dashboard/widgetDialogStore"
+import { useProjectsStore } from "@/store/projects/projectsStore"
+import { useSession } from "next-auth/react"
+import { useProjectsWithStore } from "@/hooks/projects/useProjectsWithStore"
 
 // Define Visualization type here as it's used in NavVisualizations prop type
 interface Visualization {
@@ -82,12 +87,24 @@ export function AppSidebar({
   onChartTypeClick,
   ...props 
 }: AppSidebarProps) {
+  const { data: session } = useSession();
+  useProjectsWithStore(session?.user?.id || ""); // Populate projects store
+  const projectData = useProjectData(); // Get active project from context
+  const { openCreateDialog } = useDialogActions();
+  const projects = useProjectsStore(state => state.projects);
+
+  console.log('projects:', projects);
+  console.log('projectData:', projectData);
+
   return (
     <LanguageProvider>
       <Sidebar collapsible="icon" {...props}>
         <SidebarHeader>
-          <div className="flex items-center justify-between">
-            <TeamSwitcher teams={data.teams} />
+          <div className="flex flex-col items-start justify-between">
+            <span className="text-lg font-bold mb-2">Vizboard</span>
+            <div className="flex items-center w-full justify-between">
+              <ProjectSwitcher projectList={projects as any} activeProjectId={projectData?.id} />
+            </div>
           </div>
         </SidebarHeader>
         <SidebarContent>
