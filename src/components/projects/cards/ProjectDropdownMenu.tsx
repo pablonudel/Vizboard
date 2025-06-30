@@ -11,7 +11,6 @@ import { ShareProjectDialog } from "../dialogs/shareProjectDialog";
 
 export function ProjectDropdownMenu({
   onEdit,
-  onShare,
   onRevalidate,
   onRegenerateSchemas,
   onDelete,
@@ -22,7 +21,6 @@ export function ProjectDropdownMenu({
   onRegeneratePublicId
 }: {
   onEdit: () => void;
-  onShare: () => void;
   onRevalidate: () => void;
   onRegenerateSchemas: () => void;
   onDelete: () => void;
