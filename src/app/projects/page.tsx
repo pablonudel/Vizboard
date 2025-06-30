@@ -15,7 +15,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Edit, Globe, MoreHorizontal, Plus, Star, StarOff, Trash2, Folder, Search, ArrowUpDown, FileText, Calendar, Grid, List, BarChart2, Database, Check, TriangleAlert, History, Eye, EyeOff } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/contexts/language-context";
 import { Switch } from "@/components/ui/switch";
@@ -242,7 +241,6 @@ export default function ProjectsPage() {
             <h2 className="text-2xl md:text-3xl font-bold tracking-tight">{t("projects")}</h2>
           </div>
         </div>
-        <Separator />
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4">
           <div className="flex flex-col md:flex-row items-start md:items-center gap-4 w-full md:w-auto">
             <div className="flex flex-col sm:flex-row gap-4">
