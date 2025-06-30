@@ -17,6 +17,7 @@ import {
   SidebarHeader,
   SidebarRail,
   useSidebar,
+  SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { Separator } from "@/components/ui/separator"
 import { LanguageProvider } from "@/contexts/language-context"
@@ -25,6 +26,7 @@ import { useDialogActions } from "@/store/dashboard/widgetDialogStore"
 import { useProjectsStore } from "@/store/projects/projectsStore"
 import { useSession } from "next-auth/react"
 import { useProjectsWithStore } from "@/hooks/projects/useProjectsWithStore"
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
 
 // Define Visualization type here as it's used in NavVisualizations prop type
 interface Visualization {
@@ -102,10 +104,12 @@ export function AppSidebar({
     <LanguageProvider>
       <Sidebar collapsible="icon" {...props}>
         <SidebarHeader>
-          <div className="flex flex-col items-start justify-between">
-            {sidebarState !== "collapsed" && (
-              <span className="text-lg font-bold mb-2">Vizboard</span>
-            )}
+          <div className="flex flex-col items-start justify-between w-full">
+            <div className="flex items-center w-full justify-between">
+              {sidebarState !== "collapsed" && (
+                <span className="text-lg font-bold mb-2">Vizboard</span>
+              )}
+            </div>
             <div className="flex items-center w-full justify-between">
               <ProjectSwitcher projectList={projects as any} activeProjectId={projectData?.id} />
             </div>
