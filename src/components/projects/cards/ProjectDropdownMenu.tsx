@@ -6,10 +6,8 @@ import {
   DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
 import { EllipsisVertical } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { ShareProjectDialog } from "../dialogs/shareProjectDialog";
 
 export function ProjectDropdownMenu({
   onEdit,
@@ -89,33 +87,17 @@ export function ProjectDropdownMenu({
         >
           Share Project
         </DropdownMenuItem>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Share Project Dashboard</DialogTitle>
-            </DialogHeader>
-            <div className="flex items-center gap-2 py-2">
-              <span>Public Dashboard</span>
-              <Switch checked={project.isPublic} onCheckedChange={handleSwitch} disabled={loading} />
-              <span className="text-xs text-muted-foreground">{project.isPublic ? "Enabled" : "Disabled"}</span>
-            </div>
-            {project.isPublic && (
-              <div className="flex flex-col gap-2 mt-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs">Public Link:</span>
-                  <span className="truncate text-xs font-mono bg-muted px-2 py-1 rounded">{publicUrl}</span>
-                  <Button size="sm" variant="outline" onClick={handleCopy}>{copySuccess ? "Copied!" : "Copy"}</Button>
-                </div>
-                <Button size="sm" variant="secondary" onClick={onRegeneratePublicId}>
-                  Regenerate Link
-                </Button>
-              </div>
-            )}
-            <DialogFooter>
-              <Button variant="ghost" onClick={() => setDialogOpen(false)}>Close</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <ShareProjectDialog
+          open={dialogOpen}
+          setOpen={setDialogOpen}
+          project={project}
+          loading={loading}
+          handleSwitch={handleSwitch}
+          handleCopy={handleCopy}
+          copySuccess={copySuccess}
+          publicUrl={publicUrl}
+          onRegeneratePublicId={onRegeneratePublicId}
+        />
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={onRevalidate}>
           Check DB Connections
