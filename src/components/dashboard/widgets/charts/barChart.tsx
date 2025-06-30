@@ -12,6 +12,7 @@ import { ChartDataPoint } from "@/types/dashboard/charts";
 import { Bar, BarChart, CartesianGrid, XAxis, LabelList, Brush } from "recharts";
 import {useState} from 'react';
 import { useTheme } from "next-themes";
+import { TooltipProps } from "recharts";
 
 interface BarChartWidgetProps {
   data: ChartDataPoint[];
@@ -55,6 +56,19 @@ export function BarChartWidget({
     );
   }
 
+  // Custom tooltip content for date formatting
+  function CustomChartTooltipContent(props: TooltipProps<string, string>) {
+    const { label, payload, ...rest } = props;
+    let formattedLabel = label;
+    if (typeof label === "string" && /^\d{4}-\d{2}-\d{2}/.test(label)) {
+      const date = new Date(label);
+      if (!isNaN(date.getTime())) {
+        formattedLabel = date.toLocaleString(); // local date + time
+      }
+    }
+    return <ChartTooltipContent {...rest} label={formattedLabel} payload={payload} />;
+  }
+
   return (
     <ChartContainer config={chartConfig}>
       <BarChart accessibilityLayer data={data}>
@@ -78,7 +92,7 @@ export function BarChartWidget({
             return str.length > 10 ? `${str.slice(0, 10)}...` : str;
           }}
         />
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <ChartTooltip content={<CustomChartTooltipContent />} />
         <ChartLegend content={<ChartLegendContent />} />
         <Brush 
           dataKey={xAxisColumn} 
