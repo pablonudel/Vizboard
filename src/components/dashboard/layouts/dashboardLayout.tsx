@@ -40,27 +40,6 @@ export default function DashboardContent() {
 
   return (
     <>
-      {/* Floating sidebar collapse button */}
-      <div
-        className="fixed z-[12000]"
-        style={{
-          top: "5.5rem", // further below the topnav
-          left: `calc(${sidebarWidth} + 0.5rem)`, // a bit to the right of the sidebar
-          transition: "left 0.2s linear", // match sidebar animation
-        }}
-      >
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <SidebarTrigger
-              className="p-2 rounded-full bg-background border border-border shadow-lg hover:bg-muted transition-colors text-muted-foreground"
-              size="icon"
-            />
-          </TooltipTrigger>
-          <TooltipContent side="right" align="center">
-            Collapse sidebar
-          </TooltipContent>
-        </Tooltip>
-      </div>
       <div className="grid grid-cols-4 gap-4 p-4 mt-16 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         {orderedWidgets.map((widget: any) => {

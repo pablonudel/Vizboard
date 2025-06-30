@@ -12,6 +12,7 @@ import { redirect } from "next/navigation"
 import { useDialogActions } from "@/store/dashboard/widgetDialogStore"
 import { useMemo } from "react"
 import DashboardSidebarClient from "@/components/dashboard/DashboardSidebarClient"
+import ClientTopNavWrapper from '@/components/ClientTopNavWrapper';
 
 export default async function Page({ params }: { params: Promise<{ projectId: string }> }) {
   const session = await auth()
@@ -105,6 +106,7 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
   return (
     <ProjectDataProvider initialProjectData={projectData}>
       <SidebarProvider>
+        <ClientTopNavWrapper showSidebarTrigger={true} />
         <div className="flex min-h-screen">
           <DashboardSidebarClient
             visualizations={[]}

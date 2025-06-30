@@ -26,6 +26,9 @@ import { signOut } from "next-auth/react"
 import { Badge } from "@/components/ui/badge"
 import { useRouter } from "next/navigation"
 import { Loading } from "@/components/ui/loading"
+import { SidebarTrigger } from "@/components/ui/sidebar"
+import { motion } from "framer-motion"
+import { useSidebar } from "@/components/ui/sidebar"
 
 interface TopNavProps {
   user: {
@@ -33,14 +36,35 @@ interface TopNavProps {
     email: string
     avatar: string
   } | null
+  showSidebarTrigger?: boolean
 }
 
-export function TopNav({ user }: TopNavProps) {
+export function TopNav({ user, showSidebarTrigger }: TopNavProps) {
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
   const [showTooltip, setShowTooltip] = useState(false)
   const { t, setLanguage, language } = useLanguage()
   const router = useRouter()
+
+  // Only call useSidebar if showSidebarTrigger is true
+  let sidebarState: "expanded" | "collapsed" = "collapsed";
+  if (showSidebarTrigger) {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    sidebarState = useSidebar().state;
+  }
+
+  // Sidebar widths
+  const SIDEBAR_WIDTH = 256; // 16rem
+  const SIDEBAR_WIDTH_ICON = 48; // 3rem
+  const BUTTON_OFFSET_EXPANDED = 8; // px, space between sidebar and button when expanded
+  const BUTTON_OFFSET_COLLAPSED = 32; // px, more space when collapsed so it's not over Vizboard
+
+  // Calculate x offset for the button
+  const x = showSidebarTrigger
+    ? sidebarState === "expanded"
+      ? SIDEBAR_WIDTH + BUTTON_OFFSET_EXPANDED
+      : SIDEBAR_WIDTH_ICON + BUTTON_OFFSET_COLLAPSED
+    : 0;
 
   useEffect(() => {
     setMounted(true)
@@ -53,7 +77,20 @@ export function TopNav({ user }: TopNavProps) {
         aria-label="Main navigation"
       >
         {/* Left: Vizboard text placeholder for logo */}
-        <span className="text-base font-bold text-primary tracking-wide select-none">Vizboard</span>
+        <div className="flex items-center gap-2 relative" style={{ minWidth: 0 }}>
+          <span className="text-base font-bold text-primary tracking-wide select-none">Vizboard</span>
+          {showSidebarTrigger && (
+            <motion.div
+              initial={false}
+              animate={{ x }}
+              transition={{ type: "spring", stiffness: 400, damping: 35 }}
+              className="absolute top-1/2 -translate-y-1/2 left-0"
+              style={{ zIndex: 10 }}
+            >
+              <SidebarTrigger className="ml-2" />
+            </motion.div>
+          )}
+        </div>
         {/* Right: User and actions */}
         <div className="flex items-center gap-4 text-foreground">
           {user ? (
