@@ -103,9 +103,9 @@ export function ProjectCard(project: ProjectCardProps) {
       if (!res.ok) throw new Error('Failed to update public state');
       const data = await res.json();
       setLocalProject((prev) => ({ ...prev, isPublic: data.isPublic, idPublic: data.idPublic }));
-      toast.success(isPublic ? 'Proyecto ahora es público' : 'Proyecto ahora es privado');
+      toast.success(isPublic ? 'The project is now public' : 'The project is now private');
     } catch {
-      toast.error('Error al actualizar el estado público');
+      toast.error('Error updating public state');
     }
   };
 
@@ -119,9 +119,9 @@ export function ProjectCard(project: ProjectCardProps) {
       if (!res.ok) throw new Error('Failed to regenerate public link');
       const data = await res.json();
       setLocalProject((prev) => ({ ...prev, isPublic: data.isPublic, idPublic: data.idPublic }));
-      toast.success('Link público regenerado');
+      toast.success('Public link regenerated');
     } catch {
-      toast.error('Error al regenerar el link público');
+      toast.error('Error regenerating public link');
     }
   };
 
