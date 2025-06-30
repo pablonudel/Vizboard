@@ -16,6 +16,7 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { Separator } from "@/components/ui/separator"
 import { LanguageProvider } from "@/contexts/language-context"
@@ -92,6 +93,7 @@ export function AppSidebar({
   const projectData = useProjectData(); // Get active project from context
   const { openCreateDialog } = useDialogActions();
   const projects = useProjectsStore(state => state.projects);
+  const { state: sidebarState } = useSidebar();
 
   console.log('projects:', projects);
   console.log('projectData:', projectData);
@@ -101,7 +103,9 @@ export function AppSidebar({
       <Sidebar collapsible="icon" {...props}>
         <SidebarHeader>
           <div className="flex flex-col items-start justify-between">
-            <span className="text-lg font-bold mb-2">Vizboard</span>
+            {sidebarState !== "collapsed" && (
+              <span className="text-lg font-bold mb-2">Vizboard</span>
+            )}
             <div className="flex items-center w-full justify-between">
               <ProjectSwitcher projectList={projects as any} activeProjectId={projectData?.id} />
             </div>

@@ -24,7 +24,6 @@ import {
 } from "@/components/ui/dialog"
 import { signOut } from "next-auth/react"
 import { Badge } from "@/components/ui/badge"
-import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"
 import { Loading } from "@/components/ui/loading"
 
@@ -47,43 +46,16 @@ export function TopNav({ user }: TopNavProps) {
     setMounted(true)
   }, [])
 
-  useEffect(() => {
-    // Handler pour reset body styles si un dialog Radix UI laisse un lock
-    function handleDialogClose() {
-      document.body.style.overflow = '';
-      document.body.style.pointerEvents = '';
-      // Supprime tout overlay Radix UI persistant
-      const overlays = document.querySelectorAll('[data-radix-dialog-overlay]');
-      overlays.forEach(overlay => overlay.parentNode?.removeChild(overlay));
-    }
-
-    // Écoute la fermeture de tous les dialogs Radix UI
-    document.addEventListener('dialogClose', handleDialogClose);
-
-    // Patch : écoute aussi les clicks sur les overlays Radix UI
-    const observer = new MutationObserver(() => {
-      const openDialogs = document.querySelectorAll('[data-state="open"][data-radix-dialog-content]');
-      if (openDialogs.length === 0) {
-        handleDialogClose();
-      }
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    return () => {
-      document.removeEventListener('dialogClose', handleDialogClose);
-      observer.disconnect();
-    };
-  }, []);
-
   return (
     <>
       <nav
-        className="fixed top-2 right-0 w-fit h-16 flex items-center justify-end px-4 animate-fade-in z-50"
-        style={{ animation: 'fadeIn 0.7s' }}
+        className="fixed top-0 left-0 w-full h-16 flex items-center justify-between px-4 bg-background border-b border-border z-[9999]"
         aria-label="Main navigation"
       >
-        {/* Utilisateur à droite */}
-        <div className="flex items-center gap-4">
+        {/* Left: Vizboard text placeholder for logo */}
+        <span className="text-base font-bold text-primary tracking-wide select-none">Vizboard</span>
+        {/* Right: User and actions */}
+        <div className="flex items-center gap-4 text-foreground">
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -209,13 +181,6 @@ export function TopNav({ user }: TopNavProps) {
           </DropdownMenu>
         </div>
       </nav>
-      {/* Animation CSS */}
-      <style jsx global>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(-10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
     </>
   )
 } 
