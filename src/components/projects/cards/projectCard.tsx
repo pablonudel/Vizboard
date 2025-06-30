@@ -17,6 +17,8 @@ interface ProjectCardProps extends ProjectListItem {
   onShare?: (project: ProjectListItem) => void;
   onRevalidate?: (projectId: string) => void;
   onRegenerateSchemas?: (projectId: string) => void;
+  // Nuevo: notificar cambios al padre
+  onProjectUpdate?: (project: ProjectListItem) => void;
   // Extended fields for UI
   totalSchemas?: number;
   validSchemas?: number;
@@ -34,7 +36,8 @@ export function ProjectCard(project: ProjectCardProps) {
   // Sincronizar localProject si el prop cambia, pero solo si el diálogo NO está abierto
   useEffect(() => {
     if (!dialogOpen) {
-      setLocalProject(project);
+      // Always clone the project prop to break reference equality
+      setLocalProject({ ...project });
     }
   }, [project, dialogOpen]);
 
@@ -103,6 +106,8 @@ export function ProjectCard(project: ProjectCardProps) {
       if (!res.ok) throw new Error('Failed to update public state');
       const data = await res.json();
       setLocalProject((prev) => ({ ...prev, isPublic: data.isPublic, idPublic: data.idPublic }));
+      // Notificar al padre el cambio
+      project.onProjectUpdate?.({ ...project, isPublic: data.isPublic, idPublic: data.idPublic });
       toast.success(isPublic ? 'The project is now public' : 'The project is now private');
     } catch {
       toast.error('Error updating public state');
@@ -119,6 +124,8 @@ export function ProjectCard(project: ProjectCardProps) {
       if (!res.ok) throw new Error('Failed to regenerate public link');
       const data = await res.json();
       setLocalProject((prev) => ({ ...prev, isPublic: data.isPublic, idPublic: data.idPublic }));
+      // Notificar al padre el cambio
+      project.onProjectUpdate?.({ ...project, isPublic: data.isPublic, idPublic: data.idPublic });
       toast.success('Public link regenerated');
     } catch {
       toast.error('Error regenerating public link');
