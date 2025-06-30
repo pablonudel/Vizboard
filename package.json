@@ -49,6 +49,7 @@
     "knex-schema-inspector": "^3.1.0",
     "lodash.isequal": "^4.5.0",
     "lucide-react": "^0.511.0",
+    "nanoid": "^5.1.5",
     "next": "15.3.2",
     "next-auth": "^5.0.0-beta.28",
     "next-themes": "^0.4.6",

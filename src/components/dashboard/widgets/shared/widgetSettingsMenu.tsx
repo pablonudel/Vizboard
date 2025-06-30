@@ -8,12 +8,18 @@ import { useDialogActions } from "@/store/dashboard/widgetDialogStore";
 import { Widget } from "@prisma/client";
 import { EllipsisVertical } from "lucide-react";
 import { useState } from "react";
+import { useProjectData } from "@/components/providers/ProjectDataProvider";
+import { usePathname } from "next/navigation";
 
 export default function WidgetSettingsMenu({ widget, onRefresh }: { widget: Widget, onRefresh?: () => Promise<void> | void }) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { openEditDialog } = useDialogActions();
+  const projectData = useProjectData();
+  const pathname = usePathname();
+
+  const isPublicDashboard = projectData?.isPublic && pathname.startsWith("/public/");
 
   const handleDelete = async () => {
     setIsDeleting(true);
@@ -50,51 +56,55 @@ export default function WidgetSettingsMenu({ widget, onRefresh }: { widget: Widg
         <EllipsisVertical size={18} />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-48" align="end">
-        <DropdownMenuItem onClick={() => openEditDialog(widget)}>
-          Edit Widget
-        </DropdownMenuItem>
+        {!isPublicDashboard && (
+          <DropdownMenuItem onClick={() => openEditDialog(widget)}>
+            Edit Widget
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={handleRefresh} disabled={isRefreshing || !onRefresh}>
           {isRefreshing ? 'Refreshing...' : 'Refresh Data'}
         </DropdownMenuItem>
-        <Separator />
-        <DropdownMenuItem
-          asChild
-          onSelect={e => e.preventDefault()}
-        >
-          <div>
-            <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-              <DialogTrigger asChild>
-                <button
-                  className="w-full text-left"
-                  onClick={e => {
-                    e.stopPropagation();
-                    setDeleteDialogOpen(true);
-                  }}
-                >
-                  Delete Widget
-                </button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Delete {widget.title} </DialogTitle>
-                </DialogHeader>
-                <p>Are you sure you want to delete this widget?<br />This action cannot be undone.</p>
-                <DialogFooter>
-                  <Button 
-                    variant="destructive" 
-                    onClick={handleDelete}
-                    disabled={isDeleting}
+        {!isPublicDashboard && <Separator />}
+        {!isPublicDashboard && (
+          <DropdownMenuItem
+            asChild
+            onSelect={e => e.preventDefault()}
+          >
+            <div>
+              <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                <DialogTrigger asChild>
+                  <button
+                    className="w-full text-left"
+                    onClick={e => {
+                      e.stopPropagation();
+                      setDeleteDialogOpen(true);
+                    }}
                   >
-                    {isDeleting ? 'Deleting...' : 'Delete'}
-                  </Button>
-                  <Button onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting}>
-                    Cancel
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </div>
-        </DropdownMenuItem>
+                    Delete Widget
+                  </button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Delete {widget.title} </DialogTitle>
+                  </DialogHeader>
+                  <p>Are you sure you want to delete this widget?<br />This action cannot be undone.</p>
+                  <DialogFooter>
+                    <Button 
+                      variant="destructive" 
+                      onClick={handleDelete}
+                      disabled={isDeleting}
+                    >
+                      {isDeleting ? 'Deleting...' : 'Delete'}
+                    </Button>
+                    <Button onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting}>
+                      Cancel
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

@@ -33,6 +33,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Calculate statistics for each project
     const projectsWithStats = projects.map(project => ({
       ...project,
+      isPublic: project.isPublic ?? false,
+      idPublic: project.idPublic ?? null,
       databases: project.dbconnections.map(conn => conn.title), // Add database names for search
       totalConnections: project.dbconnections.length,
       validConnections: project.dbconnections.filter(conn => conn.isValid === true).length,

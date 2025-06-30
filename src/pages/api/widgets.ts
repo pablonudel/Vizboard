@@ -13,10 +13,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // TODO: Add proper authentication - this is temporarily insecure
     const project = await prisma.project.findUnique({
       where: { id: projectId },
-      select: { widgets: true, orderedWidgetIds: true }
+      select: { widgets: true, orderedWidgetIds: true, isPublic: true, idPublic: true }
     });
     if (!project) return res.status(404).json({ error: 'Project not found' });
-    return res.status(200).json({ widgets: project.widgets || [], orderedWidgetIds: project.orderedWidgetIds || [] });
+    return res.status(200).json({ 
+      widgets: project.widgets || [], 
+      orderedWidgetIds: project.orderedWidgetIds || [],
+      isPublic: project.isPublic ?? false,
+      idPublic: project.idPublic ?? null
+    });
   } catch {
     return res.status(500).json({ error: 'Failed to fetch widgets' });
   }
