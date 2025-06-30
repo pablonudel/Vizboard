@@ -2,6 +2,7 @@ import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 
 interface ShareProjectDialogProps {
   open: boolean;
@@ -34,7 +35,14 @@ export function ShareProjectDialog({
         </DialogHeader>
         <div className="flex items-center gap-2 py-2">
           <span>Public Dashboard</span>
-          <Switch checked={project.isPublic} onCheckedChange={handleSwitch} disabled={loading} />
+          <Switch
+            checked={project.isPublic}
+            onCheckedChange={(checked) => {
+              if (!loading) handleSwitch(checked);
+            }}
+            className={loading ? "cursor-default" : ""}
+          />
+          {loading && <Loader2 className="animate-spin w-4 h-4 text-muted-foreground" />}
           <span className="text-xs text-muted-foreground">{project.isPublic ? "Enabled" : "Disabled"}</span>
         </div>
         {project.isPublic && (
