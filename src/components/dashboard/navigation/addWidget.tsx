@@ -30,7 +30,7 @@ import { widgets } from "@/lib/widget"
 import { useLanguage } from "@/contexts/language-context"
 
 interface WidgetDropdownProps {
-	onItemClick: (type: string, subtype?: string) => void
+	onItemClick: (type: WidgetType, subtype?: WidgetSubtype) => void
 }
 
 export function AddWidget({ onItemClick }: WidgetDropdownProps) {
@@ -43,18 +43,34 @@ export function AddWidget({ onItemClick }: WidgetDropdownProps) {
 				<SidebarGroupLabel>{t("chart_types")}</SidebarGroupLabel>
 			</div>
 			<SidebarMenu>
-				{widgets.map((widget, index) => (
-					<Collapsible key={index}>
-						<SidebarMenuItem>
-							<CollapsibleTrigger asChild>
-								<SidebarMenuButton className='group'>
-									<span>{widget.type}</span>
-									<ChevronRight className='h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-90' />
-								</SidebarMenuButton>
-							</CollapsibleTrigger>
-						</SidebarMenuItem>
-					</Collapsible>
-				))}
+				{widgets.map((widget, index) => {
+					const Icon = widget.icon
+					return (
+						<Collapsible key={index}>
+							<SidebarMenuItem>
+								<CollapsibleTrigger asChild>
+									<SidebarMenuButton className='group'>
+										<Icon className='mr-2 h-4 w-4' />
+										<span>{widget.type}</span>
+										<ChevronRight className='h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-90' />
+									</SidebarMenuButton>
+								</CollapsibleTrigger>
+							</SidebarMenuItem>
+							<CollapsibleContent>
+								<SidebarMenuSub>
+									{widget.subtypes.map((subtype, index) => (
+										<SidebarMenuButton
+											key={index}
+											name={subtype}
+											onClick={() => onItemClick(widget.type, subtype)}>
+											{subtype}
+										</SidebarMenuButton>
+									))}
+								</SidebarMenuSub>
+							</CollapsibleContent>
+						</Collapsible>
+					)
+				})}
 			</SidebarMenu>
 		</SidebarGroup>
 		// <SidebarMenu>

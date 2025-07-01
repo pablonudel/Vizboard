@@ -1,581 +1,685 @@
-'use client';
+"use client"
 
-import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget";
-import { useProjectData } from "@/components/providers/ProjectDataProvider";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { revalidateProjectWidgets } from '@/hooks/dashboard';
-import { useProjectConnections } from '@/hooks/projects/useProjectConnections';
-import { useWidget } from '@/hooks/useWidget';
-import { DialogMode, useDialogActions, useEditingWidget } from '@/store/dashboard/widgetDialogStore';
-import { ChartConfig } from "@/types/dashboard/charts";
-import { Widget } from '@prisma/client';
-import React, { useEffect, useMemo, useState } from 'react';
-import useSWR from 'swr';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Separator } from '@/components/ui/separator';
-import { Database, Table, FileText, CheckCircle, AlertCircle, Loader2, ChevronRight, BarChart3, TrendingUp, PieChart, Activity } from 'lucide-react';
+import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
+import { useProjectData } from "@/components/providers/ProjectDataProvider"
+import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { revalidateProjectWidgets } from "@/hooks/dashboard"
+import { useProjectConnections } from "@/hooks/projects/useProjectConnections"
+import { useWidget } from "@/hooks/useWidget"
+import {
+	DialogMode,
+	useDialogActions,
+	useEditingWidget,
+} from "@/store/dashboard/widgetDialogStore"
+import { ChartConfig } from "@/types/dashboard/charts"
+import { Widget } from "@prisma/client"
+import React, { useEffect, useMemo, useState } from "react"
+import useSWR from "swr"
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Separator } from "@/components/ui/separator"
+import {
+	Database,
+	Table,
+	FileText,
+	CheckCircle,
+	AlertCircle,
+	Loader2,
+	ChevronRight,
+	BarChart3,
+	TrendingUp,
+	PieChart,
+	Activity,
+} from "lucide-react"
 
 interface ChartConfigProps {
-  mode: DialogMode;
-  editingWidget: Widget | null;
-  editingWidgetId: string | null;
-  onClose: () => void;
-  isDialogOpen?: boolean;
-  chartType: 'bar' | 'line' | 'area' | 'pie';
+	mode: DialogMode
+	editingWidget: Widget | null
+	editingWidgetId: string | null
+	onClose: () => void
+	isDialogOpen?: boolean
+	chartType: "bar" | "line" | "area" | "pie"
 }
 
 interface AvailableConnection {
-  id: string;
-  name: string;
-  type: string;
-  status: string;
-  hasSchema: boolean;
-  tables: string[];
+	id: string
+	name: string
+	type: string
+	status: string
+	hasSchema: boolean
+	tables: string[]
 }
 
 interface ApiConnection {
-  id: string;
-  title: string;
-  hasSchema: boolean;
+	id: string
+	title: string
+	hasSchema: boolean
 }
 
-export const ChartConfigComponent: React.FC<ChartConfigProps> = ({ 
-  mode, 
-  editingWidget, 
-  editingWidgetId, 
-  onClose, 
-  isDialogOpen,
-  chartType
+export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
+	mode,
+	editingWidget,
+	editingWidgetId,
+	onClose,
+	isDialogOpen,
+	chartType,
 }) => {
-  const projectData = useProjectData();
-  const projectId = projectData?.id;
-  
-  // Get fresh widget data and actions from Zustand store
-  const { setFreshWidgetData } = useDialogActions();
-  const { currentWidget } = useEditingWidget();
-  
-  // Get fresh widget data from database when editing
-  const { widget: freshWidget, isLoading: widgetLoading, refreshWidget } = useWidget(editingWidgetId);
-  
-  // Update store with fresh widget data when it's loaded
-  useEffect(() => {
-    if (freshWidget) {
-      setFreshWidgetData(freshWidget);
-    }
-  }, [freshWidget, setFreshWidgetData]);
-  
-  // Fetch real connections for this project
-  const { connections, isLoading: connectionsLoading, isError: connectionsError } = useProjectConnections(projectId || '');
-  
-  // Dashboard loading states
-  const dashboardLoading = connectionsLoading;
-  const dashboardError = connectionsError;
+	const projectData = useProjectData()
+	const projectId = projectData?.id
 
-  // Component state
-  const [selectedConnectionId, setSelectedConnectionId] = useState<string>('');
-  const [selectedTable, setSelectedTable] = useState<string>('');
-  const [xAxisColumn, setXAxisColumn] = useState<string>('');
-  const [yAxisColumns, setYAxisColumns] = useState<string[]>([]);
-  const [description, setDescription] = useState('');
-  const [title, setTitle] = useState('');
+	// Get fresh widget data and actions from Zustand store
+	const { setFreshWidgetData } = useDialogActions()
+	const { currentWidget } = useEditingWidget()
 
-  // Create connections from real database connections
-  const availableConnections: AvailableConnection[] = useMemo(() => {
-    if (connections && connections.length > 0) {
-      return connections
-        .filter((conn: ApiConnection) => conn.hasSchema)
-        .map((conn: ApiConnection): AvailableConnection => ({
-          id: conn.id,
-          name: conn.title,
-          type: 'postgresql',
-          status: 'active',
-          hasSchema: conn.hasSchema,
-          tables: []
-        }));
-    }
-    return [];
-  }, [connections]);
+	// Get fresh widget data from database when editing
+	const {
+		widget: freshWidget,
+		isLoading: widgetLoading,
+		refreshWidget,
+	} = useWidget(editingWidgetId)
 
-  // Get available tables from selected connection using schema API
-  const { data: schemaData } = useSWR(
-    selectedConnectionId && selectedConnectionId !== 'primary' && selectedConnectionId.trim() !== '' 
-      ? `/api/getschema?connectionId=${selectedConnectionId}` 
-      : null,
-    async (url: string) => {
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error('Failed to fetch schema');
-      }
-      return response.json();
-    }
-  );
+	// Update store with fresh widget data when it's loaded
+	useEffect(() => {
+		if (freshWidget) {
+			setFreshWidgetData(freshWidget)
+		}
+	}, [freshWidget, setFreshWidgetData])
 
-  const availableTables = useMemo(() => {
-    if (!selectedConnectionId) return [];
-    if (schemaData?.schema && typeof schemaData.schema === 'object') {
-      return Object.keys(schemaData.schema).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
-    }
-    return [];
-  }, [selectedConnectionId, schemaData]);
+	// Fetch real connections for this project
+	const {
+		connections,
+		isLoading: connectionsLoading,
+		isError: connectionsError,
+	} = useProjectConnections(projectId || "")
 
-  // Get available columns from selected table
-  const availableColumns = useMemo(() => {
-    if (!selectedTable || !schemaData?.schema) return [];
-    const table = schemaData.schema[selectedTable];
-    if (table && Array.isArray(table.columns)) {
-      return table.columns.map((col: { name: string; dataType: string }) => ({
-        name: col.name,
-        type: col.dataType
-      }));
-    }
-    return [];
-  }, [selectedTable, schemaData]);
+	// Dashboard loading states
+	const dashboardLoading = connectionsLoading
+	const dashboardError = connectionsError
 
-  // Separate numeric and non-numeric columns
-  const { numericColumns, nonNumericColumns } = useMemo(() => {
-    const numeric: string[] = [];
-    const nonNumeric: string[] = [];
-    
-    availableColumns.forEach((col: { name: string; type: string }) => {
-      const isNumeric = ['integer', 'bigint', 'decimal', 'numeric', 'real', 'double precision', 'smallint', 'int', 'float', 'number'].includes(col.type.toLowerCase());
-      if (isNumeric) {
-        numeric.push(col.name);
-      } else {
-        nonNumeric.push(col.name);
-      }
-    });
-    
-    return { numericColumns: numeric, nonNumericColumns: nonNumeric };
-  }, [availableColumns]);
+	// Component state
+	const [selectedConnectionId, setSelectedConnectionId] = useState<string>("")
+	const [selectedTable, setSelectedTable] = useState<string>("")
+	const [xAxisColumn, setXAxisColumn] = useState<string>("")
+	const [yAxisColumns, setYAxisColumns] = useState<string[]>([])
+	const [description, setDescription] = useState("")
+	const [title, setTitle] = useState("")
 
-  // Initialize widget data for editing
-  useEffect(() => {
-    if (isDialogOpen && mode === 'edit' && currentWidget && currentWidget.configs) {
-      const configs = currentWidget.configs as unknown as ChartConfig;
-      
-      if (configs.connectionId) {
-        setSelectedConnectionId(configs.connectionId);
-      }
-      
-      if (configs.tableName) {
-        setSelectedTable(configs.tableName);
-      }
-      
-      if (configs.xAxisColumn) {
-        setXAxisColumn(configs.xAxisColumn);
-      }
-      
-      if (configs.yAxisColumns && Array.isArray(configs.yAxisColumns)) {
-        setYAxisColumns(configs.yAxisColumns);
-      }
-      
-      setDescription(currentWidget.description || '');
-      setTitle(currentWidget.title || '');
-    } else if (isDialogOpen && mode === 'create' && availableConnections.length > 0) {
-      // For new widgets, auto-select the first available connection
-      setSelectedConnectionId(availableConnections[0].id);
-      setSelectedTable('');
-      setXAxisColumn('');
-      setYAxisColumns([]);
-      setDescription('');
-      setTitle('');
-    }
-  }, [currentWidget, mode, isDialogOpen, availableConnections]);
+	// Create connections from real database connections
+	const availableConnections: AvailableConnection[] = useMemo(() => {
+		if (connections && connections.length > 0) {
+			return connections
+				.filter((conn: ApiConnection) => conn.hasSchema)
+				.map(
+					(conn: ApiConnection): AvailableConnection => ({
+						id: conn.id,
+						name: conn.title,
+						type: "postgresql",
+						status: "active",
+						hasSchema: conn.hasSchema,
+						tables: [],
+					})
+				)
+		}
+		return []
+	}, [connections])
 
-  // Force refresh widget data when dialog opens for editing
-  useEffect(() => {
-    if (isDialogOpen && mode === 'edit' && editingWidgetId && refreshWidget) {
-      refreshWidget().catch((error) => {
-        console.error('Chart config: Widget refresh failed:', error);
-      });
-    }
-  }, [isDialogOpen, mode, editingWidgetId, refreshWidget]);
+	// Get available tables from selected connection using schema API
+	const { data: schemaData } = useSWR(
+		selectedConnectionId &&
+			selectedConnectionId !== "primary" &&
+			selectedConnectionId.trim() !== ""
+			? `/api/getschema?connectionId=${selectedConnectionId}`
+			: null,
+		async (url: string) => {
+			const response = await fetch(url)
+			if (!response.ok) {
+				throw new Error("Failed to fetch schema")
+			}
+			return response.json()
+		}
+	)
 
-  // Reset form when connection or table changes
-  useEffect(() => {
-    if (mode === 'create') {
-      setXAxisColumn('');
-      setYAxisColumns([]);
-    }
-  }, [selectedConnectionId, selectedTable, mode]);
+	const availableTables = useMemo(() => {
+		if (!selectedConnectionId) return []
+		if (schemaData?.schema && typeof schemaData.schema === "object") {
+			return Object.keys(schemaData.schema).sort((a, b) =>
+				a.toLowerCase().localeCompare(b.toLowerCase())
+			)
+		}
+		return []
+	}, [selectedConnectionId, schemaData])
 
-  // Limpiar yAxisColumns si cambian las columnas disponibles
-  useEffect(() => {
-    setYAxisColumns(prev => prev.filter(col => numericColumns.includes(col)));
-  }, [numericColumns]);
+	// Get available columns from selected table
+	const availableColumns = useMemo(() => {
+		if (!selectedTable || !schemaData?.schema) return []
+		const table = schemaData.schema[selectedTable]
+		if (table && Array.isArray(table.columns)) {
+			return table.columns.map((col: { name: string; dataType: string }) => ({
+				name: col.name,
+				type: col.dataType,
+			}))
+		}
+		return []
+	}, [selectedTable, schemaData])
 
-  const handleYAxisChange = (column: string, checked: boolean) => {
-    setYAxisColumns(prev => {
-      const next = checked 
-        ? [...prev, column]
-        : prev.filter(col => col !== column);
-      return next;
-    });
-  };
+	// Separate numeric and non-numeric columns
+	const { numericColumns, nonNumericColumns } = useMemo(() => {
+		const numeric: string[] = []
+		const nonNumeric: string[] = []
 
-  const getChartIcon = () => {
-    switch (chartType) {
-      case 'bar':
-        return <BarChart3 className="h-5 w-5" />;
-      case 'line':
-        return <TrendingUp className="h-5 w-5" />;
-      case 'area':
-        return <Activity className="h-5 w-5" />;
-      case 'pie':
-        return <PieChart className="h-5 w-5" />;
-      default:
-        return <BarChart3 className="h-5 w-5" />;
-    }
-  };
+		availableColumns.forEach((col: { name: string; type: string }) => {
+			const isNumeric = [
+				"integer",
+				"bigint",
+				"decimal",
+				"numeric",
+				"real",
+				"double precision",
+				"smallint",
+				"int",
+				"float",
+				"number",
+			].includes(col.type.toLowerCase())
+			if (isNumeric) {
+				numeric.push(col.name)
+			} else {
+				nonNumeric.push(col.name)
+			}
+		})
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!projectId) {
-      throw new Error("No projectId found");
-    }
+		return { numericColumns: numeric, nonNumericColumns: nonNumeric }
+	}, [availableColumns])
 
-    if (!selectedConnectionId) {
-      throw new Error("No connection selected");
-    }
+	// Initialize widget data for editing
+	useEffect(() => {
+		if (
+			isDialogOpen &&
+			mode === "edit" &&
+			currentWidget &&
+			currentWidget.configs
+		) {
+			const configs = currentWidget.configs as unknown as ChartConfig
 
-    if (!selectedTable) {
-      throw new Error("No table selected");
-    }
+			if (configs.connectionId) {
+				setSelectedConnectionId(configs.connectionId)
+			}
 
-    if (!xAxisColumn) {
-      throw new Error("X-axis column is required");
-    }
+			if (configs.tableName) {
+				setSelectedTable(configs.tableName)
+			}
 
-    if (yAxisColumns.length === 0) {
-      throw new Error("At least one Y-axis column is required");
-    }
+			if (configs.xAxisColumn) {
+				setXAxisColumn(configs.xAxisColumn)
+			}
 
-    if (!title.trim()) {
-      throw new Error("Title is required");
-    }
-    
-    // Filtrar yAxisColumns para evitar columnas residuales
-    const filteredYAxisColumns = yAxisColumns.filter(col => numericColumns.includes(col));
-    const configs: ChartConfig = {
-      connectionId: selectedConnectionId,
-      tableName: selectedTable,
-      xAxisColumn,
-      yAxisColumns: filteredYAxisColumns,
-      chartType
-    };
-    
-    const widgetData = {
-      projectId,
-      type: "Charts",
-      // Usar la lógica de pablo-v3 para el título
-      title: title || `${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
-      description,
-      configs,
-    };
+			if (configs.yAxisColumns && Array.isArray(configs.yAxisColumns)) {
+				setYAxisColumns(configs.yAxisColumns)
+			}
 
-    await upsertWidgetAction(widgetData, currentWidget?.id);
-    await revalidateProjectWidgets(projectId);
-    onClose();
-  };
+			setDescription(currentWidget.description || "")
+			setTitle(currentWidget.title || "")
+		} else if (
+			isDialogOpen &&
+			mode === "create" &&
+			availableConnections.length > 0
+		) {
+			// For new widgets, auto-select the first available connection
+			setSelectedConnectionId(availableConnections[0].id)
+			setSelectedTable("")
+			setXAxisColumn("")
+			setYAxisColumns([])
+			setDescription("")
+			setTitle("")
+		}
+	}, [currentWidget, mode, isDialogOpen, availableConnections])
 
-  // Loading states
-  if (!projectId) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <Alert>
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>No project selected</AlertDescription>
-        </Alert>
-      </div>
-    );
-  }
+	// Force refresh widget data when dialog opens for editing
+	useEffect(() => {
+		if (isDialogOpen && mode === "edit" && editingWidgetId && refreshWidget) {
+			refreshWidget().catch((error) => {
+				console.error("Chart config: Widget refresh failed:", error)
+			})
+		}
+	}, [isDialogOpen, mode, editingWidgetId, refreshWidget])
 
-  if (dashboardLoading || (editingWidgetId && widgetLoading)) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <div className="flex items-center gap-2">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          <span className="text-muted-foreground">Loading configuration...</span>
-        </div>
-      </div>
-    );
-  }
+	// Reset form when connection or table changes
+	useEffect(() => {
+		if (mode === "create") {
+			setXAxisColumn("")
+			setYAxisColumns([])
+		}
+	}, [selectedConnectionId, selectedTable, mode])
 
-  if (dashboardError) {
-    return (
-      <Alert variant="destructive">
-        <AlertCircle className="h-4 w-4" />
-        <AlertDescription>
-          Error loading dashboard data: {dashboardError}
-        </AlertDescription>
-      </Alert>
-    );
-  }
+	// Limpiar yAxisColumns si cambian las columnas disponibles
+	useEffect(() => {
+		setYAxisColumns((prev) =>
+			prev.filter((col) => numericColumns.includes(col))
+		)
+	}, [numericColumns])
 
-  return (
-    <form onSubmit={handleSubmit} className='space-y-6'>
-      {/* Title Section */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <FileText className="h-5 w-5" />
-            Widget Title <span className="text-red-500">*</span>
-          </CardTitle>
-          <CardDescription>
-            Enter a title for this chart widget (displayed above the chart)
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <input
-            type="text"
-            className="input input-bordered w-full min-h-[40px] rounded px-3 py-2 border"
-            placeholder="Chart title..."
-            value={title}
-            onChange={e => setTitle(e.target.value)}
-            required
-            maxLength={100}
-          />
-        </CardContent>
-      </Card>
-      {/* Description Section */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <FileText className="h-5 w-5" />
-            Widget Description
-          </CardTitle>
-          <CardDescription>
-            Add an optional description to help identify this {chartType} chart widget
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Textarea
-            placeholder={`Enter a description for this ${chartType} chart widget...`}
-            value={description}
-            onChange={e => setDescription(e.target.value)}
-            className="min-h-[80px]"
-          />
-        </CardContent>
-      </Card>
-      
-      {/* Database Connection Section */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Database className="h-5 w-5" />
-            Database Connection
-            <Badge variant="destructive" className="text-xs">Required</Badge>
-          </CardTitle>
-          <CardDescription>
-            Select the database connection that contains your data
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <Select value={selectedConnectionId} onValueChange={setSelectedConnectionId}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Choose a database connection..." />
-            </SelectTrigger>
-            <SelectContent>
-              {availableConnections.map((connection) => (
-                <SelectItem key={connection.id} value={connection.id}>
-                  <div className="flex items-center gap-2">
-                    <Database className="h-4 w-4" />
-                    <span>{connection.name}</span>
-                    <Badge variant="secondary" className="ml-auto text-xs">
-                      {connection.type}
-                    </Badge>
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          
-          {availableConnections.length === 0 && (
-            <Alert>
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>
-                No database connections available. Please configure a database connection first.
-              </AlertDescription>
-            </Alert>
-          )}
-        </CardContent>
-      </Card>
+	const handleYAxisChange = (column: string, checked: boolean) => {
+		setYAxisColumns((prev) => {
+			const next = checked
+				? [...prev, column]
+				: prev.filter((col) => col !== column)
+			return next
+		})
+	}
 
-      {/* Table Selection Section */}
-      {selectedConnectionId && availableTables.length > 0 && (
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Table className="h-5 w-5" />
-              Select Table
-              <Badge variant="destructive" className="text-xs">Required</Badge>
-            </CardTitle>
-            <CardDescription>
-              Choose the table that contains the data for your chart
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Select value={selectedTable} onValueChange={setSelectedTable}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select a table..." />
-              </SelectTrigger>
-              <SelectContent>
-                {availableTables.map((table) => (
-                  <SelectItem key={table} value={table}>
-                    <div className="flex items-center gap-2">
-                      <Table className="h-4 w-4" />
-                      <span>{table.toUpperCase()}</span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </CardContent>
-        </Card>
-      )}
+	const getChartIcon = () => {
+		switch (chartType) {
+			case "bar":
+				return <BarChart3 className='h-5 w-5' />
+			case "line":
+				return <TrendingUp className='h-5 w-5' />
+			case "area":
+				return <Activity className='h-5 w-5' />
+			case "pie":
+				return <PieChart className='h-5 w-5' />
+			default:
+				return <BarChart3 className='h-5 w-5' />
+		}
+	}
 
-      {/* Column Configuration Section */}
-      {selectedTable && availableColumns.length > 0 && (
-        <>
-          {/* X-Axis Column */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                {getChartIcon()}
-                X-Axis Column (Categories/Labels)
-                <Badge variant="destructive" className="text-xs">Required</Badge>
-              </CardTitle>
-              <CardDescription>
-                Select a text or date column for categories or labels on the X-axis
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Select value={xAxisColumn} onValueChange={setXAxisColumn}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select column for X-axis..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {nonNumericColumns.map((column) => (
-                    <SelectItem key={column} value={column}>
-                      <div className="flex items-center gap-2">
-                        <span>{column}</span>
-                        <Badge variant="outline" className="ml-auto text-xs">
-                          Text
-                        </Badge>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {nonNumericColumns.length === 0 && (
-                <Alert>
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>
-                    No text or date columns found in this table. You need at least one non-numeric column for the X-axis.
-                  </AlertDescription>
-                </Alert>
-              )}
-            </CardContent>
-          </Card>
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault()
 
-          {/* Y-Axis Columns */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <BarChart3 className="h-5 w-5" />
-                Y-Axis Columns (Values)
-                <Badge variant="destructive" className="text-xs">Required</Badge>
-              </CardTitle>
-              <CardDescription>
-                Select one or more numeric columns for chart values
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {numericColumns.length > 0 ? (
-                <div className="space-y-3 max-h-48 overflow-y-auto border rounded-md p-4">
-                  {numericColumns.map((column, index) => (
-                    <div key={column} className="space-y-3">
-                      {index !== 0 && <Separator />}
-                      <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
-                        <Checkbox
-                          id={column}
-                          checked={yAxisColumns.includes(column)}
-                          onCheckedChange={(checked) => handleYAxisChange(column, checked as boolean)}
-                        />
-                        <Label htmlFor={column} className="flex-1 cursor-pointer font-medium">
-                          {column}
-                        </Label>
-                        <Badge variant="secondary" className="text-xs">
-                          Numeric
-                        </Badge>
-                        {yAxisColumns.includes(column) && (
-                          <CheckCircle className="h-4 w-4 text-green-600" />
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <Alert>
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>
-                    No numeric columns found in this table. You need at least one numeric column for the Y-axis values.
-                  </AlertDescription>
-                </Alert>
-              )}
-              <div className="mt-3 text-sm text-muted-foreground">
-                {yAxisColumns.length} of {numericColumns.length} numeric columns selected
-              </div>
-            </CardContent>
-          </Card>
-        </>
-      )}
+		if (!projectId) {
+			throw new Error("No projectId found")
+		}
 
-      {/* No Tables Found */}
-      {selectedConnectionId && availableTables.length === 0 && (
-        <Card>
-          <CardContent className="pt-6">
-            <div className="text-center py-8 border-2 border-dashed border-muted rounded-lg">
-              <Table className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-              <p className="text-muted-foreground font-medium">No tables found</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                The selected database connection doesn&apos;t contain any accessible tables
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+		if (!selectedConnectionId) {
+			throw new Error("No connection selected")
+		}
 
-      {/* Action Buttons */}
-      <div className="flex items-center justify-between pt-4 border-t">
-        <Button variant="outline" type="button" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button 
-          type="submit" 
-          disabled={!selectedConnectionId || !selectedTable || !xAxisColumn || yAxisColumns.length === 0}
-          className="min-w-[140px]"
-        >
-          {editingWidget ? (
-            <>
-              <CheckCircle className="h-4 w-4 mr-2" />
-              Update {chartType} Chart
-            </>
-          ) : (
-            <>
-              <ChevronRight className="h-4 w-4 mr-2" />
-              Create {chartType} Chart
-            </>
-          )}
-        </Button>
-      </div>
-    </form>
-  );
-};
+		if (!selectedTable) {
+			throw new Error("No table selected")
+		}
+
+		if (!xAxisColumn) {
+			throw new Error("X-axis column is required")
+		}
+
+		if (yAxisColumns.length === 0) {
+			throw new Error("At least one Y-axis column is required")
+		}
+
+		if (!title.trim()) {
+			throw new Error("Title is required")
+		}
+
+		// Filtrar yAxisColumns para evitar columnas residuales
+		const filteredYAxisColumns = yAxisColumns.filter((col) =>
+			numericColumns.includes(col)
+		)
+		const configs: ChartConfig = {
+			connectionId: selectedConnectionId,
+			tableName: selectedTable,
+			xAxisColumn,
+			yAxisColumns: filteredYAxisColumns,
+			chartType,
+		}
+
+		// Mapear chartType a type de widget para guardar correctamente
+		const chartTypeToType: Record<string, string> = {
+			bar: "Bar Charts",
+			line: "Line Charts",
+			area: "Area Charts",
+			pie: "Pie Charts",
+		}
+		const widgetData = {
+			projectId,
+			type: chartTypeToType[chartType] || "Bar Charts",
+			// Usar la lógica de pablo-v3 para el título
+			title:
+				title ||
+				`${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
+			description,
+			configs,
+		}
+
+		await upsertWidgetAction(widgetData, currentWidget?.id)
+		await revalidateProjectWidgets(projectId)
+		onClose()
+	}
+
+	// Loading states
+	if (!projectId) {
+		return (
+			<div className='flex items-center justify-center py-8'>
+				<Alert>
+					<AlertCircle className='h-4 w-4' />
+					<AlertDescription>No project selected</AlertDescription>
+				</Alert>
+			</div>
+		)
+	}
+
+	if (dashboardLoading || (editingWidgetId && widgetLoading)) {
+		return (
+			<div className='flex items-center justify-center py-8'>
+				<div className='flex items-center gap-2'>
+					<Loader2 className='h-4 w-4 animate-spin' />
+					<span className='text-muted-foreground'>
+						Loading configuration...
+					</span>
+				</div>
+			</div>
+		)
+	}
+
+	if (dashboardError) {
+		return (
+			<Alert variant='destructive'>
+				<AlertCircle className='h-4 w-4' />
+				<AlertDescription>
+					Error loading dashboard data: {dashboardError}
+				</AlertDescription>
+			</Alert>
+		)
+	}
+
+	return (
+		<form onSubmit={handleSubmit} className='space-y-6'>
+			{/* Title Section */}
+			<Card>
+				<CardHeader className='pb-3'>
+					<CardTitle className='flex items-center gap-2 text-lg'>
+						<FileText className='h-5 w-5' />
+						Widget Title <span className='text-red-500'>*</span>
+					</CardTitle>
+					<CardDescription>
+						Enter a title for this chart widget (displayed above the chart)
+					</CardDescription>
+				</CardHeader>
+				<CardContent>
+					<input
+						type='text'
+						className='input input-bordered w-full min-h-[40px] rounded px-3 py-2 border'
+						placeholder='Chart title...'
+						value={title}
+						onChange={(e) => setTitle(e.target.value)}
+						required
+						maxLength={100}
+					/>
+				</CardContent>
+			</Card>
+			{/* Description Section */}
+			<Card>
+				<CardHeader className='pb-3'>
+					<CardTitle className='flex items-center gap-2 text-lg'>
+						<FileText className='h-5 w-5' />
+						Widget Description
+					</CardTitle>
+					<CardDescription>
+						Add an optional description to help identify this {chartType} chart
+						widget
+					</CardDescription>
+				</CardHeader>
+				<CardContent>
+					<Textarea
+						placeholder={`Enter a description for this ${chartType} chart widget...`}
+						value={description}
+						onChange={(e) => setDescription(e.target.value)}
+						className='min-h-[80px]'
+					/>
+				</CardContent>
+			</Card>
+
+			{/* Database Connection Section */}
+			<Card>
+				<CardHeader className='pb-3'>
+					<CardTitle className='flex items-center gap-2 text-lg'>
+						<Database className='h-5 w-5' />
+						Database Connection
+						<Badge variant='destructive' className='text-xs'>
+							Required
+						</Badge>
+					</CardTitle>
+					<CardDescription>
+						Select the database connection that contains your data
+					</CardDescription>
+				</CardHeader>
+				<CardContent className='space-y-3'>
+					<Select
+						value={selectedConnectionId}
+						onValueChange={setSelectedConnectionId}>
+						<SelectTrigger className='w-full'>
+							<SelectValue placeholder='Choose a database connection...' />
+						</SelectTrigger>
+						<SelectContent>
+							{availableConnections.map((connection) => (
+								<SelectItem key={connection.id} value={connection.id}>
+									<div className='flex items-center gap-2'>
+										<Database className='h-4 w-4' />
+										<span>{connection.name}</span>
+										<Badge variant='secondary' className='ml-auto text-xs'>
+											{connection.type}
+										</Badge>
+									</div>
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+
+					{availableConnections.length === 0 && (
+						<Alert>
+							<AlertCircle className='h-4 w-4' />
+							<AlertDescription>
+								No database connections available. Please configure a database
+								connection first.
+							</AlertDescription>
+						</Alert>
+					)}
+				</CardContent>
+			</Card>
+
+			{/* Table Selection Section */}
+			{selectedConnectionId && availableTables.length > 0 && (
+				<Card>
+					<CardHeader className='pb-3'>
+						<CardTitle className='flex items-center gap-2 text-lg'>
+							<Table className='h-5 w-5' />
+							Select Table
+							<Badge variant='destructive' className='text-xs'>
+								Required
+							</Badge>
+						</CardTitle>
+						<CardDescription>
+							Choose the table that contains the data for your chart
+						</CardDescription>
+					</CardHeader>
+					<CardContent>
+						<Select value={selectedTable} onValueChange={setSelectedTable}>
+							<SelectTrigger className='w-full'>
+								<SelectValue placeholder='Select a table...' />
+							</SelectTrigger>
+							<SelectContent>
+								{availableTables.map((table) => (
+									<SelectItem key={table} value={table}>
+										<div className='flex items-center gap-2'>
+											<Table className='h-4 w-4' />
+											<span>{table.toUpperCase()}</span>
+										</div>
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+					</CardContent>
+				</Card>
+			)}
+
+			{/* Column Configuration Section */}
+			{selectedTable && availableColumns.length > 0 && (
+				<>
+					{/* X-Axis Column */}
+					<Card>
+						<CardHeader className='pb-3'>
+							<CardTitle className='flex items-center gap-2 text-lg'>
+								{getChartIcon()}
+								X-Axis Column (Categories/Labels)
+								<Badge variant='destructive' className='text-xs'>
+									Required
+								</Badge>
+							</CardTitle>
+							<CardDescription>
+								Select a text or date column for categories or labels on the
+								X-axis
+							</CardDescription>
+						</CardHeader>
+						<CardContent className='space-y-3'>
+							<Select value={xAxisColumn} onValueChange={setXAxisColumn}>
+								<SelectTrigger className='w-full'>
+									<SelectValue placeholder='Select column for X-axis...' />
+								</SelectTrigger>
+								<SelectContent>
+									{nonNumericColumns.map((column) => (
+										<SelectItem key={column} value={column}>
+											<div className='flex items-center gap-2'>
+												<span>{column}</span>
+												<Badge variant='outline' className='ml-auto text-xs'>
+													Text
+												</Badge>
+											</div>
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+							{nonNumericColumns.length === 0 && (
+								<Alert>
+									<AlertCircle className='h-4 w-4' />
+									<AlertDescription>
+										No text or date columns found in this table. You need at
+										least one non-numeric column for the X-axis.
+									</AlertDescription>
+								</Alert>
+							)}
+						</CardContent>
+					</Card>
+
+					{/* Y-Axis Columns */}
+					<Card>
+						<CardHeader className='pb-3'>
+							<CardTitle className='flex items-center gap-2 text-lg'>
+								<BarChart3 className='h-5 w-5' />
+								Y-Axis Columns (Values)
+								<Badge variant='destructive' className='text-xs'>
+									Required
+								</Badge>
+							</CardTitle>
+							<CardDescription>
+								Select one or more numeric columns for chart values
+							</CardDescription>
+						</CardHeader>
+						<CardContent>
+							{numericColumns.length > 0 ? (
+								<div className='space-y-3 max-h-48 overflow-y-auto border rounded-md p-4'>
+									{numericColumns.map((column, index) => (
+										<div key={column} className='space-y-3'>
+											{index !== 0 && <Separator />}
+											<div className='flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors'>
+												<Checkbox
+													id={column}
+													checked={yAxisColumns.includes(column)}
+													onCheckedChange={(checked) =>
+														handleYAxisChange(column, checked as boolean)
+													}
+												/>
+												<Label
+													htmlFor={column}
+													className='flex-1 cursor-pointer font-medium'>
+													{column}
+												</Label>
+												<Badge variant='secondary' className='text-xs'>
+													Numeric
+												</Badge>
+												{yAxisColumns.includes(column) && (
+													<CheckCircle className='h-4 w-4 text-green-600' />
+												)}
+											</div>
+										</div>
+									))}
+								</div>
+							) : (
+								<Alert>
+									<AlertCircle className='h-4 w-4' />
+									<AlertDescription>
+										No numeric columns found in this table. You need at least
+										one numeric column for the Y-axis values.
+									</AlertDescription>
+								</Alert>
+							)}
+							<div className='mt-3 text-sm text-muted-foreground'>
+								{yAxisColumns.length} of {numericColumns.length} numeric columns
+								selected
+							</div>
+						</CardContent>
+					</Card>
+				</>
+			)}
+
+			{/* No Tables Found */}
+			{selectedConnectionId && availableTables.length === 0 && (
+				<Card>
+					<CardContent className='pt-6'>
+						<div className='text-center py-8 border-2 border-dashed border-muted rounded-lg'>
+							<Table className='h-12 w-12 mx-auto text-muted-foreground mb-3' />
+							<p className='text-muted-foreground font-medium'>
+								No tables found
+							</p>
+							<p className='text-sm text-muted-foreground mt-1'>
+								The selected database connection doesn&apos;t contain any
+								accessible tables
+							</p>
+						</div>
+					</CardContent>
+				</Card>
+			)}
+
+			{/* Action Buttons */}
+			<div className='flex items-center justify-between pt-4 border-t'>
+				<Button variant='outline' type='button' onClick={onClose}>
+					Cancel
+				</Button>
+				<Button
+					type='submit'
+					disabled={
+						!selectedConnectionId ||
+						!selectedTable ||
+						!xAxisColumn ||
+						yAxisColumns.length === 0
+					}
+					className='min-w-[140px]'>
+					{editingWidget ? (
+						<>
+							<CheckCircle className='h-4 w-4 mr-2' />
+							Update {chartType} Chart
+						</>
+					) : (
+						<>
+							<ChevronRight className='h-4 w-4 mr-2' />
+							Create {chartType} Chart
+						</>
+					)}
+				</Button>
+			</div>
+		</form>
+	)
+}
