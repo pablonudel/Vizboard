@@ -1,16 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Separator } from "@/components/ui/separator";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { SettingsAccountSection } from "@/components/settings/account-section";
 import { SettingsBillingSection } from "@/components/settings/billing-section";
 import { SettingsPlansSection } from "@/components/settings/settings-plans-section";
 import { NotificationSection } from "@/components/settings/notification-section"
-import { Button } from "@/components/ui/button";
 import {
-  Home,
   User,
   Users,
   CreditCard,
@@ -22,15 +19,22 @@ import {
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/language-context";
 import { Loading } from "@/components/ui/loading";
+import { NavBar } from "@/components/navbar"
+import { useSession } from "next-auth/react";
 
 export default function SettingsPage() {
   const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState("account");
-  const [prevTab, setPrevTab] = useState("account");
   const { t } = useLanguage();
   const [loading, setLoading] = useState(true);
+  const { data: session, status } = useSession();
+
+  useEffect(() => {
+    if (status !== "loading" && !session?.user) {
+      router.replace("/");
+    }
+  }, [session, status, router]);
 
   useEffect(() => {
     const tab = searchParams?.get("tab");
@@ -45,7 +49,6 @@ export default function SettingsPage() {
   }, []);
 
   const handleTabChange = (tab: string) => {
-    setPrevTab(activeTab);
     setActiveTab(tab);
     router.replace(`/settings?tab=${tab}`);
   };
@@ -74,6 +77,8 @@ export default function SettingsPage() {
   }
 
   return (
+    <>
+    <NavBar/>
     <div className="hidden flex-col md:flex">
       <div className="flex-1 space-y-4 p-8 pt-6">
         <div className="flex items-center justify-between space-y-2">
@@ -149,5 +154,6 @@ export default function SettingsPage() {
         </Tabs>
       </div>
     </div>
+    </>
   );
 }

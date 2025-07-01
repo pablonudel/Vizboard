@@ -14,18 +14,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
 import { signOut } from "next-auth/react"
 import { Badge } from "@/components/ui/badge"
 import { useRouter } from "next/navigation"
-import { Loading } from "@/components/ui/loading"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { motion } from "framer-motion"
 import { useSidebar } from "@/components/ui/sidebar"

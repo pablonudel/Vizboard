@@ -1,12 +1,12 @@
 "use client";
-import { TopNav } from "./top-nav";
+import { NavBar } from "./navbar";
 import { useSession } from "next-auth/react";
 
 export default function ClientTopNavWrapper({ showSidebarTrigger = false }: { showSidebarTrigger?: boolean } = {}) {
   const { data: session, status } = useSession();
   if (status === "loading") return null;
   return (
-    <TopNav
+    <NavBar
       user={
         status === "authenticated" && session?.user
           ? {
