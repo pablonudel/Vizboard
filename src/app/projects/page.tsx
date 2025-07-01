@@ -220,12 +220,12 @@ export default function ProjectsPage() {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                 <Input
-                  placeholder="Search projects..."
+                  placeholder={t("search_projects")}
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
                     if (e.target.value.length > 2) {
-                      toast.info("Recherche en cours...");
+                      toast.info(t("searching"));
                     }
                   }}
                   className="pl-10"
@@ -235,7 +235,7 @@ export default function ProjectsPage() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" className="w-full sm:w-auto">
                     <ArrowUpDown className="mr-2 h-4 w-4" />
-                    Sort by: {sortBy === "name" ? "Name" : sortBy === "date" ? "Date" : "Favorites"}
+                    {t("sort_by")}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -244,20 +244,20 @@ export default function ProjectsPage() {
                     toast.info("Trié par nom (A-Z)");
                   }}>
                     <FileText className="mr-2 h-4 w-4" />
-                    Name
+                    {t("sort_by_name")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => {
                     setSortBy("date");
                     toast.info("Trié par date (plus récent)");
                   }}>
                     <Calendar className="mr-2 h-4 w-4" />
-                    Date
+                    {t("sort_by_date")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => {
                     setSortBy("favorites");
                   }}>
                     <Star className="mr-2 h-4 w-4" />
-                    Favorites
+                    {t("sort_by_favorite")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -393,10 +393,10 @@ export default function ProjectsPage() {
                 <CardContent className="flex-1 flex flex-col justify-between">
                   <div className="space-y-4">
                     <p className="text-sm text-muted-foreground line-clamp-3">
-                      {project.description || "No description provided"}
+                      {project.description || t("no_description")}
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      {/* Connexions Badge */}
+                      {/* Connections Badge */}
                       <Badge
                         className={`flex items-center gap-1.5 px-2 py-1 text-xs rounded-md font-medium h-7
                           ${project.totalConnections === 0
@@ -415,7 +415,7 @@ export default function ProjectsPage() {
                             : `${project.validConnections || 0}/${project.totalConnections}`
                           }
                         </span>
-                        Connexions
+                        {t("connections")}
                         {project.totalConnections > 0 && (project.validConnections || 0) === project.totalConnections && (
                           <Check size={15} strokeWidth={2.2}/>
                         )}
@@ -426,7 +426,7 @@ export default function ProjectsPage() {
                           <TriangleAlert size={15} strokeWidth={2.2} />
                         )}
                       </Badge>
-                      {/* Schémas Badge */}
+                      {/* Schemas Badge */}
                       <Badge
                         className={`flex items-center gap-1.5 px-2 py-1 text-xs rounded-md font-medium h-7
                           ${project.totalSchemas === 0
@@ -445,7 +445,7 @@ export default function ProjectsPage() {
                             : `${project.validSchemas || 0}/${project.totalSchemas || 0}`
                           }
                         </span>
-                        Schémas
+                        {t("schemas")}
                         {project.totalSchemas > 0 && project.validSchemas === project.totalSchemas && (
                           <Check size={15} strokeWidth={2.2}/>
                         )}
@@ -462,7 +462,7 @@ export default function ProjectsPage() {
                       >
                         <Star size={15} strokeWidth={2.2}/>
                         <span>{project.widgetCount || 0}</span>
-                        Widgets
+                        {t("widgets")}
                       </Badge>
                     </div>
                   </div>
@@ -480,7 +480,7 @@ export default function ProjectsPage() {
                       }}
                     >
                       <BarChart2 className="mr-2 h-4 w-4" />
-                      Open Dashboard
+                      {t("open_dashboard")}
                     </Button>
                   </div>
                 </CardContent>

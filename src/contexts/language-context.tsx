@@ -309,6 +309,12 @@ type TranslationKey =
   | 'multi_db_widget_error'
   | 'multi_db_widget_no_data'
   | 'multi_db_widget_search_placeholder'
+  | 'connections'
+  | 'schemas'
+  | 'widgets'
+  | 'public'
+  | 'private'
+  | 'no_description'
 
 interface Translations {
   [key: string]: string
@@ -643,6 +649,15 @@ const translations: Record<Language, Translations> = {
     'multi_db_widget_error': 'Error loading integrated data',
     'multi_db_widget_no_data': 'No data to display.',
     'multi_db_widget_search_placeholder': 'Search in {{table}}',
+
+    // Connections, Schemas, Widgets, Public, Private, No Description
+    'connections': 'Connections',
+    'schemas': 'Schemas',
+    'widgets': 'Widgets',
+    'public': 'Public',
+    'private': 'Private',
+    'no_description': 'No description',
+    'open_dashboard': 'Open Dashboard',
   },
   fr: {
     // Common
@@ -972,6 +987,15 @@ const translations: Record<Language, Translations> = {
     'multi_db_widget_error': 'Erreur lors du chargement des données intégrées',
     'multi_db_widget_no_data': 'Aucune donnée à afficher.',
     'multi_db_widget_search_placeholder': 'Rechercher dans {{table}}',
+
+    // Connections, Schemas, Widgets, Public, Private, No Description
+    'connections': 'Connexions',
+    'schemas': 'Schémas',
+    'widgets': 'Widgets',
+    'public': 'Public',
+    'private': 'Privé',
+    'no_description': 'Aucune description',
+    'open_dashboard': 'Ouvrir Dashboard',
   },
 }
 
@@ -1032,4 +1056,4 @@ export function useLanguage() {
     throw new Error('useLanguage must be used within a LanguageProvider')
   }
   return context
-} 
+}

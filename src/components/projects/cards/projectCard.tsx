@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { DeleteProjectDialog } from "../dialogs/deleteProjectDialog";
 import { ProjectDropdownMenu } from "./ProjectDropdownMenu";
 import { useProjectsStore } from "@/store/projects/projectsStore";
+import { useLanguage } from "@/contexts/language-context";
 
 interface ProjectCardProps extends ProjectListItem {
   onEdit?: (project: ProjectListItem) => void;
@@ -34,6 +35,7 @@ export function ProjectCard(project: ProjectCardProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const updateProject = useProjectsStore((state) => state.updateProject);
+  const { t } = useLanguage();
 
   // Eliminar localProject, usar siempre el prop project (que debe venir del store)
 
@@ -63,7 +65,7 @@ export function ProjectCard(project: ProjectCardProps) {
       await project.onDelete?.(project.id);
       setIsDeleteDialogOpen(false);
     } catch {
-      toast.error("Failed to delete project");
+      toast.error(t("project_deleted_failed") || "Failed to delete project");
     } finally {
       setIsDeleting(false);
     }
@@ -71,7 +73,7 @@ export function ProjectCard(project: ProjectCardProps) {
 
   const handleShare = () => {
     if ((project.validConnections || 0) === 0) {
-      toast.error("Cannot share project without valid database connections");
+      toast.error(t("no_valid_connections") || "Cannot share project without valid database connections");
       return;
     }
     project.onShare?.(project);
@@ -83,7 +85,7 @@ export function ProjectCard(project: ProjectCardProps) {
 
   const handleRegenerateSchemas = async () => {
     if ((project.validConnections || 0) === 0) {
-      toast.error("No valid database connections found for schema regeneration");
+      toast.error(t("no_valid_connections") || "No valid database connections found for schema regeneration");
       return;
     }
     
@@ -92,9 +94,9 @@ export function ProjectCard(project: ProjectCardProps) {
     setIsRegeneratingSchemas(true);
     try {
       await project.onRegenerateSchemas?.(project.id);
-      toast.success("Schema regeneration completed successfully");
+      toast.success(t("schemas_regenerated_success") || "Schema regeneration completed successfully");
     } catch {
-      toast.error("Failed to regenerate schemas");
+      toast.error(t("schemas_regenerated_failed") || "Failed to regenerate schemas");
     } finally {
       setIsRegeneratingSchemas(false);
     }
@@ -109,11 +111,10 @@ export function ProjectCard(project: ProjectCardProps) {
       });
       if (!res.ok) throw new Error('Failed to update public state');
       const data = await res.json();
-      // Actualizar el store global para que el prop project se refresque
       updateProject(project.id, { isPublic: data.isPublic, idPublic: data.idPublic });
-      toast.success(isPublic ? 'The project is now public' : 'The project is now private');
+      toast.success(isPublic ? t("project_now_public") || 'The project is now public' : t("project_now_private") || 'The project is now private');
     } catch {
-      toast.error('Error updating public state');
+      toast.error(t("public_state_update_failed") || 'Error updating public state');
     }
   };
 
@@ -126,11 +127,10 @@ export function ProjectCard(project: ProjectCardProps) {
       });
       if (!res.ok) throw new Error('Failed to regenerate public link');
       const data = await res.json();
-      // Notificar al padre el cambio
       project.onProjectUpdate?.({ ...project, isPublic: data.isPublic, idPublic: data.idPublic });
-      toast.success('Public link regenerated');
+      toast.success(t("public_link_regenerated") || 'Public link regenerated');
     } catch {
-      toast.error('Error regenerating public link');
+      toast.error(t("public_link_regenerate_failed") || 'Error regenerating public link');
     }
   };
 
@@ -141,7 +141,7 @@ export function ProjectCard(project: ProjectCardProps) {
           <div className="flex gap-3">
             <CardTitle className="text-lg truncate">{project.title}</CardTitle>
             <Badge className="text-xs" variant={project.isPublic ? "secondary" : "outline"}>
-              {project.isPublic ? "Public" : "Private"}
+              {project.isPublic ? t("public") : t("private")}
             </Badge>
           </div>
           <ProjectDropdownMenu
@@ -160,7 +160,7 @@ export function ProjectCard(project: ProjectCardProps) {
           />
         </CardHeader>
         <CardContent className="h-full">
-          {project.description ? <p className="truncate mb-6">{project.description}</p> : <p className="text-muted-foreground">No description</p>}
+          {project.description ? <p className="truncate mb-6">{project.description}</p> : <p className="text-muted-foreground">{t("no_description")}</p>}
           <div className="text-xs space-y-3">
           <Badge
               // variant="outline"
@@ -182,7 +182,7 @@ export function ProjectCard(project: ProjectCardProps) {
                   : `${project.validConnections || 0}/${project.totalConnections}`
                 }
               </span>
-              Connections
+              {t("connections")}
               {/* Green check only if ALL connections are valid */}
               {project.totalConnections > 0 && project.hasValidatedConnections === true && (project.validConnections || 0) === project.totalConnections && (
                 <Check size={16} strokeWidth={3}/>
@@ -194,7 +194,6 @@ export function ProjectCard(project: ProjectCardProps) {
                 <TriangleAlert size={16} strokeWidth={3} />
               )}
             </Badge>
-            
             {/* Schema Badge */}
             <Badge
               className={`flex items-center gap-1.5 px-2 py-1 ${
@@ -215,19 +214,16 @@ export function ProjectCard(project: ProjectCardProps) {
                   : `${projectData.validSchemas || 0}/${projectData.totalSchemas || 0}`
                 }
               </span>
-              Schemas
-              
+              {t("schemas")}
               {/* Green check if all valid connections have schemas */}
               {(projectData.totalSchemas || 0) > 0 && (projectData.validSchemas || 0) === (projectData.totalSchemas || 0) && (
                 <Check size={16} strokeWidth={3}/>
               )}
-              
               {/* Alert if some valid connections are missing schemas */}
               {(projectData.totalSchemas || 0) > 0 && (projectData.validSchemas || 0) < (projectData.totalSchemas || 0) && (
                 <TriangleAlert size={16} strokeWidth={3} />
               )}
             </Badge>
-            
             {/* Widgets Badge */}
             <Badge
               className="flex items-center gap-1.5 px-2 py-1 bg-blue-500"
@@ -236,7 +232,7 @@ export function ProjectCard(project: ProjectCardProps) {
               <span className="font-medium">
                 {projectData.widgetCount || 0}
               </span>
-              Widgets
+              {t("widgets")}
             </Badge>
           </div>
         </CardContent>
@@ -250,7 +246,7 @@ export function ProjectCard(project: ProjectCardProps) {
           {(project.validConnections || 0) > 0 ? (
             <Button variant="outline" className="ml-auto" asChild>
               <Link href={`/projects/${project.id}/dashboard`}>
-                Open
+                {t("open_dashboard") || "Open Dashboard"}
               </Link>
             </Button>
           ) : (
@@ -260,10 +256,10 @@ export function ProjectCard(project: ProjectCardProps) {
               disabled
               onClick={(e) => {
                 e.preventDefault();
-                toast.error("Project needs at least one valid database connection to open");
+                toast.error(t("project_needs_valid_connection") || "Project needs at least one valid database connection to open");
               }}
             >
-              Open
+              {t("open") || "Open"}
             </Button>
           )}
         </CardFooter>
