@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,9 +47,6 @@ export function DeleteProjectDialog({
             <Trash2 className="h-5 w-5" />
             Delete Project
           </DialogTitle>
-          <DialogDescription>
-            This action cannot be undone. This will permanently delete the project and all its associated data.
-          </DialogDescription>
         </DialogHeader>
         
         <div className="space-y-4">

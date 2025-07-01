@@ -14,7 +14,10 @@ export async function POST(req: NextRequest, { params }: { params: { projectId: 
   const { public: makePublic } = await req.json();
 
   // Busca el proyecto y verifica que el usuario sea el owner
-  const project = await prisma.project.findUnique({ where: { id: projectId } });
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    include: { dbconnections: true },
+  });
   if (!project) {
     return NextResponse.json({ error: 'Project not found' }, { status: 404 });
   }
@@ -22,8 +25,17 @@ export async function POST(req: NextRequest, { params }: { params: { projectId: 
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
+  // Contar conexiones válidas
+  const validConnections = project.dbconnections.filter(conn => conn.isValid === true).length;
+
+  let isPublic = makePublic;
   let idPublic = project.idPublic;
-  if (makePublic) {
+
+  // Si no hay conexiones válidas, forzar a privado y eliminar idPublic
+  if (validConnections === 0) {
+    isPublic = false;
+    idPublic = null;
+  } else if (makePublic) {
     // Genera un nuevo idPublic si no existe o si se quiere regenerar
     idPublic = nanoid(12);
   } else {
@@ -33,7 +45,7 @@ export async function POST(req: NextRequest, { params }: { params: { projectId: 
   const updated = await prisma.project.update({
     where: { id: projectId },
     data: {
-      isPublic: makePublic,
+      isPublic,
       idPublic,
     },
     select: { isPublic: true, idPublic: true },

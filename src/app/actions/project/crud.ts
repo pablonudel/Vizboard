@@ -187,7 +187,7 @@ export async function updateProject(data: UpdateProjectData) {
 
     // Update project and connections in a transaction
     await prisma.$transaction(async (tx) => {
-      // Update project
+      // Update project (initially, do not touch isPublic/idPublic)
       await tx.project.update({
         where: { id: data.id },
         data: {
@@ -275,6 +275,20 @@ export async function updateProject(data: UpdateProjectData) {
             });
           }
         }
+      }
+
+      // --- Consistency: If project has no valid connections, force isPublic=false and idPublic=null ---
+      // Count valid connections after update
+      const updatedConnections = await tx.dbConnection.findMany({
+        where: { projectId: data.id },
+        select: { isValid: true }
+      });
+      const validConnections = updatedConnections.filter(conn => conn.isValid === true).length;
+      if (validConnections === 0) {
+        await tx.project.update({
+          where: { id: data.id },
+          data: { isPublic: false, idPublic: null },
+        });
       }
     });
 

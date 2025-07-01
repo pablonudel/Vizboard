@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/contexts/language-context";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ProjectDropdownMenu } from "@/components/projects/cards/ProjectDropdownMenu";
+import { DeleteProjectDialog } from "@/components/projects/dialogs/deleteProjectDialog";
 
 export default function ProjectsPage() {
   // All hooks at the very top, always called
@@ -34,8 +35,8 @@ export default function ProjectsPage() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deletingProject, setDeletingProject] = useState<ProjectListItem | null>(null);
-  const [deleteInput, setDeleteInput] = useState("");
   const [isLoadingProjectId, setIsLoadingProjectId] = useState<string | null>(null);
+  const [editingProject, setEditingProject] = useState<ProjectListItem | null>(null);
   useEffect(() => {
     const savedFavorites = localStorage.getItem("project-favorites");
     if (savedFavorites) {
@@ -57,8 +58,6 @@ export default function ProjectsPage() {
   }, [status, router]);
   // Limpieza: eliminamos estados y funciones no usados
   // const [deletingId, setDeletingId] = useState<string | null>(null);
-  // const [editingProject, setEditingProject] = useState<ProjectListItem | null>(null);
-  // const [editingProjectData, setEditingProjectData] = useState<any>(null);
   // const toggleFavorite = useCallback((projectId: string) => { ... }, []);
   // const projectsList: ProjectListItem[] = userProjects || [];
   // const handleProjectShare = (project: ProjectListItem) => { ... }
@@ -88,15 +87,18 @@ export default function ProjectsPage() {
   const closeCreateDialog = () => setIsCreateDialogOpen(false);
   const openEditDialog = async (project: ProjectListItem) => {
     setIsEditDialogOpen(true);
-    // Charge les infos détaillées du projet (y compris connexions)
+    // Cargar los datos detallados del proyecto (incluyendo conexiones)
     const result = await getProjectWithConnections(project.id, session?.user?.id || "");
     if (result.success && result.data) {
-      // Limpieza: eliminamos setEditingProjectData ya que no se usa
-      // setEditingProjectData(result.data);
+      setEditingProject(result.data); // Usar los datos completos
     } else {
       toast.error("Impossible de charger les détails du projet");
-      // setEditingProjectData(null);
+      setEditingProject(null);
     }
+  };
+  const closeEditDialog = () => {
+    setIsEditDialogOpen(false);
+    setEditingProject(null);
   };
   const openDeleteDialog = (project: ProjectListItem) => {
     setDeletingProject(project);
@@ -105,7 +107,6 @@ export default function ProjectsPage() {
   const closeDeleteDialog = () => {
     setDeletingProject(null);
     setIsDeleteDialogOpen(false);
-    setDeleteInput("");
   };
   // All hooks above, now do conditional returns
   if (status === "loading" || isLoading) {
@@ -497,58 +498,33 @@ export default function ProjectsPage() {
           </DialogContent>
         </Dialog>
         {/* Edit Project Dialog */}
-        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <Dialog open={isEditDialogOpen} onOpenChange={(open) => { setIsEditDialogOpen(open); if (!open) setEditingProject(null); }}>
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
               <DialogTitle>{t("edit_project")}</DialogTitle>
             </DialogHeader>
-            {/*
-            <ProjectForm
-              onSuccess={closeEditDialog}
-              initialData={editingProjectData}
-              mode="edit"
-            />
-            */}
+            {editingProject && (
+              <ProjectForm
+                onSuccess={closeEditDialog}
+                initialData={editingProject}
+                mode="edit"
+              />
+            )}
           </DialogContent>
         </Dialog>
         {/* Delete Project Dialog */}
-        <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-          <DialogContent className="sm:max-w-[400px]">
-            <DialogHeader>
-              <DialogTitle>{t("delete_project")}</DialogTitle>
-            </DialogHeader>
-            <div className="py-4">{t("confirm_delete_project_description")}</div>
-            {deletingProject && (
-              <div className="mb-4">
-                <Input
-                  placeholder={deletingProject.title}
-                  value={deleteInput}
-                  onChange={(e) => setDeleteInput(e.target.value)}
-                  autoFocus
-                />
-                <div className="text-xs text-muted-foreground mt-2">
-                  {t("confirm_delete_project")}: <span className="font-mono bg-muted px-2 py-1 rounded font-semibold text-destructive">{deletingProject.title}</span>
-                </div>
-              </div>
-            )}
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={closeDeleteDialog}>{t("cancel")}</Button>
-              <Button
-                variant="destructive"
-                disabled={!deletingProject || deleteInput !== deletingProject.title}
-                onClick={async () => {
-                  if (deletingProject && deleteInput === deletingProject.title) {
-                    await handleProjectDelete(deletingProject.id);
-                    closeDeleteDialog();
-                    setDeleteInput("");
-                  }
-                }}
-              >
-                {t("delete")}
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+        <DeleteProjectDialog
+          isOpen={isDeleteDialogOpen}
+          onClose={closeDeleteDialog}
+          onConfirm={async () => {
+            if (deletingProject) {
+              await handleProjectDelete(deletingProject.id);
+              closeDeleteDialog();
+            }
+          }}
+          projectTitle={deletingProject?.title || ""}
+          isDeleting={isLoadingProjectId === deletingProject?.id}
+        />
       </div>
     </div>
   );
