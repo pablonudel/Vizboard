@@ -134,6 +134,18 @@ export function DatatableWidget({ widget }: { widget: Widget }) {
             )}
           </div>
           <div className="flex items-center gap-3">
+            {widget.description && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button type="button" className="p-1 rounded-full hover:bg-muted transition-colors focus:outline-none">
+                    <Info className="h-4 w-4 text-primary" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent sideOffset={8} className="max-w-xs">
+                  {widget.description}
+                </TooltipContent>
+              </Tooltip>
+            )}
             {tables.length > 0 ? (
               <Select
                 value={selectedTable}

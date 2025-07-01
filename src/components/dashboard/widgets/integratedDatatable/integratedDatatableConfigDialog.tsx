@@ -77,7 +77,7 @@ const IntegratedDatatableConfigDialog = ({
       .then(res => res.json())
       .then((data: CompatibleTablesResponse) => {
         setCompatibleTables(data.compatibleTables || []);
-        setSelectedTables(prev => prev.filter(t => data.compatibleTables.includes(t)));
+        setSelectedTables(prev => Array.isArray(data.compatibleTables) ? prev.filter(t => data.compatibleTables.includes(t)) : []);
       })
       .catch(error => {
         console.error('Error fetching compatible tables:', error);
@@ -127,7 +127,7 @@ const IntegratedDatatableConfigDialog = ({
 
   return (
     <Dialog open={isDialogOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         <DialogHeader className="space-y-4">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg border bg-purple-500/10 text-purple-600 border-purple-200">
@@ -147,7 +147,7 @@ const IntegratedDatatableConfigDialog = ({
           </div>
         </DialogHeader>
         
-        <div className="overflow-y-auto max-h-[calc(90vh-140px)] pr-2 space-y-6">
+        <div className="overflow-y-auto max-h-[calc(90vh-140px)] pr-2 space-y-6 flex-1">
           {/* Help Section */}
           <Alert>
             <AlertCircle className="h-4 w-4" />
@@ -323,7 +323,7 @@ const IntegratedDatatableConfigDialog = ({
           )}
         </div>
 
-        <DialogFooter className="pt-4 border-t">
+        <DialogFooter className="pt-4 border-t bg-background sticky bottom-0 z-10">
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
