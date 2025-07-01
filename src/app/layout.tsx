@@ -6,7 +6,6 @@ import { Toaster } from "@/components/ui/sonner"
 import { LanguageProvider } from "@/contexts/language-context"
 import { SessionProviderContext } from "@/components/providers/session-provider"
 import React from "react"
-import ClientTopNavWrapper from "@/components/ClientTopNavWrapper"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -31,12 +30,6 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <SessionProviderContext>
-              {/* <div className="flex min-h-screen flex-col pt-16">
-                <ClientTopNavWrapper />
-                <main className="flex-1">
-                  {children}
-                </main>
-              </div> */}
                 {children}
                 <Toaster />
             </SessionProviderContext>
