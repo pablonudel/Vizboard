@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { format } from "date-fns";
-import { ListFilter } from "lucide-react";
+import { ListFilter, RefreshCw, Check } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { ArrayFilterUI } from "./filters/arrayFilterUI";
 import { BooleanFilterUI } from "./filters/booleanFilterUI";
@@ -31,6 +31,11 @@ interface ColumnFilterDialogProps {
   onReset: () => void;
   currentFilter?: ColumnFilterValue;
   triggerProps?: React.HTMLAttributes<HTMLButtonElement>;
+  enableColumnFilter?: boolean;
+  meta?: {
+    filterType?: "select";
+    filterOptions?: { label: string; value: string }[];
+  };
 }
 
 export function ColumnFilterDialog({
@@ -42,7 +47,7 @@ export function ColumnFilterDialog({
   triggerProps,
   enableColumnFilter = true,
   meta,
-}: ColumnFilterDialogProps & { enableColumnFilter?: boolean }) {
+}: ColumnFilterDialogProps) {
 
   const [open, setOpen] = useState(false);
 
@@ -199,7 +204,7 @@ export function ColumnFilterDialog({
         break;
       case "string":
         // For select filters, always use the latest value from lastSelectValue
-        value = meta?.filterType === "select" ? (lastSelectValue.current ?? undefined) : stringValue || undefined;
+        value = meta?.filterType === "select" ? (lastSelectValue.current ?? null) : stringValue || null;
         break;
       case "date":
         if (dateMode === "date") {
@@ -225,9 +230,9 @@ export function ColumnFilterDialog({
       default:
         value = null;
     }
-    // For select, force string or undefined
+    // For select, force string or null
     if (meta?.filterType === "select") {
-      value = typeof value === "string" ? value : undefined;
+      value = typeof value === "string" ? value : null;
     }
     onApply({ id: columnId, value });
     setOpen(false);
@@ -253,10 +258,10 @@ export function ColumnFilterDialog({
       if (typeof currentFilter?.value === "string") {
         setStringValue(currentFilter.value);
         lastSelectValue.current = currentFilter.value;
-      } else {
-        setStringValue("");
-        lastSelectValue.current = "";
-      }
+              } else {
+          setStringValue("");
+          lastSelectValue.current = null;
+        }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, currentFilter?.value]);
@@ -264,8 +269,23 @@ export function ColumnFilterDialog({
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogTrigger asChild>
-        <button type="button" {...triggerProps} className={["filter-trigger", triggerProps?.className].filter(Boolean).join(" ")}>
-          <ListFilter size={14} strokeWidth={3} className={currentFilter && currentFilter.value != null && currentFilter.value !== "" ? "text-yellow-600" : "text-zinc-400 dark:text-zinc-500"} />
+        <button 
+          type="button" 
+          {...triggerProps} 
+          className={[
+            "filter-trigger p-1 rounded hover:bg-muted transition-colors",
+            triggerProps?.className
+          ].filter(Boolean).join(" ")}
+        >
+          <ListFilter 
+            size={14} 
+            strokeWidth={3} 
+            className={
+              currentFilter && currentFilter.value != null && currentFilter.value !== "" 
+                ? "text-yellow-600" 
+                : "text-zinc-400 dark:text-zinc-500"
+            } 
+          />
         </button>
       </DialogTrigger>
       <DialogContent 
@@ -274,22 +294,37 @@ export function ColumnFilterDialog({
           type === "boolean" ? "!max-w-[300px]" :
           "max-w-[500px]"
         }`} 
-        onOpenAutoFocus={e => e.preventDefault()}>
-        <DialogTitle>Filter by {columnId.toUpperCase()}</DialogTitle>
-        <div className="mb-2">{filterUI}</div>
-        <DialogFooter>
+        onOpenAutoFocus={e => e.preventDefault()}
+      >
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <ListFilter className="h-4 w-4" />
+            Filter by {columnId.toUpperCase()}
+          </DialogTitle>
+        </DialogHeader>
+        
+        <div className="py-4">
+          {filterUI}
+        </div>
+        
+        <DialogFooter className="gap-2">
           <Button
-              className="px-2 py-1 text-xs rounded-md"
-              onClick={handleReset}
-            >
-              Reset
-            </Button>
-            <Button
-              className="px-2 py-1 text-xs rounded-md"
-              onClick={handleApply}
-            >
-              Apply
-            </Button>
+            variant="outline"
+            size="sm"
+            onClick={handleReset}
+            className="flex items-center gap-2"
+          >
+            <RefreshCw className="h-3 w-3" />
+            Reset
+          </Button>
+          <Button
+            size="sm"
+            onClick={handleApply}
+            className="flex items-center gap-2"
+          >
+            <Check className="h-3 w-3" />
+            Apply
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

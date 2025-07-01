@@ -12,6 +12,9 @@ import { WidgetSettingsMenu } from "../shared";
 import { BarChartWidget } from "./barChart";
 import { transformToChartData } from "./utils/dataTransformer";
 import { LineChartWidget } from "./lineChart";
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { Info } from "lucide-react";
 
 type ChartWidgetConfigs = ChartConfig & { description?: string };
 
@@ -77,18 +80,29 @@ export function ChartWidget({ widget }: { widget: Widget }) {
         <CardTitle className="flex gap-3 items-center justify-between">
           <div className="flex gap-3 items-center">
             <BarChart3 />
-            {widget.title}
-            {connectionTitle && <span className="text-sm text-muted-foreground">| {connectionTitle}</span>}
+            <span className="font-semibold text-lg">{widget.title}</span>
+            {connectionTitle && (
+              <Badge variant="secondary" className="ml-2">
+                {connectionTitle}
+              </Badge>
+            )}
           </div>
           <div className="flex items-center gap-3">
+            {widget.description && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button type="button" className="p-1 rounded-full hover:bg-muted transition-colors focus:outline-none">
+                    <Info className="h-4 w-4 text-primary" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent sideOffset={8} className="max-w-xs">
+                  {widget.description}
+                </TooltipContent>
+              </Tooltip>
+            )}
             <WidgetSettingsMenu widget={widget} onRefresh={refetch} />
           </div>
         </CardTitle>
-        {widget.description && (
-          <CardDescription>
-            {widget.description}
-          </CardDescription>
-        )}
       </CardHeader>
       <CardContent>
         {!shouldFetch && (

@@ -13,6 +13,9 @@ import { getTableColumnsFromSchema } from "@/components/dashboard/widgets/datata
 import { withSourceColumn } from "./integratedDatatableColumns";
 import { Select, SelectTrigger, SelectContent, SelectItem } from "@/components/ui/select";
 import { useLanguage } from "@/contexts/language-context";
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { Info } from "lucide-react";
 
 // Utilidad para limpiar headers
 function cleanHeader(header: string) {
@@ -125,11 +128,24 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
         <CardTitle className="flex gap-3 items-center justify-between">
           <div className="flex gap-3 items-center">
             <Table2 />
-            {widget?.type === 'Integrated DataTable' || widget?.title === 'Integrated Datatable'
-              ? t('multi_db_widget_title')
-              : (widget?.title || t('multi_db_widget_title'))}
+            <span className="font-semibold text-lg">{widget?.title || t('multi_db_widget_title')}</span>
+            <Badge variant="secondary" className="ml-2">
+              Multi-Database
+            </Badge>
           </div>
           <div className="flex items-center gap-3">
+            {widget?.description && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button type="button" className="p-1 rounded-full hover:bg-muted transition-colors focus:outline-none">
+                    <Info className="h-4 w-4 text-primary" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent sideOffset={8} className="max-w-xs">
+                  {widget.description}
+                </TooltipContent>
+              </Tooltip>
+            )}
             <Select value={selectedTable} onValueChange={setSelectedTable}>
               <SelectTrigger className="w-[200px]">
                 {selectedTable ? selectedTable.toUpperCase() : 'Sélectionnez une table'}
@@ -145,14 +161,6 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
             <WidgetSettingsMenu widget={widget} onRefresh={mutate} />
           </div>
         </CardTitle>
-        <CardDescription>
-          {t('multi_db_widget_description')}
-        </CardDescription>
-        {widget?.description && (
-          <CardDescription>
-            {widget.description}
-          </CardDescription>
-        )}
       </CardHeader>
       <CardContent>
         {!config || !config.connectionIds || tables.length === 0 ? (

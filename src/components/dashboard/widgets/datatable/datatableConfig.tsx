@@ -16,6 +16,11 @@ import { DialogMode, useDialogActions, useEditingWidget } from '@/store/dashboar
 import { Widget } from '@prisma/client';
 import React, { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Database, Table, FileText, CheckCircle, AlertCircle, Loader2, ChevronRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface DataTableConfigProps {
   mode: DialogMode;
@@ -85,12 +90,14 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
   const [selectedConnectionId, setSelectedConnectionId] = useState<string>('');
   const [selectedTables, setSelectedTables] = useState<string[]>([]);
   const [description, setDescription] = useState('');
+  const [title, setTitle] = useState('');
 
   console.log('DataTableConfig STATE:', {
     selectedConnectionId,
     selectedTablesLength: selectedTables.length,
     selectedTables,
-    description
+    description,
+    title
   });
 
   // Create connections from real database connections
@@ -158,12 +165,14 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
       }
       
       setDescription(currentWidget.description || '');
+      setTitle(currentWidget.title || '');
     } else if (isDialogOpen && mode === 'create' && availableConnections.length > 0) {
       // For new widgets, auto-select the first available connection
       console.log('DataTableConfig: New widget, setting default connection');
       setSelectedConnectionId(availableConnections[0].id);
       setSelectedTables([]);
       setDescription('');
+      setTitle('');
     }
   }, [currentWidget, mode, isDialogOpen, availableConnections]);
 
@@ -200,6 +209,10 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
       throw new Error("No tables selected");
     }
     
+    if (!title.trim()) {
+      throw new Error("Title is required");
+    }
+    
     // Build configs based on connection type
     let configs;
     if (selectedConnectionId === 'primary') {
@@ -216,7 +229,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
     const widgetData = {
       projectId,
       type: "datatable",
-      title: "Datatable",
+      title: title.trim(),
       description,
       configs,
     };
@@ -230,7 +243,10 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
   if (!projectId) {
     return (
       <div className="flex items-center justify-center py-8">
-        <p className="text-muted-foreground">No project selected</p>
+        <Alert>
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>No project selected</AlertDescription>
+        </Alert>
       </div>
     );
   }
@@ -238,113 +254,211 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
   if (dashboardLoading || (editingWidgetId && widgetLoading)) {
     return (
       <div className="flex items-center justify-center py-8">
-        <p className="text-muted-foreground">Loading...</p>
+        <div className="flex items-center gap-2">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          <span className="text-muted-foreground">Loading configuration...</span>
+        </div>
       </div>
     );
   }
 
   if (dashboardError) {
     return (
-      <div className="flex flex-col items-center justify-center py-8 space-y-2">
-        <p className="text-red-500">Error loading dashboard data</p>
-        <p className="text-sm text-muted-foreground">{dashboardError}</p>
-      </div>
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>
+          Error loading dashboard data: {dashboardError}
+        </AlertDescription>
+      </Alert>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} className='space-y-6'>
-      <div className="space-y-3">
-        <Label>Description</Label>
-        <Textarea
-          placeholder="Optional description for this datatable widget"
-          value={description}
-          onChange={e => setDescription(e.target.value)}
-        />
-      </div>
+      {/* Title Section */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <FileText className="h-5 w-5" />
+            Widget Title <span className="text-red-500">*</span>
+          </CardTitle>
+          <CardDescription>
+            Enter a title for this datatable widget (displayed above the table)
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <input
+            type="text"
+            className="input input-bordered w-full min-h-[40px] rounded px-3 py-2 border"
+            placeholder="Datatable title..."
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            required
+            maxLength={100}
+          />
+        </CardContent>
+      </Card>
+      {/* Description Section */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <FileText className="h-5 w-5" />
+            Widget Description
+          </CardTitle>
+          <CardDescription>
+            Add an optional description to help identify this datatable widget
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Textarea
+            placeholder="Enter a description for this datatable widget..."
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+            className="min-h-[80px]"
+          />
+        </CardContent>
+      </Card>
       
-      {/* Database Connection Selector */}
-      <div className="space-y-3">
-        <Label>Database Connection <span className="text-red-500">*</span></Label>
-        <Select value={selectedConnectionId} onValueChange={setSelectedConnectionId}>
-          <SelectTrigger>
-            <SelectValue placeholder="Select a database connection..." />
-          </SelectTrigger>
-          <SelectContent>
-            {availableConnections.map((connection) => (
-              <SelectItem key={connection.id} value={connection.id}>
-                <div className="flex flex-col items-start">
-                  <span>{connection.name}</span>
-                </div>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {availableConnections.length === 0 && (
-          <p className="text-sm text-muted-foreground">
-            No database connections available. Please configure a database connection first.
-          </p>
-        )}
-      </div>
-
-      {/* Tables Selection */}
-      {selectedConnectionId && availableTables.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <Label>Select Tables <span className="text-red-500">*</span></Label>
-            {availableTables.length > 1 && (
-              <div className='flex gap-3'>
-                <Switch 
-                  id="all" 
-                  checked={selectedTables.length === availableTables.length}
-                  onCheckedChange={handleAllTables}
-                />
-                <Label htmlFor="all">Select all tables</Label>
-              </div>
-            )}
-          </div>
-          <ScrollArea className={`w-full bg-sidebar rounded-md ${availableTables.length > 4 && 'pb-6'}`}>
-            <div className='space-y-3 p-6 max-h-48'>
-              {availableTables.map((table: string, index: number) => (
-                <div key={table} className='space-y-3'>
-                  {index !== 0 && <Separator/>}
-                  <div className='flex gap-3'>
-                    <Switch
-                      id={table}
-                      checked={selectedTables.includes(table)}
-                      onCheckedChange={(checked) => {
-                        setSelectedTables((prev) =>
-                          checked
-                            ? [...prev, table]
-                            : prev.filter((t) => t !== table)
-                        );
-                      }}
-                    />
-                    <Label htmlFor={table}>{table.toUpperCase()}</Label>
+      {/* Database Connection Section */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Database className="h-5 w-5" />
+            Database Connection
+            <Badge variant="destructive" className="text-xs">Required</Badge>
+          </CardTitle>
+          <CardDescription>
+            Select the database connection that contains your data
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Select value={selectedConnectionId} onValueChange={setSelectedConnectionId}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Choose a database connection..." />
+            </SelectTrigger>
+            <SelectContent>
+              {availableConnections.map((connection) => (
+                <SelectItem key={connection.id} value={connection.id}>
+                  <div className="flex items-center gap-2">
+                    <Database className="h-4 w-4" />
+                    <span>{connection.name}</span>
+                    <Badge variant="secondary" className="ml-auto text-xs">
+                      {connection.type}
+                    </Badge>
                   </div>
-                </div>
+                </SelectItem>
               ))}
+            </SelectContent>
+          </Select>
+          
+          {availableConnections.length === 0 && (
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                No database connections available. Please configure a database connection first.
+              </AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Tables Selection Section */}
+      {selectedConnectionId && availableTables.length > 0 && (
+        <Card>
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Table className="h-5 w-5" />
+                <CardTitle className="text-lg">Select Tables</CardTitle>
+                <Badge variant="destructive" className="text-xs">Required</Badge>
+              </div>
+              {availableTables.length > 1 && (
+                <div className='flex items-center gap-2'>
+                  <Switch 
+                    id="all" 
+                    checked={selectedTables.length === availableTables.length}
+                    onCheckedChange={handleAllTables}
+                  />
+                  <Label htmlFor="all" className="text-sm font-medium">Select all</Label>
+                </div>
+              )}
             </div>
-          </ScrollArea>
-        </div>
+            <CardDescription>
+              Choose which tables to include in your datatable widget
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ScrollArea className="h-48 w-full rounded-md border">
+              <div className='p-4 space-y-3'>
+                {availableTables.map((table: string, index: number) => (
+                  <div key={table} className='space-y-3'>
+                    {index !== 0 && <Separator/>}
+                    <div className='flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors'>
+                      <Switch
+                        id={table}
+                        checked={selectedTables.includes(table)}
+                        onCheckedChange={(checked) => {
+                          setSelectedTables((prev) =>
+                            checked
+                              ? [...prev, table]
+                              : prev.filter((t) => t !== table)
+                          );
+                        }}
+                      />
+                      <Label htmlFor={table} className="flex-1 cursor-pointer font-medium">
+                        {table.toUpperCase()}
+                      </Label>
+                      {selectedTables.includes(table) && (
+                        <CheckCircle className="h-4 w-4 text-green-600" />
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+            <div className="mt-3 text-sm text-muted-foreground">
+              {selectedTables.length} of {availableTables.length} tables selected
+            </div>
+          </CardContent>
+        </Card>
       )}
 
-      {/* Show message if connection selected but no tables */}
+      {/* No Tables Found */}
       {selectedConnectionId && availableTables.length === 0 && (
-        <div className="text-center text-muted-foreground py-8 border-2 border-dashed border-muted rounded-lg">
-          <p>No tables found in the selected database connection</p>
-        </div>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="text-center py-8 border-2 border-dashed border-muted rounded-lg">
+              <Table className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
+              <p className="text-muted-foreground font-medium">No tables found</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                The selected database connection doesn't contain any accessible tables
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
-      <div className="space-x-3">
-        <Button variant="secondary" type="button" onClick={onClose}>
+      {/* Action Buttons */}
+      <div className="flex items-center justify-between pt-4 border-t">
+        <Button variant="outline" type="button" onClick={onClose}>
           Cancel
         </Button>
         <Button 
           type="submit" 
           disabled={!selectedConnectionId || selectedTables.length === 0}
+          className="min-w-[140px]"
         >
-          {editingWidget ? "Update Datatable" : "Add Datatable"}
+          {editingWidget ? (
+            <>
+              <CheckCircle className="h-4 w-4 mr-2" />
+              Update Datatable
+            </>
+          ) : (
+            <>
+              <ChevronRight className="h-4 w-4 mr-2" />
+              Create Datatable
+            </>
+          )}
         </Button>
       </div>
     </form>

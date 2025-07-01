@@ -14,6 +14,12 @@ import { ChartConfig } from "@/types/dashboard/charts";
 import { Widget } from '@prisma/client';
 import React, { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Separator } from '@/components/ui/separator';
+import { Database, Table, FileText, CheckCircle, AlertCircle, Loader2, ChevronRight, BarChart3, TrendingUp, PieChart, Activity } from 'lucide-react';
 
 interface ChartConfigProps {
   mode: DialogMode;
@@ -21,7 +27,7 @@ interface ChartConfigProps {
   editingWidgetId: string | null;
   onClose: () => void;
   isDialogOpen?: boolean;
-  chartType: 'Bar' | 'Line' | 'Area' | 'Pie';
+  chartType: 'bar' | 'line' | 'area' | 'pie';
 }
 
 interface AvailableConnection {
@@ -77,6 +83,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
   const [xAxisColumn, setXAxisColumn] = useState<string>('');
   const [yAxisColumns, setYAxisColumns] = useState<string[]>([]);
   const [description, setDescription] = useState('');
+  const [title, setTitle] = useState('');
 
   // Create connections from real database connections
   const availableConnections: AvailableConnection[] = useMemo(() => {
@@ -169,6 +176,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
       }
       
       setDescription(currentWidget.description || '');
+      setTitle(currentWidget.title || '');
     } else if (isDialogOpen && mode === 'create' && availableConnections.length > 0) {
       // For new widgets, auto-select the first available connection
       setSelectedConnectionId(availableConnections[0].id);
@@ -176,6 +184,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
       setXAxisColumn('');
       setYAxisColumns([]);
       setDescription('');
+      setTitle('');
     }
   }, [currentWidget, mode, isDialogOpen, availableConnections]);
 
@@ -204,6 +213,21 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
     );
   };
 
+  const getChartIcon = () => {
+    switch (chartType) {
+      case 'bar':
+        return <BarChart3 className="h-5 w-5" />;
+      case 'line':
+        return <TrendingUp className="h-5 w-5" />;
+      case 'area':
+        return <Activity className="h-5 w-5" />;
+      case 'pie':
+        return <PieChart className="h-5 w-5" />;
+      default:
+        return <BarChart3 className="h-5 w-5" />;
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -226,6 +250,10 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
     if (yAxisColumns.length === 0) {
       throw new Error("At least one Y-axis column is required");
     }
+
+    if (!title.trim()) {
+      throw new Error("Title is required");
+    }
     
     const configs: ChartConfig = {
       connectionId: selectedConnectionId,
@@ -238,7 +266,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
     const widgetData = {
       projectId,
       type: "Charts",
-      title: `${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
+      title: title.trim(),
       description,
       configs,
     };
@@ -252,7 +280,10 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
   if (!projectId) {
     return (
       <div className="flex items-center justify-center py-8">
-        <p className="text-muted-foreground">No project selected</p>
+        <Alert>
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>No project selected</AlertDescription>
+        </Alert>
       </div>
     );
   }
@@ -260,148 +291,280 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
   if (dashboardLoading || (editingWidgetId && widgetLoading)) {
     return (
       <div className="flex items-center justify-center py-8">
-        <p className="text-muted-foreground">Loading...</p>
+        <div className="flex items-center gap-2">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          <span className="text-muted-foreground">Loading configuration...</span>
+        </div>
       </div>
     );
   }
 
   if (dashboardError) {
     return (
-      <div className="flex flex-col items-center justify-center py-8 space-y-2">
-        <p className="text-red-500">Error loading dashboard data</p>
-        <p className="text-sm text-muted-foreground">{dashboardError}</p>
-      </div>
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>
+          Error loading dashboard data: {dashboardError}
+        </AlertDescription>
+      </Alert>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} className='space-y-6'>
-      <div className="space-y-3">
-        <Label>Description</Label>
-        <Textarea
-          placeholder={`Optional description for this ${chartType} chart widget`}
-          value={description}
-          onChange={e => setDescription(e.target.value)}
-        />
-      </div>
+      {/* Title Section */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <FileText className="h-5 w-5" />
+            Widget Title <span className="text-red-500">*</span>
+          </CardTitle>
+          <CardDescription>
+            Enter a title for this chart widget (displayed above the chart)
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <input
+            type="text"
+            className="input input-bordered w-full min-h-[40px] rounded px-3 py-2 border"
+            placeholder="Chart title..."
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            required
+            maxLength={100}
+          />
+        </CardContent>
+      </Card>
+      {/* Description Section */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <FileText className="h-5 w-5" />
+            Widget Description
+          </CardTitle>
+          <CardDescription>
+            Add an optional description to help identify this {chartType} chart widget
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Textarea
+            placeholder={`Enter a description for this ${chartType} chart widget...`}
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+            className="min-h-[80px]"
+          />
+        </CardContent>
+      </Card>
       
-      {/* Database Connection Selector */}
-      <div className="space-y-3">
-        <Label>Database Connection <span className="text-red-500">*</span></Label>
-        <Select value={selectedConnectionId} onValueChange={setSelectedConnectionId}>
-          <SelectTrigger>
-            <SelectValue placeholder="Select a database connection..." />
-          </SelectTrigger>
-          <SelectContent>
-            {availableConnections.map((connection) => (
-              <SelectItem key={connection.id} value={connection.id}>
-                <div className="flex flex-col items-start">
-                  <span>{connection.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {connection.type} • {connection.tables.length} tables
-                  </span>
-                </div>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {availableConnections.length === 0 && (
-          <p className="text-sm text-muted-foreground">
-            No database connections available. Please configure a database connection first.
-          </p>
-        )}
-      </div>
-
-      {/* Table Selection */}
-      {selectedConnectionId && availableTables.length > 0 && (
-        <div className="space-y-3">
-          <Label>Select Table <span className="text-red-500">*</span></Label>
-          <Select value={selectedTable} onValueChange={setSelectedTable}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select a table..." />
+      {/* Database Connection Section */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Database className="h-5 w-5" />
+            Database Connection
+            <Badge variant="destructive" className="text-xs">Required</Badge>
+          </CardTitle>
+          <CardDescription>
+            Select the database connection that contains your data
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Select value={selectedConnectionId} onValueChange={setSelectedConnectionId}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Choose a database connection..." />
             </SelectTrigger>
             <SelectContent>
-              {availableTables.map((table) => (
-                <SelectItem key={table} value={table}>
-                  {table.toUpperCase()}
+              {availableConnections.map((connection) => (
+                <SelectItem key={connection.id} value={connection.id}>
+                  <div className="flex items-center gap-2">
+                    <Database className="h-4 w-4" />
+                    <span>{connection.name}</span>
+                    <Badge variant="secondary" className="ml-auto text-xs">
+                      {connection.type}
+                    </Badge>
+                  </div>
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-        </div>
-      )}
+          
+          {availableConnections.length === 0 && (
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                No database connections available. Please configure a database connection first.
+              </AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
 
-      {/* Column Configuration */}
-      {selectedTable && availableColumns.length > 0 && (
-        <>
-          {/* X-Axis Column */}
-          <div className="space-y-3">
-            <Label>X-Axis Column (Categories/Labels) <span className="text-red-500">*</span></Label>
-            <Select value={xAxisColumn} onValueChange={setXAxisColumn}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select column for X-axis..." />
+      {/* Table Selection Section */}
+      {selectedConnectionId && availableTables.length > 0 && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Table className="h-5 w-5" />
+              Select Table
+              <Badge variant="destructive" className="text-xs">Required</Badge>
+            </CardTitle>
+            <CardDescription>
+              Choose the table that contains the data for your chart
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Select value={selectedTable} onValueChange={setSelectedTable}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select a table..." />
               </SelectTrigger>
               <SelectContent>
-                {nonNumericColumns.map((column) => (
-                  <SelectItem key={column} value={column}>
-                    {column}
+                {availableTables.map((table) => (
+                  <SelectItem key={table} value={table}>
+                    <div className="flex items-center gap-2">
+                      <Table className="h-4 w-4" />
+                      <span>{table.toUpperCase()}</span>
+                    </div>
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-sm text-muted-foreground">
-              Select a text/date column for categories or labels
-            </p>
-          </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Column Configuration Section */}
+      {selectedTable && availableColumns.length > 0 && (
+        <>
+          {/* X-Axis Column */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                {getChartIcon()}
+                X-Axis Column (Categories/Labels)
+                <Badge variant="destructive" className="text-xs">Required</Badge>
+              </CardTitle>
+              <CardDescription>
+                Select a text or date column for categories or labels on the X-axis
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Select value={xAxisColumn} onValueChange={setXAxisColumn}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select column for X-axis..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {nonNumericColumns.map((column) => (
+                    <SelectItem key={column} value={column}>
+                      <div className="flex items-center gap-2">
+                        <span>{column}</span>
+                        <Badge variant="outline" className="ml-auto text-xs">
+                          Text
+                        </Badge>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {nonNumericColumns.length === 0 && (
+                <Alert>
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>
+                    No text or date columns found in this table. You need at least one non-numeric column for the X-axis.
+                  </AlertDescription>
+                </Alert>
+              )}
+            </CardContent>
+          </Card>
 
           {/* Y-Axis Columns */}
-          <div className="space-y-3">
-            <Label>Y-Axis Columns (Values) <span className="text-red-500">*</span></Label>
-            <div className="space-y-2 max-h-48 overflow-y-auto border rounded-md p-3">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <BarChart3 className="h-5 w-5" />
+                Y-Axis Columns (Values)
+                <Badge variant="destructive" className="text-xs">Required</Badge>
+              </CardTitle>
+              <CardDescription>
+                Select one or more numeric columns for chart values
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
               {numericColumns.length > 0 ? (
-                numericColumns.map((column) => (
-                  <div key={column} className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      id={column}
-                      checked={yAxisColumns.includes(column)}
-                      onChange={(e) => handleYAxisChange(column, e.target.checked)}
-                      className="rounded"
-                    />
-                    <label htmlFor={column} className="text-sm">
-                      {column}
-                    </label>
-                  </div>
-                ))
+                <div className="space-y-3 max-h-48 overflow-y-auto border rounded-md p-4">
+                  {numericColumns.map((column, index) => (
+                    <div key={column} className="space-y-3">
+                      {index !== 0 && <Separator />}
+                      <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
+                        <Checkbox
+                          id={column}
+                          checked={yAxisColumns.includes(column)}
+                          onCheckedChange={(checked) => handleYAxisChange(column, checked as boolean)}
+                        />
+                        <Label htmlFor={column} className="flex-1 cursor-pointer font-medium">
+                          {column}
+                        </Label>
+                        <Badge variant="secondary" className="text-xs">
+                          Numeric
+                        </Badge>
+                        {yAxisColumns.includes(column) && (
+                          <CheckCircle className="h-4 w-4 text-green-600" />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  No numeric columns found in this table
-                </p>
+                <Alert>
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>
+                    No numeric columns found in this table. You need at least one numeric column for the Y-axis values.
+                  </AlertDescription>
+                </Alert>
               )}
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Select one or more numeric columns for chart values
-            </p>
-          </div>
+              <div className="mt-3 text-sm text-muted-foreground">
+                {yAxisColumns.length} of {numericColumns.length} numeric columns selected
+              </div>
+            </CardContent>
+          </Card>
         </>
       )}
 
-      {/* Show message if connection selected but no tables */}
+      {/* No Tables Found */}
       {selectedConnectionId && availableTables.length === 0 && (
-        <div className="text-center text-muted-foreground py-8 border-2 border-dashed border-muted rounded-lg">
-          <p>No tables found in the selected database connection</p>
-        </div>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="text-center py-8 border-2 border-dashed border-muted rounded-lg">
+              <Table className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
+              <p className="text-muted-foreground font-medium">No tables found</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                The selected database connection doesn't contain any accessible tables
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
-      <div className="space-x-3">
-        <Button variant="secondary" type="button" onClick={onClose}>
+      {/* Action Buttons */}
+      <div className="flex items-center justify-between pt-4 border-t">
+        <Button variant="outline" type="button" onClick={onClose}>
           Cancel
         </Button>
         <Button 
           type="submit" 
           disabled={!selectedConnectionId || !selectedTable || !xAxisColumn || yAxisColumns.length === 0}
+          className="min-w-[140px]"
         >
-          {editingWidget ? `Update ${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart` : `Add ${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`}
+          {editingWidget ? (
+            <>
+              <CheckCircle className="h-4 w-4 mr-2" />
+              Update {chartType} Chart
+            </>
+          ) : (
+            <>
+              <ChevronRight className="h-4 w-4 mr-2" />
+              Create {chartType} Chart
+            </>
+          )}
         </Button>
       </div>
     </form>

@@ -9,6 +9,10 @@ import {
 import { useDialogActions, useDialogState, useEditingWidget } from '@/store/dashboard/widgetDialogStore';
 import React from 'react';
 import { ConfigRenderer } from './configRender';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Card, CardContent } from '@/components/ui/card';
+import { Database, BarChart3, Table, Settings, Plus, Edit } from 'lucide-react';
 
 export const ConfigDialog: React.FC = () => {
   const { isDialogOpen, mode, selectedItem } = useDialogState();
@@ -26,6 +30,30 @@ export const ConfigDialog: React.FC = () => {
     return `${isEditing ? 'Edit' : 'Create'} ${baseTitle} Widget`;
   };
 
+  const getWidgetIcon = () => {
+    switch (selectedItem.type) {
+      case 'DataTable':
+      case 'Integrated DataTable':
+        return <Table className="h-5 w-5" />;
+      case 'Charts':
+        return <BarChart3 className="h-5 w-5" />;
+      default:
+        return <Settings className="h-5 w-5" />;
+    }
+  };
+
+  const getWidgetColor = () => {
+    switch (selectedItem.type) {
+      case 'DataTable':
+      case 'Integrated DataTable':
+        return 'bg-blue-500/10 text-blue-600 border-blue-200';
+      case 'Charts':
+        return 'bg-green-500/10 text-green-600 border-green-200';
+      default:
+        return 'bg-gray-500/10 text-gray-600 border-gray-200';
+    }
+  };
+
   return (
     <Dialog
       open={isDialogOpen}
@@ -34,20 +62,47 @@ export const ConfigDialog: React.FC = () => {
       }}
     >
       <DialogContent
-        className="max-w-md max-h-[80vh] overflow-y-auto"
+        className="max-w-2xl max-h-[90vh] overflow-hidden"
       >
-        <DialogHeader>
-          <DialogTitle>{getDialogTitle()}</DialogTitle>
+        <DialogHeader className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className={`p-2 rounded-lg border ${getWidgetColor()}`}>
+              {getWidgetIcon()}
+            </div>
+            <div className="flex-1">
+              <DialogTitle className="text-xl font-semibold">
+                {getDialogTitle()}
+              </DialogTitle>
+              <div className="flex items-center gap-2 mt-1">
+                <Badge variant={mode === 'edit' ? 'secondary' : 'default'} className="text-xs">
+                  {mode === 'edit' ? <Edit className="h-3 w-3 mr-1" /> : <Plus className="h-3 w-3 mr-1" />}
+                  {mode === 'edit' ? 'Editing' : 'Creating'}
+                </Badge>
+                {selectedItem.subtype && (
+                  <Badge variant="outline" className="text-xs">
+                    {selectedItem.subtype}
+                  </Badge>
+                )}
+              </div>
+            </div>
+          </div>
+          <Separator />
         </DialogHeader>
         
-        <ConfigRenderer
-          selectedItem={selectedItem}
-          mode={mode}
-          editingWidget={editingWidget}
-          editingWidgetId={editingWidget?.id || null}
-          onClose={closeDialog}
-          isDialogOpen={isDialogOpen}
-        />
+        <div className="overflow-y-auto max-h-[calc(90vh-140px)] pr-2">
+          <Card className="border-0 shadow-none">
+            <CardContent className="p-0">
+              <ConfigRenderer
+                selectedItem={selectedItem}
+                mode={mode}
+                editingWidget={editingWidget}
+                editingWidgetId={editingWidget?.id || null}
+                onClose={closeDialog}
+                isDialogOpen={isDialogOpen}
+              />
+            </CardContent>
+          </Card>
+        </div>
       </DialogContent>
     </Dialog>
   );

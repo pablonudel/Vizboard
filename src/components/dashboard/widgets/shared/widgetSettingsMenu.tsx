@@ -6,8 +6,10 @@ import { Separator } from "@/components/ui/separator";
 import { revalidateProjectWidgets } from "@/hooks/dashboard";
 import { useDialogActions } from "@/store/dashboard/widgetDialogStore";
 import { Widget } from "@prisma/client";
-import { EllipsisVertical } from "lucide-react";
+import { EllipsisVertical, Edit, RefreshCw, Trash2, Settings } from "lucide-react";
 import { useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AlertCircle } from "lucide-react";
 
 export default function WidgetSettingsMenu({ widget, onRefresh }: { widget: Widget, onRefresh?: () => Promise<void> | void }) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -47,48 +49,102 @@ export default function WidgetSettingsMenu({ widget, onRefresh }: { widget: Widg
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <EllipsisVertical size={18} />
+        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-muted">
+          <EllipsisVertical size={16} />
+          <span className="sr-only">Open widget settings</span>
+        </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-48" align="end">
-        <DropdownMenuItem onClick={() => openEditDialog(widget)}>
-          Edit Widget
+      <DropdownMenuContent className="w-56" align="end">
+        <DropdownMenuItem onClick={() => openEditDialog(widget)} className="cursor-pointer">
+          <Edit className="mr-2 h-4 w-4" />
+          <span>Edit Widget</span>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleRefresh} disabled={isRefreshing || !onRefresh}>
-          {isRefreshing ? 'Refreshing...' : 'Refresh Data'}
-        </DropdownMenuItem>
+        
+        {onRefresh && (
+          <DropdownMenuItem 
+            onClick={handleRefresh} 
+            disabled={isRefreshing}
+            className="cursor-pointer"
+          >
+            <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>{isRefreshing ? 'Refreshing...' : 'Refresh Data'}</span>
+          </DropdownMenuItem>
+        )}
+        
         <Separator />
+        
         <DropdownMenuItem
           asChild
           onSelect={e => e.preventDefault()}
+          className="cursor-pointer text-destructive focus:text-destructive"
         >
           <div>
             <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
               <DialogTrigger asChild>
                 <button
-                  className="w-full text-left"
+                  className="flex w-full items-center px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
                   onClick={e => {
                     e.stopPropagation();
                     setDeleteDialogOpen(true);
                   }}
                 >
-                  Delete {widget.title}
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete Widget
                 </button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
-                  <DialogTitle>Delete {widget.title} </DialogTitle>
+                  <DialogTitle className="flex items-center gap-2 text-destructive">
+                    <Trash2 className="h-5 w-5" />
+                    Delete Widget
+                  </DialogTitle>
                 </DialogHeader>
-                <p>Are you sure you want to delete this widget?<br />This action cannot be undone.</p>
+                
+                <div className="space-y-4">
+                  <Alert>
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertDescription>
+                      This action cannot be undone. This will permanently delete the widget
+                      <span className="font-semibold"> &ldquo;{widget.title}&rdquo;</span>
+                      and all its associated data.
+                    </AlertDescription>
+                  </Alert>
+                  
+                  <div className="rounded-lg border bg-muted/50 p-4">
+                    <h4 className="font-medium mb-2">Widget Details</h4>
+                    <div className="space-y-1 text-sm text-muted-foreground">
+                      <div><strong>Type:</strong> {widget.type}</div>
+                      <div><strong>Description:</strong> {widget.description || 'No description'}</div>
+                      <div><strong>Created:</strong> {new Date(widget.createdAt).toLocaleDateString()}</div>
+                    </div>
+                  </div>
+                </div>
+                
                 <DialogFooter>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setDeleteDialogOpen(false)} 
+                    disabled={isDeleting}
+                  >
+                    Cancel
+                  </Button>
                   <Button 
                     variant="destructive" 
                     onClick={handleDelete}
                     disabled={isDeleting}
+                    className="min-w-[100px]"
                   >
-                    {isDeleting ? 'Deleting...' : 'Delete'}
-                  </Button>
-                  <Button onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting}>
-                    Cancel
+                    {isDeleting ? (
+                      <>
+                        <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                        Deleting...
+                      </>
+                    ) : (
+                      <>
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Delete
+                      </>
+                    )}
                   </Button>
                 </DialogFooter>
               </DialogContent>
