@@ -25,20 +25,16 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 	isDialogOpen,
 }) => {
 	const renderConfig = () => {
-		// Create a unique key based on the widget being edited and dialog state
+		// Use already-normalized type/subtype from selectedItem
+		const normalizedType = selectedItem.type
+		const normalizedSubtype = selectedItem.subtype
 		const componentKey = editingWidget
-			? `edit-${editingWidget.id}`
-			: `create-${selectedItem.type}-${selectedItem.subtype || "default"}`
+			? `edit-${editingWidget?.id}`
+			: `create-${normalizedType}-${normalizedSubtype || "default"}`
 
-		// DEBUG: Log para ver qué llega en modo edit
-		if (mode === "edit") {
-			console.log("[ConfigRenderer] editingWidget:", editingWidget)
-			console.log("[ConfigRenderer] selectedItem:", selectedItem)
-		}
-
-		switch (selectedItem.type) {
+		switch (normalizedType) {
 			case "DataTables":
-				switch (selectedItem.subtype) {
+				switch (normalizedSubtype) {
 					case "Simple DataTable":
 						return (
 							<DataTableConfig

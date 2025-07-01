@@ -91,7 +91,9 @@ export default function WidgetSettingsMenu({
 			<DropdownMenuContent className='w-56' align='end'>
 				{!isPublicDashboard && (
 					<DropdownMenuItem
-						onClick={() => openEditDialog(widget)}
+						onClick={() => {
+							openEditDialog(widget)
+						}}
 						className='cursor-pointer'>
 						<Edit className='mr-2 h-4 w-4' />
 						<span>Edit Widget</span>
