@@ -295,6 +295,7 @@ export function ColumnFilterDialog({
           "max-w-[500px]"
         }`} 
         onOpenAutoFocus={e => e.preventDefault()}
+        onClick={e => e.stopPropagation()} // Previene que el click burbujee y active el ordenamiento
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -302,11 +303,9 @@ export function ColumnFilterDialog({
             Filter by {columnId.toUpperCase()}
           </DialogTitle>
         </DialogHeader>
-        
         <div className="py-4">
           {filterUI}
         </div>
-        
         <DialogFooter className="gap-2">
           <Button
             variant="outline"

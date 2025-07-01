@@ -4,23 +4,37 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const params = req.method === 'POST' ? req.body : req.query;
-  const { connectionId, tableName } = params;
+  let { connectionId, projectId, tableName } = params;
 
-  console.log('tabledata API called with:', { connectionId, tableName, method: req.method });
+  console.log('tabledata API called with:', { connectionId, projectId, tableName, method: req.method });
 
   if (!tableName) {
     console.error('Missing tableName');
     return res.status(400).json({ error: "Missing tableName" });
   }
 
+  // Si no hay connectionId pero hay projectId, buscar la primera conexión válida del proyecto
+  if (!connectionId && projectId) {
+    const project = await prisma.project.findUnique({
+      where: { id: String(projectId) },
+      include: { dbconnections: true },
+    });
+    if (!project || !project.dbconnections.length) {
+      return res.status(404).json({ error: "No connections found for project" });
+    }
+    // Usar la primera conexión válida
+    const validConn = project.dbconnections.find((c) => c.isValid) || project.dbconnections[0];
+    connectionId = validConn.id;
+  }
+
   if (!connectionId) {
-    return res.status(400).json({ error: "Missing connectionId" });
+    return res.status(400).json({ error: "Missing connectionId or projectId with valid connection" });
   }
 
   const connection = await prisma.dbConnection.findUnique({ where: { id: String(connectionId) } });
   if (!connection) return res.status(404).json({ error: "Connection not found" });
 
-  console.log('Using direct connection:', {
+  console.log('Using connection:', {
     connectionId: connection.id,
     title: connection.title,
     hasDbAccess: !!connection.dbAccess

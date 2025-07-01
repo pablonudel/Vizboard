@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { ProjectListItem } from "@/lib/projects/types";
 import { Search } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { ProjectCard } from "../cards/projectCard";
 import { ProjectForm } from "../forms/projectForm";
@@ -28,6 +28,13 @@ export function ProjectList({
   onProjectRevalidated,
   onProjectSchemasRegenerated
 }: ProjectListProps) {
+  // Estado local para los proyectos, inicializado desde props
+  const [localProjects, setLocalProjects] = useState<ProjectListItem[]>(() => projects.map(p => ({ ...p })));
+  // Mantener sincronizado si cambian las props (por ejemplo, tras fetch externo)
+  useEffect(() => {
+    setLocalProjects(projects.map(p => ({ ...p })));
+  }, [projects]);
+
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<ProjectListItem | null>(null);
@@ -79,7 +86,7 @@ export function ProjectList({
   };
 
   // Filter projects based on search term
-  const filteredProjects = projects.filter(project => {
+  const filteredProjects = useMemo(() => localProjects.filter(project => {
     if (!project) return false;
     
     const searchLower = searchTerm.toLowerCase();
@@ -93,7 +100,12 @@ export function ProjectList({
       : false;
     
     return titleMatch || descriptionMatch || dbMatch;
-  });
+  }), [localProjects, searchTerm]);
+
+  // Handler para actualizar un proyecto de forma inmutable
+  const handleProjectUpdate = (updated: ProjectListItem) => {
+    setLocalProjects(prev => prev.map(p => p.id === updated.id ? { ...p, ...updated } : p));
+  };
 
   return (
     <div className="mx-6">
@@ -126,6 +138,8 @@ export function ProjectList({
               onShare={onProjectShared}
               onRevalidate={onProjectRevalidated}
               onRegenerateSchemas={onProjectSchemasRegenerated}
+              // Nuevo: notificar cambios de estado público/privado
+              onProjectUpdate={handleProjectUpdate}
             />
           ))}
         </div>

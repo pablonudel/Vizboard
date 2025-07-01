@@ -55,6 +55,7 @@ export interface ProjectData {
   title: string;
   description?: string;
   isPublic: boolean;
+  idPublic?: string | null;
   createdAt?: Date;
   updatedAt?: Date;
   connections: Connection[];

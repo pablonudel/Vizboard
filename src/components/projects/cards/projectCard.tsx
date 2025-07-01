@@ -6,10 +6,11 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { ProjectListItem } from "@/lib/projects/types";
 import { Calendar, ChartNoAxesCombined, Check, Database, FileJson, TriangleAlert } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { DeleteProjectDialog } from "../dialogs/deleteProjectDialog";
 import { ProjectDropdownMenu } from "./ProjectDropdownMenu";
+import { useProjectsStore } from "@/store/projects/projectsStore";
 
 interface ProjectCardProps extends ProjectListItem {
   onEdit?: (project: ProjectListItem) => void;
@@ -17,6 +18,8 @@ interface ProjectCardProps extends ProjectListItem {
   onShare?: (project: ProjectListItem) => void;
   onRevalidate?: (projectId: string) => void;
   onRegenerateSchemas?: (projectId: string) => void;
+  // Nuevo: notificar cambios al padre
+  onProjectUpdate?: (project: ProjectListItem) => void;
   // Extended fields for UI
   totalSchemas?: number;
   validSchemas?: number;
@@ -24,9 +27,23 @@ interface ProjectCardProps extends ProjectListItem {
 }
 
 export function ProjectCard(project: ProjectCardProps) {
+  // Mejorar tipado del estado local
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isRegeneratingSchemas, setIsRegeneratingSchemas] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const updateProject = useProjectsStore((state) => state.updateProject);
+
+  // Eliminar localProject, usar siempre el prop project (que debe venir del store)
+
+  // Sincronizar localProject si el prop cambia, pero solo si el diálogo NO está abierto
+  useEffect(() => {
+    if (!dialogOpen) {
+      // Always clone the project prop to break reference equality
+      // setLocalProject({ ...project });
+    }
+  }, [project, dialogOpen]);
 
   // Type assertion to access extended ProjectListItem fields (TypeScript compilation issue workaround)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -83,6 +100,40 @@ export function ProjectCard(project: ProjectCardProps) {
     }
   };
 
+  const handlePublicChange = async (isPublic: boolean) => {
+    try {
+      const res = await fetch(`/api/projects/${project.id}/public`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ public: isPublic })
+      });
+      if (!res.ok) throw new Error('Failed to update public state');
+      const data = await res.json();
+      // Actualizar el store global para que el prop project se refresque
+      updateProject(project.id, { isPublic: data.isPublic, idPublic: data.idPublic });
+      toast.success(isPublic ? 'The project is now public' : 'The project is now private');
+    } catch {
+      toast.error('Error updating public state');
+    }
+  };
+
+  const handleRegeneratePublicId = async () => {
+    try {
+      const res = await fetch(`/api/projects/${project.id}/public`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ public: true })
+      });
+      if (!res.ok) throw new Error('Failed to regenerate public link');
+      const data = await res.json();
+      // Notificar al padre el cambio
+      project.onProjectUpdate?.({ ...project, isPublic: data.isPublic, idPublic: data.idPublic });
+      toast.success('Public link regenerated');
+    } catch {
+      toast.error('Error regenerating public link');
+    }
+  };
+
   return (
     <>
       <Card className="h-full transition-transform duration-200 ease-in-out hover:scale-[1.025] hover:shadow-lg hover:border-primary/60 cursor-pointer">
@@ -101,6 +152,11 @@ export function ProjectCard(project: ProjectCardProps) {
             onDelete={handleDelete}
             isRegeneratingSchemas={isRegeneratingSchemas}
             validConnections={project.validConnections || 0}
+            project={project}
+            onPublicChange={handlePublicChange}
+            onRegeneratePublicId={handleRegeneratePublicId}
+            dialogOpen={dialogOpen}
+            setDialogOpen={setDialogOpen}
           />
         </CardHeader>
         <CardContent className="h-full">

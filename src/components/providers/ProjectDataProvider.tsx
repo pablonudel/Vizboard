@@ -2,8 +2,8 @@
 
 import type { ProjectData } from "@/types/dashboard/shared";
 import { createContext, ReactNode, useContext } from "react";
-import useSWR from "swr";
 import { useSession } from "next-auth/react";
+import useSWR from "swr";
 
 interface ProjectDataProviderProps {
   initialProjectData: ProjectData;
@@ -13,19 +13,16 @@ interface ProjectDataProviderProps {
 const ProjectDataContext = createContext<ProjectData | null>(null);
 
 export function ProjectDataProvider({ initialProjectData, children }: ProjectDataProviderProps) {
-  // Obtener el id del proyecto
   const projectId = initialProjectData?.id;
   const { data: session } = useSession();
-  // Usar SWR para obtener siempre el projectData actualizado
+  // Solo usar SWR si hay sesión, si no, solo fallbackData
+  const swrKey = projectId && session?.user?.id ? `/api/projects/${projectId}/dashboard` : null;
   const { data: swrData } = useSWR(
-    projectId && session?.user?.id
-      ? `/api/projects/${projectId}/dashboard`
-      : null,
+    swrKey,
     async (url) => {
       const res = await fetch(url);
       if (!res.ok) throw new Error("Failed to fetch project dashboard");
       const json = await res.json();
-      // El backend devuelve { project, schemas, widgets, connections }
       return {
         ...json.project,
         schemas: json.schemas,
@@ -39,7 +36,6 @@ export function ProjectDataProvider({ initialProjectData, children }: ProjectDat
       revalidateOnReconnect: true,
     }
   );
-  // Proveer el projectData actualizado (de SWR o inicial)
   return (
     <ProjectDataContext.Provider value={swrData || initialProjectData}>
       {children}

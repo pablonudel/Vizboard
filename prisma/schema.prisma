@@ -51,6 +51,7 @@ model Project {
   title               String
   description         String?
   isPublic            Boolean        @default(false)
+  idPublic            String?        @unique
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
   lastIntrospectionAt DateTime?

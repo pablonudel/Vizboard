@@ -11,20 +11,24 @@ import { useSession } from "next-auth/react";
 import { useMemo } from "react";
 import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget";
 import { ChartWidget } from "@/components/dashboard/widgets/charts/chartWidget";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
-import { useSidebar } from "@/components/ui/sidebar"
+import { useSidebar } from "@/components/ui/sidebar";
+
+type Widget = {
+  id: string;
+  type: string;
+  configs?: unknown;
+  // Add other properties as needed
+};
 
 export default function DashboardContent() {
   const projectData = useProjectData();
   const { data: session } = useSession();
   const { widgets, orderedWidgetIds, isLoading, error } = useProjectWidgets(projectData.id);
-  const { state: sidebarState } = useSidebar();
-  // Sidebar width: 16rem (open), 3rem (collapsed)
-  const sidebarWidth = sidebarState === "collapsed" ? "3rem" : "16rem";
+  useSidebar(); // Si necesitas el estado, úsalo, si no, puedes eliminarlo
 
   const orderedWidgets = useMemo(() => {
     if (!orderedWidgetIds || orderedWidgetIds.length === 0) return widgets;
-    const widgetMap = Object.fromEntries(widgets.map((w: any) => [w.id, w]));
+    const widgetMap = Object.fromEntries(widgets.map((w: Widget) => [w.id, w]));
     return orderedWidgetIds.map((id: string) => widgetMap[id]).filter(Boolean);
   }, [widgets, orderedWidgetIds]);
 
@@ -39,33 +43,39 @@ export default function DashboardContent() {
   }
 
   return (
-    <>
-      <div className="grid grid-cols-4 gap-4 p-4 mt-16 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        {orderedWidgets.map((widget: any) => {
+    <SidebarInset>
+      <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+        <div className="flex items-center justify-between w-full gap-2 px-4">
+          <div className="flex items-center gap-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator
+              orientation="vertical"
+              className="mr-2 data-[orientation=vertical]:h-4"
+            />
+            <span className="font-bold text-lg">{projectData.title}</span>
+          </div>
+          <UserMenu User={session?.user} />
+        </div>
+      </header>
+      <div className="grid grid-cols-2 gap-4 p-4 mt-4 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+        {orderedWidgets.map((widget: Widget) => {
           if (widget.type === "datatable") {
             return (
-              <div key={widget.id} className="min-w-0 col-span-4">
-                <DatatableWidget widget={widget} />
-              </div>
+              <DatatableWidget widget={widget} key={widget.id}/>
             );
           } else if (widget.type === "Integrated DataTable") {
             return (
-              <div key={widget.id} className="min-w-0 col-span-4">
-                <IntegratedDatatableWidget config={widget.configs} widget={widget} />
-              </div>
+              <IntegratedDatatableWidget config={widget.configs} widget={widget} key={widget.id}/>
             );
           } else if (widget.type === "Charts" || widget.type === "Line") {
             return (
-              <div key={widget.id} className="min-w-0 col-span-4 xl:col-span-2">
-                <ChartWidget widget={widget} />
-              </div>
+              <ChartWidget widget={widget} key={widget.id}/>
             );
           }
           return null;
         })}
         <ConfigDialog />
       </div>
-    </>
+    </SidebarInset>
   );
 }

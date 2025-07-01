@@ -205,12 +205,18 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
     }
   }, [selectedConnectionId, selectedTable, mode]);
 
+  // Limpiar yAxisColumns si cambian las columnas disponibles
+  useEffect(() => {
+    setYAxisColumns(prev => prev.filter(col => numericColumns.includes(col)));
+  }, [numericColumns]);
+
   const handleYAxisChange = (column: string, checked: boolean) => {
-    setYAxisColumns(prev => 
-      checked 
+    setYAxisColumns(prev => {
+      const next = checked 
         ? [...prev, column]
-        : prev.filter(col => col !== column)
-    );
+        : prev.filter(col => col !== column);
+      return next;
+    });
   };
 
   const getChartIcon = () => {
@@ -255,22 +261,25 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
       throw new Error("Title is required");
     }
     
+    // Filtrar yAxisColumns para evitar columnas residuales
+    const filteredYAxisColumns = yAxisColumns.filter(col => numericColumns.includes(col));
     const configs: ChartConfig = {
       connectionId: selectedConnectionId,
       tableName: selectedTable,
       xAxisColumn,
-      yAxisColumns,
+      yAxisColumns: filteredYAxisColumns,
       chartType
     };
     
     const widgetData = {
       projectId,
       type: "Charts",
-      title: title.trim(),
+      // Usar la lógica de pablo-v3 para el título
+      title: title || `${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
       description,
       configs,
     };
-    
+
     await upsertWidgetAction(widgetData, currentWidget?.id);
     await revalidateProjectWidgets(projectId);
     onClose();
@@ -537,7 +546,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
               <Table className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
               <p className="text-muted-foreground font-medium">No tables found</p>
               <p className="text-sm text-muted-foreground mt-1">
-                The selected database connection doesn't contain any accessible tables
+                The selected database connection doesn&apos;t contain any accessible tables
               </p>
             </div>
           </CardContent>

@@ -123,7 +123,7 @@ const IntegratedDatatableWidget = ({ config, widget }: IntegratedDatatableWidget
   }, [schema, data, config, projectData, sourceNames, selectedTable]);
 
   return (
-    <Card className="bg-muted/50 border-none rounded-md">
+    <Card className="bg-muted/50 border-none rounded-md min-w-0 col-span-2">
       <CardHeader>
         <CardTitle className="flex gap-3 items-center justify-between">
           <div className="flex gap-3 items-center">

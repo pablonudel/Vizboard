@@ -127,7 +127,10 @@ const IntegratedDatatableConfigDialog = ({
 
   return (
     <Dialog open={isDialogOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <DialogContent 
+        className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+        onClick={e => e.stopPropagation()} // Previene que el click burbujee y active el ordenamiento
+      >
         <DialogHeader className="space-y-4">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg border bg-purple-500/10 text-purple-600 border-purple-200">

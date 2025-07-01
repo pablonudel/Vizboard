@@ -14,7 +14,7 @@ export async function GET(request: NextRequest, context: { params: { projectId: 
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { projectId } = await context.params;
+    const { projectId } = context.params;
     if (!projectId || typeof projectId !== 'string') {
       return NextResponse.json({ error: 'Missing projectId' }, { status: 400 });
     }
@@ -25,7 +25,11 @@ export async function GET(request: NextRequest, context: { params: { projectId: 
       return NextResponse.json({ error: projectResult.error || 'Project not found' }, { status: 404 });
     }
 
-    const project = projectResult.data;
+    // Add idPublic to the project object if not present
+    const project = {
+      ...projectResult.data,
+      idPublic: projectResult.data.idPublic ?? null,
+    };
 
     // Get widgets from database
     const widgets = await prisma.widget.findMany({

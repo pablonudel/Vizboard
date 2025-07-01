@@ -1,7 +1,8 @@
 "use client";
 
 import { useProjectData } from "@/components/providers/ProjectDataProvider";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { useTableDataWithSchema } from "@/hooks/useTableDataWithSchema";
 import { ChartConfig } from "@/types/dashboard/charts";
 import { Connection } from "@/types/dashboard/shared";
@@ -12,9 +13,13 @@ import { WidgetSettingsMenu } from "../shared";
 import { BarChartWidget } from "./barChart";
 import { transformToChartData } from "./utils/dataTransformer";
 import { LineChartWidget } from "./lineChart";
-import { Badge } from "@/components/ui/badge";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { AreaChartWidget } from "./areaChart";
 import { Info } from "lucide-react";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card"
 
 type ChartWidgetConfigs = ChartConfig & { description?: string };
 
@@ -65,7 +70,8 @@ export function ChartWidget({ widget }: { widget: Widget }) {
       return undefined;
     }
     const connection = connections.find((conn: Connection) => conn.id === connectionId);
-    return connection?.name;
+    // Usar 'title' en vez de 'name'
+    return connection?.title;
   }, [connectionId, projectData]);
 
   // Transform data for chart
@@ -75,34 +81,35 @@ export function ChartWidget({ widget }: { widget: Widget }) {
   }, [data, configs]);
 
   return (
-    <Card className="bg-muted/50 border-none rounded-md">
+    <Card className="bg-muted/50 border-none rounded-md min-w-0 col-span-2 xl:col-span-1" >
       <CardHeader>
         <CardTitle className="flex gap-3 items-center justify-between">
           <div className="flex gap-3 items-center">
             <BarChart3 />
-            <span className="font-semibold text-lg">{widget.title}</span>
+            <span>{widget.title}</span>
             {connectionTitle && (
-              <Badge variant="secondary" className="ml-2">
-                {connectionTitle}
-              </Badge>
+              <Badge variant="outline" className="ml-1">{connectionTitle}</Badge>
             )}
           </div>
           <div className="flex items-center gap-3">
-            {widget.description && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button type="button" className="p-1 rounded-full hover:bg-muted transition-colors focus:outline-none">
-                    <Info className="h-4 w-4 text-primary" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent sideOffset={8} className="max-w-xs">
-                  {widget.description}
-                </TooltipContent>
-              </Tooltip>
-            )}
+            {widget.description && 
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Info size={18}/>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-96">
+                  <p>{widget.description}</p>
+                </HoverCardContent>
+              </HoverCard>
+            }
             <WidgetSettingsMenu widget={widget} onRefresh={refetch} />
           </div>
         </CardTitle>
+        {/* {widget.description && (
+          <CardDescription>
+            {widget.description}
+          </CardDescription>
+        )} */}
       </CardHeader>
       <CardContent>
         {!shouldFetch && (
@@ -119,18 +126,29 @@ export function ChartWidget({ widget }: { widget: Widget }) {
                     data={chartData}
                     xAxisColumn={xAxisColumn}
                     yAxisColumns={yAxisColumns}
+                    title={widget.title}
+                    description={widget.description}
                   />
                 )}
                 {chartType === "Line" && (
                   <LineChartWidget
                     data={chartData}
-                    xAxisKey={xAxisColumn}
-                    yAxisKeys={yAxisColumns}
+                    xAxisColumn={xAxisColumn}
+                    yAxisColumns={yAxisColumns}
                     title={widget.title}
                     description={widget.description}
                   />
                 )}
-                {!["Bar", "Line"].includes(chartType) && (
+                {chartType === "Area" && (
+                  <AreaChartWidget
+                    data={chartData}
+                    xAxisColumn={xAxisColumn}
+                    yAxisColumns={yAxisColumns}
+                    title={widget.title}
+                    description={widget.description}
+                  />
+                )}
+                {!["Bar", "Line", "Area"].includes(chartType) && (
                   <div className="text-muted-foreground">
                     Chart type &quot;{chartType}&quot; is not supported yet.
                   </div>
