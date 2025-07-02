@@ -82,12 +82,21 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 				) {
 					let ct = (editingWidget.configs as { chartType?: string }).chartType
 					// Mapea si es necesario
-					if (["basic_area", "basic_line", "basic_bar"].includes(ct)) {
-						const chartSubtypeToType = {
-							basic_area: "Area",
-							basic_line: "Line",
-							basic_bar: "Bar",
-						} as const
+					const chartSubtypeToType = {
+						basic_area: "Area",
+						linear_area: "Area",
+						step_area: "Area",
+						basic_line: "Line",
+						linear_line: "Line",
+						step_line: "Line",
+						basic_bar: "Bar",
+						stacked_bar: "Bar",
+						horizontal_bar: "Bar",
+						basic_pie: "Pie",
+						donut_pie: "Pie",
+						stacked_pie: "Pie",
+					} as const
+					if (ct in chartSubtypeToType) {
 						ct = chartSubtypeToType[ct as keyof typeof chartSubtypeToType]
 					}
 					if (["Bar", "Line", "Area", "Pie"].includes(ct!)) {

@@ -86,6 +86,7 @@ model Widget {
   title       String
   description String?
   type        String
+  subtype     String?
   configs     Json
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

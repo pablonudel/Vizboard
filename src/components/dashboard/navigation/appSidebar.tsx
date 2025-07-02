@@ -20,7 +20,7 @@ import { project } from "@/types/project"
 import { AddWidget } from "./addWidget"
 import { ProjectSwitcher } from "../../projectSwitcher"
 import { Separator } from "@/components/ui/separator"
-import { ChevronsUpDown } from "lucide-react"
+import { ChevronsUpDown, AlertCircle } from "lucide-react"
 import { widgets as widgetTypes } from "@/lib/widget"
 import { useLanguage } from "@/contexts/language-context"
 
@@ -36,11 +36,20 @@ export function AppSidebar({
 	const { openCreateDialog } = useDialogActions()
 
 	const { t } = useLanguage()
-	// Utilidad para obtener el icono según el type
+	// Utilidad para obtener el icono según el type, con fallback robusto
 	function getWidgetIcon(type: string) {
-		return (
-			widgetTypes.find((w) => w.type === type)?.icon || (() => <span>?</span>)
+		const found = widgetTypes.find((w) => w.type === type)
+		if (found && found.icon) return found.icon
+		// Fallback: AlertCircle in amber, with proper typing and display name
+		const FallbackIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+			<AlertCircle
+				className='text-amber-500'
+				{...props}
+				title={`Unknown widget type: ${type}`}
+			/>
 		)
+		FallbackIcon.displayName = "FallbackWidgetIcon"
+		return FallbackIcon
 	}
 
 	// Mapeo ordenado de widgets según orderedWidgetIds, igual que dashboardLayout
@@ -50,7 +59,6 @@ export function AppSidebar({
 	const orderedWidgets =
 		projectData.orderedWidgetIds && projectData.orderedWidgetIds.length > 0
 			? [...projectData.orderedWidgetIds]
-					.reverse()
 					.map((id: string) => widgetMap[id])
 					.filter(Boolean)
 			: projectData.widgets
@@ -75,10 +83,12 @@ export function AppSidebar({
 								const Icon = getWidgetIcon(widget.type)
 								return (
 									<SidebarMenuItem key={widget.id}>
-										<SidebarMenuButton className='group flex items-center justify-between'>
-											<div className='space-x-1 flex items-center'>
+										<SidebarMenuButton className='group flex items-center justify-between gap-3'>
+											<div className='space-x-4 flex items-center'>
 												<Icon className='w-4 h-4' />
-												<span>{widget.title || t(widget.subtype)}</span>
+												<span className='truncate text-ellipsis max-w-[150px]'>
+													{widget.title || t(widget.subtype)}
+												</span>
 											</div>
 											<ChevronsUpDown className='opacity-0 group-hover:opacity-100 transition-opacity duration-150' />
 										</SidebarMenuButton>

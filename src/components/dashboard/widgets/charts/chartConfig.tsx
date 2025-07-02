@@ -48,6 +48,7 @@ import {
 	PieChart,
 	Activity,
 } from "lucide-react"
+import extractWidgetTypeInfo from "../../../../lib/extractWidgetTypeInfo"
 
 interface ChartConfigProps {
 	mode: DialogMode
@@ -338,6 +339,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 		}
 
 		// Mapear chartType a type y subtype de widget para guardar correctamente (snake_case)
+		const chartTypeKey = chartType.toLowerCase()
 		const chartTypeToType: Record<string, string> = {
 			bar: "bar_charts",
 			line: "line_charts",
@@ -352,16 +354,21 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 		}
 		const widgetData = {
 			projectId,
-			type: chartTypeToType[chartType] || "bar_charts",
-			subtype: chartTypeToSubtype[chartType] || "basic_bar",
+			type: chartTypeToType[chartTypeKey] || "bar_charts",
+			subtype: chartTypeToSubtype[chartTypeKey] || "basic_bar",
 			title:
 				title ||
 				`${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
 			description,
 			configs,
 		}
+		// Normaliza type/subtype antes de enviar
+		const normalizedWidgetData = {
+			...widgetData,
+			...extractWidgetTypeInfo(widgetData),
+		}
 
-		await upsertWidgetAction(widgetData, currentWidget?.id)
+		await upsertWidgetAction(normalizedWidgetData, currentWidget?.id)
 		await revalidateProjectWidgets(projectId)
 		onClose()
 	}

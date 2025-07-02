@@ -65,9 +65,12 @@ export default function DashboardContent() {
 				{orderedWidgets.map((widget: Widget) => {
 					// Normaliza el type para soportar todos los tipos actuales
 					const type = widget.type?.toLowerCase()
-					if (type === "datatable" || type === "datatables") {
-						return <DatatableWidget widget={widget} key={widget.id} />
-					} else if (widget.type === "Integrated DataTable") {
+					const subtype = widget.subtype?.toLowerCase?.() || ""
+					if (
+						type === "datatables" &&
+						(subtype === "integrated_datatable" ||
+							subtype === "integrated_dataTable")
+					) {
 						return (
 							<IntegratedDatatableWidget
 								config={widget.configs}
@@ -75,12 +78,18 @@ export default function DashboardContent() {
 								key={widget.id}
 							/>
 						)
+					} else if (type === "datatables") {
+						// Default/simple datatable
+						return <DatatableWidget widget={widget} key={widget.id} />
 					} else if (
 						[
-							"charts",
+							"area_charts",
+							"bar_charts",
+							"line_charts",
+							"pie_charts",
+							"area charts",
 							"bar charts",
 							"line charts",
-							"area charts",
 							"pie charts",
 							"bar",
 							"line",

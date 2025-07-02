@@ -17,6 +17,7 @@ import {
 import { ChevronRight } from "lucide-react"
 import { widgets } from "@/lib/widget"
 import { useLanguage } from "@/contexts/language-context"
+import extractWidgetTypeInfo from "@/lib/extractWidgetTypeInfo"
 
 interface WidgetDropdownProps {
 	onItemClick: (type: WidgetType, subtype?: WidgetSubtype) => void
@@ -59,7 +60,13 @@ export function AddWidget({ onItemClick }: WidgetDropdownProps) {
 										<SidebarMenuButton
 											key={idx}
 											name={subtype}
-											onClick={() => onItemClick(widget.type, subtype)}>
+											onClick={() => {
+												const normalized = extractWidgetTypeInfo({
+													type: widget.type,
+													subtype,
+												})
+												onItemClick(normalized.type, normalized.subtype)
+											}}>
 											{t(subtype)}
 										</SidebarMenuButton>
 									))}

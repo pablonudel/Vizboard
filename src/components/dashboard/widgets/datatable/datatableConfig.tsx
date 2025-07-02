@@ -45,6 +45,7 @@ import {
 	ChevronRight,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import extractWidgetTypeInfo from "../../../../lib/extractWidgetTypeInfo"
 
 interface DataTableConfigProps {
 	mode: DialogMode
@@ -125,6 +126,11 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 	const [selectedTables, setSelectedTables] = useState<string[]>([])
 	const [description, setDescription] = useState("")
 	const [title, setTitle] = useState("")
+
+	// Estado para el subtipo
+	const [subtype, setSubtype] = useState<
+		"simple_dataTable" | "integrated_dataTable"
+	>("simple_dataTable")
 
 	console.log("DataTableConfig STATE:", {
 		selectedConnectionId,
@@ -287,15 +293,16 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 		}
 
 		// Usar los nuevos valores snake_case para type y subtype
-		const widgetData = {
+		let widgetData = {
 			projectId,
 			type: "datatables",
-			subtype: "simple_dataTable", // O podrías hacerlo dinámico si tienes más subtipos
+			subtype, // <-- el valor canónico
 			title: title.trim(),
 			description,
 			configs,
 		}
-
+		// Normaliza type/subtype antes de enviar
+		widgetData = { ...widgetData, ...extractWidgetTypeInfo(widgetData) }
 		await upsertWidgetAction(widgetData, currentWidget?.id)
 		await revalidateProjectWidgets(projectId)
 		onClose()
@@ -516,6 +523,33 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 					</CardContent>
 				</Card>
 			)}
+
+			{/* Datatable Type Section */}
+			<Card>
+				<CardHeader className='pb-3'>
+					<CardTitle className='flex items-center gap-2 text-lg'>
+						<FileText className='h-5 w-5' />
+						Datatable Type
+					</CardTitle>
+					<CardDescription>
+						Select the type of datatable widget you want to create
+					</CardDescription>
+				</CardHeader>
+				<CardContent>
+					<Label htmlFor='datatable-subtype'>Datatable type</Label>
+					<Select
+						id='datatable-subtype'
+						value={subtype}
+						onValueChange={setSubtype}>
+						<SelectContent>
+							<SelectItem value='simple_dataTable'>Simple DataTable</SelectItem>
+							<SelectItem value='integrated_dataTable'>
+								Integrated DataTable
+							</SelectItem>
+						</SelectContent>
+					</Select>
+				</CardContent>
+			</Card>
 
 			{/* Action Buttons */}
 			<div className='flex items-center justify-between pt-4 border-t'>
