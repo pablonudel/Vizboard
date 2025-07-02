@@ -337,17 +337,23 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 			chartType,
 		}
 
-		// Mapear chartType a type de widget para guardar correctamente
+		// Mapear chartType a type y subtype de widget para guardar correctamente (snake_case)
 		const chartTypeToType: Record<string, string> = {
-			bar: "Bar Charts",
-			line: "Line Charts",
-			area: "Area Charts",
-			pie: "Pie Charts",
+			bar: "bar_charts",
+			line: "line_charts",
+			area: "area_charts",
+			pie: "pie_charts",
+		}
+		const chartTypeToSubtype: Record<string, string> = {
+			bar: "basic_bar",
+			line: "basic_line",
+			area: "basic_area",
+			pie: "basic_pie",
 		}
 		const widgetData = {
 			projectId,
-			type: chartTypeToType[chartType] || "Bar Charts",
-			// Usar la lógica de pablo-v3 para el título
+			type: chartTypeToType[chartType] || "bar_charts",
+			subtype: chartTypeToSubtype[chartType] || "basic_bar",
 			title:
 				title ||
 				`${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,

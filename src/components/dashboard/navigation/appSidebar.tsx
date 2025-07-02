@@ -13,7 +13,8 @@ import { useDialogActions } from "@/store/dashboard"
 import { project } from "@/types/project"
 import { AddWidget } from "./addWidget"
 import { ProjectSwitcher } from "../../projectSwitcher"
-import { LanguageProvider } from "@/contexts/language-context"
+// import { LanguageProvider } from "@/contexts/language-context"
+import { Separator } from "@/components/ui/separator"
 
 interface AppSidebarProps {
 	projectList: project[]
@@ -27,20 +28,19 @@ export function AppSidebar({
 	const { openCreateDialog } = useDialogActions()
 
 	return (
-		<LanguageProvider>
-			<Sidebar {...props}>
-				<SidebarHeader>
-					<h1>Vizboard</h1>
-					<ProjectSwitcher
-						projectList={projectList}
-						activeProjectId={projectData?.id}
-					/>
-				</SidebarHeader>
-				<SidebarContent className='px-2'>
-					<AddWidget onItemClick={openCreateDialog} />
-				</SidebarContent>
-				<SidebarRail />
-			</Sidebar>
-		</LanguageProvider>
+		<Sidebar {...props}>
+			<SidebarHeader>
+				<h1>Vizboard</h1>
+				<ProjectSwitcher
+					projectList={projectList}
+					activeProjectId={projectData?.id}
+				/>
+			</SidebarHeader>
+			<SidebarContent className='px-2'>
+				<AddWidget onItemClick={openCreateDialog} />
+				<Separator className='my-4' />
+			</SidebarContent>
+			<SidebarRail />
+		</Sidebar>
 	)
 }

@@ -44,7 +44,7 @@ export function AddWidget({ onItemClick }: WidgetDropdownProps) {
 								<CollapsibleTrigger asChild>
 									<SidebarMenuButton className='group'>
 										<Icon className='mr-2 h-4 w-4' />
-										<span>{widget.type}</span>
+										<span>{t(widget.type)}</span>
 										<ChevronRight
 											className={`h-4 w-4 transition-transform duration-200 ${
 												isOpen ? "rotate-90" : ""
@@ -60,7 +60,7 @@ export function AddWidget({ onItemClick }: WidgetDropdownProps) {
 											key={idx}
 											name={subtype}
 											onClick={() => onItemClick(widget.type, subtype)}>
-											{subtype}
+											{t(subtype)}
 										</SidebarMenuButton>
 									))}
 								</SidebarMenuSub>

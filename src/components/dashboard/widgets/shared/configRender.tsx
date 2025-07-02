@@ -33,9 +33,9 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 			: `create-${normalizedType}-${normalizedSubtype || "default"}`
 
 		switch (normalizedType) {
-			case "DataTables":
+			case "datatables":
 				switch (normalizedSubtype) {
-					case "Simple DataTable":
+					case "simple_dataTable":
 						return (
 							<DataTableConfig
 								key={componentKey}
@@ -46,7 +46,7 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 								isDialogOpen={isDialogOpen}
 							/>
 						)
-					case "Integrated DataTable":
+					case "integrated_dataTable":
 						return (
 							<IntegratedDatatableConfigDialog
 								key={componentKey}
@@ -60,15 +60,15 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 					default:
 						return <div>Settings not available</div>
 				}
-			case "Area Charts":
-			case "Bar Charts":
-			case "Line Charts":
-			case "Pie Charts": {
+			case "area_charts":
+			case "bar_charts":
+			case "line_charts":
+			case "pie_charts": {
 				// Mapeo de subtipos a chartType
 				const chartSubtypeToType = {
-					"Basic Area": "Area",
-					"Basic Line": "Line",
-					"Basic Bar": "Bar",
+					basic_area: "Area",
+					basic_line: "Line",
+					basic_bar: "Bar",
 					// Agrega más si tienes otros subtipos
 				} as const
 
@@ -82,11 +82,11 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 				) {
 					let ct = (editingWidget.configs as { chartType?: string }).chartType
 					// Mapea si es necesario
-					if (["Basic Bar", "Basic Line", "Basic Area"].includes(ct)) {
+					if (["basic_area", "basic_line", "basic_bar"].includes(ct)) {
 						const chartSubtypeToType = {
-							"Basic Area": "Area",
-							"Basic Line": "Line",
-							"Basic Bar": "Bar",
+							basic_area: "Area",
+							basic_line: "Line",
+							basic_bar: "Bar",
 						} as const
 						ct = chartSubtypeToType[ct as keyof typeof chartSubtypeToType]
 					}
@@ -120,23 +120,6 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 					/>
 				)
 			}
-
-			// case "Graph":
-			//   return (
-			//     <GraphConfig
-			//       key={componentKey}
-			//       subtype={selectedItem.subtype || ""}
-			//       mode={mode}
-			//       editingWidget={editingWidget}
-			//       onConfigChange={handleConfigChange}
-			//     />
-			//   );
-
-			// case "Title":
-			//   return <TitleConfig key={componentKey} mode={mode} editingWidget={editingWidget} onConfigChange={handleConfigChange} />;
-
-			// case "Text":
-			//   return <TextConfig key={componentKey} mode={mode} editingWidget={editingWidget} onConfigChange={handleConfigChange} />;
 
 			default:
 				return <div>Settings not available</div>

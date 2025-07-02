@@ -9,34 +9,34 @@ import {
 
 export const widgets = [
 	{
-		type: "DataTables",
+		type: "datatables",
 		icon: Table2,
-		subtypes: ["Simple DataTable", "Integrated DataTable"],
+		subtypes: ["simple_dataTable", "integrated_dataTable"],
 	},
 	{
-		type: "Area Charts",
+		type: "area_charts",
 		icon: ChartArea,
-		subtypes: ["Basic Area", "Linear Area", "Step Area"],
+		subtypes: ["basic_area", "linear_area", "step_area"],
 	},
 	{
-		type: "Bar Charts",
+		type: "bar_charts",
 		icon: ChartColumnIncreasing,
-		subtypes: ["Basic Bar", "Stacked Bar", "Horizontal Bar"],
+		subtypes: ["basic_bar", "stacked_bar", "horizontal_bar"],
 	},
 	{
-		type: "Line Charts",
+		type: "line_charts",
 		icon: ChartSpline,
-		subtypes: ["Basic Line", "Linear Line", "Step Line"],
+		subtypes: ["basic_line", "linear_line", "step_line"],
 	},
 	{
-		type: "Pie Charts",
+		type: "pie_charts",
 		icon: ChartPie,
-		subtypes: ["Basic Pie", "Donut Pie", "Stacked Pie"],
+		subtypes: ["basic_pie", "donut_pie", "stacked_pie"],
 	},
 	{
-		type: "Text & Titles",
+		type: "text_titles",
 		icon: LetterText,
-		subtypes: ["Section Title", "Text Block"],
+		subtypes: ["section_title", "text_block"],
 	},
 ]
 

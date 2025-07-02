@@ -32,15 +32,12 @@ function extractWidgetTypeInfo(widget: Widget): {
 	type: string
 	subtype?: string
 } {
-	// --- Normalización robusta para DataTables y Charts ---
-	// Normaliza cualquier variante de "datatable" (case-insensitive, plural/singular)
+	// Normaliza cualquier variante de "datatables"
 	const dtType = String(widget.type || "").toLowerCase()
 	if (
 		["datatable", "datatables", "data tables", "data table"].includes(dtType)
 	) {
-		// Si el widget tiene subtype directo o en configs, úsalo, si no, default
 		let subtype: string | undefined = undefined
-		// Avoid 'any' by using type guards
 		if (
 			"subtype" in widget &&
 			typeof (widget as Record<string, unknown>).subtype === "string"
@@ -54,21 +51,118 @@ function extractWidgetTypeInfo(widget: Widget): {
 		) {
 			subtype = (widget.configs as Record<string, unknown>).subtype as string
 		} else {
-			subtype = "Simple DataTable"
+			subtype = "simple_dataTable"
 		}
-		return { type: "DataTables", subtype }
+		return { type: "datatables", subtype }
 	}
-	// Normaliza cualquier variante de "chart" (case-insensitive, plural/singular)
-	const chartType = String(widget.type || "").toLowerCase()
-	if (["chart", "charts"].includes(chartType)) {
-		const configs = widget.configs as Record<string, unknown>
-		if (configs?.chartType && typeof configs.chartType === "string") {
-			return { type: "Chart", subtype: configs.chartType }
+
+	// Normaliza cualquier variante de "area_charts"
+	if (["area_charts", "area charts"].includes(dtType)) {
+		let subtype: string | undefined = undefined
+		if (
+			"subtype" in widget &&
+			typeof (widget as Record<string, unknown>).subtype === "string"
+		) {
+			subtype = (widget as Record<string, unknown>).subtype as string
+		} else if (
+			widget.configs &&
+			typeof widget.configs === "object" &&
+			"subtype" in (widget.configs as Record<string, unknown>) &&
+			typeof (widget.configs as Record<string, unknown>).subtype === "string"
+		) {
+			subtype = (widget.configs as Record<string, unknown>).subtype as string
+		} else {
+			subtype = "basic_area"
 		}
-		return { type: "Chart" }
+		return { type: "area_charts", subtype }
 	}
+
+	// Normaliza cualquier variante de "bar_charts"
+	if (["bar_charts", "bar charts"].includes(dtType)) {
+		let subtype: string | undefined = undefined
+		if (
+			"subtype" in widget &&
+			typeof (widget as Record<string, unknown>).subtype === "string"
+		) {
+			subtype = (widget as Record<string, unknown>).subtype as string
+		} else if (
+			widget.configs &&
+			typeof widget.configs === "object" &&
+			"subtype" in (widget.configs as Record<string, unknown>) &&
+			typeof (widget.configs as Record<string, unknown>).subtype === "string"
+		) {
+			subtype = (widget.configs as Record<string, unknown>).subtype as string
+		} else {
+			subtype = "basic_bar"
+		}
+		return { type: "bar_charts", subtype }
+	}
+
+	// Normaliza cualquier variante de "line_charts"
+	if (["line_charts", "line charts"].includes(dtType)) {
+		let subtype: string | undefined = undefined
+		if (
+			"subtype" in widget &&
+			typeof (widget as Record<string, unknown>).subtype === "string"
+		) {
+			subtype = (widget as Record<string, unknown>).subtype as string
+		} else if (
+			widget.configs &&
+			typeof widget.configs === "object" &&
+			"subtype" in (widget.configs as Record<string, unknown>) &&
+			typeof (widget.configs as Record<string, unknown>).subtype === "string"
+		) {
+			subtype = (widget.configs as Record<string, unknown>).subtype as string
+		} else {
+			subtype = "basic_line"
+		}
+		return { type: "line_charts", subtype }
+	}
+
+	// Normaliza cualquier variante de "pie_charts"
+	if (["pie_charts", "pie charts"].includes(dtType)) {
+		let subtype: string | undefined = undefined
+		if (
+			"subtype" in widget &&
+			typeof (widget as Record<string, unknown>).subtype === "string"
+		) {
+			subtype = (widget as Record<string, unknown>).subtype as string
+		} else if (
+			widget.configs &&
+			typeof widget.configs === "object" &&
+			"subtype" in (widget.configs as Record<string, unknown>) &&
+			typeof (widget.configs as Record<string, unknown>).subtype === "string"
+		) {
+			subtype = (widget.configs as Record<string, unknown>).subtype as string
+		} else {
+			subtype = "basic_pie"
+		}
+		return { type: "pie_charts", subtype }
+	}
+
+	// Normaliza cualquier variante de "text_titles"
+	if (["text_titles", "text titles"].includes(dtType)) {
+		let subtype: string | undefined = undefined
+		if (
+			"subtype" in widget &&
+			typeof (widget as Record<string, unknown>).subtype === "string"
+		) {
+			subtype = (widget as Record<string, unknown>).subtype as string
+		} else if (
+			widget.configs &&
+			typeof widget.configs === "object" &&
+			"subtype" in (widget.configs as Record<string, unknown>) &&
+			typeof (widget.configs as Record<string, unknown>).subtype === "string"
+		) {
+			subtype = (widget.configs as Record<string, unknown>).subtype as string
+		} else {
+			subtype = "section_title"
+		}
+		return { type: "text_titles", subtype }
+	}
+
 	// Fallback genérico
-	return { type: widget.type }
+	return { type: widget.type, subtype: (widget as any).subtype }
 }
 
 export const useWidgetDialogStore = create<WidgetDialogState>()(
