@@ -3,10 +3,12 @@
 import { DatatableWidget } from "@/components/dashboard/widgets/datatable/datatableWidget"
 import { ConfigDialog } from "@/components/dashboard/widgets/shared"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
+import { useEffect } from "react"
 import { Separator } from "@/components/ui/separator"
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { UserMenu } from "@/components/userMenu"
-import { useProjectWidgets } from "@/hooks/dashboard"
+// import { useProjectWidgets } from "@/hooks/dashboard"
 import { useSession } from "next-auth/react"
 import { useMemo } from "react"
 import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget"
@@ -14,35 +16,41 @@ import { ChartWidget } from "@/components/dashboard/widgets/charts/chartWidget"
 import { useSidebar } from "@/components/ui/sidebar"
 
 type Widget = {
-	id: string
-	type: string
-	configs?: unknown
-	// Add other properties as needed
+  id: string
+  type: string
+  configs?: unknown
+  // Add other properties as needed
 }
 
-export default function DashboardContent() {
-	const projectData = useProjectData()
-	const { data: session } = useSession()
-	const { widgets, orderedWidgetIds, isLoading, error } = useProjectWidgets(
-		projectData.id
-	)
-	useSidebar() // Si necesitas el estado, úsalo, si no, puedes eliminarlo
+export default DashboardContent;
 
-	const orderedWidgets = useMemo(() => {
-		if (!orderedWidgetIds || orderedWidgetIds.length === 0) return widgets
-		const widgetMap = Object.fromEntries(widgets.map((w: Widget) => [w.id, w]))
-		return orderedWidgetIds.map((id: string) => widgetMap[id]).filter(Boolean)
-	}, [widgets, orderedWidgetIds])
+function DashboardContent() {
+  const projectData = useProjectData()
+  const { data: session } = useSession()
+  const { widgets, orderedWidgetIds, fetchWidgets, isLoading, error } = useWidgetsStore()
+  useSidebar()
 
-	if (!projectData) {
-		return <div>Loading project data...</div>
+  useEffect(() => {
+	if (projectData?.id) {
+	  fetchWidgets(projectData.id)
 	}
-	if (isLoading) {
-		return <div>Loading widgets...</div>
-	}
-	if (error) {
-		return <div>Error loading widgets</div>
-	}
+  }, [projectData?.id, fetchWidgets])
+
+  const orderedWidgets = useMemo(() => {
+	if (!orderedWidgetIds || orderedWidgetIds.length === 0) return widgets
+	const widgetMap = Object.fromEntries(widgets.map((w: Widget) => [w.id, w]))
+	return orderedWidgetIds.map((id: string) => widgetMap[id]).filter(Boolean)
+  }, [widgets, orderedWidgetIds])
+
+ if (!projectData) {
+   return <div>Loading project data...</div>
+ }
+ if (isLoading) {
+   return <div>Loading widgets...</div>
+ }
+ if (error) {
+   return <div>Error loading widgets</div>
+ }
 
 	return (
 		<SidebarInset>

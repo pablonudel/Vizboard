@@ -15,7 +15,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import { revalidateProjectWidgets } from "@/hooks/dashboard"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import { useProjectConnections } from "@/hooks/projects/useProjectConnections"
 import { useWidget } from "@/hooks/useWidget"
 import {
@@ -260,52 +260,49 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 		}
 	}
 
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault()
+const { fetchWidgets } = useWidgetsStore()
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault()
 
-		if (!projectId) {
-			throw new Error("No projectId found")
-		}
+  if (!projectId) {
+	throw new Error("No projectId found")
+  }
 
-		if (!selectedConnectionId) {
-			throw new Error("No connection selected")
-		}
+  if (!selectedConnectionId) {
+	throw new Error("No connection selected")
+  }
 
-		if (selectedTables.length === 0) {
-			throw new Error("No tables selected")
-		}
+  if (selectedTables.length === 0) {
+	throw new Error("No tables selected")
+  }
 
-		if (!title.trim()) {
-			throw new Error("Title is required")
-		}
+  if (!title.trim()) {
+	throw new Error("Title is required")
+  }
 
-		// Build configs based on connection type
-		let configs
-		if (selectedConnectionId === "primary") {
-			// Legacy format: just tables as keys (compatible with existing widgets)
-			configs = { tables: selectedTables }
-		} else {
-			// V2 format: connection + tables for multi-connection support
-			configs = {
-				connectionId: selectedConnectionId,
-				tables: selectedTables,
-			}
-		}
+  // Build configs based on connection type
+  let configs
+  if (selectedConnectionId === "primary") {
+	configs = { tables: selectedTables }
+  } else {
+	configs = {
+	  connectionId: selectedConnectionId,
+	  tables: selectedTables,
+	}
+  }
 
-		// Usar los nuevos valores snake_case para type y subtype
-		let widgetData = {
-			projectId,
-			type: "datatables",
-			subtype, // <-- el valor canónico
-			title: title.trim(),
-			description,
-			configs,
-		}
-		// Normaliza type/subtype antes de enviar
-		widgetData = { ...widgetData, ...extractWidgetTypeInfo(widgetData) }
-		await upsertWidgetAction(widgetData, currentWidget?.id)
-		await revalidateProjectWidgets(projectId)
-		onClose()
+  let widgetData = {
+	projectId,
+	type: "datatables",
+	subtype,
+	title: title.trim(),
+	description,
+	configs,
+  }
+  widgetData = { ...widgetData, ...extractWidgetTypeInfo(widgetData) }
+  await upsertWidgetAction(widgetData, currentWidget?.id)
+  await fetchWidgets(projectId)
+  onClose()
 	}
 
 	// Show loading state

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { useProjectData } from "@/components/providers/ProjectDataProvider"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import {
 	Sidebar,
 	SidebarContent,
@@ -24,16 +24,16 @@ import { ChevronsUpDown, AlertCircle } from "lucide-react"
 import { widgets as widgetTypes } from "@/lib/widget"
 import { useLanguage } from "@/contexts/language-context"
 
-interface AppSidebarProps {
-	projectList: project[]
+interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
+  projectList: project[];
+  activeProjectId?: string;
 }
 
-export function AppSidebar({
-	projectList,
-	...props
-}: AppSidebarProps & React.ComponentProps<typeof Sidebar>) {
-	const projectData = useProjectData() // Get active project from context
-	const { openCreateDialog } = useDialogActions()
+
+export function AppSidebar({ projectList, activeProjectId, ...props }: AppSidebarProps) {
+
+const { widgets, orderedWidgetIds } = useWidgetsStore()
+const { openCreateDialog } = useDialogActions()
 
 	const { t } = useLanguage()
 	// Utilidad para obtener el icono según el type, con fallback robusto
@@ -52,26 +52,22 @@ export function AppSidebar({
 		return FallbackIcon
 	}
 
-	// Mapeo ordenado de widgets según orderedWidgetIds, igual que dashboardLayout
-	const widgetMap = Object.fromEntries(
-		projectData.widgets.map((w) => [w.id, w])
-	)
-	const orderedWidgets =
-		projectData.orderedWidgetIds && projectData.orderedWidgetIds.length > 0
-			? [...projectData.orderedWidgetIds]
-					.map((id: string) => widgetMap[id])
-					.filter(Boolean)
-			: projectData.widgets
+// Mapeo ordenado de widgets según orderedWidgetIds, igual que dashboardLayout
+const widgetMap = Object.fromEntries(widgets.map((w) => [w.id, w]))
+const orderedWidgets =
+  orderedWidgetIds && orderedWidgetIds.length > 0
+	? [...orderedWidgetIds].map((id: string) => widgetMap[id]).filter(Boolean)
+	: widgets
 
-	return (
-		<Sidebar {...props}>
-			<SidebarHeader>
-				<h1>Vizboard</h1>
-				<ProjectSwitcher
-					projectList={projectList}
-					activeProjectId={projectData?.id}
-				/>
-			</SidebarHeader>
+  return (
+	<Sidebar {...props}>
+	  <SidebarHeader>
+		<h1>Vizboard</h1>
+		<ProjectSwitcher
+		  projectList={projectList}
+		  activeProjectId={activeProjectId}
+		/>
+	  </SidebarHeader>
 			<SidebarContent className='px-2'>
 				<AddWidget onItemClick={openCreateDialog} />
 				<Separator className='my-4' />

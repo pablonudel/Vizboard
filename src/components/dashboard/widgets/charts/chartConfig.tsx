@@ -12,7 +12,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { revalidateProjectWidgets } from "@/hooks/dashboard"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import { useProjectConnections } from "@/hooks/projects/useProjectConnections"
 import { useWidget } from "@/hooks/useWidget"
 import {
@@ -299,78 +299,79 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 		}
 	}
 
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault()
+const { fetchWidgets } = useWidgetsStore()
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault()
 
-		if (!projectId) {
-			throw new Error("No projectId found")
-		}
+  if (!projectId) {
+	throw new Error("No projectId found")
+  }
 
-		if (!selectedConnectionId) {
-			throw new Error("No connection selected")
-		}
+  if (!selectedConnectionId) {
+	throw new Error("No connection selected")
+  }
 
-		if (!selectedTable) {
-			throw new Error("No table selected")
-		}
+  if (!selectedTable) {
+	throw new Error("No table selected")
+  }
 
-		if (!xAxisColumn) {
-			throw new Error("X-axis column is required")
-		}
+  if (!xAxisColumn) {
+	throw new Error("X-axis column is required")
+  }
 
-		if (yAxisColumns.length === 0) {
-			throw new Error("At least one Y-axis column is required")
-		}
+  if (yAxisColumns.length === 0) {
+	throw new Error("At least one Y-axis column is required")
+  }
 
-		if (!title.trim()) {
-			throw new Error("Title is required")
-		}
+  if (!title.trim()) {
+	throw new Error("Title is required")
+  }
 
-		// Filtrar yAxisColumns para evitar columnas residuales
-		const filteredYAxisColumns = yAxisColumns.filter((col) =>
-			numericColumns.includes(col)
-		)
-		const configs: ChartConfig = {
-			connectionId: selectedConnectionId,
-			tableName: selectedTable,
-			xAxisColumn,
-			yAxisColumns: filteredYAxisColumns,
-			chartType,
-		}
+  // Filtrar yAxisColumns para evitar columnas residuales
+  const filteredYAxisColumns = yAxisColumns.filter((col) =>
+	numericColumns.includes(col)
+  )
+  const configs: ChartConfig = {
+	connectionId: selectedConnectionId,
+	tableName: selectedTable,
+	xAxisColumn,
+	yAxisColumns: filteredYAxisColumns,
+	chartType,
+  }
 
-		// Mapear chartType a type y subtype de widget para guardar correctamente (snake_case)
-		const chartTypeKey = chartType.toLowerCase()
-		const chartTypeToType: Record<string, string> = {
-			bar: "bar_charts",
-			line: "line_charts",
-			area: "area_charts",
-			pie: "pie_charts",
-		}
-		const chartTypeToSubtype: Record<string, string> = {
-			bar: "basic_bar",
-			line: "basic_line",
-			area: "basic_area",
-			pie: "basic_pie",
-		}
-		const widgetData = {
-			projectId,
-			type: chartTypeToType[chartTypeKey] || "bar_charts",
-			subtype: chartTypeToSubtype[chartTypeKey] || "basic_bar",
-			title:
-				title ||
-				`${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
-			description,
-			configs,
-		}
-		// Normaliza type/subtype antes de enviar
-		const normalizedWidgetData = {
-			...widgetData,
-			...extractWidgetTypeInfo(widgetData),
-		}
+  // Mapear chartType a type y subtype de widget para guardar correctamente (snake_case)
+  const chartTypeKey = chartType.toLowerCase()
+  const chartTypeToType: Record<string, string> = {
+	bar: "bar_charts",
+	line: "line_charts",
+	area: "area_charts",
+	pie: "pie_charts",
+  }
+  const chartTypeToSubtype: Record<string, string> = {
+	bar: "basic_bar",
+	line: "basic_line",
+	area: "basic_area",
+	pie: "basic_pie",
+  }
+  const widgetData = {
+	projectId,
+	type: chartTypeToType[chartTypeKey] || "bar_charts",
+	subtype: chartTypeToSubtype[chartTypeKey] || "basic_bar",
+	title:
+	  title ||
+	  `${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
+	description,
+	configs,
+  }
+  // Normaliza type/subtype antes de enviar
+  const normalizedWidgetData = {
+	...widgetData,
+	...extractWidgetTypeInfo(widgetData),
+  }
 
-		await upsertWidgetAction(normalizedWidgetData, currentWidget?.id)
-		await revalidateProjectWidgets(projectId)
-		onClose()
+  await upsertWidgetAction(normalizedWidgetData, currentWidget?.id)
+  await fetchWidgets(projectId)
+  onClose()
 	}
 
 	// Loading states

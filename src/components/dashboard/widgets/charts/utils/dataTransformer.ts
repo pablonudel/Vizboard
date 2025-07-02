@@ -17,16 +17,32 @@ export function transformToChartData(
 
   return dbData.map(row => {
     const chartPoint: ChartDataPoint = {};
-    
+
     // Set X-axis value (category/label)
-    chartPoint[config.xAxisColumn] = row[config.xAxisColumn] as string | number;
-    
+    let xValue = row[config.xAxisColumn];
+    if (typeof xValue === 'number') {
+      chartPoint[config.xAxisColumn] = isFinite(xValue) ? xValue : null;
+    } else if (typeof xValue === 'string') {
+      // Si es string numérico, parsea; si no, deja el string
+      const parsed = parseFloat(xValue);
+      chartPoint[config.xAxisColumn] = isNaN(parsed) ? xValue : parsed;
+    } else {
+      chartPoint[config.xAxisColumn] = null;
+    }
+
     // Set Y-axis values (numeric data)
     config.yAxisColumns.forEach(column => {
       const value = row[column];
-      chartPoint[column] = typeof value === 'number' ? value : parseFloat(String(value)) || 0;
+      let numValue: number | null = null;
+      if (typeof value === 'number') {
+        numValue = isFinite(value) ? value : null;
+      } else if (typeof value === 'string') {
+        const parsed = parseFloat(value);
+        numValue = isFinite(parsed) ? parsed : null;
+      }
+      chartPoint[column] = numValue;
     });
-    
+
     return chartPoint;
   });
 }

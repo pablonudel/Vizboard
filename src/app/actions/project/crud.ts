@@ -503,6 +503,8 @@ export async function getProjectWithConnections(projectId: string, userId: strin
         title: project.title,
         description: project.description,
         isPublic: project.isPublic,
+        orderedWidgetIds: project.orderedWidgetIds,
+        idPublic: project.idPublic ?? null,
         databases
       }
     };

@@ -14,7 +14,9 @@ export async function GET(request: NextRequest, context: { params: { projectId: 
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { projectId } = context.params;
+    // Next.js App Router: params puede ser una promesa, así que await si es necesario
+    const params = context.params && typeof context.params.then === 'function' ? await context.params : context.params;
+    const projectId = params?.projectId;
     if (!projectId || typeof projectId !== 'string') {
       return NextResponse.json({ error: 'Missing projectId' }, { status: 400 });
     }

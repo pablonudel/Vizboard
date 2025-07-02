@@ -15,7 +15,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Separator } from "@/components/ui/separator"
-import { revalidateProjectWidgets } from "@/hooks/dashboard"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import { useDialogActions } from "@/store/dashboard/widgetDialogStore"
 import { Widget } from "@prisma/client"
 import {
@@ -48,22 +48,23 @@ export default function WidgetSettingsMenu({
 	const isPublicDashboard =
 		projectData?.isPublic && pathname.startsWith("/public/")
 
-	const handleDelete = async () => {
-		setIsDeleting(true)
-		try {
-			const result = await deleteWidgetAction(widget.id)
-			if (result.success) {
-				await revalidateProjectWidgets(widget.projectId)
-				setDeleteDialogOpen(false)
-			} else {
-				console.error("Error deleting widget:", result.error)
-			}
-		} catch (error) {
-			console.error("Error deleting widget:", error)
-		} finally {
-			setIsDeleting(false)
-		}
+const { fetchWidgets } = useWidgetsStore()
+const handleDelete = async () => {
+  setIsDeleting(true)
+  try {
+	const result = await deleteWidgetAction(widget.id)
+	if (result.success) {
+	  await fetchWidgets(widget.projectId)
+	  setDeleteDialogOpen(false)
+	} else {
+	  console.error("Error deleting widget:", result.error)
 	}
+  } catch (error) {
+	console.error("Error deleting widget:", error)
+  } finally {
+	setIsDeleting(false)
+  }
+}
 
 	const handleRefresh = async () => {
 		if (!onRefresh) return

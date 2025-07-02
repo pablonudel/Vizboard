@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import { useProjectConnections } from "@/hooks/projects/useProjectConnections"
 import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
-import { revalidateProjectWidgets } from "@/hooks/dashboard"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
@@ -124,26 +124,27 @@ const IntegratedDatatableConfigDialog = ({
 			})
 	}, [selectedConnections])
 
-	const handleSave = async () => {
-		if (selectedConnections.length < 2 || selectedTables.length === 0) return
-		if (!title.trim()) return
-		const configs = {
-			connectionIds: selectedConnections,
-			tables: selectedTables,
-		}
-		await upsertWidgetAction(
-			{
-				type: "datatables",
-				subtype: "integrated_dataTable",
-				title: title.trim(),
-				description: widgetDescription,
-				configs,
-				projectId: projectId,
-			},
-			editingWidget?.id
-		)
-		await revalidateProjectWidgets(projectId)
-		onClose()
+const { fetchWidgets } = useWidgetsStore()
+const handleSave = async () => {
+  if (selectedConnections.length < 2 || selectedTables.length === 0) return
+  if (!title.trim()) return
+  const configs = {
+	connectionIds: selectedConnections,
+	tables: selectedTables,
+  }
+  await upsertWidgetAction(
+	{
+	  type: "datatables",
+	  subtype: "integrated_dataTable",
+	  title: title.trim(),
+	  description: widgetDescription,
+	  configs,
+	  projectId: projectId,
+	},
+	editingWidget?.id
+  )
+  await fetchWidgets(projectId)
+  onClose()
 	}
 
 	// Loading states

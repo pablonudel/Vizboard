@@ -74,6 +74,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
     return connection?.title;
   }, [connectionId, projectData]);
 
+
   // Transform data for chart
   const chartData = useMemo(() => {
     if (!data || !configs) return [];

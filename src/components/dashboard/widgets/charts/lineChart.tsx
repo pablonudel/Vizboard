@@ -14,18 +14,19 @@ import {useState} from 'react';
 import { useTheme } from "next-themes";
 import { TooltipProps } from "recharts";
 
+
 interface LineChartWidgetProps {
   data: ChartDataPoint[];
   xAxisColumn: string;
   yAxisColumns: string[];
-  className?: string;
 }
 
-export function LineChartWidget({ 
-  data, 
-  xAxisColumn, 
+export function LineChartWidget({
+  data,
+  xAxisColumn,
   yAxisColumns
 }: LineChartWidgetProps) {
+
 
   const { theme } = useTheme();
   const isDark = theme === "dark" || theme === "system";
@@ -47,6 +48,7 @@ export function LineChartWidget({
       color: `var(--chart-${(index % 5) + 1})`
     };
   });
+
 
   if (!data || data.length === 0) {
     return (
