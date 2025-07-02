@@ -4,30 +4,28 @@ import DatatableWidget from "@/components/dashboard/widgets/datatable/datatableW
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget"
 import { ChartWidget } from "@/components/dashboard/widgets/charts/chartWidget"
-import { useProjectWidgets } from "@/hooks/dashboard"
-import { useMemo } from "react"
 
 export default function PublicDashboardLayout() {
 	const projectData = useProjectData()
-	const { widgets, orderedWidgetIds, isLoading, error } = useProjectWidgets(
-		projectData.id
-	)
-
-	const orderedWidgets = useMemo(() => {
-		if (!orderedWidgetIds || orderedWidgetIds.length === 0) return widgets
-		const widgetMap = Object.fromEntries(widgets.map((w: any) => [w.id, w]))
-		return orderedWidgetIds.map((id: string) => widgetMap[id]).filter(Boolean)
-	}, [widgets, orderedWidgetIds])
-
 	if (!projectData) {
 		return <div>Loading project data...</div>
 	}
-	if (isLoading) {
-		return <div>Loading widgets...</div>
-	}
-	if (error) {
-		return <div>Error loading widgets</div>
-	}
+	// Usa el orden del array si existe, si no, el orden natural
+	const widgets = projectData.widgets || []
+	// orderedWidgetIds puede venir de projectData, si no, usa el orden natural
+	const orderedWidgetIds =
+		projectData.orderedWidgetIds && projectData.orderedWidgetIds.length > 0
+			? projectData.orderedWidgetIds
+			: widgets.map((w: any) => w.id)
+	const widgetMap = Object.fromEntries(widgets.map((w: any) => [w.id, w]))
+	const orderedWidgets = orderedWidgetIds
+		.map((id: string) => widgetMap[id])
+		.filter(Boolean)
+
+	// DEBUG LOGS
+	console.log("WIDGETS", widgets)
+	console.log("ORDERED IDS", orderedWidgetIds)
+	console.log("ORDERED WIDGETS", orderedWidgets)
 
 	return (
 		<div className='min-h-screen bg-background'>
@@ -38,9 +36,12 @@ export default function PublicDashboardLayout() {
 				className='grid grid-cols-2 gap-4 p-4 mt-4 overflow-x-auto'
 				style={{ WebkitOverflowScrolling: "touch" }}>
 				{orderedWidgets.map((widget: any) => {
-					if (widget.type === "datatable") {
+					// Datatable widgets
+					if (widget.type === "datatable" || widget.type === "datatables") {
 						return <DatatableWidget widget={widget} key={widget.id} />
-					} else if (widget.type === "Integrated DataTable") {
+					}
+					// Integrated DataTable (por si acaso)
+					if (widget.type === "Integrated DataTable") {
 						return (
 							<IntegratedDatatableWidget
 								config={widget.configs}
@@ -48,7 +49,15 @@ export default function PublicDashboardLayout() {
 								key={widget.id}
 							/>
 						)
-					} else if (widget.type === "Charts" || widget.type === "Line") {
+					}
+					// Chart widgets (bar, area, line, etc)
+					if (
+						widget.type === "Charts" ||
+						widget.type === "Line" ||
+						widget.type === "bar_charts" ||
+						widget.type === "area_charts" ||
+						widget.type === "line_charts"
+					) {
 						return <ChartWidget widget={widget} key={widget.id} />
 					}
 					return null
