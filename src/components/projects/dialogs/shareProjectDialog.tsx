@@ -1,4 +1,5 @@
-import React from "react"
+import React, { useState } from "react"
+import { useProjectsStore } from "@/store/projects"
 import {
 	Dialog,
 	DialogContent,
@@ -13,13 +14,13 @@ import { Loader2 } from "lucide-react"
 interface ShareProjectDialogProps {
 	open: boolean
 	setOpen: (open: boolean) => void
-	project: { isPublic: boolean }
+	project: { id: string; isPublic: boolean; idPublic?: string | null }
 	loading: boolean
 	handleSwitch: (checked: boolean) => void
 	handleCopy: () => void
 	copySuccess: boolean
 	publicUrl: string
-	onRegeneratePublicId: () => void
+	// onRegeneratePublicId eliminado, ahora es local
 }
 
 export function ShareProjectDialog({
@@ -28,11 +29,48 @@ export function ShareProjectDialog({
 	project,
 	loading,
 	handleSwitch,
-	handleCopy,
-	copySuccess,
+	// copySuccess,
 	publicUrl,
-	onRegeneratePublicId,
 }: ShareProjectDialogProps) {
+	const updateProject = useProjectsStore((state) => state.updateProject)
+	const [regenLoading, setRegenLoading] = useState(false)
+	const [localIdPublic, setLocalIdPublic] = useState(project.idPublic || "")
+
+	// Solo sincronizar localIdPublic en el primer render (si el dialog se abre con un proyecto diferente)
+	React.useEffect(() => {
+		setLocalIdPublic(project.idPublic || "")
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [project.id])
+
+	const [copied, setCopied] = useState(false)
+	const handleCopyLink = async () => {
+		const url = localIdPublic
+			? `${window.location.origin}/public/${localIdPublic}`
+			: publicUrl
+		await navigator.clipboard.writeText(url)
+		setCopied(true)
+		setTimeout(() => setCopied(false), 1500)
+	}
+
+	const handleRegenerate = async () => {
+		setRegenLoading(true)
+		try {
+			const res = await fetch(`/api/projects/${project.id}/public`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ public: true }),
+			})
+			if (!res.ok) throw new Error("Failed to regenerate public link")
+			const data = await res.json()
+			setLocalIdPublic(data.idPublic || "")
+			// Actualizar el store global para que la lista de proyectos refleje el nuevo idPublic
+			updateProject(project.id, { idPublic: data.idPublic })
+		} catch {
+			// feedback de error opcional
+		} finally {
+			setRegenLoading(false)
+		}
+	}
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent>
@@ -60,17 +98,24 @@ export function ShareProjectDialog({
 						<div className='flex items-center gap-2'>
 							<span className='text-xs'>Public Link:</span>
 							<span className='truncate text-xs font-mono bg-muted px-2 py-1 rounded'>
-								{publicUrl}
+								{localIdPublic
+									? `${window.location.origin}/public/${localIdPublic}`
+									: publicUrl}
 							</span>
-							<Button size='sm' variant='outline' onClick={handleCopy}>
-								{copySuccess ? "Copied!" : "Copy"}
+							<Button size='sm' variant='outline' onClick={handleCopyLink}>
+								{copied ? "Copied!" : "Copy"}
 							</Button>
 						</div>
 						<Button
 							size='sm'
 							variant='secondary'
-							onClick={onRegeneratePublicId}>
-							Regenerate Link
+							disabled={regenLoading}
+							onClick={handleRegenerate}>
+							{regenLoading ? (
+								<Loader2 className='animate-spin w-4 h-4' />
+							) : (
+								"Regenerate Link"
+							)}
 						</Button>
 					</div>
 				)}
