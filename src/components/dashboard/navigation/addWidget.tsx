@@ -28,7 +28,7 @@ export function AddWidget({ onItemClick }: WidgetDropdownProps) {
 
 	return (
 		<SidebarGroup>
-			<div className='flex items-center justify-between px-2'>
+			<div className='flex items-center justify-between'>
 				<SidebarGroupLabel>{t("chart_types")}</SidebarGroupLabel>
 			</div>
 			<SidebarMenu>
