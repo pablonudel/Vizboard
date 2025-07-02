@@ -1,3 +1,4 @@
+// ...existing code...
 import { create } from "zustand"
 import { devtools } from "zustand/middleware"
 import type { Widget } from "@/types/dashboard/shared"
@@ -14,11 +15,16 @@ interface WidgetsState {
 	updateWidget: (widget: Widget, projectId: string) => Promise<void>
 	deleteWidget: (widgetId: string, projectId: string) => Promise<void>
 	reorderWidgets: (newOrder: string[]) => void
+	resetWidgets: () => void
 }
+// ...existing code...
 
 export const useWidgetsStore = create<WidgetsState>()(
 	devtools(
 		(set, get) => ({
+			resetWidgets: () => {
+				set({ widgets: [], orderedWidgetIds: [] })
+			},
 			widgets: [],
 			orderedWidgetIds: [],
 			isLoading: false,

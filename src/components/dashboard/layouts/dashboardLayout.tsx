@@ -31,11 +31,14 @@ function DashboardContent() {
 		useWidgetsStore()
 	useSidebar()
 
+	const { resetWidgets } = useWidgetsStore()
 	useEffect(() => {
 		if (projectData?.id) {
+			resetWidgets()
 			fetchWidgets(projectData.id)
 		}
-	}, [projectData?.id, fetchWidgets])
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [projectData?.id])
 
 	const orderedWidgets = useMemo(() => {
 		if (!orderedWidgetIds || orderedWidgetIds.length === 0) return widgets
