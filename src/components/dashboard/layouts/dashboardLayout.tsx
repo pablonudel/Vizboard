@@ -1,6 +1,6 @@
 "use client"
 
-import { DatatableWidget } from "@/components/dashboard/widgets/datatable/datatableWidget"
+import DatatableWidget from "@/components/dashboard/widgets/datatable/datatableWidget"
 import { ConfigDialog } from "@/components/dashboard/widgets/shared"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
@@ -16,41 +16,42 @@ import { ChartWidget } from "@/components/dashboard/widgets/charts/chartWidget"
 import { useSidebar } from "@/components/ui/sidebar"
 
 type Widget = {
-  id: string
-  type: string
-  configs?: unknown
-  // Add other properties as needed
+	id: string
+	type: string
+	configs?: unknown
+	// Add other properties as needed
 }
 
-export default DashboardContent;
+export default DashboardContent
 
 function DashboardContent() {
-  const projectData = useProjectData()
-  const { data: session } = useSession()
-  const { widgets, orderedWidgetIds, fetchWidgets, isLoading, error } = useWidgetsStore()
-  useSidebar()
+	const projectData = useProjectData()
+	const { data: session } = useSession()
+	const { widgets, orderedWidgetIds, fetchWidgets, isLoading, error } =
+		useWidgetsStore()
+	useSidebar()
 
-  useEffect(() => {
-	if (projectData?.id) {
-	  fetchWidgets(projectData.id)
+	useEffect(() => {
+		if (projectData?.id) {
+			fetchWidgets(projectData.id)
+		}
+	}, [projectData?.id, fetchWidgets])
+
+	const orderedWidgets = useMemo(() => {
+		if (!orderedWidgetIds || orderedWidgetIds.length === 0) return widgets
+		const widgetMap = Object.fromEntries(widgets.map((w: Widget) => [w.id, w]))
+		return orderedWidgetIds.map((id: string) => widgetMap[id]).filter(Boolean)
+	}, [widgets, orderedWidgetIds])
+
+	if (!projectData) {
+		return <div>Loading project data...</div>
 	}
-  }, [projectData?.id, fetchWidgets])
-
-  const orderedWidgets = useMemo(() => {
-	if (!orderedWidgetIds || orderedWidgetIds.length === 0) return widgets
-	const widgetMap = Object.fromEntries(widgets.map((w: Widget) => [w.id, w]))
-	return orderedWidgetIds.map((id: string) => widgetMap[id]).filter(Boolean)
-  }, [widgets, orderedWidgetIds])
-
- if (!projectData) {
-   return <div>Loading project data...</div>
- }
- if (isLoading) {
-   return <div>Loading widgets...</div>
- }
- if (error) {
-   return <div>Error loading widgets</div>
- }
+	if (isLoading && !useWidgetsStore.getState().hasLoadedOnce) {
+		return <div>Loading widgets...</div>
+	}
+	if (error) {
+		return <div>Error loading widgets</div>
+	}
 
 	return (
 		<SidebarInset>
