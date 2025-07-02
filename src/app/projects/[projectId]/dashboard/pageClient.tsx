@@ -119,7 +119,7 @@ export default function DashboardClient({ projectId }: { projectId: string }) {
 		<div id='dashboard-root'>
 			<ProjectDataProvider initialProjectData={projectData}>
 				<SidebarProvider>
-					<AppSidebar projectList={projectList} />
+					<AppSidebar projectList={projectList} activeProjectId={projectData.id} />
 					<DashboardLayout />
 				</SidebarProvider>
 			</ProjectDataProvider>
