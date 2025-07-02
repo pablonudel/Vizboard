@@ -118,8 +118,23 @@ export const useWidgetsStore = create<WidgetsState>()(
 					})
 				}
 			},
-			reorderWidgets(newOrder) {
+			async reorderWidgets(newOrder) {
+				const prevOrder = get().orderedWidgetIds
 				set({ orderedWidgetIds: newOrder })
+				try {
+					// Asume que el proyectoId está en el primer widget (ajusta si lo tienes en otro lado)
+					const widgets = get().widgets
+					const projectId = widgets[0]?.projectId || null
+					if (projectId) {
+						await fetch(`/api/projects/${projectId}/widgets/order`, {
+							method: "PUT",
+							headers: { "Content-Type": "application/json" },
+							body: JSON.stringify({ orderedWidgetIds: newOrder }),
+						})
+					}
+				} catch (e) {
+					set({ orderedWidgetIds: prevOrder })
+				}
 			},
 		}),
 		{ name: "widgets-store" }

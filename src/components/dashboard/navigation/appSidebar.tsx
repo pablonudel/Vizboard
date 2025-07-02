@@ -1,6 +1,20 @@
 "use client"
 
 import * as React from "react"
+import {
+	DndContext,
+	closestCenter,
+	PointerSensor,
+	useSensor,
+	useSensors,
+} from "@dnd-kit/core"
+import {
+	arrayMove,
+	SortableContext,
+	verticalListSortingStrategy,
+	useSortable,
+} from "@dnd-kit/sortable"
+import { CSS } from "@dnd-kit/utilities"
 
 import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import {
@@ -34,7 +48,7 @@ export function AppSidebar({
 	activeProjectId,
 	...props
 }: AppSidebarProps) {
-	const { widgets, orderedWidgetIds } = useWidgetsStore()
+	const { widgets, orderedWidgetIds, reorderWidgets } = useWidgetsStore()
 	const { openCreateDialog } = useDialogActions()
 	const { t } = useLanguage()
 
@@ -56,10 +70,73 @@ export function AppSidebar({
 
 	// Mapeo ordenado de widgets según orderedWidgetIds, igual que dashboardLayout
 	const widgetMap = Object.fromEntries(widgets.map((w) => [w.id, w]))
+
 	const orderedWidgets =
 		orderedWidgetIds && orderedWidgetIds.length > 0
 			? [...orderedWidgetIds].map((id: string) => widgetMap[id]).filter(Boolean)
 			: widgets
+
+	// DND-kit setup
+	const sensors = useSensors(
+		useSensor(PointerSensor, {
+			activationConstraint: { distance: 5 },
+		})
+	)
+
+	function handleDragEnd(event: any) {
+		const { active, over } = event
+		if (active && over && active.id !== over.id) {
+			const oldIndex = orderedWidgets.findIndex((w) => w.id === active.id)
+			const newIndex = orderedWidgets.findIndex((w) => w.id === over.id)
+			if (oldIndex !== -1 && newIndex !== -1) {
+				const newOrder = arrayMove(
+					orderedWidgets.map((w) => w.id),
+					oldIndex,
+					newIndex
+				)
+				reorderWidgets(newOrder)
+			}
+		}
+	}
+
+	function restrictToVerticalAxis(transform: any) {
+		return {
+			...transform,
+			x: 0,
+		}
+	}
+
+	function SortableSidebarMenuItem({
+		widget,
+		children,
+	}: {
+		widget: any
+		children: React.ReactNode
+	}) {
+		const {
+			attributes,
+			listeners,
+			setNodeRef,
+			transform,
+			transition,
+			isDragging,
+		} = useSortable({ id: widget.id, transform: restrictToVerticalAxis })
+		const style = {
+			transform: CSS.Transform.toString(restrictToVerticalAxis(transform)),
+			transition,
+			opacity: isDragging ? 0.5 : 1,
+			cursor: "grab",
+		}
+		return (
+			<SidebarMenuItem
+				ref={setNodeRef}
+				style={style}
+				{...attributes}
+				{...listeners}>
+				{children}
+			</SidebarMenuItem>
+		)
+	}
 
 	return (
 		<Sidebar {...props}>
@@ -76,24 +153,33 @@ export function AppSidebar({
 				<SidebarGroup>
 					<SidebarGroupLabel>Dashboard Tree</SidebarGroupLabel>
 					<SidebarGroupContent>
-						<SidebarMenu>
-							{orderedWidgets.map((widget) => {
-								const Icon = getWidgetIcon(widget.type)
-								return (
-									<SidebarMenuItem key={widget.id}>
-										<SidebarMenuButton className='flex items-center justify-between gap-3 hover:[&>svg:last-child]:opacity-100'>
-											<div className='space-x-4 flex items-center'>
-												<Icon className='w-4 h-4' />
-												<span className='truncate text-ellipsis max-w-[150px]'>
-													{widget.title || t(widget.subtype)}
-												</span>
-											</div>
-											<ChevronsUpDown className='opacity-0 transition-opacity duration-150' />
-										</SidebarMenuButton>
-									</SidebarMenuItem>
-								)
-							})}
-						</SidebarMenu>
+						<DndContext
+							sensors={sensors}
+							collisionDetection={closestCenter}
+							onDragEnd={handleDragEnd}>
+							<SortableContext
+								items={orderedWidgets.map((w) => w.id)}
+								strategy={verticalListSortingStrategy}>
+								<SidebarMenu>
+									{orderedWidgets.map((widget) => {
+										const Icon = getWidgetIcon(widget.type)
+										return (
+											<SortableSidebarMenuItem key={widget.id} widget={widget}>
+												<SidebarMenuButton className='flex items-center justify-between gap-3 hover:[&>svg:last-child]:opacity-100'>
+													<div className='space-x-4 flex items-center'>
+														<Icon className='w-4 h-4' />
+														<span className='truncate text-ellipsis max-w-[150px]'>
+															{widget.title || t(widget.subtype)}
+														</span>
+													</div>
+													<ChevronsUpDown className='opacity-0 transition-opacity duration-150' />
+												</SidebarMenuButton>
+											</SortableSidebarMenuItem>
+										)
+									})}
+								</SidebarMenu>
+							</SortableContext>
+						</DndContext>
 					</SidebarGroupContent>
 				</SidebarGroup>
 			</SidebarContent>
