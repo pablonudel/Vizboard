@@ -89,18 +89,8 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 		hookParams.connectionId = connectionId
 	}
 
-	const { data, loading, error, refetch } = useTableDataWithSchema(hookParams)
-
-	// LOGS DE TESTEO
-	// console.log(
-	// 	"DatatableWidget: schemas keys",
-	// 	Object.keys(projectData.schemas ?? {})
-	// )
-	// console.log("DatatableWidget: connectionId", connectionId)
-	// console.log(
-	// 	"DatatableWidget: schema for connection",
-	// 	projectData.schemas?.[connectionId]
-	// )
+	const { data, loading, error, refetch, tableSchema, fullSchema } =
+		useTableDataWithSchema(hookParams)
 
 	// Remove debugging logs and improve typings
 	const connectionTitle = useMemo(() => {
@@ -116,8 +106,9 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 		return connection?.title
 	}, [connectionId, projectData])
 
-	// Use strictly typed schemas, with fallback
+	// (Ya extraído arriba en la única llamada al hook)
 	const columns = useMemo(() => {
+		// 1. Preferir el schema del provider si existe y tiene la tabla
 		const schemas = projectData.schemas ?? {}
 		let schemaTables: Record<string, unknown> | undefined
 		if (connectionId && typeof schemas[connectionId] === "object") {
@@ -130,13 +121,19 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 					? (firstSchema as Record<string, unknown>)
 					: undefined
 		}
-		// Force dbaccess column type to 'json' for visual testing
+		// Si el schema del provider no tiene la tabla, usar el del hook
+		let effectiveSchema = schemaTables
+		if (!effectiveSchema || !effectiveSchema[selectedTable]) {
+			// fullSchema es el objeto completo { [tableName]: ... }
+			effectiveSchema =
+				fullSchema && typeof fullSchema === "object" ? fullSchema : undefined
+		}
 		if (
-			schemaTables &&
-			typeof schemaTables === "object" &&
-			schemaTables[selectedTable]
+			effectiveSchema &&
+			typeof effectiveSchema === "object" &&
+			effectiveSchema[selectedTable]
 		) {
-			const table = schemaTables[selectedTable] as {
+			const table = effectiveSchema[selectedTable] as {
 				columns?: Record<string, unknown>[]
 			}
 			if (Array.isArray(table.columns)) {
@@ -145,11 +142,11 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 				)
 			}
 		}
-		if (!schemaTables || typeof schemaTables !== "object") {
+		if (!effectiveSchema || typeof effectiveSchema !== "object") {
 			return []
 		}
-		return getTableColumnsFromSchema(schemaTables, selectedTable, {})
-	}, [projectData.schemas, connectionId, selectedTable])
+		return getTableColumnsFromSchema(effectiveSchema, selectedTable, {})
+	}, [projectData.schemas, connectionId, selectedTable, fullSchema])
 
 	return (
 		<Card className='bg-muted/50 border-none rounded-md min-w-0 col-span-2'>

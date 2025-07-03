@@ -36,12 +36,12 @@ export default function PublicDashboardLayout() {
 				className='grid grid-cols-2 gap-4 p-4 mt-4 overflow-x-auto'
 				style={{ WebkitOverflowScrolling: "touch" }}>
 				{orderedWidgets.map((widget: any) => {
-					// Datatable widgets
-					if (widget.type === "datatable" || widget.type === "datatables") {
-						return <DatatableWidget widget={widget} key={widget.id} />
-					}
-					// Integrated DataTable
-					if (widget.type === "Integrated DataTable") {
+					// Integrated DataTable: detectar por tipo o subtipo
+					if (
+						widget.type === "Integrated DataTable" ||
+						(widget.type === "datatables" &&
+							widget.subtype === "integrated_dataTable")
+					) {
 						return (
 							<IntegratedDatatableWidget
 								config={widget.configs}
@@ -49,6 +49,10 @@ export default function PublicDashboardLayout() {
 								key={widget.id}
 							/>
 						)
+					}
+					// Datatable widgets (simple)
+					if (widget.type === "datatable" || widget.type === "datatables") {
+						return <DatatableWidget widget={widget} key={widget.id} />
 					}
 					// Chart widgets (bar, area, line, etc)
 					if (

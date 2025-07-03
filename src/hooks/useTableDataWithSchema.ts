@@ -15,11 +15,7 @@ const fetcher = async ({
 	tableName: string
 	connectionId?: string
 }) => {
-	console.log("Fetcher called with:", { projectId, tableName, connectionId })
-
 	if (connectionId) {
-		console.log("Trying with connectionId:", connectionId)
-
 		const dataRes = await fetch(
 			`/api/tabledata?connectionId=${connectionId}&tableName=${encodeURIComponent(
 				tableName
@@ -29,8 +25,6 @@ const fetcher = async ({
 
 		// If connectionId fails try with projectId
 		if (!dataRes.ok || !schemaRes.ok) {
-			console.log("Connection not found, falling back to projectId:", projectId)
-
 			if (projectId) {
 				const dataResFallback = await fetch(
 					`/api/tabledata?projectId=${projectId}&tableName=${encodeURIComponent(
@@ -58,13 +52,6 @@ const fetcher = async ({
 				const fullSchema = schemaJson.schema
 				const tableSchema = fullSchema?.[tableName] || null
 
-				console.log("Fallback fetcher result:", {
-					dataLength: tableData?.length,
-					hasSchema: !!tableSchema,
-					tableName,
-					fallbackUsed: true,
-				})
-
 				return {
 					data: Array.isArray(tableData) ? tableData : [],
 					tableSchema,
@@ -86,18 +73,9 @@ const fetcher = async ({
 			schemaRes.json(),
 		])
 
-		// console.log('RAW /api/tabledata response:', dataJson);
-
 		const tableData = dataJson.data || []
 		const fullSchema = schemaJson.schema
 		const tableSchema = fullSchema?.[tableName] || null
-
-		console.log("Fetcher result:", {
-			dataLength: tableData?.length,
-			hasSchema: !!tableSchema,
-			tableName,
-			connectionId,
-		})
 
 		return {
 			data: Array.isArray(tableData) ? tableData : [],
@@ -107,8 +85,6 @@ const fetcher = async ({
 			isStale: schemaJson.isStale || false,
 		}
 	} else if (projectId) {
-		// console.log('No connectionId provided, using projectId:', projectId);
-
 		const dataRes = await fetch(
 			`/api/tabledata?projectId=${projectId}&tableName=${encodeURIComponent(
 				tableName
@@ -132,13 +108,6 @@ const fetcher = async ({
 		const tableData = dataJson.data || []
 		const fullSchema = schemaJson.schema
 		const tableSchema = fullSchema?.[tableName] || null
-
-		console.log("ProjectId fetcher result:", {
-			dataLength: tableData?.length,
-			hasSchema: !!tableSchema,
-			tableName,
-			projectId,
-		})
 
 		return {
 			data: Array.isArray(tableData) ? tableData : [],
@@ -177,13 +146,13 @@ export function useTableDataWithSchema<T = unknown>({
 	)
 
 	const refetch = useCallback(() => {
-		console.log("Manual refetch called")
 		mutate()
 	}, [mutate])
 
 	return {
 		data: data?.data || null,
 		tableSchema: data?.tableSchema || null,
+		fullSchema: data?.fullSchema || null,
 		loading: isLoading,
 		error: error?.message || null,
 		refetch,

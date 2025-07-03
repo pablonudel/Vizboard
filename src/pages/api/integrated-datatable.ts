@@ -52,13 +52,17 @@ export default async function handler(
 		let allRows: IntegratedDatatableRow[] = []
 		let allColumnsSet = new Set<string>()
 		for (const conn of connections) {
-			const result = await GetTableData(conn.dbAccess, table)
-			if (result && Array.isArray(result.data)) {
-				const rowsWithSource = result.data.map((row: any) => {
-					Object.keys(row).forEach((col) => allColumnsSet.add(col))
-					return { ...row, dbsource: conn.title || conn.id }
-				})
-				allRows = allRows.concat(rowsWithSource)
+			try {
+				const result = await GetTableData(conn.dbAccess, table)
+				if (result && Array.isArray(result.data)) {
+					const rowsWithSource = result.data.map((row: any) => {
+						Object.keys(row).forEach((col) => allColumnsSet.add(col))
+						return { ...row, dbsource: conn.title || conn.id }
+					})
+					allRows = allRows.concat(rowsWithSource)
+				}
+			} catch (err) {
+				// Silenciar errores individuales de conexiones
 			}
 		}
 		// Unify columns
@@ -72,7 +76,6 @@ export default async function handler(
 		}
 		return res.status(200).json(response)
 	} catch (error) {
-		console.error("Error en integrated-datatable:", error)
 		return res.status(400).json({ error: "Error procesando la solicitud" })
 	}
 }
