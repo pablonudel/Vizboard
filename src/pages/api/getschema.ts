@@ -9,11 +9,11 @@ export default async function handler(
 	const params = req.method === "POST" ? req.body : req.query
 	let { connectionId, projectId } = params
 
-	console.log("getschema API called with:", {
-		connectionId,
-		projectId,
-		method: req.method,
-	})
+	// console.log("getschema API called with:", {
+	// 	connectionId,
+	// 	projectId,
+	// 	method: req.method,
+	// })
 
 	// find the first valid connection in the project
 	if (!connectionId && projectId) {

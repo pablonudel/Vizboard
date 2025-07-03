@@ -6,6 +6,7 @@ import { DialogMode } from "@/store/dashboard/widgetDialogStore"
 import { SelectedItem } from "@/types/widgets"
 import { Widget } from "@prisma/client"
 import { ChartConfigComponent } from "@/components/dashboard/widgets/charts/chartConfig"
+import { SectionTitleConfig } from "@/components/dashboard/widgets/sectionTitle/sectionTitleConfig"
 
 interface ConfigRendererProps {
 	selectedItem: SelectedItem
@@ -127,7 +128,19 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 					/>
 				)
 			}
-
+			case "text_titles":
+				if (normalizedSubtype === "section_title") {
+					return (
+						<SectionTitleConfig
+							key={componentKey}
+							mode={mode}
+							editingWidget={editingWidget}
+							editingWidgetId={editingWidgetId}
+							onClose={onClose}
+							isDialogOpen={isDialogOpen}
+						/>
+					)
+				}
 			default:
 				return <div>Settings not available</div>
 		}

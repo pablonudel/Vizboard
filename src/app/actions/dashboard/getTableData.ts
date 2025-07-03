@@ -10,11 +10,11 @@ export async function GetTableData(
 		return { error: "Missing database access or table name." }
 	}
 
-	console.log("GetTableData called with:", {
-		hasDbAccess: !!encryptedDbAccess,
-		tableName,
-		dbAccessLength: encryptedDbAccess?.length,
-	})
+	// console.log("GetTableData called with:", {
+	// 	hasDbAccess: !!encryptedDbAccess,
+	// 	tableName,
+	// 	dbAccessLength: encryptedDbAccess?.length,
+	// })
 
 	const { result, error } = await withKnexConnection(
 		encryptedDbAccess,

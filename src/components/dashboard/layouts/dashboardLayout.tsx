@@ -13,6 +13,7 @@ import { useMemo } from "react"
 import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget"
 import { ChartWidget } from "@/components/dashboard/widgets/charts/chartWidget"
 import { useSidebar } from "@/components/ui/sidebar"
+import SectionTitle from "@/components/dashboard/widgets/sectionTitle/sectionTitle"
 
 type Widget = {
 	id: string
@@ -107,6 +108,8 @@ function DashboardContent() {
 						].includes(type)
 					) {
 						return <ChartWidget widget={widget} key={widget.id} />
+					} else if (type === "text_titles" && subtype === "section_title") {
+						return <SectionTitle widget={widget} key={widget.id} />
 					}
 					return null
 				})}

@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Card, CardContent } from "@/components/ui/card"
 import { BarChart3, Table, Settings, Plus, Edit } from "lucide-react"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 export const ConfigDialog: React.FC = () => {
 	const { isDialogOpen, mode, selectedItem } = useDialogState()
@@ -112,20 +113,18 @@ export const ConfigDialog: React.FC = () => {
 					<Separator />
 				</DialogHeader>
 
-				<div className='overflow-y-auto max-h-[calc(90vh-140px)] pr-2'>
-					<Card className='border-0 shadow-none'>
-						<CardContent className='p-0'>
-							<ConfigRenderer
-								selectedItem={selectedItem}
-								mode={mode}
-								editingWidget={editingWidget}
-								editingWidgetId={editingWidget?.id || null}
-								onClose={closeDialog}
-								isDialogOpen={isDialogOpen}
-							/>
-						</CardContent>
-					</Card>
-				</div>
+				<ScrollArea className='max-h-[calc(90vh-200px)] pr-4'>
+					<CardContent className='p-0'>
+						<ConfigRenderer
+							selectedItem={selectedItem}
+							mode={mode}
+							editingWidget={editingWidget}
+							editingWidgetId={editingWidget?.id || null}
+							onClose={closeDialog}
+							isDialogOpen={isDialogOpen}
+						/>
+					</CardContent>
+				</ScrollArea>
 			</DialogContent>
 		</Dialog>
 	)

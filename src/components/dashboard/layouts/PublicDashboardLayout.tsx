@@ -4,6 +4,7 @@ import DatatableWidget from "@/components/dashboard/widgets/datatable/datatableW
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget"
 import { ChartWidget } from "@/components/dashboard/widgets/charts/chartWidget"
+import SectionTitle from "@/components/dashboard/widgets/sectionTitle/sectionTitle"
 
 export default function PublicDashboardLayout() {
 	const projectData = useProjectData()
@@ -62,6 +63,13 @@ export default function PublicDashboardLayout() {
 						widget.type === "line_charts"
 					) {
 						return <ChartWidget widget={widget} key={widget.id} />
+					}
+					// Section Title widget
+					if (
+						widget.type === "text_titles" &&
+						widget.subtype === "section_title"
+					) {
+						return <SectionTitle widget={widget} key={widget.id} />
 					}
 					return null
 				})}

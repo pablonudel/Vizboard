@@ -18,13 +18,7 @@ import { Separator } from "@/components/ui/separator"
 import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import { useDialogActions } from "@/store/dashboard/widgetDialogStore"
 import { Widget } from "@prisma/client"
-import {
-	EllipsisVertical,
-	Edit,
-	RefreshCw,
-	Trash2,
-	Settings,
-} from "lucide-react"
+import { EllipsisVertical, Edit, RefreshCw, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import { usePathname } from "next/navigation"
@@ -48,23 +42,23 @@ export default function WidgetSettingsMenu({
 	const isPublicDashboard =
 		projectData?.isPublic && pathname.startsWith("/public/")
 
-const { fetchWidgets } = useWidgetsStore()
-const handleDelete = async () => {
-  setIsDeleting(true)
-  try {
-	const result = await deleteWidgetAction(widget.id)
-	if (result.success) {
-	  await fetchWidgets(widget.projectId)
-	  setDeleteDialogOpen(false)
-	} else {
-	  console.error("Error deleting widget:", result.error)
+	const { fetchWidgets } = useWidgetsStore()
+	const handleDelete = async () => {
+		setIsDeleting(true)
+		try {
+			const result = await deleteWidgetAction(widget.id)
+			if (result.success) {
+				await fetchWidgets(widget.projectId)
+				setDeleteDialogOpen(false)
+			} else {
+				console.error("Error deleting widget:", result.error)
+			}
+		} catch (error) {
+			console.error("Error deleting widget:", error)
+		} finally {
+			setIsDeleting(false)
+		}
 	}
-  } catch (error) {
-	console.error("Error deleting widget:", error)
-  } finally {
-	setIsDeleting(false)
-  }
-}
 
 	const handleRefresh = async () => {
 		if (!onRefresh) return

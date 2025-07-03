@@ -87,7 +87,7 @@ model Widget {
   description String?
   type        String
   subtype     String?
-  configs     Json
+  configs     Json?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   project     Project  @relation(fields: [projectId], references: [id])

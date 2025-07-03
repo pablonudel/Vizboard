@@ -9,12 +9,12 @@ export default async function handler(
 	const params = req.method === "POST" ? req.body : req.query
 	let { connectionId, projectId, tableName } = params
 
-	console.log("tabledata API called with:", {
-		connectionId,
-		projectId,
-		tableName,
-		method: req.method,
-	})
+	// console.log("tabledata API called with:", {
+	// 	connectionId,
+	// 	projectId,
+	// 	tableName,
+	// 	method: req.method,
+	// })
 
 	if (!tableName) {
 		console.error("Missing tableName")
@@ -35,11 +35,9 @@ export default async function handler(
 	}
 
 	if (!connectionId) {
-		return res
-			.status(400)
-			.json({
-				error: "Missing connectionId or projectId with valid connection",
-			})
+		return res.status(400).json({
+			error: "Missing connectionId or projectId with valid connection",
+		})
 	}
 
 	const connection = await prisma.dbConnection.findUnique({
@@ -48,11 +46,11 @@ export default async function handler(
 	if (!connection)
 		return res.status(404).json({ error: "Connection not found" })
 
-	console.log("Using connection:", {
-		connectionId: connection.id,
-		title: connection.title,
-		hasDbAccess: !!connection.dbAccess,
-	})
+	// console.log("Using connection:", {
+	// 	connectionId: connection.id,
+	// 	title: connection.title,
+	// 	hasDbAccess: !!connection.dbAccess,
+	// })
 
 	const result = await GetTableData(
 		String(connection.dbAccess),
