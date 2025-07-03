@@ -1,4 +1,3 @@
-// ...existing code...
 import { create } from "zustand"
 import { devtools } from "zustand/middleware"
 import type { Widget } from "@/types/dashboard/shared"
@@ -17,7 +16,6 @@ interface WidgetsState {
 	reorderWidgets: (newOrder: string[]) => void
 	resetWidgets: () => void
 }
-// ...existing code...
 
 export const useWidgetsStore = create<WidgetsState>()(
 	devtools(
@@ -65,7 +63,6 @@ export const useWidgetsStore = create<WidgetsState>()(
 						headers: { "Content-Type": "application/json" },
 					})
 					if (!res.ok) throw new Error("Error al crear widget")
-					// Opcional: puedes actualizar el store con la respuesta real del backend aquí
 				} catch (e) {
 					set({
 						widgets: prevWidgets,
@@ -122,7 +119,6 @@ export const useWidgetsStore = create<WidgetsState>()(
 				const prevOrder = get().orderedWidgetIds
 				set({ orderedWidgetIds: newOrder })
 				try {
-					// Asume que el proyectoId está en el primer widget (ajusta si lo tienes en otro lado)
 					const widgets = get().widgets
 					const projectId = widgets[0]?.projectId || null
 					if (projectId) {

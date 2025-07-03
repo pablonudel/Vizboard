@@ -1,8 +1,7 @@
 import { Widget } from "@/types/widgets"
 
-/**
- * Normaliza el tipo y subtipo de un widget para que coincidan con los valores canónicos definidos en src/lib/widget.ts
- */
+// Normalizes the type and subtype of a widget
+
 const extractWidgetTypeInfo = (widget: {
 	type: string
 	subtype?: string
@@ -116,7 +115,6 @@ const extractWidgetTypeInfo = (widget: {
 		}
 		return { type: "text_titles", subtype }
 	}
-	// fallback
 	return { type: widget.type, subtype: widget.subtype }
 }
 

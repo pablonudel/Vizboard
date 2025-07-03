@@ -46,7 +46,7 @@ export function LineChartWidget({
 
 	const showLabels = brushRange.endIndex - brushRange.startIndex + 1 <= 11
 
-	// Generate chart configuration for colors
+	// Colors
 	const chartConfig: ChartConfig = {}
 	yAxisColumns.forEach((column, index) => {
 		chartConfig[column] = {
@@ -63,14 +63,14 @@ export function LineChartWidget({
 		)
 	}
 
-	// Custom tooltip content for date formatting
+	// Tooltip
 	function CustomChartTooltipContent(props: TooltipProps<string, string>) {
 		const { label, payload, ...rest } = props
 		let formattedLabel = label
 		if (typeof label === "string" && /^\d{4}-\d{2}-\d{2}/.test(label)) {
 			const date = new Date(label)
 			if (!isNaN(date.getTime())) {
-				formattedLabel = date.toLocaleString() // local date + time
+				formattedLabel = date.toLocaleString()
 			}
 		}
 		return (
@@ -89,15 +89,12 @@ export function LineChartWidget({
 					axisLine={false}
 					tickFormatter={(value: string | number) => {
 						const str = String(value)
-						// Regex simple para YYYY-MM-DD
 						if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
 							const date = new Date(str)
 							if (!isNaN(date.getTime())) {
-								// Local format
 								return date.toLocaleDateString()
 							}
 						}
-						// If not, truncate to 10 characters
 						return str.length > 10 ? `${str.slice(0, 10)}...` : str
 					}}
 				/>
@@ -115,15 +112,12 @@ export function LineChartWidget({
 					onChange={handleBrushChange}
 					tickFormatter={(value: string | number) => {
 						const str = String(value)
-						// Regex simple para YYYY-MM-DD
 						if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
 							const date = new Date(str)
 							if (!isNaN(date.getTime())) {
-								// Formato local corto (xx/xx/xxxx)
 								return date.toLocaleDateString()
 							}
 						}
-						// If not, truncate to 10 characters
 						return str.length > 10 ? `${str.slice(0, 10)}...` : str
 					}}
 				/>

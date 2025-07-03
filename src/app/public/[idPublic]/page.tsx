@@ -7,7 +7,6 @@ export default async function Page(props: { params: { idPublic: string } }) {
 	const params = await props.params
 	const { idPublic } = params
 
-	// Buscar el proyecto por idPublic y asegurarse que sea público
 	const project = await prisma.project.findUnique({
 		where: { idPublic },
 		include: {
@@ -20,16 +19,15 @@ export default async function Page(props: { params: { idPublic: string } }) {
 		return <>Not found or not public</> // Todo: Create a NotFound page
 	}
 
-	// Construir projectData (ajusta según tus necesidades)
 	const connections = project.dbconnections.map((db) => ({
 		id: db.id,
-		name: db.name || db.title, // Asegura compatibilidad
-		title: db.title, // Para badge en widgets
-		type: db.type, // Si usas el tipo en el badge
+		name: db.name || db.title,
+		title: db.title,
+		type: db.type,
 		status: db.isValid ? "active" : "inactive",
 	}))
 
-	// Obtener schemas para todas las conexiones del proyecto
+	// Get schemas for all connections in the project
 	const schemas: Record<string, any> = {}
 	for (const db of project.dbconnections) {
 		try {
@@ -51,7 +49,7 @@ export default async function Page(props: { params: { idPublic: string } }) {
 		isPublic: project.isPublic,
 		idPublic: project.idPublic,
 		connections,
-		schemas, // Ahora incluye los schemas
+		schemas,
 		widgets: project.widgets,
 		orderedWidgetIds: project.orderedWidgetIds,
 	}

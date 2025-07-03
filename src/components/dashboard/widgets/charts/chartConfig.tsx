@@ -85,25 +85,21 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 	const projectData = useProjectData()
 	const projectId = projectData?.id
 
-	// Get fresh widget data and actions from Zustand store
 	const { setFreshWidgetData } = useDialogActions()
 	const { currentWidget } = useEditingWidget()
 
-	// Get fresh widget data from database when editing
 	const {
 		widget: freshWidget,
 		isLoading: widgetLoading,
 		refreshWidget,
 	} = useWidget(editingWidgetId)
 
-	// Update store with fresh widget data when it's loaded
 	useEffect(() => {
 		if (freshWidget) {
 			setFreshWidgetData(freshWidget)
 		}
 	}, [freshWidget, setFreshWidgetData])
 
-	// Fetch real connections for this project
 	const {
 		connections,
 		isLoading: connectionsLoading,
@@ -268,7 +264,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 		}
 	}, [selectedConnectionId, selectedTable, mode])
 
-	// Limpiar yAxisColumns si cambian las columnas disponibles
+	// Clear yAxisColumns if the available columns change
 	useEffect(() => {
 		setYAxisColumns((prev) =>
 			prev.filter((col) => numericColumns.includes(col))
@@ -299,79 +295,79 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 		}
 	}
 
-const { fetchWidgets } = useWidgetsStore()
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault()
+	const { fetchWidgets } = useWidgetsStore()
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault()
 
-  if (!projectId) {
-	throw new Error("No projectId found")
-  }
+		if (!projectId) {
+			throw new Error("No projectId found")
+		}
 
-  if (!selectedConnectionId) {
-	throw new Error("No connection selected")
-  }
+		if (!selectedConnectionId) {
+			throw new Error("No connection selected")
+		}
 
-  if (!selectedTable) {
-	throw new Error("No table selected")
-  }
+		if (!selectedTable) {
+			throw new Error("No table selected")
+		}
 
-  if (!xAxisColumn) {
-	throw new Error("X-axis column is required")
-  }
+		if (!xAxisColumn) {
+			throw new Error("X-axis column is required")
+		}
 
-  if (yAxisColumns.length === 0) {
-	throw new Error("At least one Y-axis column is required")
-  }
+		if (yAxisColumns.length === 0) {
+			throw new Error("At least one Y-axis column is required")
+		}
 
-  if (!title.trim()) {
-	throw new Error("Title is required")
-  }
+		if (!title.trim()) {
+			throw new Error("Title is required")
+		}
 
-  // Filtrar yAxisColumns para evitar columnas residuales
-  const filteredYAxisColumns = yAxisColumns.filter((col) =>
-	numericColumns.includes(col)
-  )
-  const configs: ChartConfig = {
-	connectionId: selectedConnectionId,
-	tableName: selectedTable,
-	xAxisColumn,
-	yAxisColumns: filteredYAxisColumns,
-	chartType,
-  }
+		// Filter yAxisColumns to avoid residual columns
+		const filteredYAxisColumns = yAxisColumns.filter((col) =>
+			numericColumns.includes(col)
+		)
+		const configs: ChartConfig = {
+			connectionId: selectedConnectionId,
+			tableName: selectedTable,
+			xAxisColumn,
+			yAxisColumns: filteredYAxisColumns,
+			chartType,
+		}
 
-  // Mapear chartType a type y subtype de widget para guardar correctamente (snake_case)
-  const chartTypeKey = chartType.toLowerCase()
-  const chartTypeToType: Record<string, string> = {
-	bar: "bar_charts",
-	line: "line_charts",
-	area: "area_charts",
-	pie: "pie_charts",
-  }
-  const chartTypeToSubtype: Record<string, string> = {
-	bar: "basic_bar",
-	line: "basic_line",
-	area: "basic_area",
-	pie: "basic_pie",
-  }
-  const widgetData = {
-	projectId,
-	type: chartTypeToType[chartTypeKey] || "bar_charts",
-	subtype: chartTypeToSubtype[chartTypeKey] || "basic_bar",
-	title:
-	  title ||
-	  `${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
-	description,
-	configs,
-  }
-  // Normaliza type/subtype antes de enviar
-  const normalizedWidgetData = {
-	...widgetData,
-	...extractWidgetTypeInfo(widgetData),
-  }
+		// Map chartType to widget type and subtype to save correctly (snake_case)
+		const chartTypeKey = chartType.toLowerCase()
+		const chartTypeToType: Record<string, string> = {
+			bar: "bar_charts",
+			line: "line_charts",
+			area: "area_charts",
+			pie: "pie_charts",
+		}
+		const chartTypeToSubtype: Record<string, string> = {
+			bar: "basic_bar",
+			line: "basic_line",
+			area: "basic_area",
+			pie: "basic_pie",
+		}
+		const widgetData = {
+			projectId,
+			type: chartTypeToType[chartTypeKey] || "bar_charts",
+			subtype: chartTypeToSubtype[chartTypeKey] || "basic_bar",
+			title:
+				title ||
+				`${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart`,
+			description,
+			configs,
+		}
+		// Normalize type/subtype before sending
+		const normalizedWidgetData = {
+			...widgetData,
+			...extractWidgetTypeInfo(widgetData),
+		}
 
-  await upsertWidgetAction(normalizedWidgetData, currentWidget?.id)
-  await fetchWidgets(projectId)
-  onClose()
+		await upsertWidgetAction(normalizedWidgetData, currentWidget?.id)
+		await fetchWidgets(projectId)
+		onClose()
 	}
 
 	// Loading states

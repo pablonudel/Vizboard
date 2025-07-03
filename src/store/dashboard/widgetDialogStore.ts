@@ -9,19 +9,13 @@ import extractWidgetTypeInfo from "@/lib/extractWidgetTypeInfo"
 export type DialogMode = "create" | "edit"
 
 interface WidgetDialogState {
-	// Dialog state
 	isDialogOpen: boolean
 	selectedItem: SelectedItem | null
 	mode: DialogMode
-
-	// Widget being edited
 	editingWidget: Widget | null
 	editingWidgetId: string | null
-
-	// Fresh widget data from API
 	freshWidgetData: Widget | null
 
-	// Actions
 	openCreateDialog: (type: string, subtype?: string) => void
 	openEditDialog: (widget: Widget) => void
 	closeDialog: () => void
@@ -31,7 +25,6 @@ interface WidgetDialogState {
 export const useWidgetDialogStore = create<WidgetDialogState>()(
 	devtools(
 		(set) => ({
-			// Initial state
 			isDialogOpen: false,
 			selectedItem: null,
 			mode: "create",
@@ -39,9 +32,8 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 			editingWidgetId: null,
 			freshWidgetData: null,
 
-			// Actions
 			openCreateDialog: (type: string, subtype?: string) => {
-				console.log("🟢 Zustand: Opening create dialog for", { type, subtype })
+				// console.log("Zustand: Opening create dialog for", { type, subtype })
 				set({
 					isDialogOpen: true,
 					mode: "create",
@@ -53,7 +45,7 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 			},
 
 			openEditDialog: (widget: Widget) => {
-				console.log("🟡 Zustand: Opening edit dialog for widget", widget.id)
+				// console.log("Zustand: Opening edit dialog for widget", widget.id)
 				const { type, subtype } = extractWidgetTypeInfo(widget)
 
 				set({
@@ -62,12 +54,12 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 					selectedItem: { type, subtype },
 					editingWidget: widget,
 					editingWidgetId: widget.id,
-					freshWidgetData: null, // Will be set when fresh data is fetched
+					freshWidgetData: null,
 				})
 			},
 
 			closeDialog: () => {
-				console.log("🔴 Zustand: Closing dialog")
+				// console.log("Zustand: Closing dialog")
 				set({
 					isDialogOpen: false,
 					// Keep other data intact for potential immediate reopening
@@ -75,7 +67,7 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 			},
 
 			setFreshWidgetData: (widget: Widget | null) => {
-				console.log("Zustand: Setting fresh widget data", widget?.id)
+				// console.log("Zustand: Setting fresh widget data", widget?.id)
 				set({ freshWidgetData: widget })
 			},
 		}),
@@ -85,7 +77,6 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 	)
 )
 
-// Selectors for common use cases
 export const useDialogState = () => {
 	const store = useWidgetDialogStore()
 	return {
@@ -101,7 +92,6 @@ export const useEditingWidget = () => {
 		editingWidget: store.editingWidget,
 		editingWidgetId: store.editingWidgetId,
 		freshWidgetData: store.freshWidgetData,
-		// Use fresh data if available, otherwise fall back to editing widget
 		currentWidget: store.freshWidgetData || store.editingWidget,
 	}
 }

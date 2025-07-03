@@ -38,7 +38,6 @@ export function useProjectsWithStore(userId: string) {
 		clearProjects,
 	} = useProjectsStore()
 
-	// Only fetch if we have userId
 	const {
 		data,
 		error: swrError,
@@ -50,14 +49,14 @@ export function useProjectsWithStore(userId: string) {
 		{
 			revalidateOnFocus: false,
 			revalidateOnReconnect: true,
-			dedupingInterval: 5000, // Avoid duplicate requests for 5 seconds
+			dedupingInterval: 5000,
 		}
 	)
 
 	// Synchronize SWR with Zustand store
 	useEffect(() => {
 		if (data?.projects) {
-			// Map ProjectWithConnections to StoreProjectItem (adding databases field)
+			// Map ProjectWithConnections to StoreProjectItem
 			const mappedProjects = data.projects.map(
 				(project: APIProjectResponse) => {
 					const dbconnections = project.dbconnections || []
@@ -82,7 +81,6 @@ export function useProjectsWithStore(userId: string) {
 						hasIntrospectedSchemas: project.hasIntrospectedSchemas || false,
 						lastSchemaIntrospectionAt:
 							project.lastSchemaIntrospectionAt || undefined,
-						// Widget-related fields - now coming from API
 						widgetCount: project.widgetCount || 0,
 					}
 				}
@@ -93,14 +91,12 @@ export function useProjectsWithStore(userId: string) {
 		}
 	}, [data, setProjects, setLastFetchUserId, setError, userId])
 
-	// Handle SWR errors
 	useEffect(() => {
 		if (swrError) {
 			setError(swrError.message || "Error fetching projects")
 		}
 	}, [swrError, setError])
 
-	// Handle loading state
 	useEffect(() => {
 		setLoading(swrLoading)
 	}, [swrLoading, setLoading])
