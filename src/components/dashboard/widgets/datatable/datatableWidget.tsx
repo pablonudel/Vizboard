@@ -1,13 +1,7 @@
 "use client"
 
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
 	Select,
 	SelectContent,
@@ -31,8 +25,6 @@ import {
 } from "@/components/ui/tooltip"
 import { Info } from "lucide-react"
 
-// ...existing code...
-
 function DatatableWidget({ widget }: { widget: Widget }) {
 	const projectData = useProjectData()
 	const configs = widget.configs as DatatableConfigs | undefined
@@ -47,7 +39,7 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 	// Key única para persistencia local
 	const widgetKey = `datatable_selectedTable_${widget.id}`
 
-	// Estado local para la tabla seleccionada, inicializado desde localStorage si existe y es válida
+	// Local state for the selected table, initialized from localStorage if it exists and is valid
 	const [selectedTable, setSelectedTableState] = useState<string>(() => {
 		if (typeof window !== "undefined") {
 			const stored = window.localStorage.getItem(widgetKey)
@@ -56,7 +48,7 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 		return tables[0] || ""
 	})
 
-	// Persistir selección en localStorage
+	// Persist selection in localStorage
 	const setSelectedTable = useCallback(
 		(table: string) => {
 			setSelectedTableState(table)
@@ -67,7 +59,7 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 		[widgetKey]
 	)
 
-	// Reset selectedTable solo si la tabla guardada ya no existe
+	// Reset selectedTable only if the saved table no longer exists
 	useEffect(() => {
 		if (!tables.includes(selectedTable)) {
 			setSelectedTable(tables[0] || "")
@@ -100,17 +92,17 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 	const { data, loading, error, refetch } = useTableDataWithSchema(hookParams)
 
 	// LOGS DE TESTEO
-	console.log(
-		"DatatableWidget: schemas keys",
-		Object.keys(projectData.schemas ?? {})
-	)
-	console.log("DatatableWidget: connectionId", connectionId)
-	console.log(
-		"DatatableWidget: schema for connection",
-		projectData.schemas?.[connectionId]
-	)
+	// console.log(
+	// 	"DatatableWidget: schemas keys",
+	// 	Object.keys(projectData.schemas ?? {})
+	// )
+	// console.log("DatatableWidget: connectionId", connectionId)
+	// console.log(
+	// 	"DatatableWidget: schema for connection",
+	// 	projectData.schemas?.[connectionId]
+	// )
 
-	// Eliminar logs de depuración y mejorar tipados
+	// Remove debugging logs and improve typings
 	const connectionTitle = useMemo(() => {
 		const connections = Array.isArray(projectData.connections)
 			? projectData.connections
@@ -138,7 +130,7 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 					? (firstSchema as Record<string, unknown>)
 					: undefined
 		}
-		// Forzar tipo de columna dbaccess a 'json' para pruebas visuales
+		// Force dbaccess column type to 'json' for visual testing
 		if (
 			schemaTables &&
 			typeof schemaTables === "object" &&

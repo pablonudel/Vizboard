@@ -64,12 +64,11 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 			case "bar_charts":
 			case "line_charts":
 			case "pie_charts": {
-				// Mapeo de subtipos a chartType
+				// Mapping subtypes to chartType
 				const chartSubtypeToType = {
 					basic_area: "Area",
 					basic_line: "Line",
 					basic_bar: "Bar",
-					// Agrega más si tienes otros subtipos
 				} as const
 
 				let chartType: "Bar" | "Line" | "Area" | "Pie" = "Bar"
@@ -81,7 +80,6 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 						"string"
 				) {
 					let ct = (editingWidget.configs as { chartType?: string }).chartType
-					// Mapea si es necesario
 					const chartSubtypeToType = {
 						basic_area: "Area",
 						linear_area: "Area",

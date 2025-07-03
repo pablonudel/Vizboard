@@ -43,7 +43,6 @@ import {
 	DatabaseIcon,
 } from "lucide-react"
 
-// Puedes ajustar los tipos según tu modelo real
 interface ConnectionOption {
 	id: string
 	title: string
@@ -93,7 +92,7 @@ const IntegratedDatatableConfigDialog = ({
 	const [isLoadingTables, setIsLoadingTables] = useState(false)
 	const [title, setTitle] = useState(editingWidget?.title || "")
 
-	// Fetch tablas compatibles cuando cambian las conexiones seleccionadas
+	// Fetch compatible tables when selected connections change
 	useEffect(() => {
 		if (selectedConnections.length < 2) {
 			setCompatibleTables([])
@@ -124,27 +123,27 @@ const IntegratedDatatableConfigDialog = ({
 			})
 	}, [selectedConnections])
 
-const { fetchWidgets } = useWidgetsStore()
-const handleSave = async () => {
-  if (selectedConnections.length < 2 || selectedTables.length === 0) return
-  if (!title.trim()) return
-  const configs = {
-	connectionIds: selectedConnections,
-	tables: selectedTables,
-  }
-  await upsertWidgetAction(
-	{
-	  type: "datatables",
-	  subtype: "integrated_dataTable",
-	  title: title.trim(),
-	  description: widgetDescription,
-	  configs,
-	  projectId: projectId,
-	},
-	editingWidget?.id
-  )
-  await fetchWidgets(projectId)
-  onClose()
+	const { fetchWidgets } = useWidgetsStore()
+	const handleSave = async () => {
+		if (selectedConnections.length < 2 || selectedTables.length === 0) return
+		if (!title.trim()) return
+		const configs = {
+			connectionIds: selectedConnections,
+			tables: selectedTables,
+		}
+		await upsertWidgetAction(
+			{
+				type: "datatables",
+				subtype: "integrated_dataTable",
+				title: title.trim(),
+				description: widgetDescription,
+				configs,
+				projectId: projectId,
+			},
+			editingWidget?.id
+		)
+		await fetchWidgets(projectId)
+		onClose()
 	}
 
 	// Loading states
@@ -174,8 +173,7 @@ const handleSave = async () => {
 		<Dialog open={isDialogOpen} onOpenChange={onClose}>
 			<DialogContent
 				className='max-w-2xl max-h-[90vh] overflow-hidden flex flex-col'
-				onClick={(e) => e.stopPropagation()} // Previene que el click burbujee y active el ordenamiento
-			>
+				onClick={(e) => e.stopPropagation()}>
 				<DialogHeader className='space-y-4'>
 					<div className='flex items-center gap-3'>
 						<div className='p-2 rounded-lg border bg-purple-500/10 text-purple-600 border-purple-200'>

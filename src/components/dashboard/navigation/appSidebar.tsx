@@ -52,7 +52,7 @@ export function AppSidebar({
 	const { openCreateDialog } = useDialogActions()
 	const { t } = useLanguage()
 
-	// Utilidad para obtener el icono según el type, con fallback robusto
+	// Utility function to get the icon for a widget type
 	function getWidgetIcon(type: string) {
 		const found = widgetTypes.find((w) => w.type === type)
 		if (found && found.icon) return found.icon
@@ -68,7 +68,7 @@ export function AppSidebar({
 		return FallbackIcon
 	}
 
-	// Mapeo ordenado de widgets según orderedWidgetIds, igual que dashboardLayout
+	// Ordered widgets based on the orderedWidgetIds
 	const widgetMap = Object.fromEntries(widgets.map((w) => [w.id, w]))
 
 	const orderedWidgets =

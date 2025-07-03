@@ -14,7 +14,7 @@ import { SidebarProvider } from "@/components/ui/sidebar"
 
 import type { Connection, ProjectData } from "@/types/dashboard/shared"
 
-// Extiende ProjectData para reflejar la estructura real de los proyectos
+// Extended types for project data
 type DbSchema = { schema: string } | Record<string, unknown>
 type ProjectListItem = ProjectData & {
 	dbAccess?: Record<string, unknown>

@@ -10,9 +10,9 @@ export default function PublicDashboardLayout() {
 	if (!projectData) {
 		return <div>Loading project data...</div>
 	}
-	// Usa el orden del array si existe, si no, el orden natural
+	// Use projectData.widgets or an empty array if not defined
 	const widgets = projectData.widgets || []
-	// orderedWidgetIds puede venir de projectData, si no, usa el orden natural
+	// orderedWidgetIds can come from projectData, if not, use natural order
 	const orderedWidgetIds =
 		projectData.orderedWidgetIds && projectData.orderedWidgetIds.length > 0
 			? projectData.orderedWidgetIds
@@ -23,9 +23,9 @@ export default function PublicDashboardLayout() {
 		.filter(Boolean)
 
 	// DEBUG LOGS
-	console.log("WIDGETS", widgets)
-	console.log("ORDERED IDS", orderedWidgetIds)
-	console.log("ORDERED WIDGETS", orderedWidgets)
+	// console.log("WIDGETS", widgets)
+	// console.log("ORDERED IDS", orderedWidgetIds)
+	// console.log("ORDERED WIDGETS", orderedWidgets)
 
 	return (
 		<div className='min-h-screen bg-background'>
@@ -40,7 +40,7 @@ export default function PublicDashboardLayout() {
 					if (widget.type === "datatable" || widget.type === "datatables") {
 						return <DatatableWidget widget={widget} key={widget.id} />
 					}
-					// Integrated DataTable (por si acaso)
+					// Integrated DataTable
 					if (widget.type === "Integrated DataTable") {
 						return (
 							<IntegratedDatatableWidget
