@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import { devtools } from "zustand/middleware"
+import { mutate } from "swr"
 import type { Widget } from "@/types/dashboard/shared"
 
 interface WidgetsState {
@@ -63,6 +64,7 @@ export const useWidgetsStore = create<WidgetsState>()(
 						headers: { "Content-Type": "application/json" },
 					})
 					if (!res.ok) throw new Error("Error al crear widget")
+					mutate(`/api/projects/${projectId}/dashboard`)
 				} catch (e) {
 					set({
 						widgets: prevWidgets,
@@ -86,6 +88,7 @@ export const useWidgetsStore = create<WidgetsState>()(
 						}
 					)
 					if (!res.ok) throw new Error("Error al actualizar widget")
+					mutate(`/api/projects/${projectId}/dashboard`)
 				} catch (e) {
 					set({ widgets: prevWidgets, error: e.message || "Error" })
 				}
@@ -107,6 +110,7 @@ export const useWidgetsStore = create<WidgetsState>()(
 						}
 					)
 					if (!res.ok) throw new Error("Error al eliminar widget")
+					mutate(`/api/projects/${projectId}/dashboard`)
 				} catch (e) {
 					set({
 						widgets: prevWidgets,

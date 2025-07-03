@@ -39,10 +39,11 @@ export async function GET(
 			)
 		}
 
-		// Add idPublic to the project object if not present
+		// Add idPublic and orderedWidgetIds to the project object if not present
 		const project = {
 			...projectResult.data,
 			idPublic: projectResult.data.idPublic ?? null,
+			orderedWidgetIds: projectResult.data.orderedWidgetIds ?? [],
 		}
 
 		// Get widgets from database
@@ -70,6 +71,7 @@ export async function GET(
 			schemas,
 			widgets,
 			connections,
+			orderedWidgetIds: project.orderedWidgetIds,
 		})
 	} catch (error) {
 		console.error("Dashboard API error:", error)

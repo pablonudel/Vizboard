@@ -17,26 +17,47 @@ import {
 	LabelList,
 	Brush,
 } from "recharts"
-import { useState } from "react"
+// ...existing code...
 import { useTheme } from "next-themes"
 import { TooltipProps } from "recharts"
+
+import { Widget } from "@prisma/client"
+import { useState, useCallback } from "react"
 
 interface AreaChartWidgetProps {
 	data: ChartDataPoint[]
 	xAxisColumn: string
 	yAxisColumns: string[]
 	className?: string
+	widget?: Widget
+	onToggleExpand?: (expanded: boolean) => void
 }
 
 export function AreaChartWidget({
 	data,
 	xAxisColumn,
 	yAxisColumns,
+	className,
+	widget,
+	onToggleExpand,
 }: AreaChartWidgetProps) {
 	const { theme } = useTheme()
 	const isDark = theme === "dark" || theme === "system"
 
 	const [brushRange, setBrushRange] = useState({ startIndex: 0, endIndex: 9 })
+
+	// Estado expandido: si el widget tiene configs, lo inicializa desde ahí
+	const [expanded, setExpanded] = useState(() => {
+		if (
+			widget &&
+			widget.configs &&
+			typeof widget.configs === "object" &&
+			"expanded" in widget.configs
+		) {
+			return Boolean(widget.configs.expanded)
+		}
+		return false
+	})
 
 	const handleBrushChange = (range: {
 		startIndex: number
@@ -80,8 +101,8 @@ export function AreaChartWidget({
 	}
 
 	return (
-		<ChartContainer config={chartConfig}>
-			<AreaChart accessibilityLayer data={data}>
+		<ChartContainer config={chartConfig} className={className}>
+			<AreaChart className='h-full w-full' accessibilityLayer data={data}>
 				<CartesianGrid vertical={false} />
 				<XAxis
 					dataKey={xAxisColumn}

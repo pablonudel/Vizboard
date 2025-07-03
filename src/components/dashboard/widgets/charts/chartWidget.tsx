@@ -1,5 +1,6 @@
 "use client"
 
+import React from "react"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -14,7 +15,10 @@ import { BarChartWidget } from "./barChart"
 import { transformToChartData } from "./utils/dataTransformer"
 import { LineChartWidget } from "./lineChart"
 import { AreaChartWidget } from "./areaChart"
+import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Info } from "lucide-react"
+import { usePathname } from "next/navigation"
 import {
 	HoverCard,
 	HoverCardContent,
@@ -25,6 +29,7 @@ type ChartWidgetConfigs = ChartConfig & { description?: string }
 
 export function ChartWidget({ widget }: { widget: Widget }) {
 	const projectData = useProjectData()
+	const pathname = usePathname()
 	const configs = widget.configs as unknown as ChartWidgetConfigs | undefined
 
 	// Extract configuration
@@ -32,7 +37,8 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 	const connectionId = configs?.connectionId
 	const xAxisColumn = configs?.xAxisColumn || ""
 	const yAxisColumns = configs?.yAxisColumns || []
-	const chartType = configs?.chartType || "bar"
+	// Normaliza chartType a minúsculas para evitar bugs de casing
+	const chartType = (configs?.chartType || "bar").toLowerCase()
 
 	const projectId = projectData?.id
 
@@ -81,8 +87,41 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 		return transformToChartData(data as Record<string, unknown>[], configs)
 	}, [data, configs])
 
+	// Inicializa expanded desde configs si existe
+	const [expanded, setExpanded] = React.useState(() => {
+		if (
+			widget.configs &&
+			typeof widget.configs === "object" &&
+			"expanded" in widget.configs
+		) {
+			return Boolean(widget.configs.expanded)
+		}
+		return false
+	})
+
+	// col-span-2 si expanded, si no xl:col-span-1
+	const colSpanClass = expanded
+		? "col-span-2 xl:col-span-2"
+		: "col-span-2 xl:col-span-1"
+
+	// Handler para toggle y persistencia
+	const handleToggleExpand = async () => {
+		const newExpanded = !expanded
+		setExpanded(newExpanded)
+		const newConfigs = { ...(widget.configs || {}), expanded: newExpanded }
+		await upsertWidgetAction({ ...widget, configs: newConfigs }, widget.id)
+		if (widget.projectId) {
+			const { mutate } = await import("swr")
+			mutate(`/api/projects/${widget.projectId}/dashboard`)
+		}
+	}
+
+	const isPublicDashboard =
+		projectData?.isPublic && pathname.startsWith("/public/")
+
 	return (
-		<Card className='bg-muted/50 border-none rounded-md min-w-0 col-span-2 xl:col-span-1'>
+		<Card
+			className={`bg-muted/50 border-none rounded-md min-w-0 max-h-[448px] flex flex-col ${colSpanClass}`}>
 			<CardHeader>
 				<CardTitle className='flex gap-3 items-center justify-between'>
 					<div className='flex gap-3 items-center'>
@@ -105,11 +144,25 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 								</HoverCardContent>
 							</HoverCard>
 						)}
-						<WidgetSettingsMenu widget={widget} onRefresh={refetch} />
+						<div className='flex items-center gap-2'>
+							{!isPublicDashboard && (
+								<button
+									type='button'
+									className='hidden xl:flex items-center justify-center p-1 rounded hover:bg-muted transition'
+									onClick={handleToggleExpand}>
+									{expanded ? (
+										<ChevronLeft className='h-4 w-4' />
+									) : (
+										<ChevronRight className='h-4 w-4' />
+									)}
+								</button>
+							)}
+							<WidgetSettingsMenu widget={widget} onRefresh={refetch} />
+						</div>
 					</div>
 				</CardTitle>
 			</CardHeader>
-			<CardContent>
+			<CardContent className='flex-1 flex flex-col min-h-0'>
 				{!shouldFetch && (
 					<div className='text-muted-foreground'>
 						Chart configuration incomplete.
@@ -123,34 +176,34 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 						{error && <div className='text-destructive'>Error: {error}</div>}
 						{!loading && !error && chartData && (
 							<>
-								{chartType === "Bar" && (
+								{chartType === "bar" && (
 									<BarChartWidget
 										data={chartData}
 										xAxisColumn={xAxisColumn}
 										yAxisColumns={yAxisColumns}
-										title={widget.title}
-										description={widget.description}
+										className='h-full w-full'
+										widget={widget}
 									/>
 								)}
-								{chartType === "Line" && (
+								{chartType === "line" && (
 									<LineChartWidget
 										data={chartData}
 										xAxisColumn={xAxisColumn}
 										yAxisColumns={yAxisColumns}
-										title={widget.title}
-										description={widget.description}
+										className='h-full w-full'
+										widget={widget}
 									/>
 								)}
-								{chartType === "Area" && (
+								{chartType === "area" && (
 									<AreaChartWidget
 										data={chartData}
 										xAxisColumn={xAxisColumn}
 										yAxisColumns={yAxisColumns}
-										title={widget.title}
-										description={widget.description}
+										className='h-full w-full'
+										widget={widget}
 									/>
 								)}
-								{!["Bar", "Line", "Area"].includes(chartType) && (
+								{!["bar", "line", "area"].includes(chartType) && (
 									<div className='text-muted-foreground'>
 										Chart type &quot;{chartType}&quot; is not supported yet.
 									</div>

@@ -17,7 +17,7 @@ import {
 	LabelList,
 	Brush,
 } from "recharts"
-import { useState } from "react"
+// ...existing code...
 import { useTheme } from "next-themes"
 import { TooltipProps } from "recharts"
 
@@ -25,13 +25,24 @@ interface LineChartWidgetProps {
 	data: ChartDataPoint[]
 	xAxisColumn: string
 	yAxisColumns: string[]
+	className?: string
 }
+
+import { Widget } from "@prisma/client"
+import { useState, useCallback } from "react"
+// ...existing code...
 
 export function LineChartWidget({
 	data,
 	xAxisColumn,
 	yAxisColumns,
-}: LineChartWidgetProps) {
+	className,
+	widget,
+	onToggleExpand,
+}: LineChartWidgetProps & {
+	widget?: Widget
+	onToggleExpand?: (expanded: boolean) => void
+}) {
 	const { theme } = useTheme()
 	const isDark = theme === "dark" || theme === "system"
 
@@ -43,6 +54,19 @@ export function LineChartWidget({
 	}) => {
 		setBrushRange(range)
 	}
+
+	// Estado expandido: si el widget tiene configs, lo inicializa desde ahí
+	const [expanded, setExpanded] = useState(() => {
+		if (
+			widget &&
+			widget.configs &&
+			typeof widget.configs === "object" &&
+			"expanded" in widget.configs
+		) {
+			return Boolean(widget.configs.expanded)
+		}
+		return false
+	})
 
 	const showLabels = brushRange.endIndex - brushRange.startIndex + 1 <= 11
 
@@ -79,8 +103,8 @@ export function LineChartWidget({
 	}
 
 	return (
-		<ChartContainer config={chartConfig}>
-			<LineChart accessibilityLayer data={data}>
+		<ChartContainer config={chartConfig} className={className}>
+			<LineChart className='h-full w-full' accessibilityLayer data={data}>
 				<CartesianGrid vertical={false} />
 				<XAxis
 					dataKey={xAxisColumn}

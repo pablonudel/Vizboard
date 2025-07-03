@@ -1,0 +1,90 @@
+import React from "react"
+
+import type { Widget } from "@/types/dashboard/shared"
+import { WidgetSettingsMenuSimple } from "../shared"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { useProjectData } from "@/components/providers/ProjectDataProvider"
+import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
+import { usePathname } from "next/navigation"
+import { ScrollArea } from "@/components/ui/scroll-area"
+
+interface TextBlockProps {
+	widget: Widget
+}
+
+const TextBlock: React.FC<TextBlockProps> = ({ widget }) => {
+	const projectData = useProjectData()
+	const pathname = usePathname()
+	const { fetchWidgets } = useWidgetsStore()
+
+	// Inicializa expanded desde configs si existe
+	const [expanded, setExpanded] = React.useState(() => {
+		if (
+			widget.configs &&
+			typeof widget.configs === "object" &&
+			"expanded" in widget.configs
+		) {
+			return Boolean(widget.configs.expanded)
+		}
+		return false
+	})
+
+	const isPublicDashboard =
+		projectData?.isPublic && pathname.startsWith("/public/")
+
+	// col-span-2 si expanded, si no xl:col-span-1
+	const colSpanClass = expanded
+		? "col-span-2 xl:col-span-2"
+		: "col-span-2 xl:col-span-1"
+
+	// Handler para toggle y persistencia
+	const handleToggleExpand = async () => {
+		const newExpanded = !expanded
+		setExpanded(newExpanded)
+		// Actualiza configs y persiste
+		const newConfigs = { ...(widget.configs || {}), expanded: newExpanded }
+		await upsertWidgetAction({ ...widget, configs: newConfigs }, widget.id)
+		if (widget.projectId) await fetchWidgets(widget.projectId)
+	}
+
+	return (
+		<div className={`gap-6 pb-5 ${colSpanClass} p-6 h-full`}>
+			<div className='flex w-full justify-end items-center flex-shrink-0 gap-2'>
+				{!isPublicDashboard && (
+					<div className='flex items-center gap-2'>
+						<button
+							type='button'
+							className='hidden xl:flex items-center justify-center p-1 rounded hover:bg-muted transition'
+							onClick={handleToggleExpand}>
+							{expanded ? (
+								<ChevronLeft className='h-4 w-4' />
+							) : (
+								<ChevronRight className='h-4 w-4' />
+							)}
+						</button>
+						<WidgetSettingsMenuSimple widget={widget} />
+					</div>
+				)}
+				{/* Toggle solo visible en xl */}
+			</div>
+			<div className='h-full flex flex-col gap-2 justify-center'>
+				<h2 className='text-lg flex-shrink-0'>{widget.title}</h2>
+				<ScrollArea
+					className='max-h-[290px] pr-4'
+					style={{
+						maskImage:
+							"linear-gradient(to bottom, black calc(100% - 24px), transparent 100%)",
+						WebkitMaskImage:
+							"linear-gradient(to bottom, black calc(100% - 24px), transparent 100%)",
+					}}>
+					<p className='text-sm font-light opacity-60 whitespace-pre-line pb-5'>
+						{widget.description}
+					</p>
+				</ScrollArea>
+			</div>
+		</div>
+	)
+}
+
+export default TextBlock

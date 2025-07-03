@@ -4,7 +4,9 @@ import DatatableWidget from "@/components/dashboard/widgets/datatable/datatableW
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget"
 import { ChartWidget } from "@/components/dashboard/widgets/charts/chartWidget"
-import SectionTitle from "@/components/dashboard/widgets/sectionTitle/sectionTitle"
+import SectionTitle from "@/components/dashboard/widgets/textblocks/sectionTitle"
+import TextBlock from "@/components/dashboard/widgets/textblocks/textBlock"
+import type { Widget } from "@/types/dashboard/shared"
 
 export default function PublicDashboardLayout() {
 	const projectData = useProjectData()
@@ -12,14 +14,16 @@ export default function PublicDashboardLayout() {
 		return <div>Loading project data...</div>
 	}
 	// Use projectData.widgets or an empty array if not defined
-	const widgets = projectData.widgets || []
+	const widgets: Widget[] = projectData.widgets || []
 	// orderedWidgetIds can come from projectData, if not, use natural order
-	const orderedWidgetIds =
+	const orderedWidgetIds: string[] =
 		projectData.orderedWidgetIds && projectData.orderedWidgetIds.length > 0
 			? projectData.orderedWidgetIds
-			: widgets.map((w: any) => w.id)
-	const widgetMap = Object.fromEntries(widgets.map((w: any) => [w.id, w]))
-	const orderedWidgets = orderedWidgetIds
+			: widgets.map((w: Widget) => w.id)
+	const widgetMap: Record<string, Widget> = Object.fromEntries(
+		widgets.map((w: Widget) => [w.id, w])
+	)
+	const orderedWidgets: Widget[] = orderedWidgetIds
 		.map((id: string) => widgetMap[id])
 		.filter(Boolean)
 
@@ -36,7 +40,7 @@ export default function PublicDashboardLayout() {
 			<div
 				className='grid grid-cols-2 gap-4 p-4 mt-4 overflow-x-auto'
 				style={{ WebkitOverflowScrolling: "touch" }}>
-				{orderedWidgets.map((widget: any) => {
+				{orderedWidgets.map((widget: Widget) => {
 					if (
 						widget.type === "Integrated DataTable" ||
 						(widget.type === "datatables" &&
@@ -70,6 +74,13 @@ export default function PublicDashboardLayout() {
 						widget.subtype === "section_title"
 					) {
 						return <SectionTitle widget={widget} key={widget.id} />
+					}
+					// Text Block widget
+					if (
+						widget.type === "text_titles" &&
+						widget.subtype === "text_block"
+					) {
+						return <TextBlock widget={widget} key={widget.id} />
 					}
 					return null
 				})}

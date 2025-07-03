@@ -8,22 +8,25 @@ import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
 import extractWidgetTypeInfo from "@/lib/extractWidgetTypeInfo"
 
-interface SectionTitleConfigProps {
+interface TextBlockConfigProps {
 	mode: DialogMode
 	editingWidget: Widget | null
 	editingWidgetId: string | null
 	onClose: () => void
 	isDialogOpen?: boolean
 	projectId?: string // Fallback projectId prop
+	type: string
+	subtype: string
 }
 
-export const SectionTitleConfig: React.FC<SectionTitleConfigProps> = ({
+export const TextBlockConfig: React.FC<TextBlockConfigProps> = ({
 	mode,
 	editingWidget,
-	editingWidgetId,
 	onClose,
 	isDialogOpen,
 	projectId: projectIdProp,
+	type,
+	subtype,
 }) => {
 	// Obtener widgets del store para fallback de projectId
 	const widgets = useWidgetsStore((state) => state.widgets)
@@ -52,8 +55,8 @@ export const SectionTitleConfig: React.FC<SectionTitleConfigProps> = ({
 
 		const widgetData = {
 			projectId,
-			type: "text_titles",
-			subtype: "section_title",
+			type,
+			subtype,
 			title,
 			description,
 			configs: null,
@@ -71,12 +74,12 @@ export const SectionTitleConfig: React.FC<SectionTitleConfigProps> = ({
 		<form className='space-y-6' onSubmit={handleSubmit}>
 			<div>
 				<Label htmlFor='title' className='mb-4'>
-					Section Title
+					Title
 				</Label>
 				<Input
 					id='title'
 					type='text'
-					placeholder='Enter section title'
+					placeholder='Enter title'
 					className='w-full'
 					value={title}
 					onChange={(e) => setTitle(e.target.value)}
@@ -84,11 +87,11 @@ export const SectionTitleConfig: React.FC<SectionTitleConfigProps> = ({
 			</div>
 			<div>
 				<Label htmlFor='description' className='mb-4'>
-					Section Description
+					Description
 				</Label>
 				<Textarea
 					id='description'
-					placeholder='Enter section description'
+					placeholder='Enter description'
 					className='w-full mt-2'
 					value={description}
 					onChange={(e) => setDescription(e.target.value)}
@@ -99,7 +102,7 @@ export const SectionTitleConfig: React.FC<SectionTitleConfigProps> = ({
 					Cancel
 				</Button>
 				<Button type='submit' className='mt-4'>
-					{mode === "edit" ? "Save" : "Create Section Title"}
+					{mode === "edit" ? "Save" : "Create"}
 				</Button>
 			</div>
 		</form>
