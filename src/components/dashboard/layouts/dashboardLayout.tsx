@@ -8,7 +8,6 @@ import { useEffect } from "react"
 import { Separator } from "@/components/ui/separator"
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { UserMenu } from "@/components/userMenu"
-// import { useProjectWidgets } from "@/hooks/dashboard"
 import { useSession } from "next-auth/react"
 import { useMemo } from "react"
 import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget"
@@ -19,7 +18,6 @@ type Widget = {
 	id: string
 	type: string
 	configs?: unknown
-	// Add other properties as needed
 }
 
 export default DashboardContent
@@ -75,7 +73,6 @@ function DashboardContent() {
 				className='grid grid-cols-2 gap-4 p-4 mt-4 overflow-x-auto'
 				style={{ WebkitOverflowScrolling: "touch" }}>
 				{orderedWidgets.map((widget: Widget) => {
-					// Normaliza el type para soportar todos los tipos actuales
 					const type = widget.type?.toLowerCase()
 					const subtype = widget.subtype?.toLowerCase?.() || ""
 					if (

@@ -36,7 +36,6 @@ export default function PublicDashboardLayout() {
 				className='grid grid-cols-2 gap-4 p-4 mt-4 overflow-x-auto'
 				style={{ WebkitOverflowScrolling: "touch" }}>
 				{orderedWidgets.map((widget: any) => {
-					// Integrated DataTable: detectar por tipo o subtipo
 					if (
 						widget.type === "Integrated DataTable" ||
 						(widget.type === "datatables" &&
