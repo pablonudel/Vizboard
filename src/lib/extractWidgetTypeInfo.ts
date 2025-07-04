@@ -1,10 +1,9 @@
-import { Widget } from "@/types/widgets"
-
 // Normalizes the type and subtype of a widget
 
 const extractWidgetTypeInfo = (widget: {
 	type: string
 	subtype?: string
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	configs?: any
 }): { type: string; subtype?: string } => {
 	const dtType = String(widget.type || "").toLowerCase()
