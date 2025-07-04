@@ -7,14 +7,8 @@ export default async function handler(
 	res: NextApiResponse
 ) {
 	const params = req.method === "POST" ? req.body : req.query
-	let { connectionId, projectId, tableName } = params
-
-	// console.log("tabledata API called with:", {
-	// 	connectionId,
-	// 	projectId,
-	// 	tableName,
-	// 	method: req.method,
-	// })
+	let { connectionId } = params
+	const { projectId, tableName } = params
 
 	if (!tableName) {
 		console.error("Missing tableName")
@@ -45,12 +39,6 @@ export default async function handler(
 	})
 	if (!connection)
 		return res.status(404).json({ error: "Connection not found" })
-
-	// console.log("Using connection:", {
-	// 	connectionId: connection.id,
-	// 	title: connection.title,
-	// 	hasDbAccess: !!connection.dbAccess,
-	// })
 
 	const result = await GetTableData(
 		String(connection.dbAccess),

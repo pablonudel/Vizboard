@@ -13,7 +13,6 @@ export default async function handler(
 		return res.status(400).json({ error: "Missing projectId" })
 	}
 	try {
-		// TODO: Add proper authentication
 		const project = await prisma.project.findUnique({
 			where: { id: projectId },
 			select: {

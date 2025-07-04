@@ -1,4 +1,4 @@
-import { decrypt } from "@/lib/crypto/crypto" // ADD IMPORT
+import { decrypt } from "@/lib/crypto/crypto"
 import prisma from "@/lib/db/prisma"
 import Knex from "knex"
 import type { NextApiRequest, NextApiResponse } from "next"
@@ -45,21 +45,17 @@ export default async function handler(
 				actualPassword = decryptedAccess.password
 				console.log("Retrieved existing password for validation")
 			} else {
-				return res
-					.status(400)
-					.json({
-						success: false,
-						error: "Could not retrieve existing password",
-					})
+				return res.status(400).json({
+					success: false,
+					error: "Could not retrieve existing password",
+				})
 			}
 		} catch (error) {
 			console.error("Error retrieving existing password:", error)
-			return res
-				.status(500)
-				.json({
-					success: false,
-					error: "Failed to retrieve existing connection data",
-				})
+			return res.status(500).json({
+				success: false,
+				error: "Failed to retrieve existing connection data",
+			})
 		}
 	}
 

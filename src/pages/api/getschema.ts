@@ -7,13 +7,8 @@ export default async function handler(
 	res: NextApiResponse
 ) {
 	const params = req.method === "POST" ? req.body : req.query
-	let { connectionId, projectId } = params
-
-	// console.log("getschema API called with:", {
-	// 	connectionId,
-	// 	projectId,
-	// 	method: req.method,
-	// })
+	let { connectionId } = params
+	const { projectId } = params
 
 	// find the first valid connection in the project
 	if (!connectionId && projectId) {

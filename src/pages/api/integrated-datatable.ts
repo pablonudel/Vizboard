@@ -50,18 +50,19 @@ export default async function handler(
 		})
 
 		let allRows: IntegratedDatatableRow[] = []
-		let allColumnsSet = new Set<string>()
+		const allColumnsSet = new Set<string>()
 		for (const conn of connections) {
 			try {
 				const result = await GetTableData(conn.dbAccess, table)
 				if (result && Array.isArray(result.data)) {
+					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					const rowsWithSource = result.data.map((row: any) => {
 						Object.keys(row).forEach((col) => allColumnsSet.add(col))
 						return { ...row, dbsource: conn.title || conn.id }
 					})
 					allRows = allRows.concat(rowsWithSource)
 				}
-			} catch (err) {
+			} catch {
 				// Silenciar errores individuales de conexiones
 			}
 		}
@@ -75,7 +76,7 @@ export default async function handler(
 			total: allRows.length,
 		}
 		return res.status(200).json(response)
-	} catch (error) {
+	} catch {
 		return res.status(400).json({ error: "Error procesando la solicitud" })
 	}
 }
