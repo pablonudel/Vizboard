@@ -17,7 +17,6 @@ import {
 	LabelList,
 	Brush,
 } from "recharts"
-// ...existing code...
 import { useTheme } from "next-themes"
 import { TooltipProps } from "recharts"
 
@@ -30,7 +29,6 @@ interface LineChartWidgetProps {
 
 import { Widget } from "@prisma/client"
 import { useState, useCallback } from "react"
-// ...existing code...
 
 export function LineChartWidget({
 	data,
@@ -79,7 +77,30 @@ export function LineChartWidget({
 		}
 	})
 
-	if (!data || data.length === 0) {
+	// Robust filter: remove any data points with invalid X or Y values (no NaN, no undefined, no null, no empty string)
+	const safeData = Array.isArray(data)
+		? data.filter((d) => {
+				if (!d) return false
+				const x = d[xAxisColumn]
+				if (
+					x === undefined ||
+					x === null ||
+					x === "" ||
+					(typeof x === "number" && !isFinite(x))
+				) {
+					return false
+				}
+				for (const yKey of yAxisColumns) {
+					const y = d[yKey]
+					if (typeof y !== "number" || !isFinite(y)) {
+						return false
+					}
+				}
+				return true
+		  })
+		: []
+
+	if (!safeData || safeData.length === 0) {
 		return (
 			<div className='flex items-center justify-center h-[300px] text-muted-foreground'>
 				No data available for chart
@@ -97,14 +118,26 @@ export function LineChartWidget({
 				formattedLabel = date.toLocaleString()
 			}
 		}
+		let groupSubtitle: string | null = null
+		const configs =
+			widget && typeof widget.configs === "object" ? widget.configs : undefined
+		if (configs && configs.groupXAxis) {
+			groupSubtitle =
+				configs.groupAggregation === "average" ? "Average" : "Total"
+		}
 		return (
-			<ChartTooltipContent {...rest} label={formattedLabel} payload={payload} />
+			<ChartTooltipContent
+				{...rest}
+				label={formattedLabel}
+				payload={payload}
+				labelAddon={groupSubtitle}
+			/>
 		)
 	}
 
 	return (
 		<ChartContainer config={chartConfig} className={className}>
-			<LineChart className='h-full w-full' accessibilityLayer data={data}>
+			<LineChart className='h-full w-full' accessibilityLayer data={safeData}>
 				<CartesianGrid vertical={false} />
 				<XAxis
 					dataKey={xAxisColumn}
@@ -124,27 +157,29 @@ export function LineChartWidget({
 				/>
 				<ChartTooltip content={<CustomChartTooltipContent />} />
 				<ChartLegend content={<ChartLegendContent />} />
-				<Brush
-					dataKey={xAxisColumn}
-					height={20}
-					stroke={isDark ? "oklch(62.3% 0.214 259.815)" : "#F54900"}
-					travellerWidth={6}
-					fill='transparent'
-					alwaysShowText={true}
-					startIndex={brushRange.startIndex}
-					endIndex={brushRange.endIndex}
-					onChange={handleBrushChange}
-					tickFormatter={(value: string | number) => {
-						const str = String(value)
-						if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-							const date = new Date(str)
-							if (!isNaN(date.getTime())) {
-								return date.toLocaleDateString()
+				{safeData.length > 10 && (
+					<Brush
+						dataKey={xAxisColumn}
+						height={20}
+						stroke={isDark ? "oklch(62.3% 0.214 259.815)" : "#F54900"}
+						travellerWidth={6}
+						fill='transparent'
+						alwaysShowText={true}
+						startIndex={brushRange.startIndex}
+						endIndex={brushRange.endIndex}
+						onChange={handleBrushChange}
+						tickFormatter={(value: string | number) => {
+							const str = String(value)
+							if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+								const date = new Date(str)
+								if (!isNaN(date.getTime())) {
+									return date.toLocaleDateString()
+								}
 							}
-						}
-						return str.length > 10 ? `${str.slice(0, 10)}...` : str
-					}}
-				/>
+							return str.length > 10 ? `${str.slice(0, 10)}...` : str
+						}}
+					/>
+				)}
 				{yAxisColumns.map((column) => (
 					<Line
 						key={column}

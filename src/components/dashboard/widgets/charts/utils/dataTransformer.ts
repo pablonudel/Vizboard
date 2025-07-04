@@ -10,36 +10,129 @@ export function transformToChartData(
 		return []
 	}
 
-	return dbData.map((row) => {
+	// Helper to normalize a row to a chart point
+	function normalizeRow(row: Record<string, unknown>): ChartDataPoint {
 		const chartPoint: ChartDataPoint = {}
-
 		// Set X-axis value (category/label)
-		let xValue = row[config.xAxisColumn]
+		const xValue = row[config.xAxisColumn]
 		if (typeof xValue === "number") {
-			chartPoint[config.xAxisColumn] = isFinite(xValue) ? xValue : null
+			chartPoint[config.xAxisColumn] = isFinite(xValue) ? xValue : ""
 		} else if (typeof xValue === "string") {
-			// Si es string numérico, parsea; si no, deja el string
 			const parsed = parseFloat(xValue)
-			chartPoint[config.xAxisColumn] = isNaN(parsed) ? xValue : parsed
+			if (!isNaN(parsed) && isFinite(parsed)) {
+				chartPoint[config.xAxisColumn] = parsed
+			} else {
+				chartPoint[config.xAxisColumn] = xValue || ""
+			}
 		} else {
-			chartPoint[config.xAxisColumn] = null
+			chartPoint[config.xAxisColumn] = ""
 		}
-
 		// Set Y-axis values (numeric data)
 		config.yAxisColumns.forEach((column) => {
-			const value = row[column]
-			let numValue: number | null = null
+			let value = row[column]
+			if (value === null || value === undefined) value = 0
+			let numValue: number = 0
 			if (typeof value === "number") {
-				numValue = isFinite(value) ? value : null
+				numValue = isFinite(value) ? value : 0
 			} else if (typeof value === "string") {
 				const parsed = parseFloat(value)
-				numValue = isFinite(parsed) ? parsed : null
+				numValue = isFinite(parsed) ? parsed : 0
+			} else {
+				numValue = 0
 			}
 			chartPoint[column] = numValue
 		})
-
 		return chartPoint
+	}
+
+	// Filter out invalid points (X is null/undefined/NaN, or all Y are null/NaN)
+	const normalized = dbData.map(normalizeRow).filter((point) => {
+		const x = point[config.xAxisColumn]
+		// X must be string or number, not empty string, not NaN
+		if (
+			x === null ||
+			x === undefined ||
+			x === "" ||
+			(typeof x === "number" && !isFinite(x))
+		)
+			return false
+		// At least one Y must be a finite number (not always zero)
+		return config.yAxisColumns.some(
+			(col) => typeof point[col] === "number" && isFinite(point[col])
+		)
 	})
+
+	if (!config.groupXAxis) {
+		return normalized
+	}
+
+	// Agrupar por X y aplicar agregación (sum o average)
+	// groupAggregation puede ser 'sum' (default) o 'average'
+	// @ts-expect-error: groupAggregation is optional and not in ChartConfig base type
+	const aggregation: "sum" | "average" =
+		config.groupAggregation === "average" ? "average" : "sum"
+	// Para average, necesitamos contar ocurrencias por X
+	const grouped: Record<string, ChartDataPoint & { __count?: number }> = {}
+	normalized.forEach((point) => {
+		const x = point[config.xAxisColumn]
+		if (
+			x === null ||
+			x === undefined ||
+			x === "" ||
+			(typeof x === "number" && !isFinite(x))
+		)
+			return
+		const key = String(x)
+		if (!grouped[key]) {
+			grouped[key] = { [config.xAxisColumn]: key, __count: 0 }
+			config.yAxisColumns.forEach((col) => {
+				grouped[key][col] = 0
+			})
+		}
+		grouped[key].__count = (grouped[key].__count || 0) + 1
+		config.yAxisColumns.forEach((col) => {
+			const val = point[col]
+			if (typeof val === "number" && isFinite(val)) {
+				grouped[key][col] =
+					(typeof grouped[key][col] === "number" && isFinite(grouped[key][col])
+						? grouped[key][col]
+						: 0) + val
+			}
+		})
+	})
+	// Si aggregation es average, divide cada Y por __count
+	return Object.values(grouped)
+		.map((point) => {
+			const safePoint: ChartDataPoint = { ...point }
+			// X seguro: fuerza SIEMPRE a string
+			safePoint[config.xAxisColumn] = String(
+				safePoint[config.xAxisColumn] ?? ""
+			)
+			if (aggregation === "average" && point.__count && point.__count > 0) {
+				config.yAxisColumns.forEach((col) => {
+					if (typeof safePoint[col] === "number" && isFinite(safePoint[col])) {
+						safePoint[col] = safePoint[col] / point.__count!
+					}
+				})
+			}
+			config.yAxisColumns.forEach((col) => {
+				if (
+					!(col in safePoint) ||
+					typeof safePoint[col] !== "number" ||
+					!isFinite(safePoint[col])
+				) {
+					safePoint[col] = 0
+				}
+			})
+			return safePoint
+		})
+		.filter((point) => {
+			const x = point[config.xAxisColumn]
+			if (x === null || x === undefined || x === "") return false
+			return config.yAxisColumns.every(
+				(col) => typeof point[col] === "number" && isFinite(point[col])
+			)
+		})
 }
 
 // Generate chart configuration for Recharts

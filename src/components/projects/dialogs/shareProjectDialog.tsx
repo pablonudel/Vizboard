@@ -47,9 +47,28 @@ export function ShareProjectDialog({
 		const url = localIdPublic
 			? `${window.location.origin}/public/${localIdPublic}`
 			: publicUrl
-		await navigator.clipboard.writeText(url)
-		setCopied(true)
-		setTimeout(() => setCopied(false), 1500)
+		try {
+			// Intenta copiar usando Clipboard API
+			await navigator.clipboard.writeText(url)
+			setCopied(true)
+			setTimeout(() => setCopied(false), 1500)
+		} catch (err) {
+			// Fallback: intenta seleccionar y copiar manualmente
+			try {
+				const tempInput = document.createElement("input")
+				tempInput.value = url
+				document.body.appendChild(tempInput)
+				tempInput.select()
+				document.execCommand("copy")
+				document.body.removeChild(tempInput)
+				setCopied(true)
+				setTimeout(() => setCopied(false), 1500)
+			} catch (err2) {
+				alert(
+					"Could not copy link. Please make sure the window is focused and try again."
+				)
+			}
+		}
 	}
 
 	const handleRegenerate = async () => {

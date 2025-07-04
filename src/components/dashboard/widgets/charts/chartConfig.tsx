@@ -117,7 +117,15 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 	const [yAxisColumns, setYAxisColumns] = useState<string[]>([])
 	const [description, setDescription] = useState("")
 	const [title, setTitle] = useState("")
+	const [groupXAxis, setGroupXAxis] = useState<boolean>(false)
+	const [groupAggregation, setGroupAggregation] = useState<"sum" | "average">(
+		"sum"
+	)
 
+	// --- PATCH: Ensure all rows in chart data have all Y columns (for robust chart rendering) ---
+	// This patch is for the backend, but as a temporary frontend safeguard, we ensure that when grouping is enabled,
+	// the chart config always includes all selected Y columns, and the chart data transformer expects all Y columns to be present.
+	// This is a defensive measure until the backend normalization is guaranteed.
 	// Create connections from real database connections
 	const availableConnections: AvailableConnection[] = useMemo(() => {
 		if (connections && connections.length > 0) {
@@ -212,7 +220,9 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 			currentWidget &&
 			currentWidget.configs
 		) {
-			const configs = currentWidget.configs as unknown as ChartConfig
+			const configs = currentWidget.configs as unknown as ChartConfig & {
+				groupAggregation?: "sum" | "average"
+			}
 
 			if (configs.connectionId) {
 				setSelectedConnectionId(configs.connectionId)
@@ -232,6 +242,10 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 
 			setDescription(currentWidget.description || "")
 			setTitle(currentWidget.title || "")
+			setGroupXAxis(!!configs.groupXAxis)
+			setGroupAggregation(
+				configs.groupAggregation === "average" ? "average" : "sum"
+			)
 		} else if (
 			isDialogOpen &&
 			mode === "create" &&
@@ -244,6 +258,8 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 			setYAxisColumns([])
 			setDescription("")
 			setTitle("")
+			setGroupXAxis(false)
+			setGroupAggregation("sum")
 		}
 	}, [currentWidget, mode, isDialogOpen, availableConnections])
 
@@ -327,12 +343,27 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 		const filteredYAxisColumns = yAxisColumns.filter((col) =>
 			numericColumns.includes(col)
 		)
-		const configs: ChartConfig = {
+		// --- PRESERVA EL VALOR DE EXPANDED SI EXISTE EN EL WIDGET ACTUAL ---
+		let expanded: boolean | undefined = undefined
+		if (
+			currentWidget &&
+			typeof currentWidget.configs === "object" &&
+			"expanded" in currentWidget.configs
+		) {
+			expanded = Boolean(currentWidget.configs.expanded)
+		}
+		const configs: ChartConfig & {
+			expanded?: boolean
+			groupAggregation?: "sum" | "average"
+		} = {
 			connectionId: selectedConnectionId,
 			tableName: selectedTable,
 			xAxisColumn,
 			yAxisColumns: filteredYAxisColumns,
 			chartType,
+			groupXAxis,
+			...(groupXAxis ? { groupAggregation } : {}),
+			...(expanded !== undefined ? { expanded } : {}),
 		}
 
 		// Map chartType to widget type and subtype to save correctly (snake_case)
@@ -639,6 +670,37 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 							<div className='mt-3 text-sm text-muted-foreground'>
 								{yAxisColumns.length} of {numericColumns.length} numeric columns
 								selected
+							</div>
+							{/* Group X-Axis Checkbox */}
+							<div className='mt-6 flex items-center gap-3'>
+								<Checkbox
+									id='group-x-axis'
+									checked={groupXAxis}
+									onCheckedChange={(checked) => setGroupXAxis(!!checked)}
+								/>
+								<Label htmlFor='group-x-axis' className='cursor-pointer'>
+									Group X-axis values (combine repeated X values)
+								</Label>
+								{groupXAxis && (
+									<div className='ml-4 flex items-center gap-2'>
+										<Label htmlFor='group-aggregation' className='text-xs'>
+											Aggregation:
+										</Label>
+										<Select
+											value={groupAggregation}
+											onValueChange={(val) =>
+												setGroupAggregation(val as "sum" | "average")
+											}>
+											<SelectTrigger className='w-[120px] h-8'>
+												<SelectValue />
+											</SelectTrigger>
+											<SelectContent>
+												<SelectItem value='sum'>Sum</SelectItem>
+												<SelectItem value='average'>Average</SelectItem>
+											</SelectContent>
+										</Select>
+									</div>
+								)}
 							</div>
 						</CardContent>
 					</Card>
