@@ -33,7 +33,6 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 			freshWidgetData: null,
 
 			openCreateDialog: (type: string, subtype?: string) => {
-				// console.log("Zustand: Opening create dialog for", { type, subtype })
 				set({
 					isDialogOpen: true,
 					mode: "create",
@@ -45,7 +44,6 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 			},
 
 			openEditDialog: (widget: Widget) => {
-				// console.log("Zustand: Opening edit dialog for widget", widget.id)
 				const { type, subtype } = extractWidgetTypeInfo(widget)
 
 				set({
@@ -59,7 +57,6 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 			},
 
 			closeDialog: () => {
-				// console.log("Zustand: Closing dialog")
 				set({
 					isDialogOpen: false,
 					// Keep other data intact for potential immediate reopening
@@ -67,7 +64,6 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 			},
 
 			setFreshWidgetData: (widget: Widget | null) => {
-				// console.log("Zustand: Setting fresh widget data", widget?.id)
 				set({ freshWidgetData: widget })
 			},
 		}),
@@ -77,6 +73,10 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 	)
 )
 
+/**
+ * Hook to access the dialog state (open/close, mode, selected item).
+ * Returns the current dialog state for widgets.
+ */
 export const useDialogState = () => {
 	const store = useWidgetDialogStore()
 	return {
@@ -86,6 +86,10 @@ export const useDialogState = () => {
 	}
 }
 
+/**
+ * Hook to access the widget currently being edited in the dialog.
+ * Returns editing widget, its id, fresh data, and the current widget (fresh or editing).
+ */
 export const useEditingWidget = () => {
 	const store = useWidgetDialogStore()
 	return {
@@ -96,6 +100,10 @@ export const useEditingWidget = () => {
 	}
 }
 
+/**
+ * Hook to access dialog actions for widgets.
+ * Provides functions to open/close the dialog and set widget data.
+ */
 export const useDialogActions = () => {
 	const store = useWidgetDialogStore()
 	return {

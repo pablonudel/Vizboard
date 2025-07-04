@@ -21,6 +21,9 @@ interface WidgetsState {
 export const useWidgetsStore = create<WidgetsState>()(
 	devtools(
 		(set, get) => ({
+			/**
+			 * Reset the widgets and their order to empty arrays.
+			 */
 			resetWidgets: () => {
 				set({ widgets: [], orderedWidgetIds: [] })
 			},
@@ -29,6 +32,10 @@ export const useWidgetsStore = create<WidgetsState>()(
 			isLoading: false,
 			hasLoadedOnce: false,
 			error: null,
+			/**
+			 * Fetch widgets and their order for a given project from the API.
+			 * Updates loading and error state accordingly.
+			 */
 			async fetchWidgets(projectId: string) {
 				set({ isLoading: true, error: null })
 				try {
@@ -43,13 +50,21 @@ export const useWidgetsStore = create<WidgetsState>()(
 						hasLoadedOnce: true,
 						error: null,
 					})
-				} catch (e: any) {
-					set({ isLoading: false, error: e.message || "Unknown error" })
+				} catch (e) {
+					const errorMsg = e instanceof Error ? e.message : "Unknown error"
+					set({ isLoading: false, error: errorMsg })
 				}
 			},
+			/**
+			 * Set the widgets and their order directly in the store.
+			 */
 			setWidgets(widgets, orderedIds) {
 				set({ widgets, orderedWidgetIds: orderedIds })
 			},
+			/**
+			 * Add a new widget to the store and persist it to the API.
+			 * Rolls back on error.
+			 */
 			async addWidget(widget, projectId) {
 				const prevWidgets = get().widgets
 				const prevOrder = get().orderedWidgetIds
@@ -73,6 +88,10 @@ export const useWidgetsStore = create<WidgetsState>()(
 					})
 				}
 			},
+			/**
+			 * Update an existing widget in the store and persist changes to the API.
+			 * Rolls back on error.
+			 */
 			async updateWidget(widget, projectId) {
 				const prevWidgets = get().widgets
 				set((state) => ({
@@ -93,6 +112,10 @@ export const useWidgetsStore = create<WidgetsState>()(
 					set({ widgets: prevWidgets, error: e.message || "Error" })
 				}
 			},
+			/**
+			 * Delete a widget from the store and the API by its ID.
+			 * Rolls back on error.
+			 */
 			async deleteWidget(widgetId, projectId) {
 				const prevWidgets = get().widgets
 				const prevOrder = get().orderedWidgetIds
@@ -119,6 +142,10 @@ export const useWidgetsStore = create<WidgetsState>()(
 					})
 				}
 			},
+			/**
+			 * Reorder widgets in the store and persist the new order to the API.
+			 * Rolls back on error.
+			 */
 			async reorderWidgets(newOrder) {
 				const prevOrder = get().orderedWidgetIds
 				set({ orderedWidgetIds: newOrder })
@@ -132,7 +159,7 @@ export const useWidgetsStore = create<WidgetsState>()(
 							body: JSON.stringify({ orderedWidgetIds: newOrder }),
 						})
 					}
-				} catch (e) {
+				} catch {
 					set({ orderedWidgetIds: prevOrder })
 				}
 			},

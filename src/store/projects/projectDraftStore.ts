@@ -65,11 +65,17 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
 	},
 	originalConnections: {},
 
+	/**
+	 * Update the project draft with new values (partial update).
+	 */
 	setDraft: (draft) =>
 		set((state) => ({
 			draft: { ...state.draft, ...draft },
 		})),
 
+	/**
+	 * Load a project into the draft, mapping connections and backing up originals.
+	 */
 	loadProject: (project) => {
 		const connections =
 			project.connections?.map((conn) => {
@@ -118,6 +124,9 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
 		})
 	},
 
+	/**
+	 * Add a new connection to the draft. Returns the new connection's ID.
+	 */
 	addConnection: (conn) => {
 		const id = uuidv4()
 		set((state) => ({
@@ -138,6 +147,9 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
 	},
 
 	// update only draft conns
+	/**
+	 * Update a connection in the draft by its ID. Triggers validation if changed.
+	 */
 	updateConnection: (id, conn) => {
 		set((state) => {
 			const currentConnection = state.draft.connections.find((c) => c.id === id)
@@ -187,6 +199,9 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
 		}
 	},
 
+	/**
+	 * Remove a connection from the draft by its ID.
+	 */
 	removeConnection: (id) =>
 		set((state) => ({
 			draft: {
@@ -195,6 +210,9 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
 			},
 		})),
 
+	/**
+	 * Validate a connection by its ID using the API. Updates status and error.
+	 */
 	validateConnection: async (id) => {
 		const conn = get().draft.connections.find((c) => c.id === id)
 		if (!conn) return false
@@ -258,6 +276,9 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
 		}
 	},
 
+	/**
+	 * Clear the entire project draft to its initial state.
+	 */
 	clearDraft: () => {
 		set({
 			draft: {
@@ -270,9 +291,15 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
 	},
 
 	editingConnectionId: null,
+	/**
+	 * Set the ID of the connection currently being edited.
+	 */
 	setEditingConnectionId: (id) => set({ editingConnectionId: id }),
 
 	// Restores the draft of an edited connection to its original state before editing
+	/**
+	 * Restore a connection draft to its original state (before editing).
+	 */
 	restoreConnectionDraft: (id: string) => {
 		set((state) => {
 			const backup = state.originalConnections?.[id]
@@ -289,6 +316,9 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
 	},
 
 	// Returns only valid connections from the current draft
+	/**
+	 * Get all valid connections from the current draft.
+	 */
 	getValidConnections: () => {
 		return get().draft.connections.filter((c) => c.status === "valid")
 	},

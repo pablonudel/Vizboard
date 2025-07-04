@@ -4,7 +4,7 @@ export interface Widget {
 	title: string
 	description?: string
 	type: string
-	configs: Record<string, unknown>
+	configs: any
 	createdAt: string
 	updatedAt: string
 }
