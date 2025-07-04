@@ -1,10 +1,4 @@
-/**
- * Dashboard Types - Implementación oficial consolidada
- *
- * Tipos simplificados para el dashboard con soporte multi-conexión.
- */
-
-// === CONNECTION TYPES ===
+// CONNECTION TYPES
 
 export interface Connection {
   id: string;
@@ -47,7 +41,7 @@ export interface ForeignKeyInfo {
   referencedColumn: string;
 }
 
-// === PROJECT TYPES ===
+// PROJECT TYPES
 
 export interface ProjectData {
   id: string;
@@ -59,16 +53,12 @@ export interface ProjectData {
   createdAt?: Date;
   updatedAt?: Date;
   connections: Connection[];
-  /**
-   * Maps connectionId to a map of tableName to TableSchema.
-   * Example: { [connectionId]: { [tableName]: TableSchema } }
-   */
   schemas: { [connectionId: string]: { [tableName: string]: TableSchema } };
   widgets: Widget[];
   lastIntrospectionAt?: Date;
 }
 
-// === WIDGET TYPES ===
+// WIDGET TYPES 
 
 export interface Widget {
   id: string;
@@ -93,7 +83,7 @@ export interface WidgetConfig {
   [key: string]: unknown;
 }
 
-// === SPECIFIC WIDGET TYPES ===
+// SPECIFIC WIDGET TYPES 
 
 export interface DatatableWidget extends Widget {
   type: 'datatable';
@@ -111,7 +101,7 @@ export interface DatatableConfig extends WidgetConfig {
   };
 }
 
-// === DATA FILTER TYPES ===
+// DATA FILTER TYPES 
 
 export interface DataFilters {
   [columnName: string]: FilterValue;
@@ -126,7 +116,7 @@ export type FilterValue =
   | { from: string; to: string }
   | { values: string[]; mode: 'any' | 'all' };
 
-// === API TYPES ===
+// API TYPES 
 
 export interface DashboardApiResponse {
   project: ProjectData;
@@ -143,7 +133,7 @@ export interface ActivityItem {
   userId: string;
 }
 
-// === HOOK RESULT TYPES ===
+// HOOK RESULT TYPES 
 
 export interface UseTableDataResult<T = unknown> {
   data: T[] | null;
@@ -153,40 +143,34 @@ export interface UseTableDataResult<T = unknown> {
   refetch: () => void;
 }
 
-// === UTILITY FUNCTIONS ===
+// UTILITY FUNCTIONS 
 
-/**
- * Type guard for datatable widgets
- */
 export function isDatatableWidget(widget: Widget): widget is DatatableWidget {
-  return widget.type === 'datatable';
+  return widget.type  'datatable';
 }
 
-/**
- * Get valid connections (active with schema)
- */
+// Get valid connections (active with schema)
+
 export function getValidConnections(
   connections: Connection[], 
   schemas: { [connectionId: string]: Schema }
 ): Connection[] {
   return connections.filter(conn => 
-    conn.status === 'active' && 
+    conn.status  'active' && 
     conn.hasSchema &&
     schemas[conn.id] && 
     Object.keys(schemas[conn.id].tables).length > 0
   );
 }
 
-/**
- * Get connection by ID
- */
+// Get connection by ID
+
 export function getConnectionById(connections: Connection[], id: string): Connection | undefined {
-  return connections.find(conn => conn.id === id);
+  return connections.find(conn => conn.id  id);
 }
 
-/**
- * Get schema for connection
- */
+// Get schema for connection
+
 export function getSchemaForConnection(
   schemas: { [connectionId: string]: Schema }, 
   connectionId: string
@@ -194,9 +178,8 @@ export function getSchemaForConnection(
   return schemas[connectionId];
 }
 
-/**
- * Get table names for a connection
- */
+// Get table names for a connection
+
 export function getTableNamesForConnection(
   schemas: { [connectionId: string]: Schema }, 
   connectionId: string
@@ -205,13 +188,11 @@ export function getTableNamesForConnection(
   return schema ? Object.keys(schema.tables) : [];
 }
 
-/**
- * Type guard for ProjectData (única implementación oficial)
- * Retorna true si el objeto tiene conexiones y esquemas válidos.
- */
+// Type guard for ProjectData
+
 export function isProjectData(project: ProjectData): boolean {
   return Array.isArray(project.connections) &&
-    typeof project.schemas === 'object' &&
+    typeof project.schemas  'object' &&
     project.connections.length > 0 &&
     Object.keys(project.schemas).length > 0;
 }
