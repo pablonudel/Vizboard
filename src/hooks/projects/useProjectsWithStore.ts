@@ -20,11 +20,17 @@ interface ApiProjectsResponse {
 	error?: string
 }
 
+/**
+ * Fetches the list of projects for a given userId from the API.
+ * Returns the parsed JSON response.
+ */
 const fetcher = (url: string): Promise<ApiProjectsResponse> =>
 	fetch(url).then((res) => res.json())
 
-// Hybrid hook that uses SWR for fetching and Zustand for state management
-
+/**
+ * Hybrid React hook that combines SWR for remote fetching and Zustand for local state management of projects.
+ * Keeps the local store in sync with the API and exposes store mutation functions for project management.
+ */
 export function useProjectsWithStore(userId: string) {
 	const {
 		projects,
@@ -53,7 +59,7 @@ export function useProjectsWithStore(userId: string) {
 		}
 	)
 
-	// Synchronize SWR with Zustand store
+	// Effect: Synchronize SWR-fetched projects with Zustand store when data changes
 	useEffect(() => {
 		if (data?.projects) {
 			// Map ProjectWithConnections to StoreProjectItem
@@ -91,32 +97,35 @@ export function useProjectsWithStore(userId: string) {
 		}
 	}, [data, setProjects, setLastFetchUserId, setError, userId])
 
+	// Effect: Set error in store if SWR encounters an error
 	useEffect(() => {
 		if (swrError) {
 			setError(swrError.message || "Error fetching projects")
 		}
 	}, [swrError, setError])
 
+	// Effect: Set loading state in store based on SWR loading state
 	useEffect(() => {
 		setLoading(swrLoading)
 	}, [swrLoading, setLoading])
 
-	// Clear store if user changes
+	// Effect: Clear projects from store if the user changes
 	useEffect(() => {
 		if (userId && lastFetchUserId && userId !== lastFetchUserId) {
 			clearProjects()
 		}
 	}, [userId, lastFetchUserId, clearProjects])
 
-	// Functions to mutate data
+	// Function: Triggers SWR to re-fetch projects from the API
 	const refreshProjects = () => mutate()
 
+	// Return: Projects data, loading/error state, and store mutation functions
 	return {
 		projects,
 		isLoading: swrLoading || storeLoading,
 		error: swrError || storeError,
 		mutate: refreshProjects,
-		// Additional store functions
+		// Additional store functions for direct manipulation
 		addProject: useProjectsStore((state) => state.addProject),
 		updateProject: useProjectsStore((state) => state.updateProject),
 		removeProject: useProjectsStore((state) => state.removeProject),

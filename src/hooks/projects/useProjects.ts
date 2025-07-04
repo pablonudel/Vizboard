@@ -6,9 +6,17 @@ interface ApiProjectsResponse {
 	error?: string
 }
 
+/**
+ * Fetches the list of projects for a given userId from the API.
+ * Returns the parsed JSON response.
+ */
 const fetcher = (url: string): Promise<ApiProjectsResponse> =>
 	fetch(url).then((res) => res.json())
 
+/**
+ * React hook to fetch and manage the list of projects for a user.
+ * Uses SWR for caching and revalidation. Returns projects, loading, error, and mutate helpers.
+ */
 export function useProjects(userId: string) {
 	const { data, error, mutate } = useSWR<ApiProjectsResponse>(
 		userId ? `/api/userprojects?userId=${userId}` : null,

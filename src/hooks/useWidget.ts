@@ -1,6 +1,10 @@
 import { Widget } from "@prisma/client"
 import useSWR from "swr"
 
+/**
+ * Fetches a widget by its ID from the API.
+ * Returns the widget object if successful, otherwise throws an error.
+ */
 const fetchWidget = async (widgetId: string): Promise<Widget> => {
 	const res = await fetch(`/api/widgets/${widgetId}`, {
 		method: "GET",
@@ -11,6 +15,10 @@ const fetchWidget = async (widgetId: string): Promise<Widget> => {
 	return data.widget
 }
 
+/**
+ * React hook to fetch and manage a single widget by its ID.
+ * Uses SWR for caching and revalidation. Returns widget data, loading, error, mutate, and refresh helpers.
+ */
 export function useWidget(widgetId: string | null) {
 	const {
 		data,
@@ -28,7 +36,9 @@ export function useWidget(widgetId: string | null) {
 		}
 	)
 
-	// Function to force refresh the widget data
+	/**
+	 * Forces a refresh of the widget data from the API.
+	 */
 	const refreshWidget = async () => {
 		if (widgetId) {
 			console.log("useWidget: Forcing refresh for widget", widgetId)

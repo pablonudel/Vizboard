@@ -6,6 +6,11 @@ import {
 import { useCallback } from "react"
 import useSWR from "swr"
 
+/**
+ * Fetches table data and schema for a given project or connection.
+ * Tries with connectionId first, then falls back to projectId if needed.
+ * Returns data, table schema, full schema, last introspection date, and staleness flag.
+ */
 const fetcher = async ({
 	projectId,
 	tableName,
@@ -121,6 +126,10 @@ const fetcher = async ({
 	}
 }
 
+/**
+ * React hook to fetch table data and schema for a given project or connection.
+ * Uses SWR for caching and revalidation. Returns data, schema, loading, error, and refetch helpers.
+ */
 export function useTableDataWithSchema<T = unknown>({
 	projectId,
 	tableName,
