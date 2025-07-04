@@ -14,7 +14,7 @@ import { useTheme } from "next-themes"
 import { TooltipProps } from "recharts"
 
 import { Widget } from "@prisma/client"
-import { useState, useCallback } from "react"
+import React from "react"
 
 interface BarChartWidgetProps {
 	data: ChartDataPoint[]
@@ -31,34 +31,55 @@ export function BarChartWidget({
 	yAxisColumns,
 	className,
 	widget,
-	onToggleExpand,
 }: BarChartWidgetProps) {
 	const { theme } = useTheme()
 	const isDark = theme === "dark" || theme === "system"
 
-	const [brushRange, setBrushRange] = useState({ startIndex: 0, endIndex: 9 })
+	// --- Brush controlado: SIEMPRE inicializa con los primeros 10, y permite expandir/recorrer ---
+	const safeData = React.useMemo(() => {
+		if (!Array.isArray(data)) return []
+		return data.filter((d) => {
+			if (!d) return false
+			const x = d[xAxisColumn]
+			if (
+				x === undefined ||
+				x === null ||
+				x === "" ||
+				(typeof x === "number" && !isFinite(x))
+			) {
+				return false
+			}
+			for (const yKey of yAxisColumns) {
+				const y = d[yKey]
+				if (typeof y !== "number" || !isFinite(y)) {
+					return false
+				}
+			}
+			return true
+		})
+	}, [data, xAxisColumn, yAxisColumns])
 
-	// Estado expandido: si el widget tiene configs, lo inicializa desde ahí
-	const [expanded, setExpanded] = useState(() => {
-		if (
-			widget &&
-			widget.configs &&
-			typeof widget.configs === "object" &&
-			"expanded" in widget.configs
-		) {
-			return Boolean(widget.configs.expanded)
-		}
-		return false
-	})
-
-	const handleBrushChange = (range: {
+	const [brushRange, setBrushRange] = React.useState<{
 		startIndex: number
 		endIndex: number
-	}) => {
-		setBrushRange(range)
-	}
+	}>({
+		startIndex: 0,
+		endIndex: safeData.length > 10 ? 9 : Math.max(safeData.length - 1, 0),
+	})
 
-	const showLabels = brushRange.endIndex - brushRange.startIndex + 1 <= 11
+	// Resetear el rango cada vez que safeData o xAxisColumn cambian de forma relevante
+	React.useEffect(() => {
+		setBrushRange({
+			startIndex: 0,
+			endIndex: safeData.length > 10 ? 9 : Math.max(safeData.length - 1, 0),
+		})
+	}, [safeData, xAxisColumn])
+
+	// Estado expandido: si el widget tiene configs, lo inicializa desde ahí
+	// (cleanup) Remove unused expanded/setExpanded state
+
+	const visibleCount = brushRange.endIndex - brushRange.startIndex + 1
+	const showLabels = visibleCount <= 10
 
 	// Colors
 	const chartConfig: ChartConfig = {}
@@ -69,28 +90,7 @@ export function BarChartWidget({
 		}
 	})
 
-	// Robust filter: remove any data points with invalid X or Y values (no NaN, no undefined, no null, no empty string)
-	const safeData = Array.isArray(data)
-		? data.filter((d) => {
-				if (!d) return false
-				const x = d[xAxisColumn]
-				if (
-					x === undefined ||
-					x === null ||
-					x === "" ||
-					(typeof x === "number" && !isFinite(x))
-				) {
-					return false
-				}
-				for (const yKey of yAxisColumns) {
-					const y = d[yKey]
-					if (typeof y !== "number" || !isFinite(y)) {
-						return false
-					}
-				}
-				return true
-		  })
-		: []
+	// ...existing code...
 
 	if (!safeData || safeData.length === 0) {
 		return (
@@ -159,7 +159,17 @@ export function BarChartWidget({
 						alwaysShowText={true}
 						startIndex={brushRange.startIndex}
 						endIndex={brushRange.endIndex}
-						onChange={handleBrushChange}
+						onChange={(range) => {
+							if (
+								typeof range?.startIndex === "number" &&
+								typeof range?.endIndex === "number"
+							) {
+								setBrushRange({
+									startIndex: range.startIndex,
+									endIndex: range.endIndex,
+								})
+							}
+						}}
 						tickFormatter={(value: string | number) => {
 							const str = String(value)
 							if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
