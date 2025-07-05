@@ -51,7 +51,7 @@ export function UserMenu({ User }: UserProps) {
 
 	return (
 		<DropdownMenu>
-			<div className='relative flex items-center gap-3 px-4 py-2 transition-colors duration-150 hover:bg-accent/5'>
+			<div className='relative flex items-center gap-3 transition-colors duration-150 hover:bg-accent/5'>
 				<DropdownMenuTrigger asChild>
 					<div
 						tabIndex={0}
