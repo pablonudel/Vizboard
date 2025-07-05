@@ -61,7 +61,7 @@ export function ProjectCard({
 							<Badge
 								variant={project.isPublic ? "default" : "secondary"}
 								className='text-xs'>
-								{project.isPublic ? "Public" : "Private"}
+								{project.isPublic ? t("public") : t("private")}
 							</Badge>
 							{isFavorite(project.id) && (
 								<Star className='h-4 w-4 text-yellow-500 fill-yellow-500' />
@@ -75,6 +75,7 @@ export function ProjectCard({
 							<span>{new Date(project.updatedAt).toLocaleDateString()}</span>
 						</Badge>
 						<ProjectDropdownMenu
+							t={t}
 							onEdit={() => openEditDialog(project)}
 							onRevalidate={() => handleProjectRevalidate(project.id)}
 							onRegenerateSchemas={() =>
@@ -87,9 +88,9 @@ export function ProjectCard({
 							onPublicChange={async (isPublic) => {
 								await handleTogglePublic(project, isPublic)
 							}}
-							onRegeneratePublicId={async () => {
-								/* Implementa si es necesario */
-							}}
+							// onRegeneratePublicId={async () => {
+							// 	/* Implementa si es necesario */
+							// }}
 						/>
 					</div>
 				</div>

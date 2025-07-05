@@ -13,7 +13,8 @@ interface LanguageContextType {
 }
 
 // Only include translation keys that are actually used in the codebase
-const translations: Record<Language, Record<TranslationKey, string>> = {
+// --- Ensure all translation keys (including those with variables) are inside the en/fr objects, not outside ---
+const translations = {
 	en: {
 		// Common
 		settings: "Settings",
@@ -268,6 +269,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
 		project_updated_successfully: "Project has been updated successfully",
 		project_deleted_successfully: "Project has been deleted successfully",
 		edit_project: "Edit Project",
+		regenerating: "Regenerating...",
+		regenerate_schemas: "Regenerate Schemas",
+		check_db_connections: "Check DB Connections",
 		edit_project_description: "Make changes to your project",
 		search_projects: "Search projects...",
 		no_search_results: "No projects found for your search.",
@@ -308,6 +312,47 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
 		notifications: "Notifications",
 		api: "API",
 		welcome: "Welcome, {name}!",
+		make_public: "Make Public",
+		make_private: "Make Private",
+		// Delete Project Dialog
+		project_details: "Project Details",
+		project_name: "Project Name",
+		action: "Action",
+		permanent_deletion: "Permanent deletion",
+		impact: "Impact",
+		widgets_connections_will_be_lost:
+			"All widgets and connections will be lost",
+		to_confirm_deletion: "To confirm deletion, type ",
+		below: " below:",
+		type_project_name_to_confirm: "Type the {project_name} to confirm",
+		deleting: "Deleting...",
+		warning: "Warning:",
+		this_will_permanently_delete: "This will permanently delete ",
+		this_action_cannot_be_undone:
+			" , all its widgets, and database connections. This action cannot be undone.",
+		// Share Project Dialog
+		could_not_copy_link:
+			"Could not copy link. Please make sure the window is focused and try again.",
+		failed_to_regenerate_public_link: "Failed to regenerate public link.",
+		share: "Share {project}",
+		public_dashboard: "Public Dashboard",
+		enabled: "Enabled",
+		disabled: "Disabled",
+		regenerate_link: "Regenerate Link",
+		copied: "Copied!",
+		copy_public_link: "Copy Public Link",
+		close: "Close",
+		// project form
+		missing_required_data: "Missing required data",
+		created_edited_successfully: "Project {action} successfully!",
+		an_unexpected_error_occurred:
+			"An unexpected error occurred. Please try again later.",
+		project_title_required: "Project title is required",
+		describe_your_project: "Describe your project",
+		updating_project: "Updating project...",
+		creating_project: "Creating project...",
+		update_project: "Update Project",
+		create_project: "Create Project",
 
 		// Notification Section
 		notification_settings_title: "Notification Settings",
@@ -341,11 +386,20 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
 		user: "User",
 		password: "Password",
 		db_name: "Database Name",
-		add_database: "Add Database",
+		add_database_connection: "Add Database Connection",
 		remove: "Remove",
 		at_least_one_database_required:
 			"At least one database connection is required.",
 		delete_project: "Delete Project",
+		valid_access: "Valid Access",
+		invalid_access: "Invalid Access",
+		pending: "Pending",
+		connection_updated_successfully: "Connection updated successfully!",
+		failed_to_save_connection: "Failed to save connection",
+		connection_added_successfully: "Connection added successfully!",
+		failed_to_add_connection: "Failed to add connection",
+		connection_title: "Connection Title",
+		database_name: "Database Name",
 
 		// Auth
 		continue_with_google: "Continue with Google",
@@ -390,6 +444,25 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
 		private: "Private",
 		no_description: "No description",
 		open_dashboard: "Open Dashboard",
+
+		// Toasts
+		unable_to_load_project_details: "Unable to load project details.",
+		user_not_authenticated: "User not authenticated",
+		project_deleted_successfully: "Project deleted successfully",
+		failed_to_delete_project: "Failed to delete project",
+		revalidation_completed:
+			"Revalidation completed: {successful}/{total} connections validated",
+		revalidation_failed: "Revalidation failed",
+		failed_to_revalidate_project_connections:
+			"Failed to revalidate project connections",
+		schema_regeneration_completed:
+			"Schema regeneration completed: {successful}/{total} schemas regenerated",
+		schema_regeneration_failed: "Schema regeneration failed",
+		project_is_now_public: "{project} is public now",
+		project_is_now_private: "{project} is private now",
+		failed_to_update_project: "Failed to update project",
+		sort_by_name_toast: "Sort by name (A-Z)",
+		sort_by_date_toast: "Sort by date (most recent)",
 	},
 	fr: {
 		// Common
@@ -651,6 +724,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
 		project_updated_successfully: "Le projet a été mis à jour avec succès",
 		project_deleted_successfully: "Le projet a été supprimé avec succès",
 		edit_project: "Modifier le projet",
+		regenerating: "Regénération...",
+		regenerate_schemas: "Régénérer les schémas",
+		check_db_connections: "Vérifier les connexions",
 		edit_project_description: "Apporter des modifications à votre projet",
 		search_projects: "Rechercher des projets...",
 		no_search_results: "Aucun projet trouvé pour votre recherche.",
@@ -691,6 +767,48 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
 		notifications: "Notifications",
 		api: "API",
 		welcome: "Bienvenue, {name}!",
+		make_public: "Rendre public",
+		make_private: "Rendre privé",
+		// Delete Project Dialog
+		project_details: "Détails du projet",
+		project_name: "Nom du projet",
+		action: "Action",
+		permanent_deletion: "Suppression définitive",
+		impact: "Impact",
+		widgets_connections_will_be_lost:
+			"Tous les widgets et connexions seront perdus",
+		to_confirm_deletion: "Pour confirmer la suppression, saisissez ",
+		below: " ci-dessous",
+		type_project_name_to_confirm: "Saisissez {project_name} pour confirmer",
+		deleting: "Suppression en cours...",
+		warning: "Attention:",
+		this_will_permanently_delete: "Ceci supprimera définitivement ",
+		this_action_cannot_be_undone:
+			", tous ses widgets et ses connexions à la base de données. Cette action est irréversible.",
+		// Share Project Dialog
+		could_not_copy_link:
+			"Impossible de copier le lien. Veuillez vous assurer que la fenêtre est active et réessayer.",
+		failed_to_regenerate_public_link:
+			"Échec de la régénération du lien public.",
+		share: "Partager {project}",
+		public_dashboard: "Tableau de bord public",
+		enabled: "Activé",
+		disabled: "Désactivé",
+		regenerate_link: "Régénérer le lien",
+		copied: "Copié !",
+		copy_public_link: "Copier le lien public",
+		close: "Fermer",
+		// project form
+		missing_required_data: "Données requises manquantes",
+		created_edited_successfully: "Projet {action} terminé avec succès !",
+		an_unexpected_error_occurred:
+			"Une erreur inattendue s'est produite. Veuillez réessayer ultérieurement.",
+		project_title_required: "Le titre du projet est obligatoire",
+		describe_your_project: "Décrivez votre projet",
+		updating_project: "Mise à jour du projet...",
+		creating_project: "Création du projet...",
+		update_project: "Mettre à jour le projet",
+		create_project: "Créer un projet",
 
 		// Notification Section
 		notification_settings_title: "Paramètres de notification",
@@ -728,11 +846,20 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
 		user: "Utilisateur",
 		password: "Mot de passe",
 		db_name: "Nom de la base",
-		add_database: "Ajouter une base",
+		add_database_connection: "Ajouter une connexion à la base de données",
 		remove: "Supprimer",
 		at_least_one_database_required:
 			"Au moins une connexion à une base de données est requise.",
 		delete_project: "Supprimer le projet",
+		valid_access: "Accès valide",
+		invalid_access: "Accès non valide",
+		pending: "En attente",
+		connection_updated_successfully: "Connexion mise à jour avec succès !",
+		failed_to_save_connection: "Échec de l'enregistrement de la connexion",
+		connection_added_successfully: "Connexion ajoutée avec succès !",
+		failed_to_add_connection: "Échec de l'ajout de la connexion",
+		connection_title: "Titre de la connexion",
+		database_name: "Base de donnée",
 
 		// Auth
 		continue_with_google: "Continuer avec Google",
@@ -778,6 +905,26 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
 		private: "Privé",
 		no_description: "Aucune description",
 		open_dashboard: "Ouvrir Dashboard",
+
+		// Toasts
+		unable_to_load_project_details:
+			"Impossible de charger les détails du projet.",
+		user_not_authenticated: "Utilisateur non authentifié",
+		project_deleted_successfully: "Projet supprimé avec succès",
+		failed_to_delete_project: "Échec de la suppression du projet",
+		revalidation_completed:
+			"Revalidation terminée: {successful}/{total} connexions validées",
+		revalidation_failed: "Échec de la revalidation",
+		failed_to_revalidate_project_connections:
+			"Échec de la revalidation des connexions du projet",
+		schema_regeneration_completed:
+			"Régénération du schéma terminée: {successful}/{total} schémas régénérés",
+		schema_regeneration_failed: "Échec de la régénération du schéma",
+		project_is_now_public: "{project} est désormais public",
+		project_is_now_private: "{project} est désormais privé",
+		failed_to_update_project: "Échec de la mise à jour du projet",
+		sort_by_name_toast: "Trier par nom (A-Z)",
+		sort_by_date_toast: "Trier par date (la plus récente)",
 	},
 }
 

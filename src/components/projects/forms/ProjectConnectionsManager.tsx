@@ -13,7 +13,10 @@ import { Pencil, Trash } from "lucide-react"
 import { useState } from "react"
 import ConnectionForm from "./connectionForm"
 
-export default function ProjectConnectionsManager() {
+// Accept t as prop and pass to ConnectionForm
+type Props = { t: (key: string, params?: Record<string, string>) => string }
+
+export default function ProjectConnectionsManager({ t }: Props) {
 	const connections = useProjectDraftStore((state) => state.draft.connections)
 	const removeConnection = useProjectDraftStore(
 		(state) => state.removeConnection
@@ -59,7 +62,7 @@ export default function ProjectConnectionsManager() {
 	return (
 		<div>
 			{connections.length > 0 && (
-				<Label className='mb-2'>Database Connections</Label>
+				<Label className='mb-2'>{t("database_connections")}</Label>
 			)}
 			{connections.length > 0 && (
 				<Card className='mb-4'>
@@ -80,17 +83,13 @@ export default function ProjectConnectionsManager() {
 													: "secondary"
 											}
 											className={`text-xs
-                        ${
-													conn.status === "valid"
-														? "bg-green-600 text-white"
-														: ""
-												}
-                      `}>
+						${conn.status === "valid" ? "bg-green-600 text-white" : ""}
+					  `}>
 											{conn.status === "valid"
-												? "Valid Access"
+												? t("valid_access")
 												: conn.status === "invalid"
-												? "Invalid Access"
-												: "Pending"}
+												? t("invalid_access")
+												: t("pending")}
 										</Badge>
 									</div>
 									<div>
@@ -106,7 +105,7 @@ export default function ProjectConnectionsManager() {
 											variant='ghost'
 											size='sm'
 											onClick={() => removeConnection(conn.id)}>
-											<Trash className='w-4 h-4 text-red-500' />
+											<Trash color={"#FF6467"} className='w-4 h-4' />
 										</Button>
 									</div>
 								</div>
@@ -115,52 +114,6 @@ export default function ProjectConnectionsManager() {
 					</CardContent>
 				</Card>
 			)}
-			{/* {connections.length > 0 && (
-				<ul className='mb-2 space-y-1'>
-					{connections.map((conn) => (
-						<li
-							key={`${conn.id}-${conn.status}`}
-							className='flex items-center justify-between py-2 px-3 border rounded'>
-							<div className='flex items-center gap-2'>
-								<span className='font-medium'>
-									{conn.title || conn.database}
-								</span>
-								<Badge
-									variant={
-										conn.status === "valid"
-											? "default"
-											: conn.status === "invalid"
-											? "destructive"
-											: "secondary"
-									}
-									className='text-xs'>
-									{conn.status === "valid"
-										? "Valid"
-										: conn.status === "invalid"
-										? "Invalid"
-										: "Pending"}
-								</Badge>
-							</div>
-							<div className='flex gap-1'>
-								<Button
-									type='button'
-									variant='ghost'
-									size='sm'
-									onClick={() => handleEdit(conn.id)}>
-									<Pencil className='w-4 h-4' />
-								</Button>
-								<Button
-									type='button'
-									variant='ghost'
-									size='sm'
-									onClick={() => removeConnection(conn.id)}>
-									<Trash className='w-4 h-4 text-red-500' />
-								</Button>
-							</div>
-						</li>
-					))}
-				</ul>
-			)} */}
 			<Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
 				<PopoverTrigger asChild>
 					<Button
@@ -168,7 +121,7 @@ export default function ProjectConnectionsManager() {
 						variant='outline'
 						className='w-full'
 						onClick={handleAdd}>
-						+ Add Database Connection
+						+ {t("add_database_connection")}
 					</Button>
 				</PopoverTrigger>
 				<PopoverContent className='w-96'>
@@ -176,6 +129,7 @@ export default function ProjectConnectionsManager() {
 						<ConnectionForm
 							initialData={editingConnection}
 							onClose={handleClose}
+							t={t}
 						/>
 					)}
 				</PopoverContent>

@@ -33,12 +33,14 @@ interface ProjectFormProps {
 		}>
 	}
 	mode?: "create" | "edit"
+	t: (key: string, params?: Record<string, string>) => string
 }
 
 export function ProjectForm({
 	onSuccess,
 	initialData,
 	mode = "create",
+	t,
 }: ProjectFormProps) {
 	const { data: session } = useSession()
 	const router = useRouter()
@@ -82,7 +84,7 @@ export function ProjectForm({
 
 	const onSubmit = async () => {
 		if (!session?.user?.id || !draft.title.trim()) {
-			toast.error("Missing required data")
+			toast.error(t("missing_required_data"))
 			return
 		}
 		setIsSubmitting(true)
@@ -121,7 +123,9 @@ export function ProjectForm({
 				}))
 				clearDraft()
 				toast.success(
-					`Project ${mode === "edit" ? "updated" : "created"} successfully!`
+					t("created_edited_successfully", {
+						action: mode === "edit" ? "updated" : "created",
+					})
 				)
 				// Refresca el dashboard del proyecto si es edición
 				if (mode === "edit" && initialData?.id) {
@@ -139,7 +143,7 @@ export function ProjectForm({
 				toast.error(errorMsg)
 			}
 		} catch {
-			toast.error(`An unexpected error occurred`)
+			toast.error(t("an_unexpected_error_occurred"))
 		} finally {
 			setIsSubmitting(false)
 		}
@@ -149,28 +153,32 @@ export function ProjectForm({
 		<div className='space-y-6'>
 			<input
 				type='text'
-				placeholder='Project Title *'
+				placeholder={t("project_title_required")}
 				className='w-full text-2xl border-b-3 p-1 border-dotted focus:outline-none'
 				value={draft.title}
 				onChange={(e) => setDraft({ title: e.target.value })}
 			/>
 			<div>
-				<Label className='pb-2'>Description</Label>
+				<Label className='pb-2'>{t("description")}</Label>
 				<Textarea
-					placeholder='Describe your project...'
+					placeholder={t("describe_your_project")}
 					className='w-full p-2 border rounded-md'
 					value={draft.description || ""}
 					onChange={(e) => setDraft({ description: e.target.value })}
 				/>
 			</div>
-			<ProjectConnectionsManager />
+			<ProjectConnectionsManager t={t} />
 			<Button
 				onClick={onSubmit}
 				className='w-full'
 				disabled={isSubmitting || !draft.title.trim()}>
 				{isSubmitting
-					? `${mode === "edit" ? "Updating" : "Creating"} Project...`
-					: `${mode === "edit" ? "Update" : "Create"} Project`}
+					? mode === "edit"
+						? t("updating_project")
+						: t("creating_project")
+					: mode === "edit"
+					? t("update_project")
+					: t("create_project")}
 			</Button>
 		</div>
 	)

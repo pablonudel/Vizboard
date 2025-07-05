@@ -131,7 +131,7 @@ export default function ProjectsPage() {
 		if (result.success && result.data) {
 			setEditingProject(result.data) // Usar los datos completos
 		} else {
-			toast.error("Unable to load project details")
+			toast.error(t("unable_to_load_project_details"))
 			setEditingProject(null)
 		}
 	}
@@ -161,19 +161,19 @@ export default function ProjectsPage() {
 
 	const handleProjectDelete = async (projectId: string) => {
 		if (!session?.user?.id) {
-			toast.error("User not authenticated")
+			toast.error(t("user_not_authenticated"))
 			return
 		}
 		try {
 			const result = await deleteProject(projectId, session.user.id)
 			if (result.success) {
-				toast.success(result.message || "Project deleted successfully")
+				toast.success(t("project_deleted_successfully"))
 				mutate()
 			} else {
-				toast.error(result.error || "Failed to delete project")
+				toast.error(t("failed_to_delete_project"))
 			}
 		} catch {
-			toast.error("Failed to delete project")
+			toast.error(t("failed_to_delete_project"))
 		}
 	}
 
@@ -190,14 +190,17 @@ export default function ProjectsPage() {
 				).length
 				const total = result.results.length
 				toast.success(
-					`Revalidation completed: ${successful}/${total} connections validated`
+					t("revalidation_completed", {
+						successful: String(successful),
+						total: String(total),
+					})
 				)
 				mutate()
 			} else {
-				toast.error(result.error || "Revalidation failed")
+				toast.error(t("revalidation_failed"))
 			}
 		} catch {
-			toast.error("Failed to revalidate project connections")
+			toast.error(t("revalidation_failed"))
 		} finally {
 			setIsLoadingProjectId(null)
 		}
@@ -212,14 +215,17 @@ export default function ProjectsPage() {
 			)
 			if (result.success && result.data) {
 				toast.success(
-					`Schema regeneration completed: ${result.data.successfulRegeneration}/${result.data.totalConnections} schemas regenerated`
+					t("schema_regeneration_completed", {
+						successful: String(result.data.successfulRegeneration),
+						total: String(result.data.totalConnections),
+					})
 				)
 				mutate()
 			} else {
-				toast.error(result.error || "Schema regeneration failed")
+				toast.error(t("schema_regeneration_failed"))
 			}
 		} catch {
-			toast.error("Failed to regenerate schemas")
+			toast.error(t("schema_regeneration_failed"))
 		} finally {
 			setIsLoadingProjectId(null)
 		}
@@ -231,7 +237,7 @@ export default function ProjectsPage() {
 		newIsPublic: boolean
 	) => {
 		if (!session?.user?.id) {
-			toast.error("User not authenticated")
+			toast.error(t("user_not_authenticated"))
 			return
 		}
 		setIsLoadingProjectId(project.id)
@@ -249,12 +255,12 @@ export default function ProjectsPage() {
 			})
 			toast.success(
 				newIsPublic
-					? t(`"${project.title}" Project is now public`)
-					: t(`"${project.title}" Project is now private`)
+					? t("project_is_now_public", { project: String(project.title) })
+					: t("project_is_now_private", { project: String(project.title) })
 			)
 			mutate()
 		} catch {
-			toast.error("Failed to update project")
+			toast.error(t("failed_to_update_project"))
 		} finally {
 			setIsLoadingProjectId(null)
 		}
@@ -296,7 +302,7 @@ export default function ProjectsPage() {
 									<DropdownMenuItem
 										onClick={() => {
 											setSortBy("name")
-											toast.info("Trié par nom (A-Z)")
+											toast.info(t("sort_by_name_toast"))
 										}}>
 										<FileText className='mr-2 h-4 w-4' />
 										{t("sort_by_name")}
@@ -304,7 +310,7 @@ export default function ProjectsPage() {
 									<DropdownMenuItem
 										onClick={() => {
 											setSortBy("date")
-											toast.info("Trié par date (plus récent)")
+											toast.info(t("sort_by_date_toast"))
 										}}>
 										<Calendar className='mr-2 h-4 w-4' />
 										{t("sort_by_date")}
@@ -360,7 +366,7 @@ export default function ProjectsPage() {
 						<DialogHeader>
 							<DialogTitle>{t("create_new_project")}</DialogTitle>
 						</DialogHeader>
-						<ProjectForm onSuccess={closeCreateDialog} />
+						<ProjectForm onSuccess={closeCreateDialog} t={t} />
 					</DialogContent>
 				</Dialog>
 				{/* Edit Project Dialog */}
@@ -379,6 +385,7 @@ export default function ProjectsPage() {
 								onSuccess={closeEditDialog}
 								initialData={editingProject}
 								mode='edit'
+								t={t}
 							/>
 						)}
 					</DialogContent>
@@ -395,6 +402,7 @@ export default function ProjectsPage() {
 					}}
 					projectTitle={deletingProject?.title || ""}
 					isDeleting={isLoadingProjectId === deletingProject?.id}
+					t={t}
 				/>
 			</div>
 		</>

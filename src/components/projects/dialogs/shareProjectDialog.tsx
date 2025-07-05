@@ -11,6 +11,9 @@ import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Loader2 } from "lucide-react"
+import { toast } from "sonner"
+
+import { TranslationFunction } from "@/contexts/language-context"
 
 interface ShareProjectDialogProps {
 	open: boolean
@@ -18,9 +21,8 @@ interface ShareProjectDialogProps {
 	project: { id: string; isPublic: boolean; idPublic?: string | null }
 	loading: boolean
 	handleSwitch: (checked: boolean) => void
-	handleCopy: () => void
-	copySuccess: boolean
 	publicUrl: string
+	t: TranslationFunction
 }
 
 export function ShareProjectDialog({
@@ -30,6 +32,7 @@ export function ShareProjectDialog({
 	loading,
 	handleSwitch,
 	publicUrl,
+	t,
 }: ShareProjectDialogProps) {
 	const updateProject = useProjectsStore((state) => state.updateProject)
 	const [regenLoading, setRegenLoading] = useState(false)
@@ -63,9 +66,7 @@ export function ShareProjectDialog({
 				setCopied(true)
 				setTimeout(() => setCopied(false), 1500)
 			} catch {
-				alert(
-					"Could not copy link. Please make sure the window is focused and try again."
-				)
+				toast.error(t("could_not_copy_link"))
 			}
 		}
 	}
@@ -84,7 +85,7 @@ export function ShareProjectDialog({
 			// Actualizar el store global para que la lista de proyectos refleje el nuevo idPublic
 			updateProject(project.id, { idPublic: data.idPublic })
 		} catch {
-			// feedback de error opcional
+			toast.error(t("failed_to_regenerate_public_link"))
 		} finally {
 			setRegenLoading(false)
 		}
@@ -93,11 +94,11 @@ export function ShareProjectDialog({
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Share Project Dashboard</DialogTitle>
+					<DialogTitle>{t("share", { project: project.title })}</DialogTitle>
 				</DialogHeader>
 				<div className='flex items-center justify-between gap-2 py-2'>
 					<div className='flex items-center gap-2'>
-						<span>Public Dashboard</span>
+						<span>{t("public_dashboard")}</span>
 						<Switch
 							checked={project.isPublic}
 							onCheckedChange={(checked) => {
@@ -109,7 +110,7 @@ export function ShareProjectDialog({
 							<Loader2 className='animate-spin w-4 h-4 text-muted-foreground' />
 						)}
 						<span className='text-xs text-muted-foreground'>
-							{project.isPublic ? "Enabled" : "Disabled"}
+							{project.isPublic ? t("enabled") : t("disabled")}
 						</span>
 					</div>
 					{project.isPublic && (
@@ -121,7 +122,7 @@ export function ShareProjectDialog({
 							{regenLoading ? (
 								<Loader2 className='animate-spin w-4 h-4' />
 							) : (
-								"Regenerate Link"
+								t("regenerate_link")
 							)}
 						</Button>
 					)}
@@ -140,13 +141,13 @@ export function ShareProjectDialog({
 							/>
 						</div>
 						<Button size='sm' onClick={handleCopyLink}>
-							{copied ? "Copied!" : "Copy Public Link"}
+							{copied ? t("copied") : t("copy_public_link")}
 						</Button>
 					</div>
 				)}
 				<DialogFooter>
 					<Button variant='outline' onClick={() => setOpen(false)}>
-						Close
+						{t("close")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

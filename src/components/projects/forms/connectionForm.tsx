@@ -14,9 +14,10 @@ import { toast } from "sonner"
 type Props = {
 	initialData?: ConnectionDraft & { isExisting?: boolean }
 	onClose: () => void
+	t: (key: string, params?: Record<string, string>) => string
 }
 
-export default function ConnectionForm({ initialData, onClose }: Props) {
+export default function ConnectionForm({ initialData, onClose, t }: Props) {
 	const addConnection = useProjectDraftStore((state) => state.addConnection)
 	const updateConnection = useProjectDraftStore(
 		(state) => state.updateConnection
@@ -162,10 +163,10 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 					}
 				}
 				await validateConnection(connectionId!)
-				toast.success("Connection updated successfully!")
+				toast.success(t("connection_updated_successfully"))
 				onClose()
 			} catch {
-				toast.error("Failed to save connection")
+				toast.error(t("failed_to_save_connection"))
 			} finally {
 				setIsSubmitting(false)
 			}
@@ -175,10 +176,10 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 			try {
 				const connectionId = addConnection(localDraft)
 				await validateConnection(connectionId)
-				toast.success("Connection added successfully!")
+				toast.success(t("connection_added_successfully"))
 				onClose()
 			} catch {
-				toast.error("Failed to add connection")
+				toast.error(t("failed_to_add_connection"))
 			} finally {
 				setIsSubmitting(false)
 			}
@@ -206,46 +207,41 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 
 	return (
 		<form onSubmit={onSubmit} className='space-y-4'>
-			<Label className='mb-2'>Connection Title</Label>
+			<Label className='mb-2'>{t("connection_title")}</Label>
 			<Input
 				value={formConnection?.title || ""}
 				onChange={handleChange("title")}
-				placeholder='Connection Title'
 				disabled={isSubmitting}
 			/>
-			<Label className='mb-2'>Host</Label>
+			<Label className='mb-2'>{t("host")}</Label>
 			<Input
 				value={formConnection?.host || ""}
 				onChange={handleChange("host")}
-				placeholder='Host'
 				disabled={isSubmitting}
 			/>
 			<div className='flex gap-2'>
 				<div>
-					<Label className='mb-2'>Port</Label>
+					<Label className='mb-2'>{t("port")}</Label>
 					<Input
 						value={formConnection?.port || 5432}
 						onChange={handleChange("port")}
-						placeholder='Port'
 						type='number'
 						disabled={isSubmitting}
 					/>
 				</div>
 				<div>
-					<Label className='mb-2'>Database Name</Label>
+					<Label className='mb-2'>{t("database_name")}</Label>
 					<Input
 						value={formConnection?.database || ""}
 						onChange={handleChange("database")}
-						placeholder='Database'
 						disabled={isSubmitting}
 					/>
 				</div>
 			</div>
-			<Label className='mb-2'>User</Label>
+			<Label className='mb-2'>{t("user")}</Label>
 			<Input
 				value={formConnection?.user || ""}
 				onChange={handleChange("user")}
-				placeholder='User'
 				disabled={isSubmitting}
 			/>
 			{/* Password logic: identical layout to editing existing connections */}
@@ -255,7 +251,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 			!showPasswordChange ? (
 				<div className='flex items-center gap-2 p-3 bg-muted rounded-md'>
 					<Shield className='h-4 w-4 text-green-600' />
-					<span className='text-sm'>Current password will be kept</span>
+					<span className='text-sm'>{t("current_password_kept")}</span>
 					<Button
 						type='button'
 						variant='outline'
@@ -265,12 +261,12 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 							setShowPasswordChange(true)
 						}}
 						disabled={isSubmitting}>
-						Change Password
+						{t("change_password")}
 					</Button>
 				</div>
 			) : (
 				<div>
-					<Label className='mb-2'>Password</Label>
+					<Label className='mb-2'>{t("password")}</Label>
 					<Input
 						value={
 							showPasswordChange &&
@@ -279,7 +275,6 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 								: formConnection?.password || ""
 						}
 						onChange={handlePasswordChange}
-						placeholder='Password'
 						type='password'
 						disabled={isSubmitting}
 					/>
@@ -299,7 +294,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 								}}
 								disabled={isSubmitting}
 								className='mt-2'>
-								Keep Current Password
+								{t("keep_current_password")}
 							</Button>
 						)}
 				</div>
@@ -310,10 +305,14 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 					variant='ghost'
 					onClick={handleCancel}
 					disabled={isSubmitting}>
-					Cancel
+					{t("cancel")}
 				</Button>
 				<Button type='submit' disabled={isSubmitting || !isFormComplete}>
-					{isSubmitting ? "Saving..." : editingConnectionId ? "Update" : "Add"}
+					{isSubmitting
+						? t("saving")
+						: editingConnectionId
+						? t("update")
+						: t("add")}
 				</Button>
 			</div>
 		</form>
