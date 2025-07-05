@@ -52,46 +52,48 @@ export function ProjectCard({
 				</div>
 			)}
 			<CardHeader className='flex flex-col gap-2 pb-2 relative'>
-				<div className='flex flex-row items-start justify-between w-full'>
-					<div className='flex flex-col gap-1'>
-						<div className='flex items-center gap-2'>
-							<CardTitle className='truncate text-lg md:text-xl font-bold text-foreground max-w-full cursor-pointer'>
-								{project.title}
-							</CardTitle>
-							<Badge
-								variant={project.isPublic ? "default" : "secondary"}
-								className='text-xs'>
-								{project.isPublic ? t("public") : t("private")}
-							</Badge>
-							{isFavorite(project.id) && (
-								<Star className='h-4 w-4 text-yellow-500 fill-yellow-500' />
-							)}
-						</div>
-					</div>
+				<div className='flex items-center justify-between w-full'>
 					<div className='flex items-center gap-2'>
-						{/* Last Modified Date Badge - top right */}
-						<Badge className='flex items-center gap-1 px-2 py-0.5 text-xs rounded-md font-medium h-6 bg-gray-700 text-white ml-2'>
+						<Badge className='flex items-center text-xs rounded-md font-medium h-6 bg-gray-700 text-white'>
 							<History size={13} strokeWidth={2} />
 							<span>{new Date(project.updatedAt).toLocaleDateString()}</span>
 						</Badge>
-						<ProjectDropdownMenu
-							t={t}
-							onEdit={() => openEditDialog(project)}
-							onRevalidate={() => handleProjectRevalidate(project.id)}
-							onRegenerateSchemas={() =>
-								handleProjectSchemasRegenerate(project.id)
-							}
-							onDelete={() => openDeleteDialog(project)}
-							isRegeneratingSchemas={isLoadingProjectId === project.id}
-							validConnections={project.validConnections || 0}
-							project={project}
-							onPublicChange={async (isPublic) => {
-								await handleTogglePublic(project, isPublic)
-							}}
-							// onRegeneratePublicId={async () => {
-							// 	/* Implementa si es necesario */
-							// }}
-						/>
+						<Badge
+							variant={project.isPublic ? "default" : "secondary"}
+							className='text-xs h-6 rounded-md font-medium'>
+							<span>{project.isPublic ? t("public") : t("private")}</span>
+						</Badge>
+					</div>
+					<ProjectDropdownMenu
+						t={t}
+						onEdit={() => openEditDialog(project)}
+						onRevalidate={() => handleProjectRevalidate(project.id)}
+						onRegenerateSchemas={() =>
+							handleProjectSchemasRegenerate(project.id)
+						}
+						onDelete={() => openDeleteDialog(project)}
+						isRegeneratingSchemas={isLoadingProjectId === project.id}
+						validConnections={project.validConnections || 0}
+						project={project}
+						onPublicChange={async (isPublic) => {
+							await handleTogglePublic(project, isPublic)
+						}}
+					/>
+				</div>
+				<div className='flex flex-row items-center justify-between w-full'>
+					<div className='flex flex-col gap-1 min-w-0'>
+						<div className='flex items-center gap-2 min-w-0'>
+							<div className='flex-1 min-w-0'>
+								<CardTitle
+									className='truncate text-lg md:text-xl font-bold text-foreground cursor-pointer'
+									style={{ maxWidth: "100%" }}>
+									{project.title}
+								</CardTitle>
+							</div>
+							{isFavorite(project.id) && (
+								<Star className='h-4 w-4 text-yellow-500 fill-yellow-500 flex-shrink-0' />
+							)}
+						</div>
 					</div>
 				</div>
 			</CardHeader>

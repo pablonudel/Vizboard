@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/popover"
 import { Card, CardContent } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Separator } from "@/components/ui/separator"
 import { useProjectDraftStore } from "@/store/projects/projectDraftStore"
 import { Pencil, Trash } from "lucide-react"
 import { useState } from "react"
@@ -67,47 +68,50 @@ export default function ProjectConnectionsManager({ t }: Props) {
 			{connections.length > 0 && (
 				<Card className='mb-4'>
 					<CardContent>
-						<ScrollArea className='h-[120px] pr-2'>
-							{connections.map((conn) => (
-								<div
-									key={conn.id}
-									className='flex items-center gap-2 justify-between h-10'>
-									<div className='flex items-center gap-2'>
-										<p>{conn.title}</p>
-										<Badge
-											variant={
-												conn.status === "valid"
-													? "primary"
+						<ScrollArea className='h-[140px] pr-2'>
+							{connections.map((conn, idx) => (
+								<div key={conn.id + "-container"}>
+									<div className='flex items-center gap-2 justify-between h-10'>
+										<div className='flex items-center gap-2'>
+											<p>{conn.title}</p>
+											<Badge
+												variant={
+													conn.status === "valid"
+														? "primary"
+														: conn.status === "invalid"
+														? "destructive"
+														: "secondary"
+												}
+												className={`text-xs
+						  ${conn.status === "valid" ? "bg-green-600 text-white" : ""}
+						`}>
+												{conn.status === "valid"
+													? t("valid_access")
 													: conn.status === "invalid"
-													? "destructive"
-													: "secondary"
-											}
-											className={`text-xs
-						${conn.status === "valid" ? "bg-green-600 text-white" : ""}
-					  `}>
-											{conn.status === "valid"
-												? t("valid_access")
-												: conn.status === "invalid"
-												? t("invalid_access")
-												: t("pending")}
-										</Badge>
+													? t("invalid_access")
+													: t("pending")}
+											</Badge>
+										</div>
+										<div>
+											<Button
+												type='button'
+												variant='ghost'
+												size='sm'
+												onClick={() => handleEdit(conn.id)}>
+												<Pencil className='w-4 h-4' />
+											</Button>
+											<Button
+												type='button'
+												variant='ghost'
+												size='sm'
+												onClick={() => removeConnection(conn.id)}>
+												<Trash color={"#FF6467"} className='w-4 h-4' />
+											</Button>
+										</div>
 									</div>
-									<div>
-										<Button
-											type='button'
-											variant='ghost'
-											size='sm'
-											onClick={() => handleEdit(conn.id)}>
-											<Pencil className='w-4 h-4' />
-										</Button>
-										<Button
-											type='button'
-											variant='ghost'
-											size='sm'
-											onClick={() => removeConnection(conn.id)}>
-											<Trash color={"#FF6467"} className='w-4 h-4' />
-										</Button>
-									</div>
+									{idx < connections.length - 1 && (
+										<Separator className='my-1' />
+									)}
 								</div>
 							))}
 						</ScrollArea>
@@ -118,7 +122,7 @@ export default function ProjectConnectionsManager({ t }: Props) {
 				<PopoverTrigger asChild>
 					<Button
 						type='button'
-						variant='outline'
+						variant='secondary'
 						className='w-full'
 						onClick={handleAdd}>
 						+ {t("add_database_connection")}

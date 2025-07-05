@@ -304,7 +304,7 @@ const translations = {
 		start_by_creating_one: "Start by creating one!",
 		confirm_delete_project: "Confirm Delete Project",
 		confirm_delete_project_description:
-			"To confirm deletion, type the project name below:",
+			"To confirm deletion, type the project name below",
 		account: "Account",
 		billing: "Billing",
 		plans: "Plans",
@@ -323,7 +323,7 @@ const translations = {
 		widgets_connections_will_be_lost:
 			"All widgets and connections will be lost",
 		to_confirm_deletion: "To confirm deletion, type ",
-		below: " below:",
+		below: " below",
 		type_project_name_to_confirm: "Type the {project_name} to confirm",
 		deleting: "Deleting...",
 		warning: "Warning:",

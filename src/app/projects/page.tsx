@@ -273,7 +273,7 @@ export default function ProjectsPage() {
 		<>
 			<NavBar user={session?.user} />
 			{/* Search & Actions */}
-			<div className='pt-24 md:pt-28 pb-16 px-4 md:px-8'>
+			<div className='pt-28 md:pt-32 pb-16 px-4 md:px-8'>
 				<h2 className='text-2xl md:text-3xl font-bold tracking-tight mb-8 md:mb-10'>
 					{t("projects")}
 				</h2>
@@ -376,19 +376,25 @@ export default function ProjectsPage() {
 						setIsEditDialogOpen(open)
 						if (!open) setEditingProject(null)
 					}}>
-					<DialogContent className='sm:max-w-[500px]'>
-						<DialogHeader>
-							<DialogTitle>{t("edit_project")}</DialogTitle>
-						</DialogHeader>
-						{editingProject && (
-							<ProjectForm
-								onSuccess={closeEditDialog}
-								initialData={editingProject}
-								mode='edit'
-								t={t}
-							/>
-						)}
-					</DialogContent>
+					{isEditDialogOpen && (
+						<DialogContent className='sm:max-w-[500px]'>
+							<DialogHeader>
+								<DialogTitle>{t("edit_project")}</DialogTitle>
+							</DialogHeader>
+							{!editingProject ? (
+								<div className='flex justify-center items-center min-h-[200px]'>
+									<Loading />
+								</div>
+							) : (
+								<ProjectForm
+									onSuccess={closeEditDialog}
+									initialData={editingProject}
+									mode='edit'
+									t={t}
+								/>
+							)}
+						</DialogContent>
+					)}
 				</Dialog>
 				{/* Delete Project Dialog */}
 				<DeleteProjectDialog
