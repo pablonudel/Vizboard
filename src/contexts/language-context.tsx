@@ -4,323 +4,16 @@ import React, { createContext, useContext, useState, useEffect } from "react"
 
 type Language = "en" | "fr"
 
+type TranslationKey = keyof (typeof translations)["en"]
+
 interface LanguageContextType {
 	language: Language
 	setLanguage: (lang: Language) => void
-	t: (key: string, params?: Record<string, string>) => string
+	t: (key: TranslationKey, params?: Record<string, string>) => string
 }
 
-type TranslationKey =
-	| "settings"
-	| "select_language"
-	| "search_language"
-	| "no_language_found"
-	| "light_mode"
-	| "dark_mode"
-	| "system_theme"
-	| "dashboard"
-	| "profile"
-	| "help_documentation"
-	| "add_visualization"
-	| "edit_visualization"
-	| "delete_visualization"
-	| "copy_link"
-	| "visualization_added"
-	| "visualization_created"
-	| "visualization_deleted"
-	| "visualization_updated"
-	| "link_copied"
-	| "link_copied_title"
-	| "link_copied_description"
-	| "chart_types"
-	| "bar_charts"
-	| "line_charts"
-	| "pie_charts"
-	| "tables"
-	| "data_tables"
-	| "multiples_datatables"
-	| "basic_bar"
-	| "stacked_bar"
-	| "grouped_bar"
-	| "horizontal_bar"
-	| "basic_line"
-	| "area_line"
-	| "stacked_area"
-	| "basic_pie"
-	| "donut"
-	| "nested_pie"
-	| "language"
-	| "visualizations"
-	| "create_visualization"
-	| "visualization_name"
-	| "visualization_type"
-	| "save"
-	| "cancel"
-	| "delete"
-	| "edit"
-	| "confirm"
-	| "are_you_sure"
-	| "delete_visualization_confirm"
-	| "loading"
-	| "error"
-	| "success"
-	| "add_visualization_description"
-	| "edit_visualization_description"
-	| "add"
-	| "visualization_added_title"
-	| "visualization_deleted_title"
-	| "visualization_updated_title"
-	| "visualization_deleted_confirm"
-	| "add_visualization_button_tooltip"
-	| "edit_order_tooltip"
-	| "done_editing_tooltip"
-	| "social_connections"
-	| "social_connections_description"
-	| "connect_github_description"
-	| "connect_google_description"
-	| "connect"
-	| "delete_account"
-	| "delete_account_description"
-	| "password_change_success"
-	| "password_too_short"
-	| "incorrect_current_password"
-	| "account_settings_title"
-	| "account_settings_description"
-	| "profile_picture_title"
-	| "user_avatar_alt"
-	| "upload_new_picture_button"
-	| "delete_picture_button"
-	| "image_upload_requirements"
-	| "full_name_title"
-	| "first_name_label"
-	| "last_name_label"
-	| "full_name_update_success"
-	| "save_changes_button"
-	| "contact_email_title"
-	| "contact_email_description"
-	| "email_label"
-	| "change_email_button"
-	| "password_title"
-	| "password_description"
-	| "current_password_label"
-	| "toggle_password_visibility"
-	| "new_password_label"
-	| "update_password_button"
-	| "two_factor_auth_title"
-	| "two_factor_auth_description"
-	| "2fa_status_label"
-	| "2fa_currently_disabled"
-	| "2fa_coming_soon"
-	| "2fa_enable_instructions"
-	| "connected_devices_title"
-	| "connected_devices_description"
-	| "current_session_label"
-	| "current_session_details"
-	| "logout_current_session_success"
-	| "logout_button"
-	| "other_sessions_label"
-	| "no_other_sessions"
-	| "logout_all_sessions_success"
-	| "logout_all_button"
-	| "delete_account_title"
-	| "delete_account_warning"
-	| "account_deletion_coming_soon"
-	| "change_email_dialog_title"
-	| "verify_email_dialog_title"
-	| "change_email_dialog_description"
-	| "verify_email_dialog_description"
-	| "new_email_label"
-	| "confirm_new_email_label"
-	| "otp_sent_success"
-	| "emails_do_not_match_or_invalid"
-	| "next_button"
-	| "email_change_success"
-	| "invalid_otp"
-	| "verify_change_button"
-	| "loading_billing_information"
-	| "billing_title"
-	| "billing_description"
-	| "free_plan_title"
-	| "free_plan_description"
-	| "per_month"
-	| "upgrade_button"
-	| "choose_your_plan_title"
-	| "choose_your_plan_description"
-	| "monthly_billing"
-	| "yearly_billing"
-	| "two_months_free"
-	| "free_badge"
-	| "per_year"
-	| "free_plan_feature_1"
-	| "free_plan_feature_2"
-	| "free_plan_feature_3"
-	| "current_plan_button"
-	| "most_popular_badge"
-	| "pro_plan_title"
-	| "pro_badge"
-	| "pro_plan_feature_1"
-	| "pro_plan_feature_2"
-	| "pro_plan_feature_3"
-	| "pro_plan_feature_4"
-	| "pro_plan_feature_5"
-	| "pro_plan_feature_6"
-	| "upgrade_plan_button"
-	| "team_plan_title"
-	| "team_badge"
-	| "team_plan_feature_1"
-	| "team_plan_feature_2"
-	| "team_plan_feature_3"
-	| "team_plan_feature_4"
-	| "team_plan_feature_5"
-	| "team_plan_feature_6"
-	| "company_plan_title"
-	| "company_badge"
-	| "custom_pricing"
-	| "company_plan_feature_1"
-	| "company_plan_feature_2"
-	| "company_plan_feature_3"
-	| "company_plan_feature_4"
-	| "contact_us_button"
-	| "payment_method_title"
-	| "no_payment_method_added"
-	| "add_payment_method_button"
-	| "invoice_history_title"
-	| "invoice_column_title"
-	| "date_column_title"
-	| "status_column_title"
-	| "amount_column_title"
-	| "plan_column_title"
-	| "actions_column_title"
-	| "status_paid"
-	| "status_unpaid"
-	| "free_plan"
-	| "pro_plan"
-	| "avatar_update_success"
-	| "avatar_update_cancelled"
-	| "file_must_be_image_error"
-	| "image_size_limit_error"
-	| "avatar_delete_success"
-	| "save_button"
-	| "cancel_button"
-	| "start_free_trial_message"
-	| "plan_features_title"
-	| "current_language_button"
-	| "select_language_button"
-	| "projects"
-	| "projects_description"
-	| "create_new_project"
-	| "create_new_project_description"
-	| "project_name_required"
-	| "project_added_successfully"
-	| "project_updated_successfully"
-	| "project_deleted_successfully"
-	| "edit_project"
-	| "edit_project_description"
-	| "search_projects"
-	| "sort_by"
-	| "sort_by_name"
-	| "sort_by_date"
-	| "sort_by_favorite"
-	| "last_modified"
-	| "name"
-	| "description"
-	| "create_project"
-	| "filter_by_status"
-	| "all_statuses"
-	| "active"
-	| "archived"
-	| "change_status"
-	| "set_active"
-	| "set_archived"
-	| "project_status_updated"
-	| "project_deleted"
-	| "project_updated"
-	| "project_created"
-	| "project_favorited"
-	| "project_unfavorited"
-	| "archive"
-	| "activate"
-	| "project_archived"
-	| "project_activated"
-	| "no_projects_yet"
-	| "start_by_creating_one"
-	| "confirm_delete_project"
-	| "confirm_delete_project_description"
-	| "account"
-	| "billing"
-	| "plans"
-	| "members"
-	| "notifications"
-	| "api"
-	| "welcome"
-	| "notification_settings_title"
-	| "notification_settings_description"
-	| "email_notifications"
-	| "push_notifications"
-	| "notification_preferences_saved"
-	| "notification_preferences_saved_desc"
-	| "email_notifications_enabled"
-	| "email_notifications_disabled"
-	| "push_notifications_enabled"
-	| "push_notifications_disabled"
-	| "saving"
-	| "email_notifications_desc"
-	| "push_notifications_desc"
-	| "security_notifications"
-	| "security_notifications_desc"
-	| "security_notifications_enabled"
-	| "security_notifications_disabled"
-	| "reset_to_default"
-	| "last_saved_at"
-	| "notification_preferences_reset"
-	| "database_connections"
-	| "type"
-	| "host"
-	| "port"
-	| "user"
-	| "password"
-	| "db_name"
-	| "add_database"
-	| "remove"
-	| "at_least_one_database_required"
-	| "delete_project"
-	| "continue_with_google"
-	| "continue_with_github"
-	| "login"
-	| "register"
-	| "create_account"
-	| "or"
-	| "welcome_back"
-	| "login_with_oauth"
-	| "or_continue_with"
-	| "sign_up"
-	| "already_have_account"
-	| "multi_db_widget_config_title"
-	| "multi_db_widget_help_title"
-	| "multi_db_widget_help_1"
-	| "multi_db_widget_help_2"
-	| "multi_db_widget_no_compatible_tables"
-	| "multi_db_widget_select_tables"
-	| "multi_db_widget_tables_help"
-	| "multi_db_widget_title"
-	| "multi_db_widget_description"
-	| "multi_db_widget_configure_help"
-	| "multi_db_widget_loading"
-	| "multi_db_widget_error"
-	| "multi_db_widget_no_data"
-	| "multi_db_widget_search_placeholder"
-	| "connections"
-	| "schemas"
-	| "widgets"
-	| "public"
-	| "private"
-	| "no_description"
-
-interface Translations {
-	[key: string]: string
-}
-
-const translations: Record<Language, Translations> = {
+// Only include translation keys that are actually used in the codebase
+const translations: Record<Language, Record<TranslationKey, string>> = {
 	en: {
 		// Common
 		settings: "Settings",
@@ -364,7 +57,7 @@ const translations: Record<Language, Translations> = {
 
 		// Chart Types
 		chart_types: "Widgets",
-		// datatatables
+		// datatables
 		datatables: "Datatables",
 		simple_dataTable: "Simple Datatable",
 		integrated_dataTable: "Integrated Datatable",
@@ -577,6 +270,7 @@ const translations: Record<Language, Translations> = {
 		edit_project: "Edit Project",
 		edit_project_description: "Make changes to your project",
 		search_projects: "Search projects...",
+		no_search_results: "No projects found for your search.",
 		sort_by: "Sort by",
 		sort_by_name: "Name",
 		sort_by_date: "Date",
@@ -740,7 +434,7 @@ const translations: Record<Language, Translations> = {
 
 		// Chart Types
 		chart_types: "Widgets",
-		// datatatables
+		// datatables
 		datatables: "Tableaux de données",
 		simple_dataTable: "Tableau simple",
 		integrated_dataTable: "Tableau intégré",
@@ -959,6 +653,7 @@ const translations: Record<Language, Translations> = {
 		edit_project: "Modifier le projet",
 		edit_project_description: "Apporter des modifications à votre projet",
 		search_projects: "Rechercher des projets...",
+		no_search_results: "Aucun projet trouvé pour votre recherche.",
 		sort_by: "Trier par",
 		sort_by_name: "Nom",
 		sort_by_date: "Date",
@@ -1113,7 +808,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 		localStorage.setItem("language", lang)
 	}
 
-	const t = (key: string, params?: Record<string, string>) => {
+	const t = (key: TranslationKey, params?: Record<string, string>) => {
 		const translation = translations[language][key]
 		if (!translation) {
 			console.warn(
@@ -1122,8 +817,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 			return key
 		}
 		if (params) {
-			return Object.entries(params).reduce((acc, [key, value]) => {
-				return acc.replace(new RegExp(`\\{${key}\\}`, "g"), value)
+			return Object.entries(params).reduce((acc, [k, value]) => {
+				return acc.replace(new RegExp(`\\{${k}\\}`, "g"), value)
 			}, translation)
 		}
 		return translation

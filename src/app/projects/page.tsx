@@ -131,7 +131,7 @@ export default function ProjectsPage() {
 		if (result.success && result.data) {
 			setEditingProject(result.data) // Usar los datos completos
 		} else {
-			toast.error("Impossible de charger les détails du projet")
+			toast.error("Unable to load project details")
 			setEditingProject(null)
 		}
 	}
@@ -148,14 +148,14 @@ export default function ProjectsPage() {
 		setIsDeleteDialogOpen(false)
 	}
 	// All hooks above, now do conditional returns
-	if (status === "loading" || isLoading) {
+	if (status === "loading" || isLoading || !session) {
 		return (
 			<div className='flex min-h-screen items-center justify-center'>
 				<Loading />
 			</div>
 		)
 	}
-	if (!session?.user?.id) {
+	if (status === "unauthenticated") {
 		return <div>{t("not_authenticated")}</div>
 	}
 
@@ -249,8 +249,8 @@ export default function ProjectsPage() {
 			})
 			toast.success(
 				newIsPublic
-					? t("Le projet est maintenant public !")
-					: t("Le projet est maintenant privé !")
+					? t(`"${project.title}" Project is now public`)
+					: t(`"${project.title}" Project is now private`)
 			)
 			mutate()
 		} catch {
@@ -280,9 +280,6 @@ export default function ProjectsPage() {
 								value={searchQuery}
 								onChange={(e) => {
 									setSearchQuery(e.target.value)
-									if (e.target.value.length > 2) {
-										toast.info(t("searching"))
-									}
 								}}
 								className='pl-10'
 							/>
@@ -355,6 +352,7 @@ export default function ProjectsPage() {
 					setIsLoadingProjectId={setIsLoadingProjectId}
 					router={router}
 					viewMode={viewMode}
+					searchQuery={searchQuery}
 				/>
 				{/* Create Project Dialog */}
 				<Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
