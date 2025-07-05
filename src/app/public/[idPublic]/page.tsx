@@ -19,6 +19,15 @@ export default async function Page(props: { params: { idPublic: string } }) {
 		return <>Not found or not public</> // Todo: Create a NotFound page
 	}
 
+	// Only keep valid connections
+	const validDbConnections = project.dbconnections.filter((db) => db.isValid)
+
+	if (validDbConnections.length === 0) {
+		return (
+			<>No valid database connections available for this public dashboard.</>
+		)
+	}
+
 	const connections = project.dbconnections.map((db) => ({
 		id: db.id,
 		name: db.name || db.title,
@@ -27,18 +36,34 @@ export default async function Page(props: { params: { idPublic: string } }) {
 		status: db.isValid ? "active" : "inactive",
 	}))
 
-	// Get schemas for all connections in the project
-	const schemas: Record<string, any> = {}
-	for (const db of project.dbconnections) {
+	// Only fetch schemas for valid connections
+	const schemas: Record<string, unknown> = {}
+	let validSchemasCount = 0
+	for (const db of validDbConnections) {
 		try {
 			const schema = await getOrCreateDbSchema(db.id)
-			schemas[db.id] =
-				schema && typeof schema === "object" && schema.tables
-					? schema.tables
-					: {}
-		} catch (e) {
+			if (
+				schema &&
+				typeof schema === "object" &&
+				Object.keys(schema).length > 0
+			) {
+				schemas[db.id] = schema.tables ? schema.tables : schema
+				validSchemasCount++
+			} else {
+				schemas[db.id] = {}
+			}
+		} catch {
 			schemas[db.id] = {}
 		}
+	}
+
+	if (validSchemasCount === 0) {
+		return (
+			<>
+				No valid database schemas could be loaded for this public dashboard.
+				Please check the database connections.
+			</>
+		)
 	}
 
 	const projectData = {

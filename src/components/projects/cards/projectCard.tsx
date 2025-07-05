@@ -11,10 +11,8 @@ import {
 	Check,
 	TriangleAlert,
 	History,
+	LayoutDashboard,
 } from "lucide-react"
-// import { useRouter } from "next/navigation"
-// import { useCallback } from "react"
-// Props interface for ProjectCard
 import type { ProjectListItem } from "@/types/projects"
 
 interface ProjectCardProps {
@@ -107,12 +105,12 @@ export function ProjectCard({
 							className={`flex items-center gap-1.5 px-2 py-1 text-xs rounded-md font-medium h-7
 				${
 					project.totalConnections === 0
-						? "bg-zinc-400 text-white"
+						? "bg-zinc-600 text-white"
 						: (project.validConnections || 0) === project.totalConnections
-						? "bg-green-500 text-white"
+						? "bg-green-600 text-white"
 						: (project.validConnections || 0) === 0
-						? "bg-red-500 text-white"
-						: "bg-yellow-500 text-white"
+						? "bg-red-600 text-white"
+						: "bg-yellow-600 text-white"
 				}
 			  `}>
 							<Database size={15} strokeWidth={2.2} />
@@ -144,12 +142,12 @@ export function ProjectCard({
 							className={`flex items-center gap-1.5 px-2 py-1 text-xs rounded-md font-medium h-7
 				${
 					project.totalSchemas === 0
-						? "bg-zinc-400 text-white"
+						? "bg-zinc-600 text-white"
 						: project.validSchemas === project.totalSchemas
-						? "bg-green-500 text-white"
+						? "bg-green-600 text-white"
 						: project.validSchemas === 0
-						? "bg-red-500 text-white"
-						: "bg-yellow-500 text-white"
+						? "bg-red-600 text-white"
+						: "bg-yellow-600 text-white"
 				}
 			  `}>
 							<BarChart2 size={15} strokeWidth={2.2} />
@@ -173,29 +171,27 @@ export function ProjectCard({
 							)}
 						</Badge>
 						{/* Widgets Badge */}
-						<Badge className='flex items-center gap-1.5 px-2 py-1 text-xs rounded-md font-medium h-7 bg-blue-500 text-white'>
+						<Badge className='flex items-center gap-1.5 px-2 py-1 text-xs rounded-md font-medium h-7 bg-blue-600 text-white'>
 							<Star size={15} strokeWidth={2.2} />
 							<span>{project.widgetCount || 0}</span>
 							{t("widgets")}
 						</Badge>
 					</div>
 				</div>
-				<div className='flex items-center justify-between pt-4 border-t'>
-					<Button
-						variant='outline'
-						size='sm'
-						className='w-full'
-						disabled={isLoadingProjectId === project.id}
-						onClick={async () => {
-							setIsLoadingProjectId(project.id)
-							// Small delay to show loading state
-							await new Promise((res) => setTimeout(res, 200))
-							router.push(`/projects/${project.id}/dashboard`)
-						}}>
-						<BarChart2 className='mr-2 h-4 w-4' />
-						{t("open_dashboard")}
-					</Button>
-				</div>
+				<Button
+					variant='secondary'
+					size='sm'
+					className='w-full'
+					disabled={isLoadingProjectId === project.id}
+					onClick={async () => {
+						setIsLoadingProjectId(project.id)
+						// Small delay to show loading state
+						await new Promise((res) => setTimeout(res, 200))
+						router.push(`/projects/${project.id}/dashboard`)
+					}}>
+					<LayoutDashboard className='mr-2 h-4 w-4' />
+					{t("open_dashboard")}
+				</Button>
 			</CardContent>
 		</Card>
 	)

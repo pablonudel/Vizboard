@@ -28,7 +28,6 @@ export function ProjectDropdownMenu({
 	validConnections,
 	project,
 	onPublicChange,
-	onRegeneratePublicId,
 	dialogOpen,
 	setDialogOpen,
 }: {
@@ -105,7 +104,11 @@ export function ProjectDropdownMenu({
 					onClick={handleShareMenuItem}
 					disabled={validConnections === 0}>
 					<span className='flex items-center gap-2 flex-1'>
-						{project.isPublic ? <Eye /> : <EyeOff />}
+						{project.isPublic ? (
+							<Eye color={"#fff"} />
+						) : (
+							<EyeOff color={"#fff"} />
+						)}
 						{project.isPublic ? "Make Private" : "Make Public"}
 					</span>
 					<span className={`text-xs font-bold uppercase opacity-80 ml-2`}>
@@ -121,22 +124,22 @@ export function ProjectDropdownMenu({
 					publicUrl={publicUrl}
 				/>
 				<DropdownMenuItem onClick={onEdit}>
-					<Edit className='mr-2 h-4 w-4' />
+					<Edit color={"#fff"} className='mr-2 h-4 w-4' />
 					Edit Project
 				</DropdownMenuItem>
 				<DropdownMenuItem onClick={onRevalidate}>
-					<Database className='mr-2 h-4 w-4' />
+					<Database color={"#fff"} className='mr-2 h-4 w-4' />
 					Check DB Connections
 				</DropdownMenuItem>
 				<DropdownMenuItem
 					onClick={onRegenerateSchemas}
 					disabled={isRegeneratingSchemas || validConnections === 0}>
-					<BarChart2 className='mr-2 h-4 w-4' />
+					<BarChart2 color={"#fff"} className='mr-2 h-4 w-4' />
 					{isRegeneratingSchemas ? "Regenerating..." : "Regenerate Schemas"}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onClick={onDelete} className='text-destructive'>
-					<Trash2 className='mr-2 h-4 w-4' />
+					<Trash2 color={"#FF6467"} className='mr-2 h-4 w-4' />
 					Delete project
 				</DropdownMenuItem>
 			</DropdownMenuContent>

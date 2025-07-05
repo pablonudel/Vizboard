@@ -190,6 +190,20 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 	const hasPassword =
 		!!formConnection?.password && formConnection.password !== ""
 
+	// Check if all required fields are filled
+	const isFormComplete =
+		!!formConnection?.title &&
+		!!formConnection?.host &&
+		!!formConnection?.port &&
+		!!formConnection?.database &&
+		!!formConnection?.user &&
+		(isEdit
+			? // In edit mode, password is required if showPasswordChange is true
+			  showPasswordChange
+				? !!formConnection?.password
+				: true
+			: !!formConnection?.password)
+
 	return (
 		<form onSubmit={onSubmit} className='space-y-4'>
 			<Label className='mb-2'>Connection Title</Label>
@@ -298,7 +312,7 @@ export default function ConnectionForm({ initialData, onClose }: Props) {
 					disabled={isSubmitting}>
 					Cancel
 				</Button>
-				<Button type='submit' disabled={isSubmitting}>
+				<Button type='submit' disabled={isSubmitting || !isFormComplete}>
 					{isSubmitting ? "Saving..." : editingConnectionId ? "Update" : "Add"}
 				</Button>
 			</div>
