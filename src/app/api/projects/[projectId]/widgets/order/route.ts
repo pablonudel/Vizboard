@@ -3,9 +3,9 @@ import prisma from "@/lib/db/prisma"
 
 export async function PUT(
 	req: NextRequest,
-	{ params }: { params: { projectId: string } }
+	context: { params: { projectId: string } }
 ) {
-	const { projectId } = params
+	const { projectId } = await context.params
 	const { orderedWidgetIds } = await req.json()
 
 	if (!Array.isArray(orderedWidgetIds)) {
