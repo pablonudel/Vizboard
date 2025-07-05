@@ -249,7 +249,7 @@ export default function ConnectionForm({ initialData, onClose, t }: Props) {
 			formConnection?.isExisting &&
 			hasPassword &&
 			!showPasswordChange ? (
-				<div className='flex items-center gap-2 p-3 bg-muted rounded-md'>
+				<div className='flex items-center gap-2 p-3 bg-muted rounded-md flex-col w-full'>
 					<Shield className='h-4 w-4 text-green-600' />
 					<span className='text-sm'>{t("current_password_kept")}</span>
 					<Button
@@ -260,7 +260,8 @@ export default function ConnectionForm({ initialData, onClose, t }: Props) {
 							setEditDraft((prev) => (prev ? { ...prev, password: "" } : prev))
 							setShowPasswordChange(true)
 						}}
-						disabled={isSubmitting}>
+						disabled={isSubmitting}
+						className='w-full'>
 						{t("change_password")}
 					</Button>
 				</div>

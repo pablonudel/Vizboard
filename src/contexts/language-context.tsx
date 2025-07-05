@@ -400,6 +400,7 @@ const translations = {
 		failed_to_add_connection: "Failed to add connection",
 		connection_title: "Connection Title",
 		database_name: "Database Name",
+		change_password: "Change Password",
 
 		// Auth
 		continue_with_google: "Continue with Google",
@@ -860,6 +861,7 @@ const translations = {
 		failed_to_add_connection: "Échec de l'ajout de la connexion",
 		connection_title: "Titre de la connexion",
 		database_name: "Base de donnée",
+		change_password: "Changer le mot de passe",
 
 		// Auth
 		continue_with_google: "Continuer avec Google",
