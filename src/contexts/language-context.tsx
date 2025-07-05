@@ -401,6 +401,7 @@ const translations = {
 		connection_title: "Connection Title",
 		database_name: "Database Name",
 		change_password: "Change Password",
+		current_password_kept: "Current password will be kept",
 
 		// Auth
 		continue_with_google: "Continue with Google",
@@ -862,6 +863,7 @@ const translations = {
 		connection_title: "Titre de la connexion",
 		database_name: "Base de donnée",
 		change_password: "Changer le mot de passe",
+		current_password_kept: "Le mot de passe actuel sera conservé",
 
 		// Auth
 		continue_with_google: "Continuer avec Google",

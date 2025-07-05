@@ -250,8 +250,10 @@ export default function ConnectionForm({ initialData, onClose, t }: Props) {
 			hasPassword &&
 			!showPasswordChange ? (
 				<div className='flex items-center gap-2 p-3 bg-muted rounded-md flex-col w-full'>
-					<Shield className='h-4 w-4 text-green-600' />
-					<span className='text-sm'>{t("current_password_kept")}</span>
+					<div className='flex items-center gap-2'>
+						<Shield className='h-4 w-4 text-green-600' />
+						<span className='text-sm'>{t("current_password_kept")}</span>
+					</div>
 					<Button
 						type='button'
 						variant='outline'
