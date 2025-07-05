@@ -34,9 +34,9 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 		[configs?.tables]
 	)
 
-	const connectionId = configs?.connectionId // Extract connectionId from widget config
+	const connectionId = configs?.connectionId
 
-	// Key única para persistencia local
+	// Unique key for localStorage based on widget ID
 	const widgetKey = `datatable_selectedTable_${widget.id}`
 
 	// Local state for the selected table, initialized from localStorage if it exists and is valid
@@ -89,7 +89,7 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 		hookParams.connectionId = connectionId
 	}
 
-	const { data, loading, error, refetch, tableSchema, fullSchema } =
+	const { data, loading, error, refetch, fullSchema } =
 		useTableDataWithSchema(hookParams)
 
 	// Remove debugging logs and improve typings
@@ -106,9 +106,9 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 		return connection?.title
 	}, [connectionId, projectData])
 
-	// (Ya extraído arriba en la única llamada al hook)
+	// Memoize columns based on projectData.schemas and selectedTable
 	const columns = useMemo(() => {
-		// 1. Preferir el schema del provider si existe y tiene la tabla
+		// Prefer the fullSchema if available, otherwise use projectData.schemas
 		const schemas = projectData.schemas ?? {}
 		let schemaTables: Record<string, unknown> | undefined
 		if (connectionId && typeof schemas[connectionId] === "object") {
@@ -121,10 +121,10 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 					? (firstSchema as Record<string, unknown>)
 					: undefined
 		}
-		// Si el schema del provider no tiene la tabla, usar el del hook
+		// If the provider schema doesn't have the table, use the hook's schema
 		let effectiveSchema = schemaTables
 		if (!effectiveSchema || !effectiveSchema[selectedTable]) {
-			// fullSchema es el objeto completo { [tableName]: ... }
+			// fullSchema is the complete object { [tableName]: ... }
 			effectiveSchema =
 				fullSchema && typeof fullSchema === "object" ? fullSchema : undefined
 		}

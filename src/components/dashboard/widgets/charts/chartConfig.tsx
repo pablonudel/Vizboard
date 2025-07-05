@@ -106,11 +106,9 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 		isError: connectionsError,
 	} = useProjectConnections(projectId || "")
 
-	// Dashboard loading states
 	const dashboardLoading = connectionsLoading
 	const dashboardError = connectionsError
 
-	// Component state
 	const [selectedConnectionId, setSelectedConnectionId] = useState<string>("")
 	const [selectedTable, setSelectedTable] = useState<string>("")
 	const [xAxisColumn, setXAxisColumn] = useState<string>("")
@@ -122,10 +120,6 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 		"sum"
 	)
 
-	// --- PATCH: Ensure all rows in chart data have all Y columns (for robust chart rendering) ---
-	// This patch is for the backend, but as a temporary frontend safeguard, we ensure that when grouping is enabled,
-	// the chart config always includes all selected Y columns, and the chart data transformer expects all Y columns to be present.
-	// This is a defensive measure until the backend normalization is guaranteed.
 	// Create connections from real database connections
 	const availableConnections: AvailableConnection[] = useMemo(() => {
 		if (connections && connections.length > 0) {
@@ -343,7 +337,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 		const filteredYAxisColumns = yAxisColumns.filter((col) =>
 			numericColumns.includes(col)
 		)
-		// --- PRESERVA EL VALOR DE EXPANDED SI EXISTE EN EL WIDGET ACTUAL ---
+		// Preserves the value of expanded if it exists in the current widget
 		let expanded: boolean | undefined = undefined
 		if (
 			currentWidget &&
@@ -439,7 +433,6 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 
 	return (
 		<form onSubmit={handleSubmit} className='space-y-6'>
-			{/* Title Section */}
 			<Card>
 				<CardHeader className='pb-3'>
 					<CardTitle className='flex items-center gap-2 text-lg'>
@@ -462,7 +455,6 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 					/>
 				</CardContent>
 			</Card>
-			{/* Description Section */}
 			<Card>
 				<CardHeader className='pb-3'>
 					<CardTitle className='flex items-center gap-2 text-lg'>
@@ -483,8 +475,6 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 					/>
 				</CardContent>
 			</Card>
-
-			{/* Database Connection Section */}
 			<Card>
 				<CardHeader className='pb-3'>
 					<CardTitle className='flex items-center gap-2 text-lg'>
@@ -531,8 +521,6 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 					)}
 				</CardContent>
 			</Card>
-
-			{/* Table Selection Section */}
 			{selectedConnectionId && availableTables.length > 0 && (
 				<Card>
 					<CardHeader className='pb-3'>
@@ -566,11 +554,8 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 					</CardContent>
 				</Card>
 			)}
-
-			{/* Column Configuration Section */}
 			{selectedTable && availableColumns.length > 0 && (
 				<>
-					{/* X-Axis Column */}
 					<Card>
 						<CardHeader className='pb-3'>
 							<CardTitle className='flex items-center gap-2 text-lg'>
@@ -614,8 +599,6 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 							)}
 						</CardContent>
 					</Card>
-
-					{/* Y-Axis Columns */}
 					<Card>
 						<CardHeader className='pb-3'>
 							<CardTitle className='flex items-center gap-2 text-lg'>
@@ -671,7 +654,6 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 								{yAxisColumns.length} of {numericColumns.length} numeric columns
 								selected
 							</div>
-							{/* Group X-Axis Checkbox */}
 							<div className='mt-6 flex items-center gap-3'>
 								<Checkbox
 									id='group-x-axis'
@@ -707,7 +689,6 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 				</>
 			)}
 
-			{/* No Tables Found */}
 			{selectedConnectionId && availableTables.length === 0 && (
 				<Card>
 					<CardContent className='pt-6'>
@@ -725,7 +706,6 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 				</Card>
 			)}
 
-			{/* Action Buttons */}
 			<div className='flex items-center justify-between pt-4 border-t'>
 				<Button variant='outline' type='button' onClick={onClose}>
 					Cancel

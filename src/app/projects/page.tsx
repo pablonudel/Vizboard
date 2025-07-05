@@ -14,30 +14,16 @@ import { useRouter } from "next/navigation"
 import { useEffect, useState, useMemo } from "react"
 import { toast } from "sonner"
 import { Loading } from "@/components/ui/loading"
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { DeleteProjectDialog } from "@/components/projects/dialogs/deleteProjectDialog"
+import { ProjectList } from "@/components/projects/lists/projectsList"
 import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {
-	Plus,
-	Star,
-	Folder,
 	Search,
 	ArrowUpDown,
 	FileText,
 	Calendar,
 	Grid,
 	List,
-	BarChart2,
-	Database,
-	Check,
-	TriangleAlert,
-	History,
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { useLanguage } from "@/contexts/language-context"
@@ -47,9 +33,13 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog"
-import { ProjectDropdownMenu } from "@/components/projects/cards/ProjectDropdownMenu"
-import { DeleteProjectDialog } from "@/components/projects/dialogs/deleteProjectDialog"
-// import ClientTopNavWrapper from "@/components/ClientTopNavWrapper"
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Plus, Star } from "lucide-react"
 import { NavBar } from "@/components/navbar"
 
 export default function ProjectsPage() {
@@ -274,324 +264,141 @@ export default function ProjectsPage() {
 	const isFavorite = (projectId: string) => favorites.has(projectId)
 
 	return (
-		<div className='flex flex-col pt-16'>
+		<>
 			<NavBar user={session?.user} />
-			{/* <ClientTopNavWrapper /> */}
-			<div className='flex flex-col '>
-				<div className='flex-1 space-y-4 p-4 md:p-8 pt-6'>
-					<div className='flex flex-col md:flex-row md:items-center justify-between space-y-4 md:space-y-0'>
-						<div>
-							<h2 className='text-2xl md:text-3xl font-bold tracking-tight'>
-								{t("projects")}
-							</h2>
+			{/* Search & Actions */}
+			<div className='pt-24 md:pt-28 pb-16 px-4 md:px-8'>
+				<h2 className='text-2xl md:text-3xl font-bold tracking-tight mb-8 md:mb-10'>
+					{t("projects")}
+				</h2>
+				<div className='flex gap-2 justify-between items-center mb-6 flex-col md:flex-row'>
+					<div className='flex gap-2 md:items-center w-full md:w-auto'>
+						<div className='relative flex-1 md:min-w-66'>
+							<Search className='absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4' />
+							<Input
+								placeholder={t("search_projects")}
+								value={searchQuery}
+								onChange={(e) => {
+									setSearchQuery(e.target.value)
+									if (e.target.value.length > 2) {
+										toast.info(t("searching"))
+									}
+								}}
+								className='pl-10'
+							/>
+						</div>
+						<div className='flex flex-wrap items-center gap-2'>
+							<DropdownMenu>
+								<DropdownMenuTrigger asChild>
+									<Button variant='outline'>
+										<ArrowUpDown className='mr-2 h-4 w-4' />
+										{t("sort_by")}
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align='end'>
+									<DropdownMenuItem
+										onClick={() => {
+											setSortBy("name")
+											toast.info("Trié par nom (A-Z)")
+										}}>
+										<FileText className='mr-2 h-4 w-4' />
+										{t("sort_by_name")}
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										onClick={() => {
+											setSortBy("date")
+											toast.info("Trié par date (plus récent)")
+										}}>
+										<Calendar className='mr-2 h-4 w-4' />
+										{t("sort_by_date")}
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										onClick={() => {
+											setSortBy("favorites")
+										}}>
+										<Star className='mr-2 h-4 w-4' />
+										{t("sort_by_favorite")}
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
+							<Button
+								variant={viewMode === "grid" ? "default" : "outline"}
+								size='icon'
+								onClick={() => setViewMode("grid")}
+								className='hidden lg:inline-flex'>
+								<Grid className='h-4 w-4' />
+							</Button>
+							<Button
+								variant={viewMode === "list" ? "default" : "outline"}
+								size='icon'
+								onClick={() => setViewMode("list")}
+								className='hidden lg:inline-flex'>
+								<List className='h-4 w-4' />
+							</Button>
 						</div>
 					</div>
-					<div className='flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4'>
-						<div className='flex flex-col md:flex-row items-start md:items-center gap-4 w-full md:w-auto'>
-							<div className='flex flex-col sm:flex-row gap-4'>
-								<div className='relative flex-1'>
-									<Search className='absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4' />
-									<Input
-										placeholder={t("search_projects")}
-										value={searchQuery}
-										onChange={(e) => {
-											setSearchQuery(e.target.value)
-											if (e.target.value.length > 2) {
-												toast.info(t("searching"))
-											}
-										}}
-										className='pl-10'
-									/>
-								</div>
-								<DropdownMenu>
-									<DropdownMenuTrigger asChild>
-										<Button variant='outline' className='w-full sm:w-auto'>
-											<ArrowUpDown className='mr-2 h-4 w-4' />
-											{t("sort_by")}
-										</Button>
-									</DropdownMenuTrigger>
-									<DropdownMenuContent align='end'>
-										<DropdownMenuItem
-											onClick={() => {
-												setSortBy("name")
-												toast.info("Trié par nom (A-Z)")
-											}}>
-											<FileText className='mr-2 h-4 w-4' />
-											{t("sort_by_name")}
-										</DropdownMenuItem>
-										<DropdownMenuItem
-											onClick={() => {
-												setSortBy("date")
-												toast.info("Trié par date (plus récent)")
-											}}>
-											<Calendar className='mr-2 h-4 w-4' />
-											{t("sort_by_date")}
-										</DropdownMenuItem>
-										<DropdownMenuItem
-											onClick={() => {
-												setSortBy("favorites")
-											}}>
-											<Star className='mr-2 h-4 w-4' />
-											{t("sort_by_favorite")}
-										</DropdownMenuItem>
-									</DropdownMenuContent>
-								</DropdownMenu>
-							</div>
-							<div className='flex flex-wrap items-center gap-2 w-full md:w-auto'>
-								<Button
-									variant={viewMode === "grid" ? "default" : "outline"}
-									size='icon'
-									onClick={() => setViewMode("grid")}>
-									<Grid className='h-4 w-4' />
-								</Button>
-								<Button
-									variant={viewMode === "list" ? "default" : "outline"}
-									size='icon'
-									onClick={() => setViewMode("list")}>
-									<List className='h-4 w-4' />
-								</Button>
-							</div>
-						</div>
-						<Button className='w-full md:w-auto' onClick={openCreateDialog}>
-							<Plus className='mr-2 h-4 w-4' /> {t("create_new_project")}
-						</Button>
-					</div>
-					{/* Project Cards Grid/List */}
-					<div
-						className={
-							viewMode === "grid"
-								? "grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-								: "space-y-4"
-						}>
-						{filteredProjects.length === 0 ? (
-							<div className='col-span-full flex flex-col items-center justify-center p-8 text-center text-muted-foreground'>
-								<Folder className='h-12 w-12 mb-4' />
-								<h3 className='text-xl font-semibold mb-2'>
-									{t("no_projects_yet")}
-								</h3>
-								<p className='mb-4'>{t("start_by_creating_one")}</p>
-								<Button onClick={openCreateDialog}>
-									<Plus className='mr-2 h-4 w-4' /> {t("create_new_project")}
-								</Button>
-							</div>
-						) : (
-							filteredProjects.map((project) => (
-								<Card
-									key={project.id}
-									className='relative overflow-hidden transition-all duration-200 border border-transparent hover:border-primary/40 hover:shadow-2xl hover:scale-[1.025] group h-[340px] min-h-[340px] max-h-[340px] flex flex-col'>
-									{isLoadingProjectId === project.id && (
-										<div className='absolute inset-0 z-20 bg-black/40 flex items-center justify-center'>
-											<Loading
-												hideText
-												className='w-8 h-8 text-white animate-spin'
-											/>
-										</div>
-									)}
-									<CardHeader className='flex flex-col gap-2 pb-2 relative'>
-										<div className='flex flex-row items-start justify-between w-full'>
-											<div className='flex flex-col gap-1'>
-												<div className='flex items-center gap-2'>
-													<CardTitle className='truncate text-lg md:text-xl font-bold text-foreground max-w-full cursor-pointer'>
-														{project.title}
-													</CardTitle>
-													<Badge
-														variant={project.isPublic ? "default" : "secondary"}
-														className='text-xs'>
-														{project.isPublic ? "Public" : "Private"}
-													</Badge>
-													{isFavorite(project.id) && (
-														<Star className='h-4 w-4 text-yellow-500 fill-yellow-500' />
-													)}
-												</div>
-											</div>
-											<div className='flex items-center gap-2'>
-												{/* Last Modified Date Badge - top right */}
-												<Badge className='flex items-center gap-1 px-2 py-0.5 text-xs rounded-md font-medium h-6 bg-gray-700 text-white ml-2'>
-													<History size={13} strokeWidth={2} />
-													<span>
-														{new Date(project.updatedAt).toLocaleDateString()}
-													</span>
-												</Badge>
-												<ProjectDropdownMenu
-													onEdit={() => openEditDialog(project)}
-													onRevalidate={() =>
-														handleProjectRevalidate(project.id)
-													}
-													onRegenerateSchemas={() =>
-														handleProjectSchemasRegenerate(project.id)
-													}
-													onDelete={() => openDeleteDialog(project)}
-													isRegeneratingSchemas={
-														isLoadingProjectId === project.id
-													}
-													validConnections={project.validConnections || 0}
-													project={project}
-													onPublicChange={async (isPublic) => {
-														await handleTogglePublic(project, isPublic)
-													}}
-													onRegeneratePublicId={async () => {
-														/* Implementa si es necesario */
-													}}
-												/>
-											</div>
-										</div>
-									</CardHeader>
-									<CardContent className='flex-1 flex flex-col justify-between'>
-										<div className='space-y-4'>
-											<p className='text-sm text-muted-foreground line-clamp-3'>
-												{project.description || t("no_description")}
-											</p>
-											<div className='flex flex-wrap gap-2'>
-												{/* Connections Badge */}
-												<Badge
-													className={`flex items-center gap-1.5 px-2 py-1 text-xs rounded-md font-medium h-7
-                          ${
-														project.totalConnections === 0
-															? "bg-zinc-400 text-white"
-															: (project.validConnections || 0) ===
-															  project.totalConnections
-															? "bg-green-500 text-white"
-															: (project.validConnections || 0) === 0
-															? "bg-red-500 text-white"
-															: "bg-yellow-500 text-white"
-													}
-                        `}>
-													<Database size={15} strokeWidth={2.2} />
-													<span>
-														{project.totalConnections === 0
-															? "0"
-															: `${project.validConnections || 0}/${
-																	project.totalConnections
-															  }`}
-													</span>
-													{t("connections")}
-													{project.totalConnections > 0 &&
-														(project.validConnections || 0) ===
-															project.totalConnections && (
-															<Check size={15} strokeWidth={2.2} />
-														)}
-													{project.totalConnections > 0 &&
-														(project.validConnections || 0) <
-															project.totalConnections &&
-														(project.validConnections || 0) > 0 && (
-															<TriangleAlert size={15} strokeWidth={2.2} />
-														)}
-													{project.totalConnections > 0 &&
-														(project.validConnections || 0) === 0 && (
-															<TriangleAlert size={15} strokeWidth={2.2} />
-														)}
-												</Badge>
-												{/* Schemas Badge */}
-												<Badge
-													className={`flex items-center gap-1.5 px-2 py-1 text-xs rounded-md font-medium h-7
-                          ${
-														project.totalSchemas === 0
-															? "bg-zinc-400 text-white"
-															: project.validSchemas === project.totalSchemas
-															? "bg-green-500 text-white"
-															: project.validSchemas === 0
-															? "bg-red-500 text-white"
-															: "bg-yellow-500 text-white"
-													}
-                        `}>
-													<BarChart2 size={15} strokeWidth={2.2} />
-													<span>
-														{project.totalSchemas === 0
-															? "0"
-															: `${project.validSchemas || 0}/${
-																	project.totalSchemas || 0
-															  }`}
-													</span>
-													{t("schemas")}
-													{project.totalSchemas > 0 &&
-														project.validSchemas === project.totalSchemas && (
-															<Check size={15} strokeWidth={2.2} />
-														)}
-													{project.totalSchemas > 0 &&
-														project.validSchemas < project.totalSchemas &&
-														project.validSchemas > 0 && (
-															<TriangleAlert size={15} strokeWidth={2.2} />
-														)}
-													{project.totalSchemas > 0 &&
-														project.validSchemas === 0 && (
-															<TriangleAlert size={15} strokeWidth={2.2} />
-														)}
-												</Badge>
-												{/* Widgets Badge */}
-												<Badge className='flex items-center gap-1.5 px-2 py-1 text-xs rounded-md font-medium h-7 bg-blue-500 text-white'>
-													<Star size={15} strokeWidth={2.2} />
-													<span>{project.widgetCount || 0}</span>
-													{t("widgets")}
-												</Badge>
-											</div>
-										</div>
-										<div className='flex items-center justify-between pt-4 border-t'>
-											<Button
-												variant='outline'
-												size='sm'
-												className='w-full'
-												disabled={isLoadingProjectId === project.id}
-												onClick={async () => {
-													setIsLoadingProjectId(project.id)
-													// Small delay to show loading state
-													await new Promise((res) => setTimeout(res, 200))
-													router.push(`/projects/${project.id}/dashboard`)
-												}}>
-												<BarChart2 className='mr-2 h-4 w-4' />
-												{t("open_dashboard")}
-											</Button>
-										</div>
-									</CardContent>
-								</Card>
-							))
-						)}
-					</div>
-					{/* Create Project Dialog */}
-					<Dialog
-						open={isCreateDialogOpen}
-						onOpenChange={setIsCreateDialogOpen}>
-						<DialogContent className='sm:max-w-[500px]'>
-							<DialogHeader>
-								<DialogTitle>{t("create_new_project")}</DialogTitle>
-							</DialogHeader>
-							<ProjectForm onSuccess={closeCreateDialog} />
-						</DialogContent>
-					</Dialog>
-					{/* Edit Project Dialog */}
-					<Dialog
-						open={isEditDialogOpen}
-						onOpenChange={(open) => {
-							setIsEditDialogOpen(open)
-							if (!open) setEditingProject(null)
-						}}>
-						<DialogContent className='sm:max-w-[500px]'>
-							<DialogHeader>
-								<DialogTitle>{t("edit_project")}</DialogTitle>
-							</DialogHeader>
-							{editingProject && (
-								<ProjectForm
-									onSuccess={closeEditDialog}
-									initialData={editingProject}
-									mode='edit'
-								/>
-							)}
-						</DialogContent>
-					</Dialog>
-					{/* Delete Project Dialog */}
-					<DeleteProjectDialog
-						isOpen={isDeleteDialogOpen}
-						onClose={closeDeleteDialog}
-						onConfirm={async () => {
-							if (deletingProject) {
-								await handleProjectDelete(deletingProject.id)
-								closeDeleteDialog()
-							}
-						}}
-						projectTitle={deletingProject?.title || ""}
-						isDeleting={isLoadingProjectId === deletingProject?.id}
-					/>
+					<Button className='w-full md:w-auto' onClick={openCreateDialog}>
+						<Plus className='mr-2 h-4 w-4' /> {t("create_new_project")}
+					</Button>
 				</div>
+				{/* Cards Grid */}
+				<ProjectList
+					projects={filteredProjects}
+					t={t}
+					isFavorite={isFavorite}
+					isLoadingProjectId={isLoadingProjectId}
+					openEditDialog={openEditDialog}
+					openDeleteDialog={openDeleteDialog}
+					handleProjectRevalidate={handleProjectRevalidate}
+					handleProjectSchemasRegenerate={handleProjectSchemasRegenerate}
+					handleTogglePublic={handleTogglePublic}
+					setIsLoadingProjectId={setIsLoadingProjectId}
+					router={router}
+					viewMode={viewMode}
+				/>
+				{/* Create Project Dialog */}
+				<Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+					<DialogContent className='sm:max-w-[500px]'>
+						<DialogHeader>
+							<DialogTitle>{t("create_new_project")}</DialogTitle>
+						</DialogHeader>
+						<ProjectForm onSuccess={closeCreateDialog} />
+					</DialogContent>
+				</Dialog>
+				{/* Edit Project Dialog */}
+				<Dialog
+					open={isEditDialogOpen}
+					onOpenChange={(open) => {
+						setIsEditDialogOpen(open)
+						if (!open) setEditingProject(null)
+					}}>
+					<DialogContent className='sm:max-w-[500px]'>
+						<DialogHeader>
+							<DialogTitle>{t("edit_project")}</DialogTitle>
+						</DialogHeader>
+						{editingProject && (
+							<ProjectForm
+								onSuccess={closeEditDialog}
+								initialData={editingProject}
+								mode='edit'
+							/>
+						)}
+					</DialogContent>
+				</Dialog>
+				{/* Delete Project Dialog */}
+				<DeleteProjectDialog
+					isOpen={isDeleteDialogOpen}
+					onClose={closeDeleteDialog}
+					onConfirm={async () => {
+						if (deletingProject) {
+							await handleProjectDelete(deletingProject.id)
+							closeDeleteDialog()
+						}
+					}}
+					projectTitle={deletingProject?.title || ""}
+					isDeleting={isLoadingProjectId === deletingProject?.id}
+				/>
 			</div>
-		</div>
+		</>
 	)
 }

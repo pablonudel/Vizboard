@@ -36,7 +36,6 @@ export function LineChartWidget({
 	yAxisColumns,
 	className,
 	widget,
-	onToggleExpand,
 }: LineChartWidgetProps & {
 	widget?: Widget
 	onToggleExpand?: (expanded: boolean) => void
@@ -44,7 +43,6 @@ export function LineChartWidget({
 	const { theme } = useTheme()
 	const isDark = theme === "dark" || theme === "system"
 
-	// Robust filter: remove any data points with invalid X or Y values (no NaN, no undefined, no null, no empty string)
 	const safeData = React.useMemo(() => {
 		if (!Array.isArray(data)) return []
 		return data.filter((d) => {
@@ -68,7 +66,7 @@ export function LineChartWidget({
 		})
 	}, [data, xAxisColumn, yAxisColumns])
 
-	// --- Brush controlado: SIEMPRE inicializa con los primeros 10, y permite expandir/recorrer ---
+	// Controlled brush: ALWAYS initializes with the first 10, and allows expanding/navigating
 	const [brushRange, setBrushRange] = React.useState<{
 		startIndex: number
 		endIndex: number
@@ -77,7 +75,7 @@ export function LineChartWidget({
 		endIndex: safeData.length > 10 ? 9 : Math.max(safeData.length - 1, 0),
 	})
 
-	// Resetear el rango cada vez que safeData o xAxisColumn cambian de forma relevante
+	// Reset the range every time safeData or xAxisColumn change significantly
 	React.useEffect(() => {
 		setBrushRange({
 			startIndex: 0,
@@ -85,10 +83,7 @@ export function LineChartWidget({
 		})
 	}, [safeData, xAxisColumn])
 
-	// Estado expandido: si el widget tiene configs, lo inicializa desde ahí
-	// (Optional cleanup) Remove unused expanded/setExpanded state
-
-	// Mostramos labels solo si el rango visible es chico (10 o menos)
+	// Show labels only if the visible range is small (10 or less)
 	const visibleCount = brushRange.endIndex - brushRange.startIndex + 1
 	const showLabels = visibleCount <= 10
 

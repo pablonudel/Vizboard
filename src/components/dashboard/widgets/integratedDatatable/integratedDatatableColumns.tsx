@@ -1,11 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table"
 import { Badge } from "@/components/ui/badge"
 
-// Special column for dbsource, with select filter and friendly rendering
-
-export function sourceColumnDef(
-	sources: string[]
-): ColumnDef<Record<string, unknown>, string> {
+export function sourceColumnDef(): ColumnDef<Record<string, unknown>, string> {
 	return {
 		accessorKey: "dbsource",
 		header: "DBSOURCE",

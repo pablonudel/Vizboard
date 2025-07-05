@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog"
 import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Loader2 } from "lucide-react"
 
 interface ShareProjectDialogProps {
@@ -20,7 +21,6 @@ interface ShareProjectDialogProps {
 	handleCopy: () => void
 	copySuccess: boolean
 	publicUrl: string
-	// onRegeneratePublicId eliminado, ahora es local
 }
 
 export function ShareProjectDialog({
@@ -29,7 +29,6 @@ export function ShareProjectDialog({
 	project,
 	loading,
 	handleSwitch,
-	// copySuccess,
 	publicUrl,
 }: ShareProjectDialogProps) {
 	const updateProject = useProjectsStore((state) => state.updateProject)
@@ -52,7 +51,7 @@ export function ShareProjectDialog({
 			await navigator.clipboard.writeText(url)
 			setCopied(true)
 			setTimeout(() => setCopied(false), 1500)
-		} catch (err) {
+		} catch {
 			// Fallback: intenta seleccionar y copiar manualmente
 			try {
 				const tempInput = document.createElement("input")
@@ -63,7 +62,7 @@ export function ShareProjectDialog({
 				document.body.removeChild(tempInput)
 				setCopied(true)
 				setTimeout(() => setCopied(false), 1500)
-			} catch (err2) {
+			} catch {
 				alert(
 					"Could not copy link. Please make sure the window is focused and try again."
 				)
@@ -96,38 +95,27 @@ export function ShareProjectDialog({
 				<DialogHeader>
 					<DialogTitle>Share Project Dashboard</DialogTitle>
 				</DialogHeader>
-				<div className='flex items-center gap-2 py-2'>
-					<span>Public Dashboard</span>
-					<Switch
-						checked={project.isPublic}
-						onCheckedChange={(checked) => {
-							if (!loading) handleSwitch(checked)
-						}}
-						className={loading ? "cursor-default" : ""}
-					/>
-					{loading && (
-						<Loader2 className='animate-spin w-4 h-4 text-muted-foreground' />
-					)}
-					<span className='text-xs text-muted-foreground'>
-						{project.isPublic ? "Enabled" : "Disabled"}
-					</span>
-				</div>
-				{project.isPublic && (
-					<div className='flex flex-col gap-2 mt-2'>
-						<div className='flex items-center gap-2'>
-							<span className='text-xs'>Public Link:</span>
-							<span className='truncate text-xs font-mono bg-muted px-2 py-1 rounded'>
-								{localIdPublic
-									? `${window.location.origin}/public/${localIdPublic}`
-									: publicUrl}
-							</span>
-							<Button size='sm' variant='outline' onClick={handleCopyLink}>
-								{copied ? "Copied!" : "Copy"}
-							</Button>
-						</div>
+				<div className='flex items-center justify-between gap-2 py-2'>
+					<div className='flex items-center gap-2'>
+						<span>Public Dashboard</span>
+						<Switch
+							checked={project.isPublic}
+							onCheckedChange={(checked) => {
+								if (!loading) handleSwitch(checked)
+							}}
+							className={loading ? "cursor-default" : ""}
+						/>
+						{loading && (
+							<Loader2 className='animate-spin w-4 h-4 text-muted-foreground' />
+						)}
+						<span className='text-xs text-muted-foreground'>
+							{project.isPublic ? "Enabled" : "Disabled"}
+						</span>
+					</div>
+					{project.isPublic && (
 						<Button
 							size='sm'
-							variant='secondary'
+							variant='outline'
 							disabled={regenLoading}
 							onClick={handleRegenerate}>
 							{regenLoading ? (
@@ -136,10 +124,28 @@ export function ShareProjectDialog({
 								"Regenerate Link"
 							)}
 						</Button>
+					)}
+				</div>
+				{project.isPublic && (
+					<div className='flex flex-col gap-2 mt-2'>
+						<div className='flex items-center gap-2'>
+							<Input
+								type='text'
+								readOnly
+								value={
+									localIdPublic
+										? `${window.location.origin}/public/${localIdPublic}`
+										: publicUrl
+								}
+							/>
+						</div>
+						<Button size='sm' onClick={handleCopyLink}>
+							{copied ? "Copied!" : "Copy Public Link"}
+						</Button>
 					</div>
 				)}
 				<DialogFooter>
-					<Button variant='ghost' onClick={() => setOpen(false)}>
+					<Button variant='outline' onClick={() => setOpen(false)}>
 						Close
 					</Button>
 				</DialogFooter>

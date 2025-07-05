@@ -44,7 +44,6 @@ import {
 	Loader2,
 	ChevronRight,
 } from "lucide-react"
-import { cn } from "@/lib/utils"
 import extractWidgetTypeInfo from "../../../../lib/extractWidgetTypeInfo"
 
 interface DataTableConfigProps {
@@ -127,7 +126,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 	const [description, setDescription] = useState("")
 	const [title, setTitle] = useState("")
 
-	// Estado para el subtipo
+	// Subtype state for different datatable types
 	const [subtype, setSubtype] = useState<
 		"simple_dataTable" | "integrated_dataTable"
 	>("simple_dataTable")
@@ -260,49 +259,49 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 		}
 	}
 
-const { fetchWidgets } = useWidgetsStore()
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault()
+	const { fetchWidgets } = useWidgetsStore()
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault()
 
-  if (!projectId) {
-	throw new Error("No projectId found")
-  }
+		if (!projectId) {
+			throw new Error("No projectId found")
+		}
 
-  if (!selectedConnectionId) {
-	throw new Error("No connection selected")
-  }
+		if (!selectedConnectionId) {
+			throw new Error("No connection selected")
+		}
 
-  if (selectedTables.length === 0) {
-	throw new Error("No tables selected")
-  }
+		if (selectedTables.length === 0) {
+			throw new Error("No tables selected")
+		}
 
-  if (!title.trim()) {
-	throw new Error("Title is required")
-  }
+		if (!title.trim()) {
+			throw new Error("Title is required")
+		}
 
-  // Build configs based on connection type
-  let configs
-  if (selectedConnectionId === "primary") {
-	configs = { tables: selectedTables }
-  } else {
-	configs = {
-	  connectionId: selectedConnectionId,
-	  tables: selectedTables,
-	}
-  }
+		// Build configs based on connection type
+		let configs
+		if (selectedConnectionId === "primary") {
+			configs = { tables: selectedTables }
+		} else {
+			configs = {
+				connectionId: selectedConnectionId,
+				tables: selectedTables,
+			}
+		}
 
-  let widgetData = {
-	projectId,
-	type: "datatables",
-	subtype,
-	title: title.trim(),
-	description,
-	configs,
-  }
-  widgetData = { ...widgetData, ...extractWidgetTypeInfo(widgetData) }
-  await upsertWidgetAction(widgetData, currentWidget?.id)
-  await fetchWidgets(projectId)
-  onClose()
+		let widgetData = {
+			projectId,
+			type: "datatables",
+			subtype,
+			title: title.trim(),
+			description,
+			configs,
+		}
+		widgetData = { ...widgetData, ...extractWidgetTypeInfo(widgetData) }
+		await upsertWidgetAction(widgetData, currentWidget?.id)
+		await fetchWidgets(projectId)
+		onClose()
 	}
 
 	// Show loading state
@@ -513,8 +512,8 @@ const handleSubmit = async (e: React.FormEvent) => {
 								No tables found
 							</p>
 							<p className='text-sm text-muted-foreground mt-1'>
-								The selected database connection doesn't contain any accessible
-								tables
+								The selected database connection doesn&apos;t contain any
+								accessible tables
 							</p>
 						</div>
 					</CardContent>

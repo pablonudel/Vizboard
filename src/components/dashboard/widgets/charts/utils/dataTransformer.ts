@@ -66,12 +66,12 @@ export function transformToChartData(
 		return normalized
 	}
 
-	// Agrupar por X y aplicar agregación (sum o average)
-	// groupAggregation puede ser 'sum' (default) o 'average'
+	/// Group by X and apply aggregation (sum or average)
+	// groupAggregation can be 'sum' (default) or 'average'
 	// @ts-expect-error: groupAggregation is optional and not in ChartConfig base type
 	const aggregation: "sum" | "average" =
 		config.groupAggregation === "average" ? "average" : "sum"
-	// Para average, necesitamos contar ocurrencias por X
+	// For average, we need to count occurrences per X value
 	const grouped: Record<string, ChartDataPoint & { __count?: number }> = {}
 	normalized.forEach((point) => {
 		const x = point[config.xAxisColumn]
@@ -100,7 +100,7 @@ export function transformToChartData(
 			}
 		})
 	})
-	// Si aggregation es average, divide cada Y por __count
+	// If aggregation is average, divide each Y by __count
 	return Object.values(grouped)
 		.map((point) => {
 			const safePoint: ChartDataPoint = { ...point }

@@ -77,7 +77,6 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 		const connection = connections.find(
 			(conn: Connection) => conn.id === connectionId
 		)
-		// Usar 'title' en vez de 'name'
 		return connection?.title
 	}, [connectionId, projectData])
 
@@ -87,7 +86,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 		return transformToChartData(data as Record<string, unknown>[], configs)
 	}, [data, configs])
 
-	// Inicializa expanded desde configs si existe
+	// Initialize expanded state
 	const [expanded, setExpanded] = React.useState(() => {
 		if (
 			widget.configs &&
@@ -99,12 +98,11 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 		return false
 	})
 
-	// col-span-2 si expanded, si no xl:col-span-1
 	const colSpanClass = expanded
 		? "col-span-2 xl:col-span-2"
 		: "col-span-2 xl:col-span-1"
 
-	// Handler para toggle y persistencia
+	// Handler for toggle and persistence
 	const handleToggleExpand = async () => {
 		const newExpanded = !expanded
 		setExpanded(newExpanded)

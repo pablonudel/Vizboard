@@ -46,6 +46,7 @@ import {
 interface ConnectionOption {
 	id: string
 	title: string
+	isValid?: boolean
 }
 
 interface CompatibleTablesResponse {
@@ -76,7 +77,7 @@ const IntegratedDatatableConfigDialog = ({
 		isError: connectionsError,
 	} = useProjectConnections(projectId || "")
 
-	// Inicializar config si estamos editando
+	// Initialize config if editing
 	const initialConfig =
 		(editingWidget?.configs as IntegratedDatatableConfig) || {}
 	const [selectedConnections, setSelectedConnections] = useState<string[]>(
@@ -271,32 +272,34 @@ const IntegratedDatatableConfigDialog = ({
 						<CardContent>
 							<ScrollArea className='h-48 w-full rounded-md border'>
 								<div className='p-4 space-y-3'>
-									{connections.map((conn: ConnectionOption, index: number) => (
-										<div key={conn.id} className='space-y-3'>
-											{index !== 0 && <Separator />}
-											<div className='flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors'>
-												<Switch
-													id={conn.id}
-													checked={selectedConnections.includes(conn.id)}
-													onCheckedChange={(checked) => {
-														setSelectedConnections((prev) =>
-															checked
-																? [...prev, conn.id]
-																: prev.filter((id) => id !== conn.id)
-														)
-													}}
-												/>
-												<Label
-													htmlFor={conn.id}
-													className='flex-1 cursor-pointer font-medium'>
-													{conn.title}
-												</Label>
-												{selectedConnections.includes(conn.id) && (
-													<CheckCircle className='h-4 w-4 text-green-600' />
-												)}
+									{connections
+										.filter((conn: ConnectionOption) => conn.isValid === true)
+										.map((conn: ConnectionOption, index: number) => (
+											<div key={conn.id} className='space-y-3'>
+												{index !== 0 && <Separator />}
+												<div className='flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors'>
+													<Switch
+														id={conn.id}
+														checked={selectedConnections.includes(conn.id)}
+														onCheckedChange={(checked) => {
+															setSelectedConnections((prev) =>
+																checked
+																	? [...prev, conn.id]
+																	: prev.filter((id) => id !== conn.id)
+															)
+														}}
+													/>
+													<Label
+														htmlFor={conn.id}
+														className='flex-1 cursor-pointer font-medium'>
+														{conn.title}
+													</Label>
+													{selectedConnections.includes(conn.id) && (
+														<CheckCircle className='h-4 w-4 text-green-600' />
+													)}
+												</div>
 											</div>
-										</div>
-									))}
+										))}
 								</div>
 							</ScrollArea>
 							<div className='mt-3 text-sm text-muted-foreground'>

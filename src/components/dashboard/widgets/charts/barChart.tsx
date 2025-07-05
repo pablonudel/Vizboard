@@ -35,7 +35,7 @@ export function BarChartWidget({
 	const { theme } = useTheme()
 	const isDark = theme === "dark" || theme === "system"
 
-	// --- Brush controlado: SIEMPRE inicializa con los primeros 10, y permite expandir/recorrer ---
+	// Controlled brush: ALWAYS initializes with the first 10, and allows expanding/navigating
 	const safeData = React.useMemo(() => {
 		if (!Array.isArray(data)) return []
 		return data.filter((d) => {
@@ -67,7 +67,7 @@ export function BarChartWidget({
 		endIndex: safeData.length > 10 ? 9 : Math.max(safeData.length - 1, 0),
 	})
 
-	// Resetear el rango cada vez que safeData o xAxisColumn cambian de forma relevante
+	// Reset the range every time safeData or xAxisColumn change significantly
 	React.useEffect(() => {
 		setBrushRange({
 			startIndex: 0,
@@ -75,9 +75,7 @@ export function BarChartWidget({
 		})
 	}, [safeData, xAxisColumn])
 
-	// Estado expandido: si el widget tiene configs, lo inicializa desde ahí
-	// (cleanup) Remove unused expanded/setExpanded state
-
+	// Expanded state: if the widget has configs, initializes from there
 	const visibleCount = brushRange.endIndex - brushRange.startIndex + 1
 	const showLabels = visibleCount <= 10
 
@@ -89,8 +87,6 @@ export function BarChartWidget({
 			color: `var(--chart-${(index % 5) + 1})`,
 		}
 	})
-
-	// ...existing code...
 
 	if (!safeData || safeData.length === 0) {
 		return (

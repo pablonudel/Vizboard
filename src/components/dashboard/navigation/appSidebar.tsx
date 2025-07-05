@@ -82,7 +82,7 @@ export function AppSidebar({
 			activationConstraint: { distance: 5 },
 		})
 	)
-
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	function handleDragEnd(event: any) {
 		const { active, over } = event
 		if (active && over && active.id !== over.id) {
@@ -98,7 +98,7 @@ export function AppSidebar({
 			}
 		}
 	}
-
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	function restrictToVerticalAxis(transform: any) {
 		return {
 			...transform,
@@ -110,6 +110,7 @@ export function AppSidebar({
 		widget,
 		children,
 	}: {
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		widget: any
 		children: React.ReactNode
 	}) {
