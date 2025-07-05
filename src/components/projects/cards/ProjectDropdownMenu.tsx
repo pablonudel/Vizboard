@@ -93,9 +93,7 @@ export function ProjectDropdownMenu({
 					<span className='sr-only'>Open menu</span>
 				</Button>
 			</DropdownMenuTrigger>
-			<DropdownMenuContent
-				className='w-56 bg-background/90 backdrop-blur-sm'
-				align='end'>
+			<DropdownMenuContent className='w-56' align='end'>
 				<DropdownMenuItem
 					className={`font-semibold px-2 py-2 rounded transition-colors focus:outline-none focus:ring-0 focus:ring-offset-0 mb-2
 			${

@@ -74,7 +74,7 @@ export function UserMenu({ User }: UserProps) {
 				align='start'
 				side='bottom'
 				sideOffset={18}
-				className='w-58 bg-background/90 backdrop-blur-sm'>
+				className='w-58'>
 				<DropdownMenuLabel className='font-normal'>
 					<div className='flex flex-col space-y-1'>
 						<span className='text-sm font-medium leading-none flex items-center gap-2'>

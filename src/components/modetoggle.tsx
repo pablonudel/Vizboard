@@ -24,9 +24,7 @@ export function ModeToggle() {
 					<span className='sr-only'>Toggle theme</span>
 				</Button>
 			</DropdownMenuTrigger>
-			<DropdownMenuContent
-				align='end'
-				className='bg-background/90 backdrop-blur-sm'>
+			<DropdownMenuContent align='end'>
 				<DropdownMenuItem onClick={() => setTheme("light")}>
 					Light
 				</DropdownMenuItem>
