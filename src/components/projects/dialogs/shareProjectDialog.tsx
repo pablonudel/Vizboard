@@ -116,7 +116,7 @@ export function ShareProjectDialog({
 					{project.isPublic && (
 						<Button
 							size='sm'
-							variant='outline'
+							variant='secondary'
 							disabled={regenLoading}
 							onClick={handleRegenerate}>
 							{regenLoading ? (
