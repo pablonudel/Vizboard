@@ -73,7 +73,8 @@ function DashboardContent() {
 					<UserMenu User={session?.user} Status={status} />
 				</div>
 			</header>
-			<ConfigDialog />
+			{/* Pass projectId explicitly to ConfigDialog for correct widget creation in empty dashboards */}
+			<ConfigDialog projectId={projectData.id} />
 			{!orderedWidgets || orderedWidgets.length === 0 ? (
 				<div className='h-full col-span-full flex flex-col items-center justify-center p-8 text-center text-muted-foreground'>
 					<Grid2x2Plus className='h-12 w-12 mb-4' />

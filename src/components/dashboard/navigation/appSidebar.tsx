@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useState } from "react"
 import {
 	DndContext,
 	closestCenter,
@@ -15,7 +16,6 @@ import {
 	useSortable,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-
 import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import {
 	Sidebar,
@@ -37,6 +37,8 @@ import { Separator } from "@/components/ui/separator"
 import { ChevronsUpDown, AlertCircle } from "lucide-react"
 import { widgets as widgetTypes } from "@/lib/widget"
 import { useLanguage } from "@/contexts/language-context"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 	projectList: project[]
@@ -75,6 +77,9 @@ export function AppSidebar({
 		orderedWidgetIds && orderedWidgetIds.length > 0
 			? [...orderedWidgetIds].map((id: string) => widgetMap[id]).filter(Boolean)
 			: widgets
+
+	// Edit mode state
+	const [editMode, setEditMode] = useState(false)
 
 	// DND-kit setup
 	const sensors = useSensors(
@@ -125,15 +130,17 @@ export function AppSidebar({
 		const style = {
 			transform: CSS.Transform.toString(restrictToVerticalAxis(transform)),
 			transition,
-			opacity: isDragging ? 0.5 : 1,
-			cursor: "grab",
+			opacity: !editMode ? 0.5 : isDragging ? 0.5 : 1,
+			cursor: editMode ? "grab" : "default",
 		}
 		return (
 			<SidebarMenuItem
 				ref={setNodeRef}
 				style={style}
 				{...attributes}
-				{...listeners}>
+				{...(editMode ? listeners : {})}
+				tabIndex={editMode ? 0 : -1}
+				aria-disabled={!editMode}>
 				{children}
 			</SidebarMenuItem>
 		)
@@ -150,14 +157,30 @@ export function AppSidebar({
 			</SidebarHeader>
 			<SidebarContent className='px-2'>
 				<AddWidget onItemClick={openCreateDialog} />
-				<Separator className='my-4' />
+				<Separator className='my-1' />
 				<SidebarGroup>
-					<SidebarGroupLabel>Dashboard Tree</SidebarGroupLabel>
+					{widgets.length > 0 && (
+						<div>
+							<SidebarGroupLabel className='w-full flex items-center justify-between'>
+								Layout
+								<div className='flex items-center gap-2'>
+									<Label htmlFor='toggle-order-edit' className='text-xs'>
+										Edit Mode
+									</Label>
+									<Switch
+										id='toggle-order-edit'
+										checked={editMode}
+										onCheckedChange={setEditMode}
+									/>
+								</div>
+							</SidebarGroupLabel>
+						</div>
+					)}
 					<SidebarGroupContent>
 						<DndContext
 							sensors={sensors}
 							collisionDetection={closestCenter}
-							onDragEnd={handleDragEnd}>
+							onDragEnd={editMode ? handleDragEnd : undefined}>
 							<SortableContext
 								items={orderedWidgets.map((w) => w.id)}
 								strategy={verticalListSortingStrategy}>
@@ -166,7 +189,11 @@ export function AppSidebar({
 										const Icon = getWidgetIcon(widget.type)
 										return (
 											<SortableSidebarMenuItem key={widget.id} widget={widget}>
-												<SidebarMenuButton className='flex items-center justify-between gap-3 hover:[&>svg:last-child]:opacity-100'>
+												<SidebarMenuButton
+													className='flex items-center justify-between gap-3 hover:[&>svg:last-child]:opacity-100'
+													disabled={!editMode}
+													tabIndex={editMode ? 0 : -1}
+													aria-disabled={!editMode}>
 													<div className='space-x-4 flex items-center'>
 														<Icon className='w-4 h-4' />
 														<span className='truncate text-ellipsis max-w-[150px]'>

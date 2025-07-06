@@ -15,6 +15,7 @@ interface ConfigRendererProps {
 	editingWidgetId: string | null
 	onClose: () => void
 	isDialogOpen?: boolean
+	projectId?: string
 }
 
 export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
@@ -24,6 +25,7 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 	editingWidgetId,
 	onClose,
 	isDialogOpen,
+	projectId,
 }) => {
 	const renderConfig = () => {
 		// Use already-normalized type/subtype from selectedItem
@@ -139,6 +141,7 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 						isDialogOpen={isDialogOpen}
 						type={normalizedType}
 						subtype={normalizedSubtype}
+						projectId={projectId}
 					/>
 				)
 			default:

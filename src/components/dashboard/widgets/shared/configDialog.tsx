@@ -19,7 +19,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { BarChart3, Table, Settings, Plus, Edit } from "lucide-react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
-export const ConfigDialog: React.FC = () => {
+interface ConfigDialogProps {
+	projectId?: string
+}
+
+export const ConfigDialog: React.FC<ConfigDialogProps> = ({ projectId }) => {
 	const { isDialogOpen, mode, selectedItem } = useDialogState()
 	const { editingWidget } = useEditingWidget()
 	const { closeDialog } = useDialogActions()
@@ -122,6 +126,7 @@ export const ConfigDialog: React.FC = () => {
 							editingWidgetId={editingWidget?.id || null}
 							onClose={closeDialog}
 							isDialogOpen={isDialogOpen}
+							projectId={projectId}
 						/>
 					</CardContent>
 				</ScrollArea>

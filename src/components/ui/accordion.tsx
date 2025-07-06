@@ -40,9 +40,9 @@ function AccordionTrigger({
 				)}
 				{...props}>
 				{children}
-				<button className='bg-muted h-[36px] w-[36px] flex items-center justify-center rounded-md hover:bg-muted/80'>
+				<span className='bg-muted h-[36px] w-[36px] flex items-center justify-center rounded-md hover:bg-muted/80'>
 					<ChevronDownIcon className='text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-200' />
-				</button>
+				</span>
 			</AccordionPrimitive.Trigger>
 		</AccordionPrimitive.Header>
 	)
