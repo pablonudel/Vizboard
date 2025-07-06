@@ -34,11 +34,13 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
+import { Input } from "@/components/ui/input"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import {
 	Database,
 	Table,
-	FileText,
 	CheckCircle,
 	AlertCircle,
 	Loader2,
@@ -433,53 +435,46 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 
 	return (
 		<form onSubmit={handleSubmit} className='space-y-6'>
+			{/* Title Section */}
+			<div>
+				<div className='flex items-center gap-2 mb-1'>
+					<h3 className='text-lg font-medium'>Widget Title</h3>
+					<Badge variant='destructive' className='text-xs'>
+						Required
+					</Badge>
+				</div>
+				<p className='text-sm text-muted-foreground mb-2'>
+					Enter a title for this {chartType} Chart Widget
+				</p>
+				<Input
+					type='text'
+					className='input input-bordered w-full min-h-[40px] rounded-md px-3 py-2 border'
+					value={title}
+					onChange={(e) => setTitle(e.target.value)}
+					required
+					maxLength={100}
+				/>
+			</div>
+			{/* Description Section */}
+			<div>
+				<div className='flex items-center gap-2 mb-1'>
+					<h3 className='text-lg font-medium'>Widget Description</h3>
+				</div>
+				<p className='text-sm text-muted-foreground mb-2'>
+					Add an optional description to help identify this {chartType} Chart
+					Widget
+				</p>
+				<Textarea
+					value={description}
+					onChange={(e) => setDescription(e.target.value)}
+					className='min-h-[80px]'
+				/>
+			</div>
 			<Card>
-				<CardHeader className='pb-3'>
-					<CardTitle className='flex items-center gap-2 text-lg'>
-						<FileText className='h-5 w-5' />
-						Widget Title <span className='text-red-500'>*</span>
-					</CardTitle>
-					<CardDescription>
-						Enter a title for this chart widget (displayed above the chart)
-					</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<input
-						type='text'
-						className='input input-bordered w-full min-h-[40px] rounded px-3 py-2 border'
-						placeholder='Chart title...'
-						value={title}
-						onChange={(e) => setTitle(e.target.value)}
-						required
-						maxLength={100}
-					/>
-				</CardContent>
-			</Card>
-			<Card>
-				<CardHeader className='pb-3'>
-					<CardTitle className='flex items-center gap-2 text-lg'>
-						<FileText className='h-5 w-5' />
-						Widget Description
-					</CardTitle>
-					<CardDescription>
-						Add an optional description to help identify this {chartType} chart
-						widget
-					</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<Textarea
-						placeholder={`Enter a description for this ${chartType} chart widget...`}
-						value={description}
-						onChange={(e) => setDescription(e.target.value)}
-						className='min-h-[80px]'
-					/>
-				</CardContent>
-			</Card>
-			<Card>
-				<CardHeader className='pb-3'>
+				<CardHeader>
 					<CardTitle className='flex items-center gap-2 text-lg'>
 						<Database className='h-5 w-5' />
-						Database Connection
+						Select Connection
 						<Badge variant='destructive' className='text-xs'>
 							Required
 						</Badge>
@@ -523,7 +518,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 			</Card>
 			{selectedConnectionId && availableTables.length > 0 && (
 				<Card>
-					<CardHeader className='pb-3'>
+					<CardHeader>
 						<CardTitle className='flex items-center gap-2 text-lg'>
 							<Table className='h-5 w-5' />
 							Select Table
@@ -557,10 +552,13 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 			{selectedTable && availableColumns.length > 0 && (
 				<>
 					<Card>
-						<CardHeader className='pb-3'>
+						<CardHeader>
 							<CardTitle className='flex items-center gap-2 text-lg'>
-								{getChartIcon()}
-								X-Axis Column (Categories/Labels)
+								<div className='flex items-center gap-2'>
+									{getChartIcon()}
+									Categories/Labels
+									<Badge variant='outline'>X-Axis Column</Badge>
+								</div>
 								<Badge variant='destructive' className='text-xs'>
 									Required
 								</Badge>
@@ -599,93 +597,103 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 							)}
 						</CardContent>
 					</Card>
-					<Card>
-						<CardHeader className='pb-3'>
-							<CardTitle className='flex items-center gap-2 text-lg'>
-								<BarChart3 className='h-5 w-5' />
-								Y-Axis Columns (Values)
-								<Badge variant='destructive' className='text-xs'>
-									Required
-								</Badge>
-							</CardTitle>
-							<CardDescription>
-								Select one or more numeric columns for chart values
-							</CardDescription>
-						</CardHeader>
-						<CardContent>
-							{numericColumns.length > 0 ? (
-								<div className='space-y-3 max-h-48 overflow-y-auto border rounded-md p-4'>
-									{numericColumns.map((column, index) => (
-										<div key={column} className='space-y-3'>
-											{index !== 0 && <Separator />}
-											<div className='flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors'>
-												<Checkbox
-													id={column}
-													checked={yAxisColumns.includes(column)}
-													onCheckedChange={(checked) =>
-														handleYAxisChange(column, checked as boolean)
-													}
-												/>
-												<Label
-													htmlFor={column}
-													className='flex-1 cursor-pointer font-medium'>
-													{column}
-												</Label>
-												<Badge variant='secondary' className='text-xs'>
-													Numeric
-												</Badge>
-												{yAxisColumns.includes(column) && (
-													<CheckCircle className='h-4 w-4 text-green-600' />
-												)}
-											</div>
-										</div>
-									))}
-								</div>
-							) : (
-								<Alert>
-									<AlertCircle className='h-4 w-4' />
-									<AlertDescription>
-										No numeric columns found in this table. You need at least
-										one numeric column for the Y-axis values.
-									</AlertDescription>
-								</Alert>
-							)}
-							<div className='mt-3 text-sm text-muted-foreground'>
-								{yAxisColumns.length} of {numericColumns.length} numeric columns
-								selected
-							</div>
-							<div className='mt-6 flex items-center gap-3'>
-								<Checkbox
-									id='group-x-axis'
-									checked={groupXAxis}
-									onCheckedChange={(checked) => setGroupXAxis(!!checked)}
-								/>
-								<Label htmlFor='group-x-axis' className='cursor-pointer'>
-									Group X-axis values (combine repeated X values)
-								</Label>
-								{groupXAxis && (
-									<div className='ml-4 flex items-center gap-2'>
-										<Label htmlFor='group-aggregation' className='text-xs'>
-											Aggregation:
-										</Label>
-										<Select
-											value={groupAggregation}
-											onValueChange={(val) =>
-												setGroupAggregation(val as "sum" | "average")
-											}>
-											<SelectTrigger className='w-[120px] h-8'>
-												<SelectValue />
-											</SelectTrigger>
-											<SelectContent>
-												<SelectItem value='sum'>Sum</SelectItem>
-												<SelectItem value='average'>Average</SelectItem>
-											</SelectContent>
-										</Select>
+					{xAxisColumn && (
+						<Card>
+							<CardHeader>
+								<CardTitle className='flex items-center gap-2 text-lg'>
+									<div className='flex items-center gap-2'>
+										{getChartIcon()}
+										Values
+										<Badge variant='outline'>Y-Axis Columns</Badge>
 									</div>
+									<Badge variant='destructive' className='text-xs'>
+										Required
+									</Badge>
+								</CardTitle>
+								<CardDescription>
+									Select one or more numeric columns for chart values
+								</CardDescription>
+							</CardHeader>
+							<CardContent>
+								{numericColumns.length > 0 ? (
+									<ScrollArea className='h-48 w-full rounded-md border'>
+										<div className='p-4 space-y-3'>
+											{numericColumns.map((column, index) => (
+												<div key={column} className='space-y-3'>
+													{index !== 0 && <Separator />}
+													<div className='flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors'>
+														<Switch
+															id={column}
+															checked={yAxisColumns.includes(column)}
+															onCheckedChange={(checked) =>
+																handleYAxisChange(column, checked as boolean)
+															}
+															className='data-table-switch'
+														/>
+														<Label
+															htmlFor={column}
+															className='flex-1 cursor-pointer font-medium'>
+															{column}
+														</Label>
+														<Badge variant='secondary' className='text-xs'>
+															Numeric
+														</Badge>
+														{yAxisColumns.includes(column) && (
+															<CheckCircle className='h-4 w-4 text-green-600' />
+														)}
+													</div>
+												</div>
+											))}
+										</div>
+									</ScrollArea>
+								) : (
+									<Alert>
+										<AlertCircle className='h-4 w-4' />
+										<AlertDescription>
+											No numeric columns found in this table. You need at least
+											one numeric column for the Y-axis values.
+										</AlertDescription>
+									</Alert>
 								)}
-							</div>
-						</CardContent>
-					</Card>
+								<div className='mt-3 text-sm text-muted-foreground'>
+									{yAxisColumns.length} of {numericColumns.length} numeric
+									columns selected
+								</div>
+								<div className='mt-6 flex items-center justify-between gap-3 h-10'>
+									<div className='flex items-center gap-2'>
+										<Checkbox
+											id='group-x-axis'
+											checked={groupXAxis}
+											onCheckedChange={(checked) => setGroupXAxis(!!checked)}
+										/>
+										<Label htmlFor='group-x-axis' className='cursor-pointer'>
+											Group values
+										</Label>
+									</div>
+									{groupXAxis && (
+										<div className='ml-4 flex items-center gap-2'>
+											<Label htmlFor='group-aggregation' className='text-xs'>
+												Agrupation Mode
+											</Label>
+											<Select
+												value={groupAggregation}
+												onValueChange={(val) =>
+													setGroupAggregation(val as "sum" | "average")
+												}>
+												<SelectTrigger className='w-[120px] h-8'>
+													<SelectValue />
+												</SelectTrigger>
+												<SelectContent>
+													<SelectItem value='sum'>Sum</SelectItem>
+													<SelectItem value='average'>Average</SelectItem>
+												</SelectContent>
+											</Select>
+										</div>
+									)}
+								</div>
+							</CardContent>
+						</Card>
+					)}
 				</>
 			)}
 
