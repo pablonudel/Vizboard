@@ -48,6 +48,9 @@ const TextBlock: React.FC<TextBlockProps> = ({ widget }) => {
 		if (widget.projectId) await fetchWidgets(widget.projectId)
 	}
 
+	// Si el texto viene del store y no tienes loading/error, elimina el uso en el render:
+	// Elimina el bloque que usa {loading} y {error} si no existen.
+
 	return (
 		<div className={`gap-6 pb-5 ${colSpanClass} p-6 h-full`}>
 			<div className='flex w-full justify-end items-center flex-shrink-0 gap-2'>

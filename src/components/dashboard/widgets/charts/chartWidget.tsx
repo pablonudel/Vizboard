@@ -9,6 +9,7 @@ import { ChartConfig } from "@/types/dashboard/charts"
 import { Connection } from "@/types/dashboard/shared"
 import { Widget } from "@prisma/client"
 import { BarChart3 } from "lucide-react"
+import { Loading } from "@/components/ui/loading"
 import { widgets } from "@/lib/widget"
 import { useMemo } from "react"
 import { WidgetSettingsMenu } from "../shared"
@@ -175,9 +176,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 				)}
 				{shouldFetch && (
 					<>
-						{loading && (
-							<div className='text-muted-foreground'>Loading chart data...</div>
-						)}
+						{loading && <Loading text='Loading chart data...' />}
 						{error && <div className='text-destructive'>Error: {error}</div>}
 						{!loading && !error && chartData && (
 							<>
