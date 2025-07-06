@@ -15,7 +15,7 @@ import React from "react"
 import { ConfigRenderer } from "./configRender"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { Card, CardContent } from "@/components/ui/card"
+import { CardContent } from "@/components/ui/card"
 import { BarChart3, Table, Settings, Plus, Edit } from "lucide-react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 

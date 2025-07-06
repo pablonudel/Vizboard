@@ -5,6 +5,7 @@ import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Input } from "@/components/ui/input"
 import {
 	Select,
 	SelectContent,
@@ -38,7 +39,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
 	Database,
 	Table,
-	FileText,
 	CheckCircle,
 	AlertCircle,
 	Loader2,
@@ -125,11 +125,6 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 	const [selectedTables, setSelectedTables] = useState<string[]>([])
 	const [description, setDescription] = useState("")
 	const [title, setTitle] = useState("")
-
-	// Subtype state for different datatable types
-	const [subtype, setSubtype] = useState<
-		"simple_dataTable" | "integrated_dataTable"
-	>("simple_dataTable")
 
 	console.log("DataTableConfig STATE:", {
 		selectedConnectionId,
@@ -293,7 +288,6 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 		let widgetData = {
 			projectId,
 			type: "datatables",
-			subtype,
 			title: title.trim(),
 			description,
 			configs,
@@ -343,55 +337,46 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 	return (
 		<form onSubmit={handleSubmit} className='space-y-6'>
 			{/* Title Section */}
-			<Card>
-				<CardHeader className='pb-3'>
-					<CardTitle className='flex items-center gap-2 text-lg'>
-						<FileText className='h-5 w-5' />
-						Widget Title <span className='text-red-500'>*</span>
-					</CardTitle>
-					<CardDescription>
-						Enter a title for this datatable widget (displayed above the table)
-					</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<input
-						type='text'
-						className='input input-bordered w-full min-h-[40px] rounded px-3 py-2 border'
-						placeholder='Datatable title...'
-						value={title}
-						onChange={(e) => setTitle(e.target.value)}
-						required
-						maxLength={100}
-					/>
-				</CardContent>
-			</Card>
+			<div>
+				<div className='flex items-center gap-2 mb-1'>
+					<h3 className='text-lg font-medium'>Widget Title</h3>
+					<Badge variant='destructive' className='text-xs'>
+						Required
+					</Badge>
+				</div>
+				<p className='text-sm text-muted-foreground mb-2'>
+					Enter a title for this datatable widget
+				</p>
+				<Input
+					type='text'
+					className='input input-bordered w-full min-h-[40px] rounded-md px-3 py-2 border'
+					value={title}
+					onChange={(e) => setTitle(e.target.value)}
+					required
+					maxLength={100}
+				/>
+			</div>
 			{/* Description Section */}
-			<Card>
-				<CardHeader className='pb-3'>
-					<CardTitle className='flex items-center gap-2 text-lg'>
-						<FileText className='h-5 w-5' />
-						Widget Description
-					</CardTitle>
-					<CardDescription>
-						Add an optional description to help identify this datatable widget
-					</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<Textarea
-						placeholder='Enter a description for this datatable widget...'
-						value={description}
-						onChange={(e) => setDescription(e.target.value)}
-						className='min-h-[80px]'
-					/>
-				</CardContent>
-			</Card>
-
+			<div>
+				<div className='flex items-center gap-2 mb-1'>
+					<h3 className='text-lg font-medium'>Widget Description</h3>
+				</div>
+				<p className='text-sm text-muted-foreground mb-2'>
+					Add an optional description to help identify this datatable widget
+				</p>
+				<Textarea
+					placeholder='Enter a description for this datatable widget...'
+					value={description}
+					onChange={(e) => setDescription(e.target.value)}
+					className='min-h-[80px]'
+				/>
+			</div>
 			{/* Database Connection Section */}
 			<Card>
-				<CardHeader className='pb-3'>
+				<CardHeader>
 					<CardTitle className='flex items-center gap-2 text-lg'>
 						<Database className='h-5 w-5' />
-						Database Connection
+						Select Connection
 						<Badge variant='destructive' className='text-xs'>
 							Required
 						</Badge>
@@ -437,7 +422,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 			{/* Tables Selection Section */}
 			{selectedConnectionId && availableTables.length > 0 && (
 				<Card>
-					<CardHeader className='pb-3'>
+					<CardHeader>
 						<div className='flex items-center justify-between'>
 							<div className='flex items-center gap-2'>
 								<Table className='h-5 w-5' />
@@ -448,14 +433,14 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 							</div>
 							{availableTables.length > 1 && (
 								<div className='flex items-center gap-2'>
+									<Label htmlFor='all' className='text-xs font-medium'>
+										Select all
+									</Label>
 									<Switch
 										id='all'
 										checked={selectedTables.length === availableTables.length}
 										onCheckedChange={handleAllTables}
 									/>
-									<Label htmlFor='all' className='text-sm font-medium'>
-										Select all
-									</Label>
 								</div>
 							)}
 						</div>
@@ -520,33 +505,6 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 				</Card>
 			)}
 
-			{/* Datatable Type Section */}
-			<Card>
-				<CardHeader className='pb-3'>
-					<CardTitle className='flex items-center gap-2 text-lg'>
-						<FileText className='h-5 w-5' />
-						Datatable Type
-					</CardTitle>
-					<CardDescription>
-						Select the type of datatable widget you want to create
-					</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<Label htmlFor='datatable-subtype'>Datatable type</Label>
-					<Select
-						id='datatable-subtype'
-						value={subtype}
-						onValueChange={setSubtype}>
-						<SelectContent>
-							<SelectItem value='simple_dataTable'>Simple DataTable</SelectItem>
-							<SelectItem value='integrated_dataTable'>
-								Integrated DataTable
-							</SelectItem>
-						</SelectContent>
-					</Select>
-				</CardContent>
-			</Card>
-
 			{/* Action Buttons */}
 			<div className='flex items-center justify-between pt-4 border-t'>
 				<Button variant='outline' type='button' onClick={onClose}>
@@ -559,12 +517,12 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 					{editingWidget ? (
 						<>
 							<CheckCircle className='h-4 w-4 mr-2' />
-							Update Datatable
+							Update Simple Datatable
 						</>
 					) : (
 						<>
 							<ChevronRight className='h-4 w-4 mr-2' />
-							Create Datatable
+							Create Simple Datatable
 						</>
 					)}
 				</Button>

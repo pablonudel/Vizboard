@@ -53,9 +53,7 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 						return (
 							<IntegratedDatatableConfigDialog
 								key={componentKey}
-								mode={mode}
 								editingWidget={editingWidget}
-								editingWidgetId={editingWidgetId}
 								onClose={onClose}
 								isDialogOpen={isDialogOpen}
 							/>
