@@ -175,14 +175,20 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 			</CardHeader>
 			<CardContent className='flex-1 flex flex-col min-h-0'>
 				{!shouldFetch && (
-					<div className='text-muted-foreground'>
+					<div className='text-muted-foreground w-full text-center'>
 						Chart configuration incomplete.
 					</div>
 				)}
 				{shouldFetch && (
 					<>
 						{loading && <Loading text='Loading chart data...' />}
-						{error && <div className='text-destructive'>Error: {error}</div>}
+						{error && (
+							<div className='text-muted-foreground w-full text-center'>
+								We were unable to load the data.
+								<br />
+								Please try again in a few minutes.
+							</div>
+						)}
 						{!loading && !error && chartData && (
 							<>
 								{chartType === "bar" && (

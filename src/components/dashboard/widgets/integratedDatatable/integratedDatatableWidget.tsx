@@ -203,16 +203,20 @@ const IntegratedDatatableWidget = ({
 			</CardHeader>
 			<CardContent>
 				{!config || !config.connectionIds || tables.length === 0 ? (
-					<div className='text-muted-foreground'>
-						{t("multi_db_widget_configure_help")}
+					<div className='text-muted-foreground w-full text-center'>
+						Data not found for this table.
 					</div>
 				) : isLoading ? (
 					<Loading text={t("multi_db_widget_loading") || "Loading..."} />
 				) : error ? (
-					<div className='text-destructive'>{t("multi_db_widget_error")}</div>
+					<div className='text-muted-foreground w-full text-center'>
+						We were unable to load the data.
+						<br />
+						Please try again in a few minutes.
+					</div>
 				) : !data || !data.rows || !data.columns ? (
-					<div className='text-muted-foreground'>
-						{t("multi_db_widget_no_data")}
+					<div className='text-muted-foreground w-full text-center'>
+						Data not found for this table.
 					</div>
 				) : (
 					<DataTable

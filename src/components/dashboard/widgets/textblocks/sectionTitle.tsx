@@ -16,6 +16,16 @@ const SectionTitle: React.FC<SectionTitleProps> = ({ widget }) => {
 	const isPublicDashboard =
 		projectData?.isPublic && pathname.startsWith("/public/")
 
+	if (!widget) {
+		return (
+			<div className='text-muted-foreground w-full text-center'>
+				We were unable to load the data.
+				<br />
+				Please try again in a few minutes.
+			</div>
+		)
+	}
+
 	return (
 		<div className='flex gap-6 justify-between pt-10 pb-5 col-span-2 px-6'>
 			<div>

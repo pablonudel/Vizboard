@@ -16,20 +16,8 @@ export default async function Page(props: { params: { idPublic: string } }) {
 		},
 	})
 
-	if (!project || !project.isPublic) {
-		return notFound()
-	}
-
 	// Only keep valid connections
 	const validDbConnections = project.dbconnections.filter((db) => db.isValid)
-
-	if (validDbConnections.length === 0) {
-		return (
-			<div className='flex items-center justify-center min-h-screen'>
-				No valid database connections available for this public dashboard.
-			</div>
-		)
-	}
 
 	const connections = project.dbconnections.map((db) => ({
 		id: db.id,
@@ -60,13 +48,13 @@ export default async function Page(props: { params: { idPublic: string } }) {
 		}
 	}
 
-	if (validSchemasCount === 0) {
-		return (
-			<div className='flex items-center justify-center min-h-screen'>
-				No valid database schemas could be loaded for this public dashboard.
-				Please check the database connections.
-			</div>
-		)
+	if (
+		!project ||
+		!project.isPublic ||
+		validDbConnections.length === 0 ||
+		validSchemasCount === 0
+	) {
+		return notFound()
 	}
 
 	const projectData = {

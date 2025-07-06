@@ -48,8 +48,15 @@ const TextBlock: React.FC<TextBlockProps> = ({ widget }) => {
 		if (widget.projectId) await fetchWidgets(widget.projectId)
 	}
 
-	// Si el texto viene del store y no tienes loading/error, elimina el uso en el render:
-	// Elimina el bloque que usa {loading} y {error} si no existen.
+	if (!widget) {
+		return (
+			<div className='text-muted-foreground w-full text-center'>
+				We were unable to load the data.
+				<br />
+				Please try again in a few minutes.
+			</div>
+		)
+	}
 
 	return (
 		<div className={`gap-6 pb-5 ${colSpanClass} p-6 h-full`}>

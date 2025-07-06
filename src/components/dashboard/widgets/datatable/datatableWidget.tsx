@@ -207,14 +207,20 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 			</CardHeader>
 			<CardContent>
 				{tables.length === 0 && (
-					<div className='text-muted-foreground'>
+					<div className='text-muted-foreground w-full text-center'>
 						No tables configured for this widget.
 					</div>
 				)}
 				{tables.length > 0 && shouldFetch && (
 					<>
 						{loading && <Loading text='Loading table data...' />}
-						{error && <div className='text-destructive'>{error}</div>}
+						{error && (
+							<div className='text-muted-foreground w-full text-center'>
+								We were unable to load the data.
+								<br />
+								Please try again in a few minutes.
+							</div>
+						)}
 						{!loading && !error && data && data.length > 0 && (
 							<DataTable
 								columns={columns}
@@ -223,8 +229,8 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 							/>
 						)}
 						{!loading && !error && data && data.length === 0 && (
-							<div className='text-muted-foreground'>
-								No data found for this table.
+							<div className='text-muted-foreground w-full text-center'>
+								Data not found for this table.
 							</div>
 						)}
 					</>
