@@ -13,7 +13,7 @@ export function NavBar() {
 	return (
 		<>
 			<nav
-				className='fixed top-0 left-0 w-full h-20 flex items-center justify-between px-4 md:px-8 bg-background/50 backdrop-blur-lg border-b border-border z-10 '
+				className='fixed top-0 left-0 w-full h-20 flex items-center justify-between px-4 md:px-8 bg-black/50 backdrop-blur-xl border-b border-border z-10 '
 				aria-label='Main navigation'>
 				{/* Left: Vizboard text placeholder for logo */}
 				<div
@@ -24,36 +24,7 @@ export function NavBar() {
 					</span>
 				</div>
 				{/* Right: User and actions */}
-				<div className='flex items-center gap-4 text-foreground'>
-					{status === "loading" ? (
-						<div>Loading...</div>
-					) : status === "authenticated" && session.user ? (
-						<UserMenu User={session.user} />
-					) : (
-						<div className='flex items-center gap-4'>
-							<Button
-								asChild
-								variant='ghost'
-								size='lg'
-								className='flex items-center gap-2 px-5 py-2 text-base font-semibold'>
-								<a href='/login'>
-									<LogIn className='w-5 h-5' />
-									{t("login")}
-								</a>
-							</Button>
-							<Button
-								asChild
-								variant='ghost'
-								size='lg'
-								className='flex items-center gap-2 px-5 py-2 text-base font-semibold'>
-								<a href='/signup'>
-									<UserPlus className='w-5 h-5' />
-									{t("register")}
-								</a>
-							</Button>
-						</div>
-					)}
-				</div>
+				<UserMenu User={session.user} Status={status} />
 			</nav>
 		</>
 	)

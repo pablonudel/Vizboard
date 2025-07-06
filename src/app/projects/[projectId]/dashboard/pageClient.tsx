@@ -40,7 +40,7 @@ export default function DashboardClient({ projectId }: { projectId: string }) {
 	useEffect(() => {
 		if (status === "loading") return
 		if (!session) {
-			router.push("/login")
+			router.push("/")
 			return
 		}
 		const userId = session.user?.id

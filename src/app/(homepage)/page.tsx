@@ -43,8 +43,11 @@ import {
 	TooltipTrigger,
 	TooltipContent,
 } from "@/components/ui/tooltip"
+import { UserMenu } from "@/components/userMenu"
+import { useSession } from "next-auth/react"
 
 function App() {
+	const { data: session, status } = useSession()
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
 	const [billing, setBilling] = useState<"monthly" | "yearly">("monthly")
 
@@ -154,8 +157,8 @@ function App() {
 				initial={{ y: -100 }}
 				animate={{ y: 0 }}
 				transition={{ type: "spring", stiffness: 100 }}>
-				<div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
-					<div className='flex justify-between items-center h-16'>
+				<div className='px-4 md:px-8'>
+					<div className='flex justify-between items-center h-20'>
 						<motion.div
 							className='flex items-center space-x-3'
 							whileHover={{ scale: 1.05 }}>
@@ -176,22 +179,27 @@ function App() {
 									{item}
 								</motion.a>
 							))}
-							<Button
+							{/* <Button
 								variant='gradient'
 								size='default'
 								className='font-semibold'
 								asChild>
 								<a href='/signup'>Get Started</a>
-							</Button>
-							<div className='h-6 border-l border-white/15 mx-3' />
-							<Button
+							</Button> */}
+							<Separator
+								orientation='vertical'
+								className='h-6 border-l border-white/15'
+							/>
+							{/* <div className='h-6 border-l border-white/15 mx-3' /> */}
+							<UserMenu User={session?.user} Status={status} />
+							{/* <Button
 								variant='outline'
 								size='default'
 								className='font-semibold'
 								asChild
 								aria-label='Login'>
 								<a href='/login'>Login</a>
-							</Button>
+							</Button> */}
 						</div>
 
 						<Button

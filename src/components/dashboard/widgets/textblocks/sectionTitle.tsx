@@ -21,7 +21,7 @@ const SectionTitle: React.FC<SectionTitleProps> = ({ widget }) => {
 			<div>
 				<h2 className='text-2xl mb-2'>{widget.title}</h2>
 				{widget.description && (
-					<p className='text-sm opacity-60'>{widget.description}</p>
+					<p className='text-sm text-muted-foreground'>{widget.description}</p>
 				)}
 			</div>
 			{!isPublicDashboard && <WidgetSettingsMenuSimple widget={widget} />}

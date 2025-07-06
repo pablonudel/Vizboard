@@ -78,7 +78,7 @@ const TextBlock: React.FC<TextBlockProps> = ({ widget }) => {
 						WebkitMaskImage:
 							"linear-gradient(to bottom, black calc(100% - 24px), transparent 100%)",
 					}}>
-					<p className='text-sm font-light opacity-60 whitespace-pre-line pb-5'>
+					<p className='text-sm font-light text-muted-foreground whitespace-pre-line pb-5'>
 						{widget.description}
 					</p>
 				</ScrollArea>

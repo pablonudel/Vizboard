@@ -88,7 +88,7 @@ export default function ProjectsPage() {
 	}, [favorites])
 	useEffect(() => {
 		if (status === "unauthenticated") {
-			router.push("/login")
+			router.push("/")
 		}
 	}, [status, router])
 
@@ -271,7 +271,7 @@ export default function ProjectsPage() {
 
 	return (
 		<>
-			<NavBar user={session?.user} />
+			<NavBar />
 			{/* Search & Actions */}
 			<div className='pt-28 md:pt-32 pb-16 px-4 md:px-8'>
 				<h2 className='text-2xl md:text-3xl font-bold tracking-tight mb-8 md:mb-10'>
