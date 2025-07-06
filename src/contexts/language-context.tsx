@@ -16,6 +16,8 @@ interface LanguageContextType {
 // --- Ensure all translation keys (including those with variables) are inside the en/fr objects, not outside ---
 const translations = {
 	en: {
+		create: "Create",
+		edit: "Edit",
 		// Common
 		settings: "Settings",
 		select_language: "Select language...",
@@ -467,6 +469,8 @@ const translations = {
 		sort_by_date_toast: "Sort by date (most recent)",
 	},
 	fr: {
+		create: "Créer",
+		edit: "Modifier",
 		// Common
 		settings: "Paramètres",
 		select_language: "Sélectionner la langue...",

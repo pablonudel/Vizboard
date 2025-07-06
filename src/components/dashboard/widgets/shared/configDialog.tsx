@@ -16,7 +16,9 @@ import { ConfigRenderer } from "./configRender"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { CardContent } from "@/components/ui/card"
-import { BarChart3, Table, Settings, Plus, Edit } from "lucide-react"
+import { Settings, Plus, Edit } from "lucide-react"
+import { widgets } from "@/lib/widget"
+import { useLanguage } from "@/contexts/language-context"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
 interface ConfigDialogProps {
@@ -27,56 +29,44 @@ export const ConfigDialog: React.FC<ConfigDialogProps> = ({ projectId }) => {
 	const { isDialogOpen, mode, selectedItem } = useDialogState()
 	const { editingWidget } = useEditingWidget()
 	const { closeDialog } = useDialogActions()
+	const { t } = useLanguage()
 
 	if (!selectedItem) return null
 
+	// Get translated subtype or fallback to empty string if not found
+	const getTranslatedSubtype = () => {
+		if (selectedItem.subtype && typeof t === "function") {
+			const translated = t(selectedItem.subtype)
+			if (translated && translated !== selectedItem.subtype) return translated
+		}
+		if (selectedItem.subtype && t[selectedItem.subtype]) {
+			return t[selectedItem.subtype]
+		}
+		// If subtype exists but no translation, fallback to empty string to avoid 'undefined'
+		return selectedItem.subtype ? "" : selectedItem.type
+	}
+
 	const getDialogTitle = () => {
 		const isEditing = mode === "edit"
-		const baseTitle = selectedItem.subtype
-			? `${selectedItem.type} - ${selectedItem.subtype}`
-			: selectedItem.type
-
-		return `${isEditing ? "Edit" : "Create"} ${baseTitle} Widget`
+		const action =
+			typeof t === "function"
+				? t(isEditing ? "edit" : "create")
+				: isEditing
+				? t.edit
+				: t.create
+		const subtype = getTranslatedSubtype()
+		// Only show subtype if it is non-empty, otherwise just show the action
+		return subtype ? `${action} ${subtype}` : action
 	}
 
+	// Render icon according to widget type config from widgets array
 	const getWidgetIcon = () => {
-		switch (selectedItem.type) {
-			case "datatables":
-				switch (selectedItem.subtype) {
-					case "simple_dataTable":
-					case "integrated_dataTable":
-						return <Table className='h-5 w-5' />
-					default:
-						return <Table className='h-5 w-5' />
-				}
-			case "bar_charts":
-			case "line_charts":
-			case "area_charts":
-			case "pie_charts":
-				return <BarChart3 className='h-5 w-5' />
-			default:
-				return <Settings className='h-5 w-5' />
+		const widget = widgets.find((w) => w.type === selectedItem.type)
+		if (widget && widget.icon) {
+			const Icon = widget.icon
+			return <Icon className='h-5 w-5' />
 		}
-	}
-
-	const getWidgetColor = () => {
-		switch (selectedItem.type) {
-			case "datatables":
-				switch (selectedItem.subtype) {
-					case "simple_dataTable":
-					case "integrated_dataTable":
-						return "bg-blue-500/10 text-blue-600 border-blue-200"
-					default:
-						return "bg-blue-500/10 text-blue-600 border-blue-200"
-				}
-			case "bar_charts":
-			case "line_charts":
-			case "area_charts":
-			case "pie_charts":
-				return "bg-green-500/10 text-green-600 border-green-200"
-			default:
-				return "bg-gray-500/10 text-gray-600 border-gray-200"
-		}
+		return <Settings className='h-5 w-5' />
 	}
 
 	return (
@@ -88,31 +78,20 @@ export const ConfigDialog: React.FC<ConfigDialogProps> = ({ projectId }) => {
 			<DialogContent className='max-w-2xl max-h-[90vh] overflow-hidden'>
 				<DialogHeader className='space-y-4'>
 					<div className='flex items-center gap-3'>
-						<div className={`p-2 rounded-lg border ${getWidgetColor()}`}>
-							{getWidgetIcon()}
-						</div>
-						<div className='flex-1'>
-							<DialogTitle className='text-xl font-semibold'>
-								{getDialogTitle()}
-							</DialogTitle>
-							<div className='flex items-center gap-2 mt-1'>
-								<Badge
-									variant={mode === "edit" ? "secondary" : "default"}
-									className='text-xs'>
-									{mode === "edit" ? (
-										<Edit className='h-3 w-3 mr-1' />
-									) : (
-										<Plus className='h-3 w-3 mr-1' />
-									)}
-									{mode === "edit" ? "Editing" : "Creating"}
-								</Badge>
-								{selectedItem.subtype && (
-									<Badge variant='outline' className='text-xs'>
-										{selectedItem.subtype}
-									</Badge>
-								)}
-							</div>
-						</div>
+						{getWidgetIcon()}
+						<DialogTitle className='text-xl font-semibold'>
+							{getDialogTitle()}
+						</DialogTitle>
+						<Badge
+							variant={mode === "edit" ? "secondary" : "default"}
+							className='text-xs'>
+							{mode === "edit" ? (
+								<Edit className='h-3 w-3 mr-1' />
+							) : (
+								<Plus className='h-3 w-3 mr-1' />
+							)}
+							{mode === "edit" ? "Editing" : "Creating"}
+						</Badge>
 					</div>
 					<Separator />
 				</DialogHeader>
