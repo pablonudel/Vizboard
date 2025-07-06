@@ -365,7 +365,6 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 					Add an optional description to help identify this datatable widget
 				</p>
 				<Textarea
-					placeholder='Enter a description for this datatable widget...'
 					value={description}
 					onChange={(e) => setDescription(e.target.value)}
 					className='min-h-[80px]'

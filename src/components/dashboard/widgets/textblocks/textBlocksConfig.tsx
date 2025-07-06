@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react"
+import { useLanguage } from "@/contexts/language-context"
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-
+import { CheckCircle, ChevronRight } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
 import extractWidgetTypeInfo from "@/lib/extractWidgetTypeInfo"
@@ -19,15 +20,18 @@ interface TextBlockConfigProps {
 	subtype: string
 }
 
-export const TextBlockConfig: React.FC<TextBlockConfigProps> = ({
-	mode,
-	editingWidget,
-	onClose,
-	isDialogOpen,
-	projectId: projectIdProp,
-	type,
-	subtype,
-}) => {
+export const TextBlockConfig: React.FC<TextBlockConfigProps> = (props) => {
+	const { t } = useLanguage()
+	const {
+		mode,
+		editingWidget,
+		onClose,
+		isDialogOpen,
+		projectId: projectIdProp,
+		type,
+		subtype,
+	} = props
+	const widget = editingWidget || props
 	// Obtener widgets del store para fallback de projectId
 	const widgets = useWidgetsStore((state) => state.widgets)
 	const { fetchWidgets } = useWidgetsStore()
@@ -47,6 +51,8 @@ export const TextBlockConfig: React.FC<TextBlockConfigProps> = ({
 			setDescription("")
 		}
 	}, [isDialogOpen, mode, editingWidget])
+
+	// widgetSubtype is now available for use in the component
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault()
@@ -72,37 +78,75 @@ export const TextBlockConfig: React.FC<TextBlockConfigProps> = ({
 
 	return (
 		<form className='space-y-6' onSubmit={handleSubmit}>
+			{/* Title Section */}
 			<div>
-				<Label htmlFor='title' className='mb-4'>
-					Title
-				</Label>
+				<div className='flex items-center gap-2 mb-1'>
+					<h3 className='text-lg font-medium'>{t("widget_title")}</h3>
+					<Badge variant='destructive' className='text-xs'>
+						{t("required")}
+					</Badge>
+				</div>
+				<p className='text-sm text-muted-foreground mb-2'>
+					{t("enter_title_for_widget")}
+				</p>
 				<Input
-					id='title'
 					type='text'
-					placeholder='Enter title'
-					className='w-full'
+					className='input input-bordered w-full min-h-[40px] rounded-md px-3 py-2 border'
 					value={title}
 					onChange={(e) => setTitle(e.target.value)}
+					required
+					maxLength={100}
 				/>
 			</div>
 			<div>
-				<Label htmlFor='description' className='mb-4'>
-					Description
-				</Label>
+				<div className='flex items-center gap-2 mb-1'>
+					<h3 className='text-lg font-medium'>{t("widget_description")}</h3>
+					{widget.subtype === "text_block" && (
+						<Badge variant='destructive' className='text-xs'>
+							{t("required")}
+						</Badge>
+					)}
+				</div>
+				<p className='text-sm text-muted-foreground mb-2'>
+					{widget.subtype === "section_title"
+						? t("add_optional_description_to_help_identify_widget", {
+								subtype: t(widget.subtype),
+						  })
+						: t("add_description_to_help_identify_widget", {
+								subtype: t(widget.subtype),
+						  })}
+				</p>
 				<Textarea
-					id='description'
-					placeholder='Enter description'
-					className='w-full mt-2'
 					value={description}
 					onChange={(e) => setDescription(e.target.value)}
+					required={widget.subtype === "section_title" ? false : true}
+					className='min-h-[80px]'
 				/>
 			</div>
-			<div className='flex justify-end gap-3'>
-				<Button type='button' className='mt-4' onClick={onClose}>
-					Cancel
+			<div className='flex items-center justify-between pt-4'>
+				<Button variant='outline' type='button' onClick={onClose}>
+					{t("cancel_button") || t("cancel") || "Cancel"}
 				</Button>
-				<Button type='submit' className='mt-4'>
-					{mode === "edit" ? "Save" : "Create"}
+				<Button
+					type='submit'
+					className='min-w-[140px]'
+					disabled={
+						!title.trim() ||
+						(widget.subtype === "text_block" && !description.trim())
+					}>
+					{mode === "edit" ? (
+						<>
+							<CheckCircle className='h-4 w-4 mr-2' />
+							{t("save_button") || t("save") || "Update"}
+						</>
+					) : (
+						<>
+							<ChevronRight className='h-4 w-4 mr-2' />
+							{t("create") || "Create"}
+							{widget.subtype === "section_title" && ` ${t("section_title")}`}
+							{widget.subtype === "text_block" && ` ${t("text_block")}`}
+						</>
+					)}
 				</Button>
 			</div>
 		</form>

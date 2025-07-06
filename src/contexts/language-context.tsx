@@ -16,6 +16,14 @@ interface LanguageContextType {
 // --- Ensure all translation keys (including those with variables) are inside the en/fr objects, not outside ---
 const translations = {
 	en: {
+		widget_title: "Widget Title",
+		widget_description: "Widget Description",
+		enter_title_for_widget: "Enter a title for this widget",
+		add_description_to_help_identify_widget:
+			"Add a description to help identify this {subtype} widget",
+		add_optional_description_to_help_identify_widget:
+			"Add an optional description to help identify this {subtype} widget",
+		required: "Required",
 		create: "Create",
 		edit: "Edit",
 		// Common
@@ -469,6 +477,14 @@ const translations = {
 		sort_by_date_toast: "Sort by date (most recent)",
 	},
 	fr: {
+		widget_title: "Titre du widget",
+		widget_description: "Description du widget",
+		enter_title_for_widget: "Entrez un titre pour ce widget",
+		add_description_to_help_identify_widget:
+			"Ajoutez une description pour identifier ce widget {subtype}",
+		add_optional_description_to_help_identify_widget:
+			"Ajoutez une description optionnelle pour identifier ce widget {subtype}",
+		required: "Requis",
 		create: "Créer",
 		edit: "Modifier",
 		// Common

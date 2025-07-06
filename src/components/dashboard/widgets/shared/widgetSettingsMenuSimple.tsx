@@ -18,7 +18,7 @@ import { Separator } from "@/components/ui/separator"
 import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import { useDialogActions } from "@/store/dashboard/widgetDialogStore"
 import { Widget } from "@prisma/client"
-import { EllipsisVertical, Edit, Trash2 } from "lucide-react"
+import { EllipsisVertical, Edit, Trash2, RefreshCw } from "lucide-react"
 import { useState } from "react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { AlertCircle } from "lucide-react"
@@ -71,86 +71,83 @@ export default function WidgetSettingsMenuSimple({
 					<span>Edit Widget</span>
 				</DropdownMenuItem>
 				<Separator />
-				<DropdownMenuItem
-					asChild
-					onSelect={(e) => e.preventDefault()}
-					className='cursor-pointer text-destructive focus:text-destructive'>
-					<div>
-						<Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-							<DialogTrigger asChild>
-								<button
-									className='flex w-full items-center px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground'
-									onClick={(e) => {
-										e.stopPropagation()
-										setDeleteDialogOpen(true)
-									}}>
-									<Trash2 className='mr-2 h-4 w-4' />
-									Delete Widget
-								</button>
-							</DialogTrigger>
-							<DialogContent className='sm:max-w-[500px]'>
-								<DialogHeader>
-									<DialogTitle className='flex items-center gap-2 text-destructive'>
-										<Trash2 className='h-5 w-5' />
-										Delete Widget
-									</DialogTitle>
-								</DialogHeader>
-								<div className='space-y-4'>
-									<Alert>
-										<AlertCircle className='h-4 w-4' />
-										<AlertDescription>
-											This action cannot be undone. This will permanently delete
-											the widget
-											<span className='font-semibold'>
-												{" "}
-												&ldquo;{widget.title}&rdquo;
-											</span>
-											and all its associated data.
-										</AlertDescription>
-									</Alert>
-									<div className='rounded-lg border bg-muted/50 p-4'>
-										<h4 className='font-medium mb-2'>Widget Details</h4>
-										<div className='space-y-1 text-sm text-muted-foreground'>
-											<div>
-												<strong>Type:</strong> {widget.type}
-											</div>
-											<div>
-												<strong>Description:</strong>{" "}
-												{widget.description || "No description"}
-											</div>
-											<div>
-												<strong>Created:</strong>{" "}
-												{new Date(widget.createdAt).toLocaleDateString()}
-											</div>
-										</div>
+				<Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+					<DialogTrigger asChild>
+						<DropdownMenuItem
+							className='cursor-pointer text-destructive focus:text-destructive'
+							onClick={(e) => {
+								e.stopPropagation()
+								setDeleteDialogOpen(true)
+							}}
+							onSelect={(e) => e.preventDefault()}>
+							<Trash2 className='mr-2 h-4 w-4 text-destructive' />
+							<span>Delete Widget</span>
+						</DropdownMenuItem>
+					</DialogTrigger>
+					<DialogContent className='sm:max-w-[500px]'>
+						<DialogHeader>
+							<DialogTitle className='flex items-center gap-2 text-destructive'>
+								<Trash2 className='h-5 w-5' />
+								Delete Widget
+							</DialogTitle>
+						</DialogHeader>
+						<div className='space-y-4'>
+							<Alert>
+								<AlertCircle className='h-4 w-4' />
+								<AlertDescription>
+									This action cannot be undone. This will permanently delete the
+									widget
+									<span className='font-semibold'>
+										{" "}
+										&ldquo;{widget.title}&rdquo;
+									</span>
+									and all its associated data.
+								</AlertDescription>
+							</Alert>
+							<div className='rounded-lg border bg-muted/50 p-4'>
+								<h4 className='font-medium mb-2'>Widget Details</h4>
+								<div className='space-y-1 text-sm text-muted-foreground'>
+									<div>
+										<strong>Type:</strong> {widget.type}
+									</div>
+									<div>
+										<strong>Description:</strong>{" "}
+										{widget.description || "No description"}
+									</div>
+									<div>
+										<strong>Created:</strong>{" "}
+										{new Date(widget.createdAt).toLocaleDateString()}
 									</div>
 								</div>
-								<DialogFooter>
-									<Button
-										variant='outline'
-										onClick={() => setDeleteDialogOpen(false)}
-										disabled={isDeleting}>
-										Cancel
-									</Button>
-									<Button
-										variant='destructive'
-										onClick={handleDelete}
-										disabled={isDeleting}
-										className='min-w-[100px]'>
-										{isDeleting ? (
-											<>Deleting...</>
-										) : (
-											<>
-												<Trash2 className='mr-2 h-4 w-4' />
-												Delete
-											</>
-										)}
-									</Button>
-								</DialogFooter>
-							</DialogContent>
-						</Dialog>
-					</div>
-				</DropdownMenuItem>
+							</div>
+						</div>
+						<DialogFooter>
+							<Button
+								variant='outline'
+								onClick={() => setDeleteDialogOpen(false)}
+								disabled={isDeleting}>
+								Cancel
+							</Button>
+							<Button
+								variant='destructive'
+								onClick={handleDelete}
+								disabled={isDeleting}
+								className='min-w-[100px]'>
+								{isDeleting ? (
+									<>
+										<RefreshCw className='mr-2 h-4 w-4 animate-spin' />
+										Deleting...
+									</>
+								) : (
+									<>
+										<Trash2 className='mr-2 h-4 w-4' />
+										Delete
+									</>
+								)}
+							</Button>
+						</DialogFooter>
+					</DialogContent>
+				</Dialog>
 			</DropdownMenuContent>
 		</DropdownMenu>
 	)
