@@ -714,7 +714,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 				</Card>
 			)}
 
-			<div className='flex items-center justify-between pt-4 border-t'>
+			<div className='flex items-center justify-between pt-4'>
 				<Button variant='outline' type='button' onClick={onClose}>
 					Cancel
 				</Button>
