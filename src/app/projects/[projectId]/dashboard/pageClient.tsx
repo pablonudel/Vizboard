@@ -12,6 +12,7 @@ import { AppSidebar } from "@/components/dashboard/navigation/appSidebar"
 import { ProjectDataProvider } from "@/components/providers/ProjectDataProvider"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { Loading } from "@/components/ui/loading"
+import { notFound } from "next/navigation"
 
 import type { Connection, ProjectData } from "@/types/dashboard/shared"
 
@@ -36,7 +37,7 @@ export default function DashboardClient({ projectId }: { projectId: string }) {
 	const [loading, setLoading] = useState(true)
 	const [projectData, setProjectData] = useState<ProjectData | null>(null)
 	const [projectList, setProjectList] = useState<ProjectListItem[]>([])
-	const [notFound, setNotFound] = useState(false)
+	const [isNotFound, setIsNotFound] = useState(false)
 
 	useEffect(() => {
 		if (status === "loading") return
@@ -53,7 +54,7 @@ export default function DashboardClient({ projectId }: { projectId: string }) {
 			getUserProjects(userId),
 		]).then(([schemaResult, projectResult, projectListResult]) => {
 			if (!projectResult || !projectResult.success || !projectResult.data) {
-				setNotFound(true)
+				setIsNotFound(true)
 				setLoading(false)
 				return
 			}
@@ -118,13 +119,7 @@ export default function DashboardClient({ projectId }: { projectId: string }) {
 				<Loading text='Loading dashboard...' />
 			</div>
 		)
-	if (notFound)
-		return (
-			<div className='flex items-center justify-center min-h-screen'>
-				Not found
-			</div>
-		)
-	if (!projectData) return null
+	if (isNotFound || !projectData) return notFound()
 
 	return (
 		<div id='dashboard-root'>

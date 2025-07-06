@@ -13,6 +13,7 @@ import {
 	AccordionTrigger,
 } from "@/components/ui/accordion"
 import { Loading } from "@/components/ui/loading"
+import { Grid2x2Plus } from "lucide-react"
 
 import { NavBar } from "@/components/navbar"
 import type { Widget } from "@/types/dashboard/shared"
@@ -36,73 +37,89 @@ export default function PublicDashboardLayout() {
 		.map((id: string) => widgetMap[id])
 		.filter(Boolean)
 
+	const showNoWidgets = orderedWidgets.length === 0
+
 	return (
 		<>
 			<NavBar />
-			<div className='pt-24'>
-				<div className='min-h-screen bg-background'>
-					{projectData.description ? (
-						<Accordion type='single' collapsible className='w-full'>
-							<AccordionItem value='description'>
-								<AccordionTrigger className='text-3xl px-4 md:px-8'>
-									<h1>{projectData.title}</h1>
-								</AccordionTrigger>
-								<AccordionContent className='text-muted-foreground px-4 md:px-8'>
-									<p>{projectData.description}</p>
-								</AccordionContent>
-							</AccordionItem>
-						</Accordion>
+			<div className='pt-20'>
+				<div className='pt-4'>
+					{showNoWidgets ? (
+						<div className='min-h-[calc(100vh-6rem)] flex flex-col items-center justify-center p-8 text-center text-muted-foreground'>
+							<Grid2x2Plus className='h-12 w-12 mb-4' />
+							<h3 className='text-xl font-semibold mb-2'>
+								A new Vizboard is comming soon!
+							</h3>
+						</div>
 					) : (
-						<h1 className='text-3xl px-4 md:px-8'>{projectData.title}</h1>
+						<>
+							{projectData.description ? (
+								<Accordion type='single' collapsible className='w-full'>
+									<AccordionItem value='description'>
+										<AccordionTrigger className='text-3xl px-4 md:px-8'>
+											<h1>{projectData.title}</h1>
+										</AccordionTrigger>
+										<AccordionContent className='text-muted-foreground px-4 md:px-8'>
+											<p>{projectData.description}</p>
+										</AccordionContent>
+									</AccordionItem>
+								</Accordion>
+							) : (
+								<h1 className='text-3xl px-4 md:px-8'>{projectData.title}</h1>
+							)}
+							<div
+								className='grid grid-cols-2 gap-4 md:gap-8 px-4 md:px-8 mt-4 overflow-x-auto'
+								style={{ WebkitOverflowScrolling: "touch" }}>
+								{orderedWidgets.map((widget: Widget) => {
+									if (
+										widget.type === "Integrated DataTable" ||
+										(widget.type === "datatables" &&
+											widget.subtype === "integrated_dataTable")
+									) {
+										return (
+											<IntegratedDatatableWidget
+												config={widget.configs}
+												widget={widget}
+												key={widget.id}
+											/>
+										)
+									}
+									// Datatable widgets (simple)
+									if (
+										widget.type === "datatable" ||
+										widget.type === "datatables"
+									) {
+										return <DatatableWidget widget={widget} key={widget.id} />
+									}
+									// Chart widgets (bar, area, line, etc)
+									if (
+										widget.type === "Charts" ||
+										widget.type === "Line" ||
+										widget.type === "bar_charts" ||
+										widget.type === "area_charts" ||
+										widget.type === "line_charts"
+									) {
+										return <ChartWidget widget={widget} key={widget.id} />
+									}
+									// Section Title widget
+									if (
+										widget.type === "text_titles" &&
+										widget.subtype === "section_title"
+									) {
+										return <SectionTitle widget={widget} key={widget.id} />
+									}
+									// Text Block widget
+									if (
+										widget.type === "text_titles" &&
+										widget.subtype === "text_block"
+									) {
+										return <TextBlock widget={widget} key={widget.id} />
+									}
+									return null
+								})}
+							</div>
+						</>
 					)}
-					<div
-						className='grid grid-cols-2 gap-4 md:gap-8 px-4 md:px-8 mt-4 overflow-x-auto'
-						style={{ WebkitOverflowScrolling: "touch" }}>
-						{orderedWidgets.map((widget: Widget) => {
-							if (
-								widget.type === "Integrated DataTable" ||
-								(widget.type === "datatables" &&
-									widget.subtype === "integrated_dataTable")
-							) {
-								return (
-									<IntegratedDatatableWidget
-										config={widget.configs}
-										widget={widget}
-										key={widget.id}
-									/>
-								)
-							}
-							// Datatable widgets (simple)
-							if (widget.type === "datatable" || widget.type === "datatables") {
-								return <DatatableWidget widget={widget} key={widget.id} />
-							}
-							// Chart widgets (bar, area, line, etc)
-							if (
-								widget.type === "Charts" ||
-								widget.type === "Line" ||
-								widget.type === "bar_charts" ||
-								widget.type === "area_charts" ||
-								widget.type === "line_charts"
-							) {
-								return <ChartWidget widget={widget} key={widget.id} />
-							}
-							// Section Title widget
-							if (
-								widget.type === "text_titles" &&
-								widget.subtype === "section_title"
-							) {
-								return <SectionTitle widget={widget} key={widget.id} />
-							}
-							// Text Block widget
-							if (
-								widget.type === "text_titles" &&
-								widget.subtype === "text_block"
-							) {
-								return <TextBlock widget={widget} key={widget.id} />
-							}
-							return null
-						})}
-					</div>
 				</div>
 			</div>
 		</>

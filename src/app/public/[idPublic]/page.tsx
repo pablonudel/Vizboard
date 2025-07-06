@@ -2,6 +2,7 @@ import prisma from "@/lib/db/prisma"
 import PublicDashboardLayout from "@/components/dashboard/layouts/PublicDashboardLayout"
 import { ProjectDataProvider } from "@/components/providers/ProjectDataProvider"
 import { getOrCreateDbSchema } from "@/lib/db/getOrCreateDbSchema"
+import { notFound } from "next/navigation"
 
 export default async function Page(props: { params: { idPublic: string } }) {
 	const params = await props.params
@@ -16,11 +17,7 @@ export default async function Page(props: { params: { idPublic: string } }) {
 	})
 
 	if (!project || !project.isPublic) {
-		return (
-			<div className='flex items-center justify-center min-h-screen'>
-				Not found or not public
-			</div>
-		)
+		return notFound()
 	}
 
 	// Only keep valid connections
