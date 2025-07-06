@@ -24,6 +24,7 @@ import {
 	TooltipContent,
 } from "@/components/ui/tooltip"
 import { Info } from "lucide-react"
+import { Loading } from "@/components/ui/loading"
 
 function DatatableWidget({ widget }: { widget: Widget }) {
 	const projectData = useProjectData()
@@ -212,9 +213,7 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 				)}
 				{tables.length > 0 && shouldFetch && (
 					<>
-						{loading && (
-							<div className='text-muted-foreground'>Loading table data...</div>
-						)}
+						{loading && <Loading text='Loading table data...' />}
 						{error && <div className='text-destructive'>{error}</div>}
 						{!loading && !error && data && data.length > 0 && (
 							<DataTable

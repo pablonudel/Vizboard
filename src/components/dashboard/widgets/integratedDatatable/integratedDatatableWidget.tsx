@@ -1,12 +1,7 @@
 import React, { useCallback, useMemo, useState } from "react"
+import { Loading } from "@/components/ui/loading"
 import useSWR from "swr"
-import {
-	Card,
-	CardHeader,
-	CardTitle,
-	CardContent,
-	CardDescription,
-} from "@/components/ui/card"
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Table2 } from "lucide-react"
 import { WidgetSettingsMenu } from "../shared"
 import { DataTable } from "@/components/dashboard/widgets/datatable/data-table"
@@ -212,9 +207,7 @@ const IntegratedDatatableWidget = ({
 						{t("multi_db_widget_configure_help")}
 					</div>
 				) : isLoading ? (
-					<div className='text-muted-foreground'>
-						{t("multi_db_widget_loading")}
-					</div>
+					<Loading text={t("multi_db_widget_loading") || "Loading..."} />
 				) : error ? (
 					<div className='text-destructive'>{t("multi_db_widget_error")}</div>
 				) : !data || !data.rows || !data.columns ? (
