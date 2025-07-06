@@ -9,6 +9,7 @@ import { ChartConfig } from "@/types/dashboard/charts"
 import { Connection } from "@/types/dashboard/shared"
 import { Widget } from "@prisma/client"
 import { BarChart3 } from "lucide-react"
+import { widgets } from "@/lib/widget"
 import { useMemo } from "react"
 import { WidgetSettingsMenu } from "../shared"
 import { BarChartWidget } from "./barChart"
@@ -117,13 +118,19 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 	const isPublicDashboard =
 		projectData?.isPublic && pathname.startsWith("/public/")
 
+	// Get icon for widget type
+	const widgetTypeIcon = useMemo(() => {
+		const found = widgets.find((w) => w.type === widget.type)
+		return found?.icon || BarChart3
+	}, [widget.type])
+
 	return (
 		<Card
 			className={`bg-muted/50 border-none rounded-md min-w-0 max-h-[448px] flex flex-col ${colSpanClass}`}>
 			<CardHeader>
 				<CardTitle className='flex gap-3 items-center justify-between'>
 					<div className='flex gap-3 items-center'>
-						<BarChart3 />
+						{React.createElement(widgetTypeIcon, { className: "h-5 w-5" })}
 						<span>{widget.title}</span>
 						{connectionTitle && (
 							<Badge variant='outline' className='ml-1'>
