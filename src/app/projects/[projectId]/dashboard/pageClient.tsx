@@ -11,6 +11,7 @@ import DashboardLayout from "@/components/dashboard/layouts/dashboardLayout"
 import { AppSidebar } from "@/components/dashboard/navigation/appSidebar"
 import { ProjectDataProvider } from "@/components/providers/ProjectDataProvider"
 import { SidebarProvider } from "@/components/ui/sidebar"
+import { Loading } from "@/components/ui/loading"
 
 import type { Connection, ProjectData } from "@/types/dashboard/shared"
 
@@ -111,8 +112,18 @@ export default function DashboardClient({ projectId }: { projectId: string }) {
 		})
 	}, [session, status, projectId, router])
 
-	if (status === "loading" || loading) return <div>Loading dashboard...</div>
-	if (notFound) return <div>Not found</div>
+	if (status === "loading" || loading)
+		return (
+			<div className='flex items-center justify-center min-h-screen'>
+				<Loading text='Loading dashboard...' />
+			</div>
+		)
+	if (notFound)
+		return (
+			<div className='flex items-center justify-center min-h-screen'>
+				Not found
+			</div>
+		)
 	if (!projectData) return null
 
 	return (

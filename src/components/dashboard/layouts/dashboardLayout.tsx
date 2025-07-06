@@ -13,6 +13,7 @@ import { useMemo } from "react"
 import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget"
 import { ChartWidget } from "@/components/dashboard/widgets/charts/chartWidget"
 import { useSidebar } from "@/components/ui/sidebar"
+import { Loading } from "@/components/ui/loading"
 import SectionTitle from "@/components/dashboard/widgets/textblocks/sectionTitle"
 import TextBlock from "@/components/dashboard/widgets/textblocks/textBlock"
 import { Grid2x2Plus } from "lucide-react"
@@ -54,14 +55,19 @@ function DashboardContent() {
 	}, [widgets, orderedWidgetIds])
 
 	if (!projectData) {
-		return <div>Loading project data...</div>
+		return <Loading text='Loading project data...' />
 	}
 	if (isLoading && !useWidgetsStore.getState().hasLoadedOnce) {
-		return <div>Loading widgets...</div>
+		return <Loading text='Loading widgets...' />
 	}
 	if (error) {
-		return <div>Error loading widgets</div>
+		return (
+			<div className='flex items-center justify-center min-h-screen'>
+				Error loading widgets
+			</div>
+		)
 	}
+	const showNoWidgets = !isLoading && orderedWidgets.length === 0
 
 	return (
 		<SidebarInset>
@@ -75,7 +81,7 @@ function DashboardContent() {
 			</header>
 			{/* Pass projectId explicitly to ConfigDialog for correct widget creation in empty dashboards */}
 			<ConfigDialog projectId={projectData.id} />
-			{!orderedWidgets || orderedWidgets.length === 0 ? (
+			{showNoWidgets ? (
 				<div className='h-full col-span-full flex flex-col items-center justify-center p-8 text-center text-muted-foreground'>
 					<Grid2x2Plus className='h-12 w-12 mb-4' />
 					<h3 className='text-xl font-semibold mb-2'>

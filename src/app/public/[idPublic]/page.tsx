@@ -16,7 +16,11 @@ export default async function Page(props: { params: { idPublic: string } }) {
 	})
 
 	if (!project || !project.isPublic) {
-		return <>Not found or not public</> // Todo: Create a NotFound page
+		return (
+			<div className='flex items-center justify-center min-h-screen'>
+				Not found or not public
+			</div>
+		)
 	}
 
 	// Only keep valid connections
@@ -24,7 +28,9 @@ export default async function Page(props: { params: { idPublic: string } }) {
 
 	if (validDbConnections.length === 0) {
 		return (
-			<>No valid database connections available for this public dashboard.</>
+			<div className='flex items-center justify-center min-h-screen'>
+				No valid database connections available for this public dashboard.
+			</div>
 		)
 	}
 
@@ -59,10 +65,10 @@ export default async function Page(props: { params: { idPublic: string } }) {
 
 	if (validSchemasCount === 0) {
 		return (
-			<>
+			<div className='flex items-center justify-center min-h-screen'>
 				No valid database schemas could be loaded for this public dashboard.
 				Please check the database connections.
-			</>
+			</div>
 		)
 	}
 

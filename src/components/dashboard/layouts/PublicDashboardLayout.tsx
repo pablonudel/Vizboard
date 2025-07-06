@@ -12,6 +12,7 @@ import {
 	AccordionItem,
 	AccordionTrigger,
 } from "@/components/ui/accordion"
+import { Loading } from "@/components/ui/loading"
 
 import { NavBar } from "@/components/navbar"
 import type { Widget } from "@/types/dashboard/shared"
@@ -19,7 +20,7 @@ import type { Widget } from "@/types/dashboard/shared"
 export default function PublicDashboardLayout() {
 	const projectData = useProjectData()
 	if (!projectData) {
-		return <div>Loading project data...</div>
+		return <Loading text='Loading project data...' />
 	}
 	// Use projectData.widgets or an empty array if not defined
 	const widgets: Widget[] = projectData.widgets || []
