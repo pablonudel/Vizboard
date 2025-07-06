@@ -19,10 +19,10 @@ import { DataTable } from "./data-table"
 import { getTableColumnsFromSchema } from "./datatableColumns"
 import { Badge } from "@/components/ui/badge"
 import {
-	Tooltip,
-	TooltipTrigger,
-	TooltipContent,
-} from "@/components/ui/tooltip"
+	HoverCard,
+	HoverCardContent,
+	HoverCardTrigger,
+} from "@/components/ui/hover-card"
 import { Info } from "lucide-react"
 import { Loading } from "@/components/ui/loading"
 
@@ -164,18 +164,18 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 					</div>
 					<div className='flex items-center gap-3'>
 						{widget.description && (
-							<Tooltip>
-								<TooltipTrigger asChild>
+							<HoverCard>
+								<HoverCardTrigger asChild>
 									<button
 										type='button'
 										className='p-1 rounded-full hover:bg-muted transition-colors focus:outline-none'>
 										<Info className='h-4 w-4 text-primary' />
 									</button>
-								</TooltipTrigger>
-								<TooltipContent sideOffset={8} className='max-w-xs'>
+								</HoverCardTrigger>
+								<HoverCardContent className='max-w-xs w-96'>
 									{widget.description}
-								</TooltipContent>
-							</Tooltip>
+								</HoverCardContent>
+							</HoverCard>
 						)}
 						{tables.length > 0 ? (
 							<Select value={selectedTable} onValueChange={setSelectedTable}>
