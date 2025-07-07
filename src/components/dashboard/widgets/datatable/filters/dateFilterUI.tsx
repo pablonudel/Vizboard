@@ -1,6 +1,7 @@
 "use client"
 
 import { Calendar } from "@/components/ui/calendar"
+import { useLanguage } from "@/contexts/language-context"
 import * as React from "react"
 import { DateRange } from "react-day-picker"
 
@@ -10,6 +11,7 @@ interface DateFilterUIProps {
 }
 
 export function DateFilterUI({ dateValue, setDateValue }: DateFilterUIProps) {
+	const { t } = useLanguage()
 	const parseDateLocal = (str: string): Date | undefined => {
 		if (!str) return undefined
 		const [y, m, d] = str.split("-").map(Number)
@@ -89,6 +91,7 @@ export function DateFilterUI({ dateValue, setDateValue }: DateFilterUIProps) {
 
 	return (
 		<div className='flex flex-col gap-3'>
+			<div className='font-medium text-sm mb-1'>{t("date_filter_label")}</div>
 			<div
 				className='w-full'
 				onMouseDown={(e) => e.stopPropagation()}

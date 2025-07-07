@@ -16,6 +16,127 @@ interface LanguageContextType {
 // --- Ensure all translation keys (including those with variables) are inside the en/fr objects, not outside ---
 const translations = {
 	en: {
+		// ChartConfig widget keys
+		chart_widget_title: "Widget Title",
+		chart_widget_description: "Widget Description",
+		chart_widget_enter_title: "Enter a title for this {chartType} Chart Widget",
+		chart_widget_add_optional_description:
+			"Add an optional description to help identify this {chartType} Chart Widget",
+		chart_widget_select_connection: "Select Connection",
+		chart_widget_select_connection_desc:
+			"Select the database connection that contains your data",
+		chart_widget_choose_connection_placeholder:
+			"Choose a database connection...",
+		chart_widget_no_connections:
+			"No database connections available. Please configure a database connection first.",
+		chart_widget_select_table: "Select Table",
+		chart_widget_select_table_desc:
+			"Choose the table that contains the data for your chart",
+		chart_widget_choose_table_placeholder: "Select a table...",
+		chart_widget_no_tables_found: "No tables found",
+		chart_widget_no_tables_accessible:
+			"The selected database connection doesn't contain any accessible tables",
+		chart_widget_categories_labels: "Categories/Labels",
+		chart_widget_x_axis_column: "X-Axis Column",
+		chart_widget_select_x_axis_column: "Select column for X-axis...",
+		chart_widget_no_text_columns:
+			"No text or date columns found in this table. You need at least one non-numeric column for the X-axis.",
+		chart_widget_values: "Values",
+		chart_widget_y_axis_columns: "Y-Axis Columns",
+		chart_widget_select_y_axis_columns:
+			"Select one or more numeric columns for chart values",
+		chart_widget_no_numeric_columns:
+			"No numeric columns found in this table. You need at least one numeric column for the Y-axis values.",
+		chart_widget_numeric_columns_selected:
+			"{selected} of {total} numeric columns selected",
+		chart_widget_group_values: "Group values",
+		chart_widget_aggregation_mode: "Aggregation Mode",
+		chart_widget_sum: "Sum",
+		chart_widget_average: "Average",
+		chart_widget_cancel: "Cancel",
+		chart_widget_update_chart: "Update {chartType} Chart",
+		chart_widget_create_chart: "Create {chartType} Chart",
+		chart_widget_required: "Required",
+		chart_widget_numeric: "Numeric",
+		chart_widget_text: "Text",
+		chart_widget_no_project_selected: "No project selected",
+		chart_widget_loading_config: "Loading configuration...",
+		chart_widget_error_loading_dashboard:
+			"Error loading dashboard data: {error}",
+		// ColumnFilterDialog keys
+		filter_by_label: "Filter by",
+		filter_reset: "Reset",
+		filter_apply: "Apply",
+		// StringFilterUI keys
+		string_filter_search: "Search string...",
+		// SelectFilterUI keys
+		select_filter_all: "All",
+		// NumberFilterUI keys
+		number_filter_operator: "Operator",
+		number_filter_eq: "Equal to",
+		number_filter_gt: "Greater than",
+		number_filter_lt: "Less than",
+		number_filter_between: "Between...",
+		number_filter_contains: "Contains...",
+		number_filter_min: "Min",
+		number_filter_max: "Max",
+		number_filter_search_substring: "Search substring...",
+		number_filter_number: "Number...",
+		// DateFilterUI keys
+		date_filter_label: "Date range",
+		// BooleanFilterUI keys
+		boolean_filter_all: "All",
+		boolean_filter_true: "True",
+		boolean_filter_false: "False",
+		// ArrayFilterUI keys
+		array_filter_mode: "Mode",
+		array_filter_contains_any: "Contains any",
+		array_filter_contains_all: "Contains all",
+		array_filter_value_placeholder: "Value (comma separated)",
+		// IntegratedDatatableConfigDialog keys
+		integrated_datatable_enter_title:
+			"Enter a title for this integrated datatable widget",
+		integrated_datatable_add_optional_description:
+			"Add an optional description to help identify this integrated datatable widget",
+		integrated_datatable_select_connections: "Select Connections",
+		integrated_datatable_choose_connections_desc:
+			"Choose at least two database connections to integrate",
+		integrated_datatable_connections_selected:
+			"{selected} of {total} connections selected",
+		integrated_datatable_select_two_connections:
+			"Select at least two connections to continue",
+		integrated_datatable_choose_tables_desc:
+			"Choose tables that exist in all selected databases with compatible schemas",
+		integrated_datatable_finding_compatible_tables:
+			"Finding compatible tables...",
+		integrated_datatable_tables_selected:
+			"{selected} of {total} compatible tables selected",
+		integrated_datatable_update: "Update Integrated Datatable",
+		integrated_datatable_create: "Create Integrated Datatable",
+		// DatatableConfig widget keys
+		datatable_widget_title: "Widget Title",
+		datatable_required: "Required",
+		datatable_enter_title: "Enter a title for this datatable widget",
+		datatable_widget_description: "Widget Description",
+		datatable_add_optional_description:
+			"Add an optional description to help identify this datatable widget",
+		datatable_select_connection: "Select Connection",
+		datatable_select_connection_desc:
+			"Select the database connection that contains your data",
+		datatable_choose_connection_placeholder: "Choose a database connection...",
+		datatable_no_connections:
+			"No database connections available. Please configure a database connection first.",
+		datatable_select_tables: "Select Tables",
+		datatable_select_all: "Select all",
+		datatable_choose_tables_desc:
+			"Choose which tables to include in your datatable widget",
+		datatable_tables_selected: "tables selected",
+		datatable_no_tables_found: "No tables found",
+		datatable_no_tables_accessible:
+			"The selected database connection doesn't contain any accessible tables",
+		datatable_cancel: "Cancel",
+		datatable_update: "Update Simple Datatable",
+		datatable_create: "Create Simple Datatable",
 		widget_title: "Widget Title",
 		widget_description: "Widget Description",
 		enter_title_for_widget: "Enter a title for this widget",
@@ -23,6 +144,14 @@ const translations = {
 			"Add a description to help identify this {subtype} widget",
 		add_optional_description_to_help_identify_widget:
 			"Add an optional description to help identify this {subtype} widget",
+		multiples_datatables: "Multiple Datatables",
+		grouped_bar: "Grouped Bar",
+		area_line: "Area Line",
+		stacked_area: "Stacked Area",
+		donut: "Donut",
+		nested_pie: "Nested Pie",
+		tables: "Tables",
+		data_tables: "Data Tables",
 		required: "Required",
 		create: "Create",
 		edit: "Edit",
@@ -477,6 +606,130 @@ const translations = {
 		sort_by_date_toast: "Sort by date (most recent)",
 	},
 	fr: {
+		// ChartConfig widget keys
+		chart_widget_title: "Titre du widget",
+		chart_widget_description: "Description du widget",
+		chart_widget_enter_title:
+			"Entrez un titre pour ce widget graphique {chartType}",
+		chart_widget_add_optional_description:
+			"Ajoutez une description optionnelle pour identifier ce widget graphique {chartType}",
+		chart_widget_select_connection: "Sélectionner la connexion",
+		chart_widget_select_connection_desc:
+			"Sélectionnez la connexion à la base de données qui contient vos données",
+		chart_widget_choose_connection_placeholder:
+			"Choisissez une connexion à la base de données...",
+		chart_widget_no_connections:
+			"Aucune connexion à la base de données disponible. Veuillez d'abord configurer une connexion.",
+		chart_widget_select_table: "Sélectionner la table",
+		chart_widget_select_table_desc:
+			"Choisissez la table qui contient les données pour votre graphique",
+		chart_widget_choose_table_placeholder: "Sélectionnez une table...",
+		chart_widget_no_tables_found: "Aucune table trouvée",
+		chart_widget_no_tables_accessible:
+			"La connexion sélectionnée ne contient aucune table accessible",
+		chart_widget_categories_labels: "Catégories/Étiquettes",
+		chart_widget_x_axis_column: "Colonne de l'axe X",
+		chart_widget_select_x_axis_column:
+			"Sélectionnez la colonne pour l'axe X...",
+		chart_widget_no_text_columns:
+			"Aucune colonne texte ou date trouvée dans cette table. Vous avez besoin d'au moins une colonne non numérique pour l'axe X.",
+		chart_widget_values: "Valeurs",
+		chart_widget_y_axis_columns: "Colonnes de l'axe Y",
+		chart_widget_select_y_axis_columns:
+			"Sélectionnez une ou plusieurs colonnes numériques pour les valeurs du graphique",
+		chart_widget_no_numeric_columns:
+			"Aucune colonne numérique trouvée dans cette table. Vous avez besoin d'au moins une colonne numérique pour les valeurs de l'axe Y.",
+		chart_widget_numeric_columns_selected:
+			"{selected} sur {total} colonnes numériques sélectionnées",
+		chart_widget_group_values: "Grouper les valeurs",
+		chart_widget_aggregation_mode: "Mode d'agrégation",
+		chart_widget_sum: "Somme",
+		chart_widget_average: "Moyenne",
+		chart_widget_cancel: "Annuler",
+		chart_widget_update_chart: "Mettre à jour le graphique {chartType}",
+		chart_widget_create_chart: "Créer le graphique {chartType}",
+		chart_widget_required: "Requis",
+		chart_widget_numeric: "Numérique",
+		chart_widget_text: "Texte",
+		chart_widget_no_project_selected: "Aucun projet sélectionné",
+		chart_widget_loading_config: "Chargement de la configuration...",
+		chart_widget_error_loading_dashboard:
+			"Erreur lors du chargement des données du tableau de bord : {error}",
+		// ColumnFilterDialog keys
+		filter_by_label: "Filtrer par",
+		filter_reset: "Réinitialiser",
+		filter_apply: "Appliquer",
+		// StringFilterUI keys
+		string_filter_search: "Rechercher une chaîne...",
+		// SelectFilterUI keys
+		select_filter_all: "Tous",
+		// NumberFilterUI keys
+		number_filter_operator: "Opérateur",
+		number_filter_eq: "Égal à",
+		number_filter_gt: "Supérieur à",
+		number_filter_lt: "Inférieur à",
+		number_filter_between: "Entre...",
+		number_filter_contains: "Contient...",
+		number_filter_min: "Min",
+		number_filter_max: "Max",
+		number_filter_search_substring: "Rechercher une sous-chaîne...",
+		number_filter_number: "Nombre...",
+		// DateFilterUI keys
+		date_filter_label: "Plage de dates",
+		// BooleanFilterUI keys
+		boolean_filter_all: "Tous",
+		boolean_filter_true: "Vrai",
+		boolean_filter_false: "Faux",
+		// ArrayFilterUI keys
+		array_filter_mode: "Mode",
+		array_filter_contains_any: "Contient au moins un",
+		array_filter_contains_all: "Contient tous",
+		array_filter_value_placeholder: "Valeur (séparée par des virgules)",
+		// IntegratedDatatableConfigDialog keys
+		integrated_datatable_enter_title:
+			"Entrez un titre pour ce widget de tableau intégré",
+		integrated_datatable_add_optional_description:
+			"Ajoutez une description optionnelle pour identifier ce widget de tableau intégré",
+		integrated_datatable_select_connections: "Sélectionner les connexions",
+		integrated_datatable_choose_connections_desc:
+			"Choisissez au moins deux connexions à la base de données à intégrer",
+		integrated_datatable_connections_selected:
+			"{selected} sur {total} connexions sélectionnées",
+		integrated_datatable_select_two_connections:
+			"Sélectionnez au moins deux connexions pour continuer",
+		integrated_datatable_choose_tables_desc:
+			"Choisissez les tables qui existent dans toutes les bases sélectionnées avec des schémas compatibles",
+		integrated_datatable_finding_compatible_tables:
+			"Recherche des tables compatibles...",
+		integrated_datatable_tables_selected:
+			"{selected} sur {total} tables compatibles sélectionnées",
+		integrated_datatable_update: "Mettre à jour le tableau intégré",
+		integrated_datatable_create: "Créer un tableau intégré",
+		// DatatableConfig widget keys
+		datatable_widget_title: "Titre du widget",
+		datatable_required: "Requis",
+		datatable_enter_title: "Entrez un titre pour ce widget de données",
+		datatable_widget_description: "Description du widget",
+		datatable_add_optional_description:
+			"Ajoutez une description optionnelle pour identifier ce widget de données",
+		datatable_select_connection: "Sélectionner la connexion",
+		datatable_select_connection_desc:
+			"Sélectionnez la connexion à la base de données qui contient vos données",
+		datatable_choose_connection_placeholder:
+			"Choisissez une connexion à la base de données...",
+		datatable_no_connections:
+			"Aucune connexion à la base de données disponible. Veuillez d'abord configurer une connexion.",
+		datatable_select_tables: "Sélectionner les tables",
+		datatable_select_all: "Tout sélectionner",
+		datatable_choose_tables_desc:
+			"Choisissez les tables à inclure dans votre widget de données",
+		datatable_tables_selected: "tables sélectionnées",
+		datatable_no_tables_found: "Aucune table trouvée",
+		datatable_no_tables_accessible:
+			"La connexion sélectionnée ne contient aucune table accessible",
+		datatable_cancel: "Annuler",
+		datatable_update: "Mettre à jour le tableau simple",
+		datatable_create: "Créer un tableau simple",
 		widget_title: "Titre du widget",
 		widget_description: "Description du widget",
 		enter_title_for_widget: "Entrez un titre pour ce widget",
@@ -484,6 +737,14 @@ const translations = {
 			"Ajoutez une description pour identifier ce widget {subtype}",
 		add_optional_description_to_help_identify_widget:
 			"Ajoutez une description optionnelle pour identifier ce widget {subtype}",
+		multiples_datatables: "Tableaux multiples",
+		grouped_bar: "Barres groupées",
+		area_line: "Ligne de zone",
+		stacked_area: "Zone empilée",
+		donut: "Donut",
+		nested_pie: "Camembert imbriqué",
+		tables: "Tables",
+		data_tables: "Tableaux de données",
 		required: "Requis",
 		create: "Créer",
 		edit: "Modifier",

@@ -227,13 +227,13 @@ const IntegratedDatatableConfigDialog: React.FC<
 			{/* Title Section */}
 			<div>
 				<div className='flex items-center gap-2 mb-1'>
-					<h3 className='text-lg font-medium'>Widget Title</h3>
+					<h3 className='text-lg font-medium'>{t("datatable_widget_title")}</h3>
 					<Badge variant='destructive' className='text-xs'>
-						Required
+						{t("datatable_required")}
 					</Badge>
 				</div>
 				<p className='text-sm text-muted-foreground mb-2'>
-					Enter a title for this integrated datatable widget
+					{t("integrated_datatable_enter_title")}
 				</p>
 				<Input
 					type='text'
@@ -247,11 +247,12 @@ const IntegratedDatatableConfigDialog: React.FC<
 			{/* Description Section */}
 			<div>
 				<div className='flex items-center gap-2 mb-1'>
-					<h3 className='text-lg font-medium'>Widget Description</h3>
+					<h3 className='text-lg font-medium'>
+						{t("datatable_widget_description")}
+					</h3>
 				</div>
 				<p className='text-sm text-muted-foreground mb-2'>
-					Add an optional description to help identify this integrated datatable
-					widget
+					{t("integrated_datatable_add_optional_description")}
 				</p>
 				<Textarea
 					value={widgetDescription}
@@ -265,14 +266,14 @@ const IntegratedDatatableConfigDialog: React.FC<
 					<CardTitle className='flex items-center gap-2 justify-between text-lg'>
 						<div className='flex items-center gap-2'>
 							<Database className='h-5 w-5' />
-							Select Connections
+							{t("integrated_datatable_select_connections")}
 							<Badge variant='destructive' className='text-xs'>
-								Required
+								{t("datatable_required")}
 							</Badge>
 						</div>
 						<div className='flex items-center gap-2'>
 							<Label htmlFor='all-connections' className='text-xs font-medium'>
-								Select all
+								{t("datatable_select_all")}
 							</Label>
 							<Switch
 								id='all-connections'
@@ -290,7 +291,7 @@ const IntegratedDatatableConfigDialog: React.FC<
 						</div>
 					</CardTitle>
 					<CardDescription>
-						Choose at least two database connections to integrate
+						{t("integrated_datatable_choose_connections_desc")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
@@ -327,13 +328,15 @@ const IntegratedDatatableConfigDialog: React.FC<
 						</div>
 					</ScrollArea>
 					<div className='mt-3 text-sm text-muted-foreground'>
-						{selectedConnections.length} of {connections.length} connections
-						selected
+						{t("integrated_datatable_connections_selected", {
+							selected: String(selectedConnections.length),
+							total: String(connections.length),
+						})}
 					</div>
 					{selectedConnections.length < 2 && (
-						<div className='mt-2 text-xs text-amber-600'>
-							Select at least two connections to continue
-						</div>
+						<Badge variant='destructive' className='mt-2 text-xs text-white '>
+							{t("integrated_datatable_select_two_connections")}
+						</Badge>
 					)}
 				</CardContent>
 			</Card>
@@ -344,14 +347,14 @@ const IntegratedDatatableConfigDialog: React.FC<
 						<CardTitle className='flex items-center gap-2 justify-between text-lg'>
 							<div className='flex items-center gap-2'>
 								<Table className='h-5 w-5' />
-								Select Tables
+								{t("datatable_select_tables")}
 								<Badge variant='destructive' className='text-xs'>
-									Required
+									{t("datatable_required")}
 								</Badge>
 							</div>
 							<div className='flex items-center gap-2'>
 								<Label htmlFor='all-tables' className='text-xs font-medium'>
-									Select all
+									{t("datatable_select_all")}
 								</Label>
 								<Switch
 									id='all-tables'
@@ -364,8 +367,7 @@ const IntegratedDatatableConfigDialog: React.FC<
 							</div>
 						</CardTitle>
 						<CardDescription>
-							Choose tables that exist in all selected databases with compatible
-							schemas
+							{t("integrated_datatable_choose_tables_desc")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
@@ -374,7 +376,7 @@ const IntegratedDatatableConfigDialog: React.FC<
 								<div className='flex items-center gap-2'>
 									<Loader2 className='h-4 w-4 animate-spin' />
 									<span className='text-muted-foreground'>
-										Finding compatible tables...
+										{t("integrated_datatable_finding_compatible_tables")}
 									</span>
 								</div>
 							</div>
@@ -421,8 +423,10 @@ const IntegratedDatatableConfigDialog: React.FC<
 									</div>
 								</ScrollArea>
 								<div className='mt-3 text-sm text-muted-foreground'>
-									{selectedTables.length} of {compatibleTables.length}{" "}
-									compatible tables selected
+									{t("integrated_datatable_tables_selected", {
+										selected: String(selectedTables.length),
+										total: String(compatibleTables.length),
+									})}
 								</div>
 							</>
 						)}
@@ -432,7 +436,7 @@ const IntegratedDatatableConfigDialog: React.FC<
 			{/* Sticky Footer */}
 			<div className='flex items-center justify-between pt-4'>
 				<Button variant='outline' type='button' onClick={onClose}>
-					Cancel
+					{t("datatable_cancel")}
 				</Button>
 				<Button
 					type='submit'
@@ -443,12 +447,12 @@ const IntegratedDatatableConfigDialog: React.FC<
 					{editingWidget ? (
 						<>
 							<CheckCircle className='h-4 w-4 mr-2' />
-							Update Integrated Datatable
+							{t("integrated_datatable_update")}
 						</>
 					) : (
 						<>
 							<ChevronRight className='h-4 w-4 mr-2' />
-							Create Integrated Datatable
+							{t("integrated_datatable_create")}
 						</>
 					)}
 				</Button>

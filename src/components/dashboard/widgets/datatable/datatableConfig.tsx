@@ -45,6 +45,7 @@ import {
 	ChevronRight,
 } from "lucide-react"
 import extractWidgetTypeInfo from "../../../../lib/extractWidgetTypeInfo"
+import { useLanguage } from "@/contexts/language-context"
 
 interface DataTableConfigProps {
 	mode: DialogMode
@@ -77,6 +78,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 	onClose,
 	isDialogOpen,
 }) => {
+	const { t } = useLanguage()
 	const projectData = useProjectData()
 	const projectId = projectData?.id
 
@@ -125,14 +127,6 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 	const [selectedTables, setSelectedTables] = useState<string[]>([])
 	const [description, setDescription] = useState("")
 	const [title, setTitle] = useState("")
-
-	console.log("DataTableConfig STATE:", {
-		selectedConnectionId,
-		selectedTablesLength: selectedTables.length,
-		selectedTables,
-		description,
-		title,
-	})
 
 	// Create connections from real database connections
 	const availableConnections: AvailableConnection[] = useMemo(() => {
@@ -339,13 +333,13 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 			{/* Title Section */}
 			<div>
 				<div className='flex items-center gap-2 mb-1'>
-					<h3 className='text-lg font-medium'>Widget Title</h3>
+					<h3 className='text-lg font-medium'>{t("datatable_widget_title")}</h3>
 					<Badge variant='destructive' className='text-xs'>
-						Required
+						{t("datatable_required")}
 					</Badge>
 				</div>
 				<p className='text-sm text-muted-foreground mb-2'>
-					Enter a title for this datatable widget
+					{t("datatable_enter_title")}
 				</p>
 				<Input
 					type='text'
@@ -359,10 +353,12 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 			{/* Description Section */}
 			<div>
 				<div className='flex items-center gap-2 mb-1'>
-					<h3 className='text-lg font-medium'>Widget Description</h3>
+					<h3 className='text-lg font-medium'>
+						{t("datatable_widget_description")}
+					</h3>
 				</div>
 				<p className='text-sm text-muted-foreground mb-2'>
-					Add an optional description to help identify this datatable widget
+					{t("datatable_add_optional_description")}
 				</p>
 				<Textarea
 					value={description}
@@ -375,13 +371,13 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 				<CardHeader>
 					<CardTitle className='flex items-center gap-2 text-lg'>
 						<Database className='h-5 w-5' />
-						Select Connection
+						{t("datatable_select_connection")}
 						<Badge variant='destructive' className='text-xs'>
-							Required
+							{t("datatable_required")}
 						</Badge>
 					</CardTitle>
 					<CardDescription>
-						Select the database connection that contains your data
+						{t("datatable_select_connection_desc")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className='space-y-3'>
@@ -389,7 +385,9 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 						value={selectedConnectionId}
 						onValueChange={setSelectedConnectionId}>
 						<SelectTrigger className='w-full'>
-							<SelectValue placeholder='Choose a database connection...' />
+							<SelectValue
+								placeholder={t("datatable_choose_connection_placeholder")}
+							/>
 						</SelectTrigger>
 						<SelectContent>
 							{availableConnections.map((connection) => (
@@ -410,8 +408,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 						<Alert>
 							<AlertCircle className='h-4 w-4' />
 							<AlertDescription>
-								No database connections available. Please configure a database
-								connection first.
+								{t("datatable_no_connections")}
 							</AlertDescription>
 						</Alert>
 					)}
@@ -425,15 +422,17 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 						<div className='flex items-center justify-between'>
 							<div className='flex items-center gap-2'>
 								<Table className='h-5 w-5' />
-								<CardTitle className='text-lg'>Select Tables</CardTitle>
+								<CardTitle className='text-lg'>
+									{t("datatable_select_tables")}
+								</CardTitle>
 								<Badge variant='destructive' className='text-xs'>
-									Required
+									{t("datatable_required")}
 								</Badge>
 							</div>
 							{availableTables.length > 1 && (
 								<div className='flex items-center gap-2'>
 									<Label htmlFor='all' className='text-xs font-medium'>
-										Select all
+										{t("datatable_select_all")}
 									</Label>
 									<Switch
 										id='all'
@@ -444,7 +443,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 							)}
 						</div>
 						<CardDescription>
-							Choose which tables to include in your datatable widget
+							{t("datatable_choose_tables_desc")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
@@ -479,8 +478,8 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 							</div>
 						</ScrollArea>
 						<div className='mt-3 text-sm text-muted-foreground'>
-							{selectedTables.length} of {availableTables.length} tables
-							selected
+							{selectedTables.length} / {availableTables.length}{" "}
+							{t("datatable_tables_selected")}
 						</div>
 					</CardContent>
 				</Card>
@@ -493,11 +492,10 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 						<div className='text-center py-8 border-2 border-dashed border-muted rounded-lg'>
 							<Table className='h-12 w-12 mx-auto text-muted-foreground mb-3' />
 							<p className='text-muted-foreground font-medium'>
-								No tables found
+								{t("datatable_no_tables_found")}
 							</p>
 							<p className='text-sm text-muted-foreground mt-1'>
-								The selected database connection doesn&apos;t contain any
-								accessible tables
+								{t("datatable_no_tables_accessible")}
 							</p>
 						</div>
 					</CardContent>
@@ -507,7 +505,7 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 			{/* Action Buttons */}
 			<div className='flex items-center justify-between pt-4'>
 				<Button variant='outline' type='button' onClick={onClose}>
-					Cancel
+					{t("datatable_cancel")}
 				</Button>
 				<Button
 					type='submit'
@@ -516,12 +514,12 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 					{editingWidget ? (
 						<>
 							<CheckCircle className='h-4 w-4 mr-2' />
-							Update Simple Datatable
+							{t("datatable_update")}
 						</>
 					) : (
 						<>
 							<ChevronRight className='h-4 w-4 mr-2' />
-							Create Simple Datatable
+							{t("datatable_create")}
 						</>
 					)}
 				</Button>

@@ -51,6 +51,7 @@ import {
 	Activity,
 } from "lucide-react"
 import extractWidgetTypeInfo from "../../../../lib/extractWidgetTypeInfo"
+import { useLanguage } from "@/contexts/language-context"
 
 interface ChartConfigProps {
 	mode: DialogMode
@@ -84,6 +85,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 	isDialogOpen,
 	chartType,
 }) => {
+	const { t } = useLanguage()
 	const projectData = useProjectData()
 	const projectId = projectData?.id
 
@@ -403,7 +405,9 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 			<div className='flex items-center justify-center py-8'>
 				<Alert>
 					<AlertCircle className='h-4 w-4' />
-					<AlertDescription>No project selected</AlertDescription>
+					<AlertDescription>
+						{t("chart_widget_no_project_selected")}
+					</AlertDescription>
 				</Alert>
 			</div>
 		)
@@ -415,7 +419,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 				<div className='flex items-center gap-2'>
 					<Loader2 className='h-4 w-4 animate-spin' />
 					<span className='text-muted-foreground'>
-						Loading configuration...
+						{t("chart_widget_loading_config")}
 					</span>
 				</div>
 			</div>
@@ -427,7 +431,9 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 			<Alert variant='destructive'>
 				<AlertCircle className='h-4 w-4' />
 				<AlertDescription>
-					Error loading dashboard data: {dashboardError}
+					{t("chart_widget_error_loading_dashboard", {
+						error: String(dashboardError),
+					})}
 				</AlertDescription>
 			</Alert>
 		)
@@ -438,13 +444,13 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 			{/* Title Section */}
 			<div>
 				<div className='flex items-center gap-2 mb-1'>
-					<h3 className='text-lg font-medium'>Widget Title</h3>
+					<h3 className='text-lg font-medium'>{t("chart_widget_title")}</h3>
 					<Badge variant='destructive' className='text-xs'>
-						Required
+						{t("chart_widget_required")}
 					</Badge>
 				</div>
 				<p className='text-sm text-muted-foreground mb-2'>
-					Enter a title for this {chartType} Chart Widget
+					{t("chart_widget_enter_title", { chartType })}
 				</p>
 				<Input
 					type='text'
@@ -458,11 +464,12 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 			{/* Description Section */}
 			<div>
 				<div className='flex items-center gap-2 mb-1'>
-					<h3 className='text-lg font-medium'>Widget Description</h3>
+					<h3 className='text-lg font-medium'>
+						{t("chart_widget_description")}
+					</h3>
 				</div>
 				<p className='text-sm text-muted-foreground mb-2'>
-					Add an optional description to help identify this {chartType} Chart
-					Widget
+					{t("chart_widget_add_optional_description", { chartType })}
 				</p>
 				<Textarea
 					value={description}
@@ -474,13 +481,13 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 				<CardHeader>
 					<CardTitle className='flex items-center gap-2 text-lg'>
 						<Database className='h-5 w-5' />
-						Select Connection
+						{t("chart_widget_select_connection")}
 						<Badge variant='destructive' className='text-xs'>
-							Required
+							{t("chart_widget_required")}
 						</Badge>
 					</CardTitle>
 					<CardDescription>
-						Select the database connection that contains your data
+						{t("chart_widget_select_connection_desc")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className='space-y-3'>
@@ -488,7 +495,9 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 						value={selectedConnectionId}
 						onValueChange={setSelectedConnectionId}>
 						<SelectTrigger className='w-full'>
-							<SelectValue placeholder='Choose a database connection...' />
+							<SelectValue
+								placeholder={t("chart_widget_choose_connection_placeholder")}
+							/>
 						</SelectTrigger>
 						<SelectContent>
 							{availableConnections.map((connection) => (
@@ -509,8 +518,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 						<Alert>
 							<AlertCircle className='h-4 w-4' />
 							<AlertDescription>
-								No database connections available. Please configure a database
-								connection first.
+								{t("chart_widget_no_connections")}
 							</AlertDescription>
 						</Alert>
 					)}
@@ -521,19 +529,21 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 					<CardHeader>
 						<CardTitle className='flex items-center gap-2 text-lg'>
 							<Table className='h-5 w-5' />
-							Select Table
+							{t("chart_widget_select_table")}
 							<Badge variant='destructive' className='text-xs'>
-								Required
+								{t("chart_widget_required")}
 							</Badge>
 						</CardTitle>
 						<CardDescription>
-							Choose the table that contains the data for your chart
+							{t("chart_widget_select_table_desc")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
 						<Select value={selectedTable} onValueChange={setSelectedTable}>
 							<SelectTrigger className='w-full'>
-								<SelectValue placeholder='Select a table...' />
+								<SelectValue
+									placeholder={t("chart_widget_choose_table_placeholder")}
+								/>
 							</SelectTrigger>
 							<SelectContent>
 								{availableTables.map((table) => (
@@ -556,22 +566,25 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 							<CardTitle className='flex items-center gap-2 text-lg'>
 								<div className='flex items-center gap-2'>
 									{getChartIcon()}
-									Categories/Labels
-									<Badge variant='outline'>X-Axis Column</Badge>
+									{t("chart_widget_categories_labels")}
+									<Badge variant='outline'>
+										{t("chart_widget_x_axis_column")}
+									</Badge>
 								</div>
 								<Badge variant='destructive' className='text-xs'>
-									Required
+									{t("chart_widget_required")}
 								</Badge>
 							</CardTitle>
 							<CardDescription>
-								Select a text or date column for categories or labels on the
-								X-axis
+								{t("chart_widget_select_x_axis_column")}
 							</CardDescription>
 						</CardHeader>
 						<CardContent className='space-y-3'>
 							<Select value={xAxisColumn} onValueChange={setXAxisColumn}>
 								<SelectTrigger className='w-full'>
-									<SelectValue placeholder='Select column for X-axis...' />
+									<SelectValue
+										placeholder={t("chart_widget_select_x_axis_column")}
+									/>
 								</SelectTrigger>
 								<SelectContent>
 									{nonNumericColumns.map((column) => (
@@ -579,7 +592,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 											<div className='flex items-center gap-2'>
 												<span>{column}</span>
 												<Badge variant='outline' className='ml-auto text-xs'>
-													Text
+													{t("chart_widget_text")}
 												</Badge>
 											</div>
 										</SelectItem>
@@ -590,8 +603,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 								<Alert>
 									<AlertCircle className='h-4 w-4' />
 									<AlertDescription>
-										No text or date columns found in this table. You need at
-										least one non-numeric column for the X-axis.
+										{t("chart_widget_no_text_columns")}
 									</AlertDescription>
 								</Alert>
 							)}
@@ -603,15 +615,17 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 								<CardTitle className='flex items-center gap-2 text-lg'>
 									<div className='flex items-center gap-2'>
 										{getChartIcon()}
-										Values
-										<Badge variant='outline'>Y-Axis Columns</Badge>
+										{t("chart_widget_values")}
+										<Badge variant='outline'>
+											{t("chart_widget_y_axis_columns")}
+										</Badge>
 									</div>
 									<Badge variant='destructive' className='text-xs'>
-										Required
+										{t("chart_widget_required")}
 									</Badge>
 								</CardTitle>
 								<CardDescription>
-									Select one or more numeric columns for chart values
+									{t("chart_widget_select_y_axis_columns")}
 								</CardDescription>
 							</CardHeader>
 							<CardContent>
@@ -636,7 +650,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 															{column}
 														</Label>
 														<Badge variant='secondary' className='text-xs'>
-															Numeric
+															{t("chart_widget_numeric")}
 														</Badge>
 														{yAxisColumns.includes(column) && (
 															<CheckCircle className='h-4 w-4 text-green-600' />
@@ -650,14 +664,15 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 									<Alert>
 										<AlertCircle className='h-4 w-4' />
 										<AlertDescription>
-											No numeric columns found in this table. You need at least
-											one numeric column for the Y-axis values.
+											{t("chart_widget_no_numeric_columns")}
 										</AlertDescription>
 									</Alert>
 								)}
 								<div className='mt-3 text-sm text-muted-foreground'>
-									{yAxisColumns.length} of {numericColumns.length} numeric
-									columns selected
+									{t("chart_widget_numeric_columns_selected", {
+										selected: String(yAxisColumns.length),
+										total: String(numericColumns.length),
+									})}
 								</div>
 								<div className='mt-6 flex items-center justify-between gap-3 h-10'>
 									<div className='flex items-center gap-2'>
@@ -667,13 +682,13 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 											onCheckedChange={(checked) => setGroupXAxis(!!checked)}
 										/>
 										<Label htmlFor='group-x-axis' className='cursor-pointer'>
-											Group values
+											{t("chart_widget_group_values")}
 										</Label>
 									</div>
 									{groupXAxis && (
 										<div className='ml-4 flex items-center gap-2'>
 											<Label htmlFor='group-aggregation' className='text-xs'>
-												Agrupation Mode
+												{t("chart_widget_aggregation_mode")}
 											</Label>
 											<Select
 												value={groupAggregation}
@@ -684,8 +699,12 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 													<SelectValue />
 												</SelectTrigger>
 												<SelectContent>
-													<SelectItem value='sum'>Sum</SelectItem>
-													<SelectItem value='average'>Average</SelectItem>
+													<SelectItem value='sum'>
+														{t("chart_widget_sum")}
+													</SelectItem>
+													<SelectItem value='average'>
+														{t("chart_widget_average")}
+													</SelectItem>
 												</SelectContent>
 											</Select>
 										</div>
@@ -703,11 +722,10 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 						<div className='text-center py-8 border-2 border-dashed border-muted rounded-lg'>
 							<Table className='h-12 w-12 mx-auto text-muted-foreground mb-3' />
 							<p className='text-muted-foreground font-medium'>
-								No tables found
+								{t("chart_widget_no_tables_found")}
 							</p>
 							<p className='text-sm text-muted-foreground mt-1'>
-								The selected database connection doesn&apos;t contain any
-								accessible tables
+								{t("chart_widget_no_tables_accessible")}
 							</p>
 						</div>
 					</CardContent>
@@ -716,7 +734,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 
 			<div className='flex items-center justify-between pt-4'>
 				<Button variant='outline' type='button' onClick={onClose}>
-					Cancel
+					{t("chart_widget_cancel")}
 				</Button>
 				<Button
 					type='submit'
@@ -730,12 +748,12 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 					{editingWidget ? (
 						<>
 							<CheckCircle className='h-4 w-4 mr-2' />
-							Update {chartType} Chart
+							{t("chart_widget_update_chart", { chartType })}
 						</>
 					) : (
 						<>
 							<ChevronRight className='h-4 w-4 mr-2' />
-							Create {chartType} Chart
+							{t("chart_widget_create_chart", { chartType })}
 						</>
 					)}
 				</Button>

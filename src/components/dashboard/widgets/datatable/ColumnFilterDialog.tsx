@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { useLanguage } from "@/contexts/language-context"
 import {
 	Dialog,
 	DialogContent,
@@ -55,6 +56,7 @@ export function ColumnFilterDialog({
 	enableColumnFilter = true,
 	meta,
 }: ColumnFilterDialogProps) {
+	const { t } = useLanguage()
 	const [open, setOpen] = useState(false)
 
 	// Global handler to manage dialog open state and track last active time
@@ -350,7 +352,7 @@ export function ColumnFilterDialog({
 				<DialogHeader>
 					<DialogTitle className='flex items-center gap-2'>
 						<ListFilter className='h-4 w-4' />
-						Filter by {columnId.toUpperCase()}
+						{t("filter_by_label")} {columnId.toUpperCase()}
 					</DialogTitle>
 				</DialogHeader>
 				<div className='py-4'>{filterUI}</div>
@@ -361,14 +363,14 @@ export function ColumnFilterDialog({
 						onClick={handleReset}
 						className='flex items-center gap-2'>
 						<RefreshCw className='h-3 w-3' />
-						Reset
+						{t("filter_reset")}
 					</Button>
 					<Button
 						size='sm'
 						onClick={handleApply}
 						className='flex items-center gap-2'>
 						<Check className='h-3 w-3' />
-						Apply
+						{t("filter_apply")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>
