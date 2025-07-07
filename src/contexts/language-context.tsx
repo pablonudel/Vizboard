@@ -16,6 +16,22 @@ interface LanguageContextType {
 // --- Ensure all translation keys (including those with variables) are inside the en/fr objects, not outside ---
 const translations = {
 	en: {
+		// WidgetSettingsMenu/WidgetSettingsMenuSimple
+		open_widget_settings: "Open widget settings",
+		edit_widget: "Edit Widget",
+		delete_widget: "Delete Widget",
+		delete_widget_warning:
+			'This action cannot be undone. This will permanently delete the widget "{name}" and all its associated data.',
+		widget_details: "Widget Details",
+		type: "Type",
+		description: "Description",
+		no_description: "No description",
+		created: "Created",
+		cancel: "Cancel",
+		deleting: "Deleting...",
+		delete: "Delete",
+		refresh_data: "Refresh Data",
+		refreshing: "Refreshing...",
 		columns: "Columns",
 		search_in: "Search in {table}",
 		// DataTable
@@ -644,6 +660,22 @@ const translations = {
 		sort_by_date_toast: "Sort by date (most recent)",
 	},
 	fr: {
+		// WidgetSettingsMenu/WidgetSettingsMenuSimple
+		open_widget_settings: "Ouvrir les paramètres du widget",
+		edit_widget: "Modifier le widget",
+		delete_widget: "Supprimer le widget",
+		delete_widget_warning:
+			'Cette action est irréversible. Cela supprimera définitivement le widget "{name}" et toutes ses données associées.',
+		widget_details: "Détails du widget",
+		type: "Type",
+		description: "Description",
+		no_description: "Aucune description",
+		created: "Créé le",
+		cancel: "Annuler",
+		deleting: "Suppression en cours...",
+		delete: "Supprimer",
+		refresh_data: "Rafraîchir les données",
+		refreshing: "Rafraîchissement...",
 		// Multi-database Widget
 		multi_db_badge: "Multi-Database",
 		multi_db_widget_title: "Multi-Database Table",

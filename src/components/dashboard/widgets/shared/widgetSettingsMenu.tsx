@@ -20,6 +20,7 @@ import { useDialogActions } from "@/store/dashboard/widgetDialogStore"
 import { Widget } from "@prisma/client"
 import { EllipsisVertical, Edit, RefreshCw, Trash2 } from "lucide-react"
 import { useState } from "react"
+import { useLanguage } from "@/contexts/language-context"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import { usePathname } from "next/navigation"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -32,6 +33,7 @@ export default function WidgetSettingsMenu({
 	widget: Widget
 	onRefresh?: () => Promise<void> | void
 }) {
+	const { t } = useLanguage()
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 	const [isDeleting, setIsDeleting] = useState(false)
 	const [isRefreshing, setIsRefreshing] = useState(false)
@@ -80,7 +82,7 @@ export default function WidgetSettingsMenu({
 					size='sm'
 					className='h-8 w-8 p-0 hover:bg-muted'>
 					<EllipsisVertical size={16} />
-					<span className='sr-only'>Open widget settings</span>
+					<span className='sr-only'>{t("open_widget_settings")}</span>
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent className='w-56' align='end'>
@@ -91,7 +93,7 @@ export default function WidgetSettingsMenu({
 						}}
 						className='cursor-pointer'>
 						<Edit className='mr-2 h-4 w-4 text-foreground' />
-						<span>Edit Widget</span>
+						<span>{t("edit_widget")}</span>
 					</DropdownMenuItem>
 				)}
 				{onRefresh && (
@@ -104,7 +106,7 @@ export default function WidgetSettingsMenu({
 								isRefreshing ? "animate-spin" : ""
 							}`}
 						/>
-						<span>{isRefreshing ? "Refreshing..." : "Refresh Data"}</span>
+						<span>{isRefreshing ? t("refreshing") : t("refresh_data")}</span>
 					</DropdownMenuItem>
 				)}
 				{!isPublicDashboard && <Separator />}
@@ -119,41 +121,35 @@ export default function WidgetSettingsMenu({
 								}}
 								onSelect={(e) => e.preventDefault()}>
 								<Trash2 className='mr-2 h-4 w-4 text-destructive' />
-								<span>Delete Widget</span>
+								<span>{t("delete_widget")}</span>
 							</DropdownMenuItem>
 						</DialogTrigger>
 						<DialogContent className='sm:max-w-[500px]'>
 							<DialogHeader>
 								<DialogTitle className='flex items-center gap-2 text-destructive'>
 									<Trash2 className='h-5 w-5' />
-									Delete Widget
+									{t("delete_widget")}
 								</DialogTitle>
 							</DialogHeader>
 							<div className='space-y-4'>
 								<Alert>
 									<AlertCircle className='h-4 w-4' />
 									<AlertDescription>
-										This action cannot be undone. This will permanently delete
-										the widget
-										<span className='font-semibold'>
-											{" "}
-											&ldquo;{widget.title}&rdquo;
-										</span>
-										and all its associated data.
+										{t("delete_widget_warning", { name: widget.title })}
 									</AlertDescription>
 								</Alert>
 								<div className='rounded-lg border bg-muted/50 p-4'>
-									<h4 className='font-medium mb-2'>Widget Details</h4>
+									<h4 className='font-medium mb-2'>{t("widget_details")}</h4>
 									<div className='space-y-1 text-sm text-muted-foreground'>
 										<div>
-											<strong>Type:</strong> {widget.type}
+											<strong>{t("type")}:</strong> {widget.type}
 										</div>
 										<div>
-											<strong>Description:</strong>{" "}
-											{widget.description || "No description"}
+											<strong>{t("description")}:</strong>{" "}
+											{widget.description || t("no_description")}
 										</div>
 										<div>
-											<strong>Created:</strong>{" "}
+											<strong>{t("created")}:</strong>{" "}
 											{new Date(widget.createdAt).toLocaleDateString()}
 										</div>
 									</div>
@@ -164,7 +160,7 @@ export default function WidgetSettingsMenu({
 									variant='outline'
 									onClick={() => setDeleteDialogOpen(false)}
 									disabled={isDeleting}>
-									Cancel
+									{t("cancel")}
 								</Button>
 								<Button
 									variant='destructive'
@@ -174,12 +170,12 @@ export default function WidgetSettingsMenu({
 									{isDeleting ? (
 										<>
 											<RefreshCw className='mr-2 h-4 w-4 animate-spin' />
-											Deleting...
+											{t("deleting")}
 										</>
 									) : (
 										<>
 											<Trash2 className='mr-2 h-4 w-4' />
-											Delete
+											{t("delete")}
 										</>
 									)}
 								</Button>
