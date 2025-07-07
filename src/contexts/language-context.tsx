@@ -16,6 +16,9 @@ interface LanguageContextType {
 // --- Ensure all translation keys (including those with variables) are inside the en/fr objects, not outside ---
 const translations = {
 	en: {
+		// AppSidebar navigation
+		layout: "Layout",
+		edit_mode: "Edit Mode",
 		// ChartConfig widget keys
 		chart_widget_title: "Widget Title",
 		chart_widget_description: "Widget Description",
@@ -611,6 +614,9 @@ const translations = {
 		sort_by_date_toast: "Sort by date (most recent)",
 	},
 	fr: {
+		// AppSidebar navigation
+		layout: "Disposition",
+		edit_mode: "Mode édition",
 		// ChartConfig widget keys
 		chart_widget_title: "Titre du widget",
 		chart_widget_description: "Description du widget",

@@ -162,10 +162,10 @@ export function AppSidebar({
 					{widgets.length > 0 && (
 						<div>
 							<SidebarGroupLabel className='w-full flex items-center justify-between'>
-								Layout
+								{t("layout")}
 								<div className='flex items-center gap-2'>
 									<Label htmlFor='toggle-order-edit' className='text-xs'>
-										Edit Mode
+										{t("edit_mode")}
 									</Label>
 									<Switch
 										id='toggle-order-edit'
