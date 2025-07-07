@@ -39,8 +39,13 @@ const translations = {
 		chart_widget_categories_labels: "Categories/Labels",
 		chart_widget_x_axis_column: "X-Axis Column",
 		chart_widget_select_x_axis_column: "Select column for X-axis...",
-		chart_widget_no_text_columns:
-			"No text or date columns found in this table. You need at least one non-numeric column for the X-axis.",
+		// UNUSED/ORPHANED KEYS
+		// chart_widget_no_text_columns: "No text or date columns found in this table. You need at least one non-numeric column for the X-axis.",
+		// chart_widget_group_values: "Group values",
+		// chart_widget_aggregation_mode: "Aggregation Mode",
+		// chart_widget_sum: "Sum",
+		// chart_widget_average: "Average",
+		// chart_widget_numeric_columns_selected: "{selected} of {total} numeric columns selected",
 		chart_widget_values: "Values",
 		chart_widget_y_axis_columns: "Y-Axis Columns",
 		chart_widget_select_y_axis_columns:
@@ -631,8 +636,13 @@ const translations = {
 		chart_widget_x_axis_column: "Colonne de l'axe X",
 		chart_widget_select_x_axis_column:
 			"Sélectionnez la colonne pour l'axe X...",
-		chart_widget_no_text_columns:
-			"Aucune colonne texte ou date trouvée dans cette table. Vous avez besoin d'au moins une colonne non numérique pour l'axe X.",
+		// UNUSED/ORPHANED KEYS
+		// chart_widget_no_text_columns: "Aucune colonne texte ou date trouvée dans cette table. Vous avez besoin d'au moins une colonne non numérique pour l'axe X.",
+		// chart_widget_group_values: "Grouper les valeurs",
+		// chart_widget_aggregation_mode: "Mode d'agrégation",
+		// chart_widget_sum: "Somme",
+		// chart_widget_average: "Moyenne",
+		// chart_widget_numeric_columns_selected: "{selected} sur {total} colonnes numériques sélectionnées",
 		chart_widget_values: "Valeurs",
 		chart_widget_y_axis_columns: "Colonnes de l'axe Y",
 		chart_widget_select_y_axis_columns:
