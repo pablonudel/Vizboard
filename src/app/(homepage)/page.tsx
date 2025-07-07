@@ -121,9 +121,6 @@ function App() {
 		<div className='min-h-screen bg-background text-foreground overflow-x-hidden relative'>
 			{/* Animated Background Grid */}
 			<div className='fixed inset-0 z-0'>
-				<div className='absolute inset-0 bg-background' />
-				<div className='absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)]' />
-
 				{/* Floating orbs */}
 				<motion.div
 					className='absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/40 dark:bg-gray-500/70 rounded-full blur-3xl'
@@ -250,10 +247,10 @@ function App() {
 						initial='hidden'
 						animate='visible'>
 						<motion.div
-							className='inline-flex items-center space-x-2 glass rounded-full px-4 py-2 mb-8 border border-white/20'
+							className='inline-flex items-center space-x-2 glass rounded-full px-4 py-2 mb-8 border border-foreground/20'
 							variants={itemVariants}>
 							<Sparkles className='h-4 w-4 text-foreground' />
-							<span className='text-sm text-gray-300 font-medium'>
+							<span className='text-sm text-muted-foreground font-medium'>
 								Introducing VizBoard 1.0
 							</span>
 						</motion.div>
@@ -287,7 +284,7 @@ function App() {
 							<Button
 								variant='outline'
 								size='xl'
-								className='group font-semibold'>
+								className='group font-semibold border-foreground/20 hover:border-foreground/50'>
 								<Play className='h-5 w-5 mr-2' />
 								<span>Watch Demo</span>
 							</Button>
@@ -300,7 +297,7 @@ function App() {
 						variants={floatingVariants}
 						animate='animate'>
 						<div className='relative max-w-6xl mx-auto'>
-							<Card className='p-8'>
+							<Card className='p-8 bg-foreground/5 rounded-2xl shadow-2xl border border-foreground/10'>
 								<div className='flex items-center justify-between mb-6'>
 									<div className='flex space-x-2'>
 										<div className='w-3 h-3 bg-red-500 rounded-full'></div>
@@ -318,7 +315,7 @@ function App() {
 											<h3 className='text-lg font-semibold text-foreground'>
 												Revenue Analytics
 											</h3>
-											<div className='text-green-600 text-sm font-medium bg-green-400/10 px-3 py-1 rounded-full'>
+											<div className='text-green-600 dark:text-green-400  text-sm font-medium bg-green-400/10 px-3 py-1 rounded-full'>
 												+24.5%
 											</div>
 										</div>
@@ -327,7 +324,7 @@ function App() {
 												(height, i) => (
 													<motion.div
 														key={i}
-														className='bg-gradient-to-t from-white/80 to-white/40 rounded-t flex-1'
+														className='bg-gradient-to-t from-foreground/80 to-foreground/40 rounded-t flex-1'
 														style={{ height: `${height}%` }}
 														initial={{ height: 0 }}
 														animate={{ height: `${height}%` }}
@@ -343,7 +340,7 @@ function App() {
 									</div>
 
 									<div className='space-y-4'>
-										<Card className='bg-background/40 border-white/5'>
+										<Card className='bg-background/40 border-foreground/10'>
 											<CardContent className='p-4'>
 												<div className='text-3xl font-bold text-foreground mb-1'>
 													$247K
@@ -353,7 +350,7 @@ function App() {
 												</div>
 											</CardContent>
 										</Card>
-										<Card className='bg-background/40 border-white/5'>
+										<Card className='bg-background/40 border-foreground/10'>
 											<CardContent className='p-4'>
 												<div className='text-3xl font-bold text-foreground mb-1'>
 													1,234
@@ -363,7 +360,7 @@ function App() {
 												</div>
 											</CardContent>
 										</Card>
-										<Card className='bg-background/40 border-white/5'>
+										<Card className='bg-background/40 border-foreground/10'>
 											<CardContent className='p-4'>
 												<div className='text-3xl font-bold text-foreground mb-1'>
 													94%
@@ -383,7 +380,7 @@ function App() {
 
 			{/* Stats Section */}
 			<motion.section
-				className='py-20 px-4 sm:px-6 lg:px-8 border-t border-white/10 relative z-10'
+				className='py-20 px-4 sm:px-6 lg:px-8 border-t border-b border-foreground/10 relative z-10'
 				initial={{ opacity: 0 }}
 				whileInView={{ opacity: 1 }}
 				viewport={{ once: true }}>
@@ -479,9 +476,9 @@ function App() {
 								viewport={{ once: true }}
 								transition={{ delay: index * 0.1 }}
 								whileHover={{ y: -8 }}>
-								<Card className='group h-full glass hover: transition-all duration-50 ease-out cursor-pointer'>
+								<Card className='group h-full bg-foreground/5 hover:bg-foreground/10 transition-all duration-50 ease-out cursor-pointer'>
 									<CardHeader>
-										<div className='w-12 h-12 bg-background/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-background/20 transition-colors'>
+										<div className='w-12 h-12 bg-foreground/10 rounded-xl flex items-center justify-center mb-4 transition-bg'>
 											<feature.icon className='h-6 w-6 text-foreground' />
 										</div>
 										<CardTitle className='text-xl font-semibold text-foreground'>
@@ -501,9 +498,7 @@ function App() {
 			</section>
 
 			{/* Demo Section */}
-			<section
-				id='demo'
-				className='py-24 px-4 sm:px-6 lg:px-8 bg-background/[0.02] relative z-10'>
+			<section id='demo' className='py-24 px-4 sm:px-6 lg:px-8 relative z-10'>
 				<div className='max-w-7xl mx-auto'>
 					<div className='grid lg:grid-cols-2 gap-16 items-center'>
 						<motion.div
@@ -512,10 +507,7 @@ function App() {
 							viewport={{ once: true }}>
 							<h2 className='text-4xl md:text-6xl font-bold mb-8 tracking-tight'>
 								From Raw Data to
-								<span className='gradient-text-accent'>
-									{" "}
-									Beautiful Insights
-								</span>
+								<span className='text-foreground/60'> Beautiful Insights</span>
 							</h2>
 							<p className='text-xl text-muted-foreground mb-10 leading-relaxed font-light'>
 								Watch how VizBoard transforms your spreadsheets into
@@ -536,7 +528,7 @@ function App() {
 										viewport={{ once: true }}
 										transition={{ delay: index * 0.1 }}>
 										<CheckCircle className='h-6 w-6 text-foreground flex-shrink-0' />
-										<span className='text-gray-300 font-medium'>{item}</span>
+										<span className='text-foreground font-medium'>{item}</span>
 									</motion.div>
 								))}
 							</div>
@@ -556,9 +548,9 @@ function App() {
 							initial={{ opacity: 0, x: 50 }}
 							whileInView={{ opacity: 1, x: 0 }}
 							viewport={{ once: true }}>
-							<Card className=''>
-								<CardContent className='p-8'>
-									<div className='bg-background/50 rounded-2xl p-6 mb-6 border border-white/5'>
+							<Card className='bg-foreground/5'>
+								<CardContent className='p-8 bg-foreground/5 rounded-2xl shadow-2xl border border-foreground/10'>
+									<div className='bg-background/50 rounded-2xl p-6 mb-6 border border-foreground/10'>
 										<div className='flex items-center justify-between mb-6'>
 											<div className='text-sm text-muted-foreground font-medium'>
 												Sales Dashboard - Q4 2024
@@ -574,15 +566,15 @@ function App() {
 												<div className='text-3xl font-bold text-foreground'>
 													$247,890
 												</div>
-												<div className='text-green-400 text-sm font-medium bg-green-400/10 px-3 py-1 rounded-full'>
+												<div className='text-green-600 dark:text-green-400  text-sm font-medium bg-green-400/10 px-3 py-1 rounded-full'>
 													+12.5%
 												</div>
 											</div>
-											<div className='h-40 bg-background/30 rounded-xl flex items-end space-x-2 p-4 border border-white/5'>
+											<div className='h-40 bg-background/30 rounded-xl flex items-end space-x-2 p-4 border border-foreground/10'>
 												{[60, 80, 70, 90, 65, 95, 75, 85].map((height, i) => (
 													<motion.div
 														key={i}
-														className='bg-gradient-to-t from-white to-white/60 w-8 rounded-t'
+														className='bg-gradient-to-t from-foreground to-foreground/60 w-8 rounded-t'
 														style={{ height: `${height}%` }}
 														initial={{ height: 0 }}
 														whileInView={{ height: `${height}%` }}
@@ -594,7 +586,7 @@ function App() {
 										</div>
 									</div>
 									<div className='grid grid-cols-2 gap-4'>
-										<Card className='bg-background/50 border-white/5'>
+										<Card className='bg-background/70 border-foreground/10'>
 											<CardContent className='p-4'>
 												<div className='text-foreground text-2xl font-bold mb-1'>
 													94%
@@ -604,7 +596,7 @@ function App() {
 												</div>
 											</CardContent>
 										</Card>
-										<Card className='bg-background/50 border-white/5'>
+										<Card className='bg-background/70 border-foreground/10'>
 											<CardContent className='p-4'>
 												<div className='text-foreground text-2xl font-bold mb-1'>
 													1,234
@@ -633,7 +625,7 @@ function App() {
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true }}>
 						<h2 className='text-4xl md:text-6xl font-bold mb-6 tracking-tight'>
-							Simple <span className='gradient-text-accent'>Pricing</span>
+							Simple Pricing
 						</h2>
 						<p className='text-xl text-muted-foreground max-w-3xl mx-auto font-light mb-8'>
 							Choose the plan that fits your needs. No hidden fees, cancel
@@ -655,7 +647,7 @@ function App() {
 										onCheckedChange={(checked) =>
 											setBilling(checked ? "yearly" : "monthly")
 										}
-										className='mx-2 data-[state=checked]:bg-background/10 data-[state=unchecked]:bg-background/5 border border-white/15  focus:ring-2 focus:ring-white/40 transition-colors duration-200 group-focus:ring-2 group-focus:ring-white/40'
+										className='bg-muted-foreground rounded-full relative'
 										aria-label='Toggle yearly billing'
 									/>
 								</TooltipTrigger>
@@ -673,7 +665,7 @@ function App() {
 								}`}>
 								Yearly
 							</span>
-							<span className='ml-2 px-2 py-0.5 rounded-full bg-green-600/20 text-green-400 text-xs font-semibold hidden sm:inline-block'>
+							<span className='ml-2  hidden sm:inline-block text-green-600 dark:text-green-400  text-xs font-medium bg-green-400/10 px-3 py-1 rounded-full'>
 								Save 20%
 							</span>
 						</div>
@@ -770,9 +762,9 @@ function App() {
 									}}
 									whileHover={{ y: -10, scale: 1.03 }}>
 									<Card
-										className={`h-full  transition-all duration-200 ease-out border-2 ${
+										className={`h-full bg-foreground/5 transition-all duration-200 ease-out border-2 ${
 											plan.highlight
-												? "border-white/30 shadow-2xl scale-105"
+												? "border-white/10 shadow-2xl scale-105"
 												: "border-white/10"
 										} group relative`}>
 										{/* Badge for Pro plan */}
@@ -810,8 +802,8 @@ function App() {
 												{plan.features.map((feature, i) => (
 													<li
 														key={i}
-														className='flex items-center justify-center text-gray-300'>
-														<CheckCircle className='h-5 w-5 text-green-400 mr-2' />
+														className='flex items-center justify-center text-foreground'>
+														<CheckCircle className='h-5 w-5 text-green-600 dark:text-green-400 mr-2' />
 														<span>{feature}</span>
 													</li>
 												))}
@@ -820,8 +812,12 @@ function App() {
 												variant={plan.highlight ? "gradient" : "outline"}
 												size='lg'
 												className={`w-full group-hover:scale-105 transition-transform font-bold ${
-													plan.highlight ? "text-foreground" : "text-foreground"
-												} ${!plan.highlight ? "border-white/20" : ""}`}
+													plan.highlight ? "text-black" : "text-foreground"
+												} ${
+													!plan.highlight
+														? "border-foreground/10 bg-white/5"
+														: ""
+												}`}
 												asChild>
 												<a href='/signup'>{plan.cta}</a>
 											</Button>
@@ -881,17 +877,17 @@ function App() {
 								viewport={{ once: true }}
 								transition={{ delay: index * 0.1 }}
 								whileHover={{ y: -8 }}>
-								<Card className='h-full glass hover: transition-all duration-300'>
+								<Card className='h-full bg-foreground/5 hover: transition-all duration-300'>
 									<CardHeader>
 										<div className='flex space-x-1 mb-4'>
 											{[...Array(5)].map((_, i) => (
 												<Star
 													key={i}
-													className='h-4 w-4 text-foreground fill-current'
+													className='h-4 w-4 text-yellow-500 fill-current'
 												/>
 											))}
 										</div>
-										<CardDescription className='text-gray-300 leading-relaxed text-base'>
+										<CardDescription className='text-muted-foreground leading-relaxed text-base'>
 											{testimonial.content}
 										</CardDescription>
 									</CardHeader>
@@ -955,7 +951,7 @@ function App() {
 			</section>
 
 			{/* Footer */}
-			<footer className='border-t border-white/10 py-20 px-4 sm:px-6 lg:px-8 relative z-10'>
+			<footer className='border-t border-foreground/10 py-20 px-4 sm:px-6 lg:px-8 relative z-10'>
 				<div className='max-w-7xl mx-auto'>
 					<div className='grid md:grid-cols-4 gap-12'>
 						<div className='md:col-span-2'>
@@ -1116,14 +1112,8 @@ function AnimatedBadge() {
 			className='absolute -top-4 left-1/2 -translate-x-1/2 z-10'
 			initial={{ scale: 0.7, opacity: 0, y: -16 }}
 			animate={controls}>
-			<span
-				className='px-3 py-1 rounded-full  border border-white/15 shadow-xl text-xs font-bold'
-				style={{
-					backdropFilter: "blur(20px)",
-					WebkitBackdropFilter: "blur(20px)",
-					background: "rgba(255,255,255,0.07)",
-				}}>
-				<span className='gradient-text-accent'>Most Popular</span>
+			<span className='px-3 py-1 rounded-full border border-white/15 shadow-xl text-xs font-bold bg-green-600 text-white'>
+				Most Popular
 			</span>
 		</motion.div>
 	)
