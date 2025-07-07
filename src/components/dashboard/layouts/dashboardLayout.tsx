@@ -17,6 +17,7 @@ import { Loading } from "@/components/ui/loading"
 import SectionTitle from "@/components/dashboard/widgets/textblocks/sectionTitle"
 import TextBlock from "@/components/dashboard/widgets/textblocks/textBlock"
 import { Grid2x2Plus, Grid2x2X } from "lucide-react"
+import { useLanguage } from "@/contexts/language-context"
 import {
 	Accordion,
 	AccordionContent,
@@ -40,6 +41,7 @@ function DashboardContent() {
 	useSidebar()
 
 	const { resetWidgets } = useWidgetsStore()
+	const { t } = useLanguage()
 	useEffect(() => {
 		if (projectData?.id) {
 			resetWidgets()
@@ -55,16 +57,18 @@ function DashboardContent() {
 	}, [widgets, orderedWidgetIds])
 
 	if (!projectData) {
-		return <Loading text='Loading project data...' />
+		return <Loading text={t("dashboard_loading_project_data")} />
 	}
 	if (isLoading && !useWidgetsStore.getState().hasLoadedOnce) {
-		return <Loading text='Loading widgets...' />
+		return <Loading text={t("dashboard_loading_widgets")} />
 	}
 	if (error) {
 		return (
 			<div className='h-full col-span-full flex flex-col items-center justify-center p-8 text-center text-muted-foreground'>
 				<Grid2x2X className='h-12 w-12 mb-4' />
-				<h3 className='text-xl font-semibold mb-2'>Error loading widgets</h3>
+				<h3 className='text-xl font-semibold mb-2'>
+					{t("dashboard_error_loading_widgets")}
+				</h3>
 			</div>
 		)
 	}
@@ -86,8 +90,9 @@ function DashboardContent() {
 				<div className='h-full col-span-full flex flex-col items-center justify-center p-8 text-center text-muted-foreground'>
 					<Grid2x2Plus className='h-12 w-12 mb-4' />
 					<h3 className='text-xl font-semibold mb-2'>
-						Your {projectData.title} Project has no widgets yet. <br /> Start
-						building your Vizboard.
+						{t("dashboard_no_widgets_title", { project: projectData.title })}
+						<br />
+						{t("dashboard_no_widgets_subtitle")}
 					</h3>
 				</div>
 			) : (

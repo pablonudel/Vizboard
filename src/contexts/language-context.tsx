@@ -16,6 +16,12 @@ interface LanguageContextType {
 // --- Ensure all translation keys (including those with variables) are inside the en/fr objects, not outside ---
 const translations = {
 	en: {
+		// Dashboard Layout
+		dashboard_loading_project_data: "Loading project data...",
+		dashboard_loading_widgets: "Loading widgets...",
+		dashboard_error_loading_widgets: "Error loading widgets",
+		dashboard_no_widgets_title: "Your {project} Project has no widgets yet.",
+		dashboard_no_widgets_subtitle: "Start building your Vizboard.",
 		// Auth/CardWrapper legal and navigation
 		by_clicking_continue_agree: "By clicking continue, you agree to our",
 		terms_of_service: "Terms of Service",
@@ -665,6 +671,13 @@ const translations = {
 		sort_by_date_toast: "Sort by date (most recent)",
 	},
 	fr: {
+		// Dashboard Layout
+		dashboard_loading_project_data: "Chargement des données du projet...",
+		dashboard_loading_widgets: "Chargement des widgets...",
+		dashboard_error_loading_widgets: "Erreur lors du chargement des widgets",
+		dashboard_no_widgets_title:
+			"Votre projet {project} n'a pas encore de widgets.",
+		dashboard_no_widgets_subtitle: "Commencez à créer votre Vizboard.",
 		// Auth/CardWrapper legal and navigation
 		by_clicking_continue_agree: "En cliquant sur continuer, vous acceptez nos",
 		terms_of_service: "Conditions d'utilisation",
