@@ -118,27 +118,15 @@ function App() {
 	}
 
 	return (
-		<div className='min-h-screen bg-black text-white overflow-x-hidden relative'>
+		<div className='min-h-screen bg-background text-foreground overflow-x-hidden relative'>
 			{/* Animated Background Grid */}
 			<div className='fixed inset-0 z-0'>
-				<div className='absolute inset-0 bg-black' />
+				<div className='absolute inset-0 bg-background' />
 				<div className='absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)]' />
 
 				{/* Floating orbs */}
 				<motion.div
-					className='absolute top-1/4 left-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl'
-					animate={{
-						scale: [1, 1.2, 1],
-						opacity: [0.3, 0.5, 0.3],
-					}}
-					transition={{
-						duration: 8,
-						repeat: Infinity,
-						ease: "easeInOut",
-					}}
-				/>
-				<motion.div
-					className='absolute bottom-1/4 right-1/4 w-96 h-96 bg-gray-500/5 rounded-full blur-3xl'
+					className='absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/40 dark:bg-gray-500/70 rounded-full blur-3xl'
 					animate={{
 						scale: [1.2, 1, 1.2],
 						opacity: [0.5, 0.3, 0.5],
@@ -149,11 +137,23 @@ function App() {
 						ease: "easeInOut",
 					}}
 				/>
+				<motion.div
+					className='absolute top-1/4 left-1/4 w-96 h-96 bg-yellow-500/20 dark:bg-yellow-500/40 rounded-full blur-3xl'
+					animate={{
+						scale: [1, 1.2, 1],
+						opacity: [0.3, 0.5, 0.3],
+					}}
+					transition={{
+						duration: 8,
+						repeat: Infinity,
+						ease: "easeInOut",
+					}}
+				/>
 			</div>
 
 			{/* Navigation */}
 			<motion.nav
-				className='fixed top-0 w-full bg-black/50 backdrop-blur-xl border-b border-white/10 z-50'
+				className='fixed top-0 w-full bg-background/50 backdrop-blur-xl border-b border-white/10 z-50'
 				initial={{ y: -100 }}
 				animate={{ y: 0 }}
 				transition={{ type: "spring", stiffness: 100 }}>
@@ -162,8 +162,8 @@ function App() {
 						<motion.div
 							className='flex items-center space-x-3'
 							whileHover={{ scale: 1.05 }}>
-							<div className='w-8 h-8 bg-white rounded-lg flex items-center justify-center'>
-								<BarChart3 className='h-5 w-5 text-black' />
+							<div className='w-8 h-8 bg-background rounded-lg flex items-center justify-center'>
+								<BarChart3 className='h-5 w-5 text-foreground' />
 							</div>
 							<span className='text-xl font-bold gradient-text'>VizBoard</span>
 						</motion.div>
@@ -174,32 +174,17 @@ function App() {
 									key={item}
 									href={`#${item.toLowerCase()}`}
 									onClick={(e) => handleNavClick(e, item.toLowerCase())}
-									className='text-gray-400 hover:text-white transition-colors relative text-sm font-medium'
+									className='text-muted-foreground hover:text-foreground transition-colors relative text-sm font-medium'
 									whileHover={{ y: -2 }}>
 									{item}
 								</motion.a>
 							))}
-							{/* <Button
-								variant='gradient'
-								size='default'
-								className='font-semibold'
-								asChild>
-								<a href='/signup'>Get Started</a>
-							</Button> */}
 							<Separator
 								orientation='vertical'
-								className='h-6 border-l border-white/15'
+								className='h-6 border-l border-muted-foreground/50'
 							/>
 							{/* <div className='h-6 border-l border-white/15 mx-3' /> */}
 							<UserMenu User={session?.user} Status={status} />
-							{/* <Button
-								variant='outline'
-								size='default'
-								className='font-semibold'
-								asChild
-								aria-label='Login'>
-								<a href='/login'>Login</a>
-							</Button> */}
 						</div>
 
 						<Button
@@ -220,7 +205,7 @@ function App() {
 				<AnimatePresence>
 					{isMenuOpen && (
 						<motion.div
-							className='md:hidden bg-black/95 backdrop-blur-xl border-t border-white/10'
+							className='md:hidden bg-background/95 backdrop-blur-xl border-t border-white/10'
 							initial={{ opacity: 0, height: 0 }}
 							animate={{ opacity: 1, height: "auto" }}
 							exit={{ opacity: 0, height: 0 }}>
@@ -229,7 +214,7 @@ function App() {
 									<a
 										key={item}
 										href={`#${item.toLowerCase()}`}
-										className='block text-gray-400 hover:text-white transition-colors py-2'
+										className='block text-muted-foreground hover:text-foreground transition-colors py-2'
 										onClick={(e) => handleNavClick(e, item.toLowerCase())}>
 										{item}
 									</a>
@@ -267,7 +252,7 @@ function App() {
 						<motion.div
 							className='inline-flex items-center space-x-2 glass rounded-full px-4 py-2 mb-8 border border-white/20'
 							variants={itemVariants}>
-							<Sparkles className='h-4 w-4 text-white' />
+							<Sparkles className='h-4 w-4 text-foreground' />
 							<span className='text-sm text-gray-300 font-medium'>
 								Introducing VizBoard 1.0
 							</span>
@@ -282,7 +267,7 @@ function App() {
 						</motion.h1>
 
 						<motion.p
-							className='text-xl md:text-2xl text-gray-400 max-w-4xl mx-auto mb-12 leading-relaxed font-light'
+							className='text-xl md:text-2xl text-muted-foreground max-w-4xl mx-auto mb-12 leading-relaxed font-light'
 							variants={itemVariants}>
 							VizBoard empowers everyone to create stunning data visualizations
 							and interactive dashboards without any technical expertise
@@ -315,25 +300,25 @@ function App() {
 						variants={floatingVariants}
 						animate='animate'>
 						<div className='relative max-w-6xl mx-auto'>
-							<Card className='p-8 glass-strong'>
+							<Card className='p-8'>
 								<div className='flex items-center justify-between mb-6'>
 									<div className='flex space-x-2'>
 										<div className='w-3 h-3 bg-red-500 rounded-full'></div>
 										<div className='w-3 h-3 bg-yellow-500 rounded-full'></div>
 										<div className='w-3 h-3 bg-green-500 rounded-full'></div>
 									</div>
-									<div className='text-sm text-gray-400 font-medium'>
+									<div className='text-sm text-muted-foreground font-medium'>
 										VizBoard Dashboard
 									</div>
 								</div>
 
 								<div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
-									<div className='md:col-span-2 bg-black/40 rounded-2xl p-6 border border-white/5'>
+									<div className='md:col-span-2 bg-background/40 rounded-2xl p-6 border border-white/5'>
 										<div className='flex justify-between items-center mb-6'>
-											<h3 className='text-lg font-semibold text-white'>
+											<h3 className='text-lg font-semibold text-foreground'>
 												Revenue Analytics
 											</h3>
-											<div className='text-green-400 text-sm font-medium bg-green-400/10 px-3 py-1 rounded-full'>
+											<div className='text-green-600 text-sm font-medium bg-green-400/10 px-3 py-1 rounded-full'>
 												+24.5%
 											</div>
 										</div>
@@ -358,32 +343,32 @@ function App() {
 									</div>
 
 									<div className='space-y-4'>
-										<Card className='bg-black/40 border-white/5'>
+										<Card className='bg-background/40 border-white/5'>
 											<CardContent className='p-4'>
-												<div className='text-3xl font-bold text-white mb-1'>
+												<div className='text-3xl font-bold text-foreground mb-1'>
 													$247K
 												</div>
-												<div className='text-gray-400 text-sm'>
+												<div className='text-muted-foreground text-sm'>
 													Total Revenue
 												</div>
 											</CardContent>
 										</Card>
-										<Card className='bg-black/40 border-white/5'>
+										<Card className='bg-background/40 border-white/5'>
 											<CardContent className='p-4'>
-												<div className='text-3xl font-bold text-white mb-1'>
+												<div className='text-3xl font-bold text-foreground mb-1'>
 													1,234
 												</div>
-												<div className='text-gray-400 text-sm'>
+												<div className='text-muted-foreground text-sm'>
 													Active Users
 												</div>
 											</CardContent>
 										</Card>
-										<Card className='bg-black/40 border-white/5'>
+										<Card className='bg-background/40 border-white/5'>
 											<CardContent className='p-4'>
-												<div className='text-3xl font-bold text-white mb-1'>
+												<div className='text-3xl font-bold text-foreground mb-1'>
 													94%
 												</div>
-												<div className='text-gray-400 text-sm'>
+												<div className='text-muted-foreground text-sm'>
 													Satisfaction
 												</div>
 											</CardContent>
@@ -417,10 +402,12 @@ function App() {
 								whileInView={{ y: 0, opacity: 1 }}
 								viewport={{ once: true }}
 								transition={{ delay: index * 0.1 }}>
-								<div className='text-4xl md:text-5xl font-bold text-white mb-2'>
+								<div className='text-4xl md:text-5xl font-bold text-foreground mb-2'>
 									{stat.value}
 								</div>
-								<div className='text-gray-400 font-medium'>{stat.label}</div>
+								<div className='text-muted-foreground font-medium'>
+									{stat.label}
+								</div>
 							</motion.div>
 						))}
 					</div>
@@ -441,7 +428,7 @@ function App() {
 							Powerful
 							<span className='gradient-text-accent'> Features</span>
 						</h2>
-						<p className='text-xl text-gray-400 max-w-3xl mx-auto font-light'>
+						<p className='text-xl text-muted-foreground max-w-3xl mx-auto font-light'>
 							Everything you need to transform raw data into actionable insights
 						</p>
 					</motion.div>
@@ -492,17 +479,17 @@ function App() {
 								viewport={{ once: true }}
 								transition={{ delay: index * 0.1 }}
 								whileHover={{ y: -8 }}>
-								<Card className='group h-full glass hover:glass-strong transition-all duration-50 ease-out cursor-pointer'>
+								<Card className='group h-full glass hover: transition-all duration-50 ease-out cursor-pointer'>
 									<CardHeader>
-										<div className='w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-white/20 transition-colors'>
-											<feature.icon className='h-6 w-6 text-white' />
+										<div className='w-12 h-12 bg-background/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-background/20 transition-colors'>
+											<feature.icon className='h-6 w-6 text-foreground' />
 										</div>
-										<CardTitle className='text-xl font-semibold text-white'>
+										<CardTitle className='text-xl font-semibold text-foreground'>
 											{feature.title}
 										</CardTitle>
 									</CardHeader>
 									<CardContent>
-										<CardDescription className='text-gray-400 leading-relaxed'>
+										<CardDescription className='text-muted-foreground leading-relaxed'>
 											{feature.description}
 										</CardDescription>
 									</CardContent>
@@ -516,7 +503,7 @@ function App() {
 			{/* Demo Section */}
 			<section
 				id='demo'
-				className='py-24 px-4 sm:px-6 lg:px-8 bg-white/[0.02] relative z-10'>
+				className='py-24 px-4 sm:px-6 lg:px-8 bg-background/[0.02] relative z-10'>
 				<div className='max-w-7xl mx-auto'>
 					<div className='grid lg:grid-cols-2 gap-16 items-center'>
 						<motion.div
@@ -530,7 +517,7 @@ function App() {
 									Beautiful Insights
 								</span>
 							</h2>
-							<p className='text-xl text-gray-400 mb-10 leading-relaxed font-light'>
+							<p className='text-xl text-muted-foreground mb-10 leading-relaxed font-light'>
 								Watch how VizBoard transforms your spreadsheets into
 								professional, interactive dashboards in under 5 minutes.
 							</p>
@@ -548,7 +535,7 @@ function App() {
 										whileInView={{ opacity: 1, x: 0 }}
 										viewport={{ once: true }}
 										transition={{ delay: index * 0.1 }}>
-										<CheckCircle className='h-6 w-6 text-white flex-shrink-0' />
+										<CheckCircle className='h-6 w-6 text-foreground flex-shrink-0' />
 										<span className='text-gray-300 font-medium'>{item}</span>
 									</motion.div>
 								))}
@@ -569,11 +556,11 @@ function App() {
 							initial={{ opacity: 0, x: 50 }}
 							whileInView={{ opacity: 1, x: 0 }}
 							viewport={{ once: true }}>
-							<Card className='glass-strong'>
+							<Card className=''>
 								<CardContent className='p-8'>
-									<div className='bg-black/50 rounded-2xl p-6 mb-6 border border-white/5'>
+									<div className='bg-background/50 rounded-2xl p-6 mb-6 border border-white/5'>
 										<div className='flex items-center justify-between mb-6'>
-											<div className='text-sm text-gray-400 font-medium'>
+											<div className='text-sm text-muted-foreground font-medium'>
 												Sales Dashboard - Q4 2024
 											</div>
 											<div className='flex space-x-2'>
@@ -584,14 +571,14 @@ function App() {
 										</div>
 										<div className='space-y-6'>
 											<div className='flex justify-between items-center'>
-												<div className='text-3xl font-bold text-white'>
+												<div className='text-3xl font-bold text-foreground'>
 													$247,890
 												</div>
 												<div className='text-green-400 text-sm font-medium bg-green-400/10 px-3 py-1 rounded-full'>
 													+12.5%
 												</div>
 											</div>
-											<div className='h-40 bg-black/30 rounded-xl flex items-end space-x-2 p-4 border border-white/5'>
+											<div className='h-40 bg-background/30 rounded-xl flex items-end space-x-2 p-4 border border-white/5'>
 												{[60, 80, 70, 90, 65, 95, 75, 85].map((height, i) => (
 													<motion.div
 														key={i}
@@ -607,22 +594,22 @@ function App() {
 										</div>
 									</div>
 									<div className='grid grid-cols-2 gap-4'>
-										<Card className='bg-black/50 border-white/5'>
+										<Card className='bg-background/50 border-white/5'>
 											<CardContent className='p-4'>
-												<div className='text-white text-2xl font-bold mb-1'>
+												<div className='text-foreground text-2xl font-bold mb-1'>
 													94%
 												</div>
-												<div className='text-gray-400 text-sm'>
+												<div className='text-muted-foreground text-sm'>
 													Customer Satisfaction
 												</div>
 											</CardContent>
 										</Card>
-										<Card className='bg-black/50 border-white/5'>
+										<Card className='bg-background/50 border-white/5'>
 											<CardContent className='p-4'>
-												<div className='text-white text-2xl font-bold mb-1'>
+												<div className='text-foreground text-2xl font-bold mb-1'>
 													1,234
 												</div>
-												<div className='text-gray-400 text-sm'>
+												<div className='text-muted-foreground text-sm'>
 													New Customers
 												</div>
 											</CardContent>
@@ -648,7 +635,7 @@ function App() {
 						<h2 className='text-4xl md:text-6xl font-bold mb-6 tracking-tight'>
 							Simple <span className='gradient-text-accent'>Pricing</span>
 						</h2>
-						<p className='text-xl text-gray-400 max-w-3xl mx-auto font-light mb-8'>
+						<p className='text-xl text-muted-foreground max-w-3xl mx-auto font-light mb-8'>
 							Choose the plan that fits your needs. No hidden fees, cancel
 							anytime.
 						</p>
@@ -656,8 +643,8 @@ function App() {
 							<span
 								className={`text-sm font-medium transition-colors duration-200 ${
 									billing === "monthly"
-										? "text-white font-bold"
-										: "text-gray-400"
+										? "text-foreground font-bold"
+										: "text-muted-foreground"
 								}`}>
 								Monthly
 							</span>
@@ -668,7 +655,7 @@ function App() {
 										onCheckedChange={(checked) =>
 											setBilling(checked ? "yearly" : "monthly")
 										}
-										className='mx-2 data-[state=checked]:bg-white/10 data-[state=unchecked]:bg-white/5 border border-white/15 glass-strong focus:ring-2 focus:ring-white/40 transition-colors duration-200 group-focus:ring-2 group-focus:ring-white/40'
+										className='mx-2 data-[state=checked]:bg-background/10 data-[state=unchecked]:bg-background/5 border border-white/15  focus:ring-2 focus:ring-white/40 transition-colors duration-200 group-focus:ring-2 group-focus:ring-white/40'
 										aria-label='Toggle yearly billing'
 									/>
 								</TooltipTrigger>
@@ -681,8 +668,8 @@ function App() {
 							<span
 								className={`text-sm font-medium transition-colors duration-200 ${
 									billing === "yearly"
-										? "text-white font-bold"
-										: "text-gray-400"
+										? "text-foreground font-bold"
+										: "text-muted-foreground"
 								}`}>
 								Yearly
 							</span>
@@ -783,7 +770,7 @@ function App() {
 									}}
 									whileHover={{ y: -10, scale: 1.03 }}>
 									<Card
-										className={`h-full glass-strong transition-all duration-200 ease-out border-2 ${
+										className={`h-full  transition-all duration-200 ease-out border-2 ${
 											plan.highlight
 												? "border-white/30 shadow-2xl scale-105"
 												: "border-white/10"
@@ -791,7 +778,7 @@ function App() {
 										{/* Badge for Pro plan */}
 										{plan.highlight && <AnimatedBadge />}
 										<CardHeader className='text-center'>
-											<CardTitle className='text-2xl font-bold text-white mb-2'>
+											<CardTitle className='text-2xl font-bold text-foreground mb-2'>
 												{plan.name}
 											</CardTitle>
 											{/* Animated price */}
@@ -803,16 +790,16 @@ function App() {
 													exit={{ opacity: 0, y: -10 }}
 													transition={{ duration: 0.3 }}
 													className='flex justify-center items-end mb-4'>
-													<span className='text-5xl font-extrabold text-white'>
+													<span className='text-5xl font-extrabold text-foreground'>
 														${plan.price[billing]}
 													</span>
-													<span className='text-lg text-gray-400 font-medium ml-1'>
+													<span className='text-lg text-muted-foreground font-medium ml-1'>
 														/{billing === "yearly" ? "yr" : "mo"}
 													</span>
 												</motion.div>
 											) : (
 												<div className='flex justify-center items-end mb-4'>
-													<span className='text-3xl font-bold text-white'>
+													<span className='text-3xl font-bold text-foreground'>
 														Custom
 													</span>
 												</div>
@@ -833,7 +820,7 @@ function App() {
 												variant={plan.highlight ? "gradient" : "outline"}
 												size='lg'
 												className={`w-full group-hover:scale-105 transition-transform font-bold ${
-													plan.highlight ? "text-black" : "text-white"
+													plan.highlight ? "text-foreground" : "text-foreground"
 												} ${!plan.highlight ? "border-white/20" : ""}`}
 												asChild>
 												<a href='/signup'>{plan.cta}</a>
@@ -894,13 +881,13 @@ function App() {
 								viewport={{ once: true }}
 								transition={{ delay: index * 0.1 }}
 								whileHover={{ y: -8 }}>
-								<Card className='h-full glass hover:glass-strong transition-all duration-300'>
+								<Card className='h-full glass hover: transition-all duration-300'>
 									<CardHeader>
 										<div className='flex space-x-1 mb-4'>
 											{[...Array(5)].map((_, i) => (
 												<Star
 													key={i}
-													className='h-4 w-4 text-white fill-current'
+													className='h-4 w-4 text-foreground fill-current'
 												/>
 											))}
 										</div>
@@ -911,15 +898,15 @@ function App() {
 									<CardContent>
 										<div className='flex items-center space-x-3'>
 											<Avatar className='w-12 h-12'>
-												<AvatarFallback className='bg-white text-black font-semibold'>
+												<AvatarFallback className='bg-background text-foreground font-semibold'>
 													{testimonial.avatar}
 												</AvatarFallback>
 											</Avatar>
 											<div>
-												<div className='font-semibold text-white'>
+												<div className='font-semibold text-foreground'>
 													{testimonial.name}
 												</div>
-												<div className='text-sm text-gray-400'>
+												<div className='text-sm text-muted-foreground'>
 													{testimonial.role}
 												</div>
 											</div>
@@ -943,7 +930,7 @@ function App() {
 							Ready to Transform Your
 							<span className='gradient-text-accent'> Data?</span>
 						</h2>
-						<p className='text-xl text-gray-400 mb-12 leading-relaxed font-light'>
+						<p className='text-xl text-muted-foreground mb-12 leading-relaxed font-light'>
 							Join over 50,000 companies using VizBoard to make better
 							data-driven decisions.
 						</p>
@@ -973,14 +960,14 @@ function App() {
 					<div className='grid md:grid-cols-4 gap-12'>
 						<div className='md:col-span-2'>
 							<div className='flex items-center space-x-3 mb-6'>
-								<div className='w-8 h-8 bg-white rounded-lg flex items-center justify-center'>
-									<BarChart3 className='h-5 w-5 text-black' />
+								<div className='w-8 h-8 bg-background rounded-lg flex items-center justify-center'>
+									<BarChart3 className='h-5 w-5 text-foreground' />
 								</div>
 								<span className='text-xl font-bold gradient-text'>
 									VizBoard
 								</span>
 							</div>
-							<p className='text-gray-400 mb-8 max-w-md leading-relaxed'>
+							<p className='text-muted-foreground mb-8 max-w-md leading-relaxed'>
 								The data visualization platform that makes analytics accessible
 								to everyone, without requiring technical expertise.
 							</p>
@@ -990,7 +977,7 @@ function App() {
 										<Button
 											variant='ghost'
 											size='icon'
-											className='text-gray-400 hover:text-white'>
+											className='text-muted-foreground hover:text-foreground'>
 											<Icon className='h-5 w-5' />
 										</Button>
 									</motion.div>
@@ -999,12 +986,12 @@ function App() {
 						</div>
 
 						<div>
-							<h3 className='font-semibold mb-6 text-white'>Product</h3>
-							<ul className='space-y-3 text-gray-400'>
+							<h3 className='font-semibold mb-6 text-foreground'>Product</h3>
+							<ul className='space-y-3 text-muted-foreground'>
 								<li>
 									<a
 										href='#features'
-										className='hover:text-white transition-colors font-medium'
+										className='hover:text-foreground transition-colors font-medium'
 										onClick={(e) => handleFooterClick(e, "features")}>
 										Features
 									</a>
@@ -1012,7 +999,7 @@ function App() {
 								<li>
 									<a
 										href='#pricing'
-										className='hover:text-white transition-colors font-medium'
+										className='hover:text-foreground transition-colors font-medium'
 										onClick={(e) => handleFooterClick(e, "pricing")}>
 										Pricing
 									</a>
@@ -1020,14 +1007,14 @@ function App() {
 								<li>
 									<a
 										href='#'
-										className='hover:text-white transition-colors font-medium'>
+										className='hover:text-foreground transition-colors font-medium'>
 										API
 									</a>
 								</li>
 								<li>
 									<a
 										href='#'
-										className='hover:text-white transition-colors font-medium'>
+										className='hover:text-foreground transition-colors font-medium'>
 										Integrations
 									</a>
 								</li>
@@ -1035,33 +1022,33 @@ function App() {
 						</div>
 
 						<div>
-							<h3 className='font-semibold mb-6 text-white'>Support</h3>
-							<ul className='space-y-3 text-gray-400'>
+							<h3 className='font-semibold mb-6 text-foreground'>Support</h3>
+							<ul className='space-y-3 text-muted-foreground'>
 								<li>
 									<a
 										href='#'
-										className='hover:text-white transition-colors font-medium'>
+										className='hover:text-foreground transition-colors font-medium'>
 										Documentation
 									</a>
 								</li>
 								<li>
 									<a
 										href='#'
-										className='hover:text-white transition-colors font-medium'>
+										className='hover:text-foreground transition-colors font-medium'>
 										Tutorials
 									</a>
 								</li>
 								<li>
 									<a
 										href='#'
-										className='hover:text-white transition-colors font-medium'>
+										className='hover:text-foreground transition-colors font-medium'>
 										Contact
 									</a>
 								</li>
 								<li>
 									<a
 										href='#'
-										className='hover:text-white transition-colors font-medium'>
+										className='hover:text-foreground transition-colors font-medium'>
 										Community
 									</a>
 								</li>
@@ -1078,17 +1065,17 @@ function App() {
 						<div className='flex space-x-8 text-sm text-gray-500 mt-4 md:mt-0'>
 							<a
 								href='#'
-								className='hover:text-white transition-colors font-medium'>
+								className='hover:text-foreground transition-colors font-medium'>
 								Privacy
 							</a>
 							<a
 								href='#'
-								className='hover:text-white transition-colors font-medium'>
+								className='hover:text-foreground transition-colors font-medium'>
 								Terms
 							</a>
 							<a
 								href='#'
-								className='hover:text-white transition-colors font-medium'>
+								className='hover:text-foreground transition-colors font-medium'>
 								Cookies
 							</a>
 						</div>
@@ -1130,7 +1117,7 @@ function AnimatedBadge() {
 			initial={{ scale: 0.7, opacity: 0, y: -16 }}
 			animate={controls}>
 			<span
-				className='px-3 py-1 rounded-full glass-strong border border-white/15 shadow-xl text-xs font-bold'
+				className='px-3 py-1 rounded-full  border border-white/15 shadow-xl text-xs font-bold'
 				style={{
 					backdropFilter: "blur(20px)",
 					WebkitBackdropFilter: "blur(20px)",
