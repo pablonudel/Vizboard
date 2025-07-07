@@ -16,6 +16,11 @@ interface LanguageContextType {
 // --- Ensure all translation keys (including those with variables) are inside the en/fr objects, not outside ---
 const translations = {
 	en: {
+		// Auth/CardWrapper legal and navigation
+		by_clicking_continue_agree: "By clicking continue, you agree to our",
+		terms_of_service: "Terms of Service",
+		and: "and",
+		privacy_policy: "Privacy Policy",
 		// WidgetSettingsMenu/WidgetSettingsMenuSimple
 		open_widget_settings: "Open widget settings",
 		edit_widget: "Edit Widget",
@@ -660,6 +665,11 @@ const translations = {
 		sort_by_date_toast: "Sort by date (most recent)",
 	},
 	fr: {
+		// Auth/CardWrapper legal and navigation
+		by_clicking_continue_agree: "En cliquant sur continuer, vous acceptez nos",
+		terms_of_service: "Conditions d'utilisation",
+		and: "et",
+		privacy_policy: "Politique de confidentialité",
 		// WidgetSettingsMenu/WidgetSettingsMenuSimple
 		open_widget_settings: "Ouvrir les paramètres du widget",
 		edit_widget: "Modifier le widget",

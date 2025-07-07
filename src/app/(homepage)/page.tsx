@@ -120,7 +120,7 @@ function App() {
 	return (
 		<div className='min-h-screen bg-background text-foreground overflow-x-hidden relative'>
 			{/* Animated Background Grid */}
-			<div className='fixed inset-0 z-0'>
+			<div className='fixed inset-0 z-0 opacity-50'>
 				{/* Floating orbs */}
 				<motion.div
 					className='absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/40 dark:bg-gray-500/70 rounded-full blur-3xl'
