@@ -11,11 +11,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { signOut } from "next-auth/react"
 import { useLanguage } from "@/contexts/language-context"
-import { useEffect } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Settings as SettingsIcon, LogOut, Check, Folder } from "lucide-react"
-// import { useTheme } from "next-themes"
-import { useRouter } from "next/navigation"
 import { ModeToggle } from "@/components/modetoggle"
 import { Button } from "@/components/ui/button"
 import { LogIn, UserPlus } from "lucide-react"
@@ -32,17 +29,7 @@ interface UserProps {
 }
 
 export function UserMenu({ User, Status }: UserProps) {
-	// const { setTheme } = useTheme()
 	const { t, setLanguage, language } = useLanguage()
-	// const router = useRouter()
-
-	// useEffect(() => {
-	// 	if (!User) {
-	// 		router.push("/login")
-	// 	}
-	// }, [User, router])
-
-	// if (!User) return null
 
 	const handleLogOut = async () => {
 		await signOut({ callbackUrl: "/" })
@@ -112,31 +99,6 @@ export function UserMenu({ User, Status }: UserProps) {
 							</a>
 						</DropdownMenuItem>
 						<DropdownMenuSeparator />
-						{/* <DropdownMenuItem
-			className='hover:bg-accent hover:text-accent-foreground'
-			onClick={() => setTheme("light")}>
-			<div className='flex items-center w-full'>
-			  <Sun className='mr-2 h-4 w-4' />
-			  {t("light_mode")}
-			</div>
-		  </DropdownMenuItem>
-		  <DropdownMenuItem
-			className='hover:bg-accent hover:text-accent-foreground'
-			onClick={() => setTheme("dark")}>
-			<div className='flex items-center w-full'>
-			  <Moon className='mr-2 h-4 w-4' />
-			  {t("dark_mode")}
-			</div>
-		  </DropdownMenuItem>
-		  <DropdownMenuItem
-			className='hover:bg-accent hover:text-accent-foreground'
-			onClick={() => setTheme("system")}>
-			<div className='flex items-center w-full'>
-			  <SettingsIcon className='mr-2 h-4 w-4' />
-			  {t("system_theme")}
-			</div>
-		  </DropdownMenuItem>
-		  <DropdownMenuSeparator /> */}
 						<DropdownMenuItem
 							className='hover:bg-accent hover:text-accent-foreground'
 							onClick={() => setLanguage("en")}>
@@ -188,6 +150,7 @@ export function UserMenu({ User, Status }: UserProps) {
 							{t("register")}
 						</a>
 					</Button>
+					<ModeToggle />
 				</div>
 			)}
 		</>
