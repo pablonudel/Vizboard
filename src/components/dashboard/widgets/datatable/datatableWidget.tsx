@@ -14,6 +14,7 @@ import { Widget } from "@prisma/client"
 import { ScrollArea } from "@radix-ui/react-scroll-area"
 import { Table2 } from "lucide-react"
 import React, { useEffect, useMemo, useState, useCallback } from "react"
+import { useLanguage } from "@/contexts/language-context"
 import { WidgetSettingsMenu } from "../shared"
 import { DataTable } from "./data-table"
 import { getTableColumnsFromSchema } from "./datatableColumns"
@@ -27,6 +28,7 @@ import { Info } from "lucide-react"
 import { Loading } from "@/components/ui/loading"
 
 function DatatableWidget({ widget }: { widget: Widget }) {
+	const { t } = useLanguage()
 	const projectData = useProjectData()
 	const configs = widget.configs as DatatableConfigs | undefined
 
@@ -152,35 +154,47 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 	return (
 		<Card className='bg-muted/50 border-none rounded-md min-w-0 col-span-2'>
 			<CardHeader>
-				<CardTitle className='flex gap-3 items-center justify-between'>
-					<div className='flex gap-3 items-center'>
-						<Table2 />
-						<span className='font-semibold text-lg'>{widget.title}</span>
-						{connectionTitle && (
-							<Badge variant='secondary' className='ml-2'>
-								{connectionTitle}
-							</Badge>
-						)}
-					</div>
-					<div className='flex items-center gap-3'>
-						{widget.description && (
-							<HoverCard>
-								<HoverCardTrigger asChild>
-									<button
-										type='button'
-										className='p-1 rounded-full hover:bg-muted transition-colors focus:outline-none'>
-										<Info className='h-4 w-4 text-primary' />
-									</button>
-								</HoverCardTrigger>
-								<HoverCardContent className='max-w-xs w-96'>
-									{widget.description}
-								</HoverCardContent>
-							</HoverCard>
-						)}
+				<CardTitle className='flex gap-3 items-start md:items-center justify-between'>
+					<div className='flex items-start md:items-center gap-3 grow flex-col md:flex-row'>
+						<div className='flex items-center gap-3 grow'>
+							<div className='flex gap-3 items-center flex-wrap'>
+								<Table2 />
+								<span
+									className='truncate ellipsis block flex-1 min-w-0'
+									style={{ maxWidth: "100%" }}
+									title={widget.title}>
+									{widget.title}
+								</span>
+								{/* <span className='font-semibold truncate text-ellipsis'>
+									{widget.title}
+								</span> */}
+								{connectionTitle && (
+									<Badge variant='secondary' className='ml-2'>
+										{connectionTitle}
+									</Badge>
+								)}
+							</div>
+							{widget.description && (
+								<HoverCard>
+									<HoverCardTrigger asChild>
+										<button
+											type='button'
+											className='p-1 rounded-full hover:bg-muted transition-colors focus:outline-none'>
+											<Info className='h-4 w-4 text-primary' />
+										</button>
+									</HoverCardTrigger>
+									<HoverCardContent className='max-w-xs w-96'>
+										{widget.description}
+									</HoverCardContent>
+								</HoverCard>
+							)}
+						</div>
 						{tables.length > 0 ? (
 							<Select value={selectedTable} onValueChange={setSelectedTable}>
 								<SelectTrigger className='w-[200px]'>
-									{selectedTable ? selectedTable.toUpperCase() : "Select Table"}
+									{selectedTable
+										? selectedTable.toUpperCase()
+										: t("select_table")}
 								</SelectTrigger>
 								<SelectContent>
 									<ScrollArea>
@@ -199,38 +213,41 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 								</SelectContent>
 							</Select>
 						) : (
-							<span className='text-muted-foreground'>No tables available</span>
+							<span className='text-muted-foreground'>
+								{t("no_tables_available")}
+							</span>
 						)}
-						<WidgetSettingsMenu widget={widget} onRefresh={refetch} />
 					</div>
+					<WidgetSettingsMenu widget={widget} onRefresh={refetch} />
 				</CardTitle>
 			</CardHeader>
 			<CardContent>
 				{tables.length === 0 && (
 					<div className='text-muted-foreground w-full text-center'>
-						No tables configured for this widget.
+						{t("no_tables_configured")}
 					</div>
 				)}
 				{tables.length > 0 && shouldFetch && (
 					<>
-						{loading && <Loading text='Loading table data...' />}
+						{loading && <Loading text={t("loading_table_data")} />}
 						{error && (
 							<div className='text-muted-foreground w-full text-center'>
-								We were unable to load the data.
+								{t("unable_to_load_data")}
 								<br />
-								Please try again in a few minutes.
+								{t("try_again_later")}
 							</div>
 						)}
 						{!loading && !error && data && data.length > 0 && (
 							<DataTable
 								columns={columns}
 								data={data}
-								searchPlaceholder={`Search in ${selectedTable}`}
+								tableKey={selectedTable}
+								searchPlaceholder={t("search_in", { table: selectedTable })}
 							/>
 						)}
 						{!loading && !error && data && data.length === 0 && (
 							<div className='text-muted-foreground w-full text-center'>
-								Data not found for this table.
+								{t("data_not_found_for_table")}
 							</div>
 						)}
 					</>

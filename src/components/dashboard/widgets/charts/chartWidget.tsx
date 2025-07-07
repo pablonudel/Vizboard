@@ -130,10 +130,10 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 			className={`bg-muted/50 border-none rounded-md min-w-0 max-h-[448px] flex flex-col ${colSpanClass}`}>
 			<CardHeader>
 				<CardTitle className='flex gap-3 items-center justify-between'>
-					<div className='flex gap-3 items-center'>
+					<div className='flex gap-3 items-center flex-wrap'>
 						{React.createElement(widgetTypeIcon, { className: "h-5 w-5" })}
 						<span
-							className='truncate block flex-1 min-w-0'
+							className='truncate ellipsis block flex-1 min-w-0'
 							style={{ maxWidth: "100%" }}
 							title={widget.title}>
 							{widget.title}

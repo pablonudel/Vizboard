@@ -79,7 +79,12 @@ const TextBlock: React.FC<TextBlockProps> = ({ widget }) => {
 				{/* Toggle solo visible en xl */}
 			</div>
 			<div className='h-full flex flex-col gap-2'>
-				<h2 className='text-lg flex-shrink-0'>{widget.title}</h2>
+				<span
+					className='font-semibold truncate ellipsis block min-w-0'
+					style={{ maxWidth: "100%" }}
+					title={widget.title}>
+					{widget.title}
+				</span>
 				<ScrollArea
 					className='max-h-[290px] pr-4'
 					style={{

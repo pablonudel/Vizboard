@@ -16,6 +16,36 @@ interface LanguageContextType {
 // --- Ensure all translation keys (including those with variables) are inside the en/fr objects, not outside ---
 const translations = {
 	en: {
+		columns: "Columns",
+		search_in: "Search in {table}",
+		// DataTable
+		no_results: "No results.",
+		rows_count: "{filtered} of {total} row(s)",
+		page_of: "Page {page} of {total}",
+		rows: "Rows",
+		rows_per_page: "Rows per page",
+		// DatatableWidget
+		select_table: "Select Table",
+		no_tables_available: "No tables available",
+		no_tables_configured: "No tables configured for this widget.",
+		loading_table_data: "Loading table data...",
+		unable_to_load_data: "We were unable to load the data.",
+		try_again_later: "Please try again in a few minutes.",
+		data_not_found_for_table: "Data not found for this table.",
+		// DatatableWidget
+		select_table: "Select Table",
+		no_tables_available: "No tables available",
+		no_tables_configured: "No tables configured for this widget.",
+		loading_table_data: "Loading table data...",
+		unable_to_load_data: "We were unable to load the data.",
+		try_again_later: "Please try again in a few minutes.",
+		data_not_found_for_table: "Data not found for this table.",
+		// DataTable
+		no_results: "No results.",
+		rows_count: "{filtered} of {total} row(s)",
+		page_of: "Page {page} of {total}",
+		rows: "Rows",
+		rows_per_page: "Rows per page",
 		// AppSidebar navigation
 		layout: "Layout",
 		edit_mode: "Edit Mode",
@@ -614,6 +644,50 @@ const translations = {
 		sort_by_date_toast: "Sort by date (most recent)",
 	},
 	fr: {
+		// Multi-database Widget
+		multi_db_badge: "Multi-Database",
+		multi_db_widget_title: "Multi-Database Table",
+		multi_db_widget_loading: "Loading integrated data...",
+		multi_db_widget_error: "Error loading integrated data",
+		multi_db_widget_no_data: "No data to display.",
+		multi_db_widget_search_placeholder: "Search in {table}",
+		// Multi-database Widget
+		multi_db_badge: "Multi-bases",
+		multi_db_widget_title: "Tableau multi-bases de données",
+		multi_db_widget_loading: "Chargement des données intégrées...",
+		multi_db_widget_error: "Erreur lors du chargement des données intégrées",
+		multi_db_widget_no_data: "Aucune donnée à afficher.",
+		multi_db_widget_search_placeholder: "Rechercher dans {table}",
+		columns: "Colonnes",
+		search_in: "Rechercher dans {table}",
+		// DataTable
+		no_results: "Aucun résultat.",
+		rows_count: "{filtered} sur {total} ligne(s)",
+		page_of: "Page {page} sur {total}",
+		rows: "Lignes",
+		rows_per_page: "Lignes par page",
+		// DatatableWidget
+		select_table: "Sélectionner une table",
+		no_tables_available: "Aucune table disponible",
+		no_tables_configured: "Aucune table configurée pour ce widget.",
+		loading_table_data: "Chargement des données du tableau...",
+		unable_to_load_data: "Impossible de charger les données.",
+		try_again_later: "Veuillez réessayer dans quelques minutes.",
+		data_not_found_for_table: "Aucune donnée trouvée pour cette table.",
+		// DatatableWidget
+		select_table: "Sélectionner une table",
+		no_tables_available: "Aucune table disponible",
+		no_tables_configured: "Aucune table configurée pour ce widget.",
+		loading_table_data: "Chargement des données du tableau...",
+		unable_to_load_data: "Impossible de charger les données.",
+		try_again_later: "Veuillez réessayer dans quelques minutes.",
+		data_not_found_for_table: "Aucune donnée trouvée pour cette table.",
+		// DataTable
+		no_results: "Aucun résultat.",
+		rows_count: "{filtered} sur {total} ligne(s)",
+		page_of: "Page {page} sur {total}",
+		rows: "Lignes",
+		rows_per_page: "Lignes par page",
 		// AppSidebar navigation
 		layout: "Disposition",
 		edit_mode: "Mode édition",

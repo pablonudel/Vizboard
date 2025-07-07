@@ -26,6 +26,7 @@ import {
 	HoverCardTrigger,
 } from "@/components/ui/hover-card"
 import { Info } from "lucide-react"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 // Utility to clean headers
 function cleanHeader(header: string) {
@@ -154,74 +155,99 @@ const IntegratedDatatableWidget = ({
 	return (
 		<Card className='bg-muted/50 border-none rounded-md min-w-0 col-span-2'>
 			<CardHeader>
-				<CardTitle className='flex gap-3 items-center justify-between'>
-					<div className='flex gap-3 items-center'>
-						<Table2 />
-						<span className='font-semibold text-lg'>
-							{widget?.title || t("multi_db_widget_title")}
-						</span>
-						<Badge variant='secondary' className='ml-2'>
-							Multi-Database
-						</Badge>
-					</div>
-					<div className='flex items-center gap-3'>
-						{widget?.description && (
-							<HoverCard>
-								<HoverCardTrigger asChild>
-									<button
-										type='button'
-										className='p-1 rounded-full hover:bg-muted transition-colors focus:outline-none'>
-										<Info className='h-4 w-4 text-primary' />
-									</button>
-								</HoverCardTrigger>
-								<HoverCardContent className='max-w-xs w-96'>
-									{widget.description}
-								</HoverCardContent>
-							</HoverCard>
+				<CardTitle className='flex gap-3 items-start md:items-center justify-between'>
+					<div className='flex items-start md:items-center gap-3 grow flex-col md:flex-row'>
+						<div className='flex items-center gap-3 grow'>
+							<div className='flex gap-3 items-center flex-wrap'>
+								<Table2 />
+								<span
+									className='truncate ellipsis block flex-1 min-w-0'
+									style={{ maxWidth: "100%" }}
+									title={widget.title}>
+									{widget.title}
+								</span>
+								{/* <span className='font-semibold truncate text-ellipsis min-w-0'>
+									{widget?.title || t("multi_db_widget_title")}
+								</span> */}
+								<Badge variant='secondary' className='ml-2'>
+									{t("multi_db_badge")}
+								</Badge>
+							</div>
+							{widget.description && (
+								<HoverCard>
+									<HoverCardTrigger asChild>
+										<button
+											type='button'
+											className='p-1 rounded-full hover:bg-muted transition-colors focus:outline-none'>
+											<Info className='h-4 w-4 text-primary' />
+										</button>
+									</HoverCardTrigger>
+									<HoverCardContent className='max-w-xs w-96'>
+										{widget.description}
+									</HoverCardContent>
+								</HoverCard>
+							)}
+						</div>
+						{tables.length > 0 ? (
+							<Select value={selectedTable} onValueChange={setSelectedTable}>
+								<SelectTrigger className='w-[200px]'>
+									{selectedTable
+										? selectedTable.toUpperCase()
+										: t("select_table")}
+								</SelectTrigger>
+								<SelectContent>
+									<ScrollArea>
+										<div className='max-h-48'>
+											{tables
+												.sort((a, b) =>
+													a.toLowerCase().localeCompare(b.toLowerCase())
+												)
+												.map((table: string, index: number) => (
+													<SelectItem key={index} value={table}>
+														{table.toUpperCase()}
+													</SelectItem>
+												))}
+										</div>
+									</ScrollArea>
+								</SelectContent>
+							</Select>
+						) : (
+							<span className='text-muted-foreground'>
+								{t("no_tables_available")}
+							</span>
 						)}
-						<Select value={selectedTable} onValueChange={setSelectedTable}>
-							<SelectTrigger className='w-[200px]'>
-								{selectedTable
-									? selectedTable.toUpperCase()
-									: "Sélectionnez une table"}
-							</SelectTrigger>
-							<SelectContent>
-								{tables
-									.sort((a, b) =>
-										a.toLowerCase().localeCompare(b.toLowerCase())
-									)
-									.map((table: string, index: number) => (
-										<SelectItem key={index} value={table}>
-											{table.toUpperCase()}
-										</SelectItem>
-									))}
-							</SelectContent>
-						</Select>
-						<WidgetSettingsMenu widget={widget} onRefresh={mutate} />
 					</div>
+					<WidgetSettingsMenu widget={widget} onRefresh={mutate} />
 				</CardTitle>
 			</CardHeader>
 			<CardContent>
 				{!config || !config.connectionIds || tables.length === 0 ? (
 					<div className='text-muted-foreground w-full text-center'>
-						Data not found for this table.
+						{t("data_not_found_for_table")}
 					</div>
 				) : isLoading ? (
-					<Loading text={t("multi_db_widget_loading") || "Loading..."} />
+					<Loading
+						text={
+							t("multi_db_widget_loading") ||
+							t("loading_table_data") ||
+							"Loading..."
+						}
+					/>
 				) : error ? (
 					<div className='text-muted-foreground w-full text-center'>
-						We were unable to load the data.
+						{t("unable_to_load_data")}
 						<br />
-						Please try again in a few minutes.
+						{t("try_again_later")}
 					</div>
 				) : !data || !data.rows || !data.columns ? (
 					<div className='text-muted-foreground w-full text-center'>
-						Data not found for this table.
+						{t("data_not_found_for_table")}
 					</div>
 				) : (
 					<DataTable
 						columns={columns}
 						data={data.rows}
+						tableKey={selectedTable}
 						searchPlaceholder={t("multi_db_widget_search_placeholder", {
 							table: selectedTable,
 						})}

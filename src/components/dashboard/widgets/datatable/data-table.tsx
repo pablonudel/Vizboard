@@ -47,6 +47,7 @@ import {
 	SlidersHorizontal,
 } from "lucide-react"
 import { useState, useMemo } from "react"
+import { useLanguage } from "@/contexts/language-context"
 import { ColumnFilterDialog } from "./ColumnFilterDialog"
 import { jsonSmartFilterFn, numberCustomFilterFn } from "./datatableColumns"
 
@@ -66,7 +67,6 @@ function getMinColWidth(headerText: string) {
 export function DataTable<TData, TValue>({
 	columns,
 	data,
-	searchPlaceholder = "Filter...",
 	tableKey,
 	columnFilters: externalColumnFilters,
 	onColumnFiltersChange,
@@ -81,6 +81,7 @@ export function DataTable<TData, TValue>({
 	columnOrder?: string[]
 	onColumnOrderChange?: (o: string[]) => void
 }) {
+	const { t } = useLanguage()
 	const [sorting, setSorting] = useState<SortingState>([])
 	const [internalColumnFilters, setInternalColumnFilters] =
 		useState<ColumnFiltersState>([])
@@ -185,9 +186,9 @@ export function DataTable<TData, TValue>({
 			key={tableKey ? `${tableKey}-${columns.length}` : undefined}
 			className='space-y-4'>
 			{/* Search & Column Selector */}
-			<div className='flex items-center justify-between gap-2 flex-wrap'>
+			<div className='flex items-center justify-between gap-2'>
 				<Input
-					placeholder={searchPlaceholder}
+					placeholder={t("search_in", { table: String(tableKey) })}
 					value={globalFilter ?? ""}
 					onChange={(event) => setGlobalFilter(String(event.target.value))}
 					className='max-w-sm'
@@ -195,7 +196,7 @@ export function DataTable<TData, TValue>({
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
 						<Button variant='outline' size='sm' className='ml-2'>
-							<SlidersHorizontal className='w-4 h-4 mr-2' /> Columns
+							<SlidersHorizontal className='w-4 h-4 mr-2' /> {t("columns")}
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align='end'>
@@ -428,7 +429,7 @@ export function DataTable<TData, TValue>({
 									<TableCell
 										colSpan={columns.length}
 										className='h-24 text-center'>
-										No results.
+										{t("no_results")}
 									</TableCell>
 								</TableRow>
 							)}
@@ -438,28 +439,33 @@ export function DataTable<TData, TValue>({
 			</div>
 
 			{/* Pagination */}
-			<div className='flex items-center justify-between'>
+			<div className='flex items-center justify-between flex-col gap-3 md:flex-row'>
 				<div className='flex items-center gap-2 h-5'>
 					<div className='text-sm text-muted-foreground ml-auto'>
-						{table.getFilteredRowModel().rows.length} of {data.length} row(s)
+						{t("rows_count", {
+							filtered: String(table.getFilteredRowModel().rows.length),
+							total: String(data.length),
+						})}
 					</div>
 					<Separator
 						orientation='vertical'
 						className='h-full bg-muted-foreground'
 					/>
 					<div className='text-sm text-muted-foreground'>
-						Page {table.getState().pagination.pageIndex + 1} of{" "}
-						{table.getPageCount()}
+						{t("page_of", {
+							page: String(table.getState().pagination.pageIndex + 1),
+							total: String(table.getPageCount()),
+						})}
 					</div>
 				</div>
 				<div className='flex items-center gap-2'>
-					<span className='text-xs text-muted-foreground'>Rows</span>
+					<span className='text-xs text-muted-foreground'>{t("rows")}</span>
 					<Select
 						value={String(table.getState().pagination.pageSize)}
 						onValueChange={(v) => table.setPageSize(Number(v))}>
 						<SelectTrigger
 							className='w-20 h-8 text-xs'
-							aria-label='Rows per page'>
+							aria-label={t("rows_per_page")}>
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
