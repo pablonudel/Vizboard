@@ -239,7 +239,11 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 						description={t("choose_table_from_dropdown")}
 					/>
 				) : !isOnline ? (
-					<WidgetError type='offline' />
+					<WidgetError
+						type="offline"
+						title={t("connection_lost")}
+						description={t("check_internet_connection")}
+					/>
 				) : error ? (
 					<WidgetError
 						type='error'

@@ -9,7 +9,6 @@ import { ChartConfig } from "@/types/dashboard/charts"
 import { Connection } from "@/types/dashboard/shared"
 import { Widget } from "@prisma/client"
 import { BarChart3 } from "lucide-react"
-import { Loading } from "@/components/ui/loading"
 import { WidgetError } from "@/components/ui/WidgetError"
 import { useOnlineStatus } from "@/hooks/useOnlineStatus"
 import { widgets } from "@/lib/widget"
@@ -28,12 +27,14 @@ import {
 	HoverCardContent,
 	HoverCardTrigger,
 } from "@/components/ui/hover-card"
+import { useLanguage } from "@/contexts/language-context"
 
 type ChartWidgetConfigs = ChartConfig & { description?: string }
 
 export function ChartWidget({ widget }: { widget: Widget }) {
 	const projectData = useProjectData()
 	const pathname = usePathname()
+	const { t } = useLanguage()
 	const configs = widget.configs as unknown as ChartWidgetConfigs | undefined
 
 	// Extract configuration
@@ -183,28 +184,51 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 				{/* 1. Configuration check */}
 				{!shouldFetch && (
 					<WidgetError
-						type='configuration'
-						message='Chart configuration incomplete.'
+						type="configuration"
+						title={t("configuration_incomplete")}
+						description={t("chart_widget_error_loading_dashboard", { error: "Configuration missing" })}
 					/>
 				)}
 
 				{shouldFetch && (
 					<>
 						{/* 2. Offline state - no cached data when offline */}
-						{!isOnline && <WidgetError type='offline' />}
+						{!isOnline && (
+							<WidgetError
+								type="offline"
+								title={t("connection_lost")}
+								description={t("check_internet_connection")}
+							/>
+						)}
 
 						{/* 3. Loading state (only when online) */}
-						{isOnline && loading && <Loading text='Loading chart data...' />}
+						{isOnline && loading && (
+							<WidgetError
+								type="loading"
+								title={t("loading_table_data")}
+								description={t("please_wait_while_loading")}
+							/>
+						)}
 
 						{/* 4. Fetch error (only when online) */}
-						{isOnline && error && <WidgetError type='fetch' />}
+						{isOnline && error && (
+							<WidgetError
+								type="error"
+								title={t("unable_to_load_data")}
+								description={t("data_fetch_failed_check_connection")}
+							/>
+						)}
 
 						{/* 5. No data (only when online and no error) */}
 						{isOnline &&
 							!loading &&
 							!error &&
 							(!chartData || chartData.length === 0) && (
-								<WidgetError type='no-data' />
+								<WidgetError
+									type="no-data"
+									title={t("no_data_available")}
+									description={t("table_contains_no_records")}
+								/>
 							)}
 
 						{/* 6. Success - render chart (only when online) */}
@@ -243,8 +267,9 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 									)}
 									{!["bar", "line", "area"].includes(chartType) && (
 										<WidgetError
-											type='configuration'
-											message={`Chart type "${chartType}" is not supported yet.`}
+											type="configuration"
+											title={t("configuration_incomplete")}
+											description={`Chart type "${chartType}" is not supported yet.`}
 										/>
 									)}
 								</>
