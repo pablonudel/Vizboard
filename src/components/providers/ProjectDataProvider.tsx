@@ -4,6 +4,7 @@ import type { ProjectData } from "@/types/dashboard/shared"
 import { createContext, ReactNode, useContext } from "react"
 import { useSession } from "next-auth/react"
 import useSWR from "swr"
+import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
 
 interface ProjectDataProviderProps {
 	initialProjectData: ProjectData
@@ -37,10 +38,11 @@ export function ProjectDataProvider({
 			}
 		},
 		{
+			...WIDGET_SWR_CONFIG,
+			// ProjectDataProvider specific overrides
 			fallbackData: initialProjectData,
-			revalidateOnFocus: true,
-			revalidateOnReconnect: true,
-			refreshInterval: 120000, // 2 minutos en milisegundos
+			revalidateOnFocus: true, // Project data can be refreshed on focus
+			refreshInterval: 120000, // 2 minutes for project data
 		}
 	)
 	return (

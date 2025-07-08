@@ -27,6 +27,7 @@ import {
 import { Widget } from "@prisma/client"
 import React, { useEffect, useMemo, useState } from "react"
 import useSWR from "swr"
+import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
 import {
 	Card,
 	CardContent,
@@ -167,7 +168,8 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 				throw new Error("Failed to fetch schema")
 			}
 			return response.json()
-		}
+		},
+		WIDGET_SWR_CONFIG
 	)
 
 	const availableTables = useMemo(() => {

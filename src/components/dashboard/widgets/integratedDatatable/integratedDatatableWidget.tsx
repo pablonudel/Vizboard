@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react"
 import { Loading } from "@/components/ui/loading"
-import useSWR from "swr"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Table2 } from "lucide-react"
 import { WidgetSettingsMenu } from "../shared"
@@ -27,6 +26,7 @@ import {
 } from "@/components/ui/hover-card"
 import { Info } from "lucide-react"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { useIntegratedTableData } from "@/hooks/useIntegratedTableData"
 
 // Utility to clean headers
 function cleanHeader(header: string) {
@@ -104,17 +104,19 @@ const IntegratedDatatableWidget = ({
 		{ id: string; value: unknown }[]
 	>([])
 
-	const { data, error, isLoading, mutate } = useSWR(
-		config && config.connectionIds && selectedTable
-			? ["/api/integrated-datatable", { ...config, table: selectedTable }]
-			: null,
-		([url, body]) =>
-			fetch(url, {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify(body),
-			}).then((res) => res.json())
+	const projectId = projectData?.id
+
+	const shouldFetch = Boolean(
+		projectId && selectedTable && config?.connectionIds?.length
 	)
+
+	// Use the integrated table data hook with unified configuration
+	const { data, loading, error, refetch } = useIntegratedTableData({
+		projectId: shouldFetch ? projectId : undefined,
+		tableName: shouldFetch ? selectedTable : undefined,
+		connectionIds: shouldFetch ? config.connectionIds : undefined,
+		resetKey: `${projectId}-${selectedTable}-integrated`,
+	})
 
 	// Get schema from the first connection as reference
 	const schema: TableSchema | undefined = useMemo(() => {
@@ -145,8 +147,16 @@ const IntegratedDatatableWidget = ({
 				projectData.schemas?.[config.connectionIds[0]],
 				selectedTable
 			)
-		} else if (data && data.columns) {
-			baseCols = getIntegratedColumns(data.columns)
+		} else if (data && Array.isArray(data)) {
+			// For integrated data, we need to extract columns from the data structure
+			// Since data is now T[] | null, we need to infer columns from the first row
+			const firstRow = data[0]
+			if (firstRow && typeof firstRow === "object") {
+				const dataColumns = Object.keys(firstRow).filter(
+					(key) => key !== "dbsource"
+				)
+				baseCols = getIntegratedColumns(["dbsource", ...dataColumns])
+			}
 		}
 		const cols = withSourceColumn(baseCols, sourceNames)
 		return cols
@@ -217,7 +227,7 @@ const IntegratedDatatableWidget = ({
 							</span>
 						)}
 					</div>
-					<WidgetSettingsMenu widget={widget} onRefresh={mutate} />
+					<WidgetSettingsMenu widget={widget} onRefresh={refetch} />
 				</CardTitle>
 			</CardHeader>
 			<CardContent>
@@ -225,7 +235,7 @@ const IntegratedDatatableWidget = ({
 					<div className='text-muted-foreground w-full text-center'>
 						{t("data_not_found_for_table")}
 					</div>
-				) : isLoading ? (
+				) : loading ? (
 					<Loading
 						text={
 							t("multi_db_widget_loading") ||
@@ -239,14 +249,14 @@ const IntegratedDatatableWidget = ({
 						<br />
 						{t("try_again_later")}
 					</div>
-				) : !data || !data.rows || !data.columns ? (
+				) : !data || !Array.isArray(data) || data.length === 0 ? (
 					<div className='text-muted-foreground w-full text-center'>
 						{t("data_not_found_for_table")}
 					</div>
 				) : (
 					<DataTable
 						columns={columns}
-						data={data.rows}
+						data={data}
 						tableKey={selectedTable}
 						searchPlaceholder={t("multi_db_widget_search_placeholder", {
 							table: selectedTable,

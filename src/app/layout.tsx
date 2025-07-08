@@ -10,32 +10,31 @@ import React from "react"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "VizBoard",
-  description: "Create and manage your data visualizations",
+	title: "VizBoard",
+	description: "Create and manage your data visualizations",
 }
 
 export default function RootLayout({
-  children,
+	children,
 }: {
-  children: React.ReactNode
+	children: React.ReactNode
 }) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
-        <LanguageProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <SessionProviderContext>
-                {children}
-                <Toaster />
-            </SessionProviderContext>
-          </ThemeProvider>
-        </LanguageProvider>
-      </body>
-    </html>
-  )
+	return (
+		<html lang='en' suppressHydrationWarning>
+			<body className={inter.className}>
+				<LanguageProvider>
+					<ThemeProvider
+						attribute='class'
+						defaultTheme='system'
+						enableSystem
+						disableTransitionOnChange>
+						<SessionProviderContext>
+							{children}
+							<Toaster />
+						</SessionProviderContext>
+					</ThemeProvider>
+				</LanguageProvider>
+			</body>
+		</html>
+	)
 }

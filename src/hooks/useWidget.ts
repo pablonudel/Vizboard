@@ -1,5 +1,6 @@
 import { Widget } from "@prisma/client"
 import useSWR from "swr"
+import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
 
 /**
  * Fetches a widget by its ID from the API.
@@ -29,10 +30,11 @@ export function useWidget(widgetId: string | null) {
 		widgetId ? [`/api/widgets/${widgetId}`, widgetId] : null,
 		() => fetchWidget(widgetId!),
 		{
-			refreshInterval: 0,
-			revalidateOnFocus: false,
-			revalidateOnReconnect: false,
-			dedupingInterval: 100,
+			...WIDGET_SWR_CONFIG,
+			// Override specific settings for widget fetching
+			refreshInterval: 0, // No auto-refresh for widget metadata
+			revalidateOnReconnect: false, // Widget metadata is less critical
+			dedupingInterval: 100, // Faster deduping for widget operations
 		}
 	)
 

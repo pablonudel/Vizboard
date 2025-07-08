@@ -1,4 +1,4 @@
-import { REVALIDATE_SECONDS } from "@/lib/revalidate"
+import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
 import {
 	TableDataWithSchemaResult,
 	UseTableDataWithSchemaOptions,
@@ -144,14 +144,7 @@ export function useTableDataWithSchema<T = unknown>({
 	const { data, error, isLoading, mutate } = useSWR(
 		swrKey,
 		(key) => fetcher(key[0]),
-		{
-			revalidateOnFocus: false,
-			revalidateOnReconnect: true,
-			dedupingInterval: 2000,
-			errorRetryCount: 2,
-			shouldRetryOnError: (error) => error.status >= 500,
-			refreshInterval: REVALIDATE_SECONDS * 1000,
-		}
+		WIDGET_SWR_CONFIG
 	)
 
 	const refetch = useCallback(() => {

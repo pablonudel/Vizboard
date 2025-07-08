@@ -24,6 +24,7 @@ import { ChartConfig } from "@/types/dashboard/charts"
 import { Widget } from "@prisma/client"
 import React, { useEffect, useMemo, useState } from "react"
 import useSWR from "swr"
+import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
 import {
 	Card,
 	CardContent,
@@ -156,7 +157,8 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 				throw new Error("Failed to fetch schema")
 			}
 			return response.json()
-		}
+		},
+		WIDGET_SWR_CONFIG
 	)
 
 	const availableTables = useMemo(() => {

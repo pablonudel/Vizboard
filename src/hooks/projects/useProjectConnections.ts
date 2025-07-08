@@ -1,4 +1,5 @@
 import useSWR from "swr"
+import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
 
 /**
  * Fetches the list of database connections for a given projectId from the API.
@@ -15,7 +16,8 @@ export function useProjectConnections(projectId: string) {
 		projectId && projectId.trim() !== ""
 			? `/api/listconnections?projectId=${projectId}`
 			: null,
-		fetcher
+		fetcher,
+		WIDGET_SWR_CONFIG
 	)
 	return {
 		connections: data?.connections || [],
