@@ -14,11 +14,13 @@ import {
 } from "@/components/ui/accordion"
 import { Loading } from "@/components/ui/loading"
 import { Grid2x2Plus } from "lucide-react"
+import { useLanguage } from "@/contexts/language-context"
 
 import { NavBar } from "@/components/navbar"
 import type { Widget } from "@/types/dashboard/shared"
 
 export default function PublicDashboardLayout() {
+	const { t } = useLanguage()
 	const projectData = useProjectData()
 	if (!projectData) {
 		return <Loading text='Loading project data...' />
@@ -48,7 +50,7 @@ export default function PublicDashboardLayout() {
 						<div className='min-h-[calc(100vh-6rem)] flex flex-col items-center justify-center p-8 text-center text-muted-foreground'>
 							<Grid2x2Plus className='h-12 w-12 mb-4' />
 							<h3 className='text-xl font-semibold mb-2'>
-								A new Vizboard is comming soon!
+								{t("new_vizboard_coming_soon")}
 							</h3>
 						</div>
 					) : (

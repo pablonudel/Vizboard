@@ -35,7 +35,7 @@ export function BarChartWidget({
 	const { theme } = useTheme()
 	const isDark = theme === "dark" || theme === "system"
 
-	// Controlled brush: ALWAYS initializes with the first 10, and allows expanding/navigating
+	// Controlled brush: initializes with the first 10, and allows expanding/navigating
 	const safeData = React.useMemo(() => {
 		if (!Array.isArray(data)) return []
 		return data.filter((d) => {

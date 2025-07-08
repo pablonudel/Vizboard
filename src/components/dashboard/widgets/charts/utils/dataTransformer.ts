@@ -1,7 +1,5 @@
 import { ChartConfig, ChartDataPoint } from "@/types/dashboard/charts"
 
-// Transform database data to chart data format
-
 export function transformToChartData(
 	dbData: Record<string, unknown>[],
 	config: ChartConfig
@@ -13,7 +11,7 @@ export function transformToChartData(
 	// Helper to normalize a row to a chart point
 	function normalizeRow(row: Record<string, unknown>): ChartDataPoint {
 		const chartPoint: ChartDataPoint = {}
-		// Set X-axis value (category/label)
+		// Set X-axis value
 		const xValue = row[config.xAxisColumn]
 		if (typeof xValue === "number") {
 			chartPoint[config.xAxisColumn] = isFinite(xValue) ? xValue : ""
@@ -27,7 +25,7 @@ export function transformToChartData(
 		} else {
 			chartPoint[config.xAxisColumn] = ""
 		}
-		// Set Y-axis values (numeric data)
+		// Set Y-axis values
 		config.yAxisColumns.forEach((column) => {
 			let value = row[column]
 			if (value === null || value === undefined) value = 0
@@ -45,7 +43,7 @@ export function transformToChartData(
 		return chartPoint
 	}
 
-	// Filter out invalid points (X is null/undefined/NaN, or all Y are null/NaN)
+	// Filter out invalid points
 	const normalized = dbData.map(normalizeRow).filter((point) => {
 		const x = point[config.xAxisColumn]
 		// X must be string or number, not empty string, not NaN
@@ -56,7 +54,7 @@ export function transformToChartData(
 			(typeof x === "number" && !isFinite(x))
 		)
 			return false
-		// At least one Y must be a finite number (not always zero)
+		// At least one Y must be a finite number
 		return config.yAxisColumns.some(
 			(col) => typeof point[col] === "number" && isFinite(point[col])
 		)
@@ -68,10 +66,8 @@ export function transformToChartData(
 
 	/// Group by X and apply aggregation (sum or average)
 	// groupAggregation can be 'sum' (default) or 'average'
-	// @ts-expect-error: groupAggregation is optional and not in ChartConfig base type
 	const aggregation: "sum" | "average" =
 		config.groupAggregation === "average" ? "average" : "sum"
-	// For average, we need to count occurrences per X value
 	const grouped: Record<string, ChartDataPoint & { __count?: number }> = {}
 	normalized.forEach((point) => {
 		const x = point[config.xAxisColumn]
@@ -104,7 +100,7 @@ export function transformToChartData(
 	return Object.values(grouped)
 		.map((point) => {
 			const safePoint: ChartDataPoint = { ...point }
-			// X seguro: fuerza SIEMPRE a string
+			// Safe X: ALWAYS force to string
 			safePoint[config.xAxisColumn] = String(
 				safePoint[config.xAxisColumn] ?? ""
 			)

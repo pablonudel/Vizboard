@@ -347,8 +347,7 @@ export function ColumnFilterDialog({
 						: "max-w-[500px]"
 				}`}
 				onOpenAutoFocus={(e) => e.preventDefault()}
-				onClick={(e) => e.stopPropagation()} // Prevent dialog from closing on content click
-			>
+				onClick={(e) => e.stopPropagation()}>
 				<DialogHeader>
 					<DialogTitle className='flex items-center gap-2'>
 						<ListFilter className='h-4 w-4' />

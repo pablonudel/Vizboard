@@ -22,6 +22,7 @@ const translations = {
 		dashboard_error_loading_widgets: "Error loading widgets",
 		dashboard_no_widgets_title: "Your {project} Project has no widgets yet.",
 		dashboard_no_widgets_subtitle: "Start building your Vizboard.",
+		new_vizboard_coming_soon: "A new Vizboard is coming soon!",
 		// Auth/CardWrapper legal and navigation
 		by_clicking_continue_agree: "By clicking continue, you agree to our",
 		terms_of_service: "Terms of Service",
@@ -716,6 +717,7 @@ const translations = {
 		dashboard_no_widgets_title:
 			"Votre projet {project} n'a pas encore de widgets.",
 		dashboard_no_widgets_subtitle: "Commencez à créer votre Vizboard.",
+		new_vizboard_coming_soon: "Un nouveau Vizboard arrive bientôt !",
 		// Auth/CardWrapper legal and navigation
 		by_clicking_continue_agree: "En cliquant sur continuer, vous acceptez nos",
 		terms_of_service: "Conditions d'utilisation",

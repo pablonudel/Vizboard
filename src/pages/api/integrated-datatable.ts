@@ -63,7 +63,7 @@ export default async function handler(
 					allRows = allRows.concat(rowsWithSource)
 				}
 			} catch {
-				// Silenciar errores individuales de conexiones
+				// Silence individual connection errors
 			}
 		}
 		// Unify columns

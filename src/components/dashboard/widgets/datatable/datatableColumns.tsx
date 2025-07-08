@@ -7,7 +7,7 @@ function mapDbTypeToColumnType(type: unknown) {
 		return "date"
 	}
 	if (t.includes("array") || t.endsWith("[]")) return "array"
-	// Detectar tipos JSON/object
+
 	if (t === "json" || t === "jsonb" || t === "object") {
 		return "json"
 	}
@@ -25,7 +25,6 @@ function mapDbTypeToColumnType(type: unknown) {
 	}
 }
 
-// Filtro robusto para JSON/object: siempre filtra por substring en el JSON.stringify o string plano
 export const jsonSmartFilterFn = (
 	row: { getValue: (colId: string) => unknown },
 	columnId: string,
@@ -55,12 +54,7 @@ export const jsonSmartFilterFn = (
 	return str.toLowerCase().includes(String(filterValue).toLowerCase())
 }
 
-// Puedes definir overrides por nombre de columna si quieres
-const columnOverrides: Record<string, Partial<ColumnDef<unknown, unknown>>> = {
-	// email: { size: 220, enableSorting: true },
-}
-
-// Utilidad para calcular el ancho mínimo de columna (compartida con data-table.tsx)
+// Utility to calculate minimum column width (shared with data-table.tsx)
 function getMinColWidth(headerText: string) {
 	return Math.max(96, headerText.length * 10 + 24 + 20 + 12 + 24)
 }
@@ -147,14 +141,14 @@ export const arrayFilterFn = (
 	return true
 }
 
-// Filtro personalizado para fechas (rango inclusivo)
+// Custom filter for dates (inclusive range)
 export const dateRangeFilterFn = (
 	row: { getValue: (colId: string) => unknown },
 	columnId: string,
 	filterValue: string | null
 ) => {
 	if (!filterValue) return true
-	// filterValue: "YYYY-MM-DD,YYYY-MM-DD" o "YYYY-MM-DD"
+	// filterValue: "YYYY-MM-DD,YYYY-MM-DD" or "YYYY-MM-DD"
 	const [from, to] = filterValue.split(",")
 	if (!from) return true
 	const cellValue = row.getValue(columnId)
@@ -174,7 +168,7 @@ export function getTableColumnsFromSchema(
 	columnWidths: Record<string, number> = {}
 ): ColumnDef<unknown, unknown>[] {
 	const table = dbSchema?.[tableName] as { columns?: unknown } | undefined
-	// Permitir columns como array o como objeto {col1: {...}, col2: {...}}
+	// Allow columns as array or as object {col1: {...}, col2: {...}}
 	let columnsArr: Array<Record<string, unknown>> = []
 	if (Array.isArray(table?.columns)) {
 		columnsArr = table?.columns as Array<Record<string, unknown>>
@@ -189,7 +183,7 @@ export function getTableColumnsFromSchema(
 			const dataType = typeof col.dataType === "string" ? col.dataType : ""
 			const columnType = mapDbTypeToColumnType(dataType)
 
-			const meta = { ...(columnOverrides[name]?.meta || {}) }
+			const meta = {}
 			let cell: (info: CellContext<unknown, unknown>) => React.ReactNode
 
 			if (columnType === "array") {
@@ -235,8 +229,8 @@ export function getTableColumnsFromSchema(
 				dataType.toLowerCase() === "object" ||
 				dataType.toLowerCase() === "jsonb"
 			) {
-				// NUEVA ESTRATEGIA: Convertir JSON a string para usar filtro nativo de TanStack
-				// El accessorFn convierte el valor JSON a string para que el filtro string funcione
+				// NEW STRATEGY: Convert JSON to string to use TanStack's native filter
+				// The accessorFn converts JSON value to string so the string filter works
 				const accessorFn = (row: unknown) => {
 					const r = row as Record<string, unknown>
 					const value = r[name]
@@ -259,7 +253,7 @@ export function getTableColumnsFromSchema(
 				}
 
 				cell = (info) => {
-					const value = info.getValue() // Este será el string del accessorFn
+					const value = info.getValue() // This will be the string from accessorFn
 					const str = typeof value === "string" ? value : String(value)
 					const width = info.column?.getSize?.() || columnWidths[name] || 180
 					return (
@@ -280,16 +274,15 @@ export function getTableColumnsFromSchema(
 
 				const colDef: ColumnDef<unknown, unknown> = {
 					id: name,
-					accessorFn, // Solo accessorFn, no accessorKey para evitar conflictos
+					accessorFn, // Only accessorFn, no accessorKey to avoid conflicts
 					header: name.toUpperCase(),
 					cell,
 					size: columnWidths[name] || 180,
 					minSize: getMinColWidth(name.toUpperCase()),
 					enableResizing: true,
-					// SIN filterFn personalizado - usar el filtro string por defecto de TanStack
+					// WITHOUT custom filterFn - use TanStack's default string filter
 					enableColumnFilter: true,
-					meta: { ...meta, type: "string" }, // Tipo string para usar UI de string
-					...columnOverrides[name],
+					meta: { ...meta, type: "string" }, // String type to use string UI
 				}
 
 				return colDef
@@ -303,7 +296,7 @@ export function getTableColumnsFromSchema(
 					const value = info.getValue()
 					return typeof value === "number" ? value : Number(value)
 				}
-				// El filtro se asigna en la lógica final
+				// The filter is assigned in final logic
 			} else if (columnType === "string") {
 				cell = (info) => {
 					const value = info.getValue()
@@ -358,44 +351,43 @@ export function getTableColumnsFromSchema(
 				}
 			}
 
-			// Header simple como string para que el dropdown de columns funcione
+			// Simple header as string so the columns dropdown works
 			const header = name.toUpperCase()
-			// Forzar minSize dinámico según el largo del header, icono y resizer
+			// Force dynamic minSize based on header length, icon and resizer
 			const minSize = getMinColWidth(header)
 
-			// Solo crear colDef aquí si no es JSON/object/jsonb
+			// Only create colDef here if it's not JSON/object/jsonb
 			if (
 				dataType.toLowerCase() !== "json" &&
 				dataType.toLowerCase() !== "object" &&
 				dataType.toLowerCase() !== "jsonb"
 			) {
 				const colDef: ColumnDef<unknown, unknown> = {
-					accessorKey: name, // solo accessorKey, nunca accessorFn
+					accessorKey: name, // only accessorKey, never accessorFn
 					header: name.toUpperCase(),
 					cell,
 					size: columnWidths[name] || 180,
 					minSize,
 					enableResizing: true,
-					enableColumnFilter: true, // Habilitar filtro por defecto
-					meta, // Meta inicial, se corregirá abajo según el tipo
-					...columnOverrides[name],
+					enableColumnFilter: true, // Enable filter by default
+					meta, // Initial meta, will be corrected below based on type
 				}
 
-				// Asignar filtro específico según el tipo
+				// Assign specific filter based on type
 				if (columnType === "number") {
 					colDef.filterFn = numberCustomFilterFn
 					colDef.meta = { ...colDef.meta, type: "number" }
 				} else if (columnType === "array") {
 					colDef.filterFn = arrayFilterFn
-					colDef.meta = { ...colDef.meta, type: "string" } // Array se trata como string en TanStack
+					colDef.meta = { ...colDef.meta, type: "string" } // Array is treated as string in TanStack
 				} else if (columnType === "date") {
 					colDef.filterFn = dateRangeFilterFn
 					colDef.meta = { ...colDef.meta, type: "date" }
 				} else if (columnType === "boolean") {
-					// Boolean usa el filtro por defecto, solo necesita el tipo correcto
+					// Boolean uses default filter, only needs correct type
 					colDef.meta = { ...colDef.meta, type: "boolean" }
 				} else {
-					// String y otros tipos usan filtro por defecto
+					// String and other types use default filter
 					colDef.meta = { ...colDef.meta, type: "string" }
 				}
 

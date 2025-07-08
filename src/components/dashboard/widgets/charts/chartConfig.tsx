@@ -251,7 +251,6 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 			mode === "create" &&
 			availableConnections.length > 0
 		) {
-			// For new widgets, auto-select the first available connection
 			setSelectedConnectionId(availableConnections[0].id)
 			setSelectedTable("")
 			setXAxisColumn("")
@@ -343,7 +342,6 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 		const filteredYAxisColumns = yAxisColumns.filter((col) =>
 			numericColumns.includes(col)
 		)
-		// Preserves the value of expanded if it exists in the current widget
 		let expanded: boolean | undefined = undefined
 		if (
 			currentWidget &&

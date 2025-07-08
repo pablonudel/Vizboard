@@ -84,7 +84,6 @@ function DashboardContent() {
 					<UserMenu User={session?.user} Status={status} />
 				</div>
 			</header>
-			{/* Pass projectId explicitly to ConfigDialog for correct widget creation in empty dashboards */}
 			<ConfigDialog projectId={projectData.id} />
 			{showNoWidgets ? (
 				<div className='h-full col-span-full flex flex-col items-center justify-center p-8 text-center text-muted-foreground'>

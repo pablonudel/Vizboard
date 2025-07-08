@@ -172,13 +172,12 @@ export function DataTable<TData, TValue>({
 		},
 		initialState: {
 			pagination: {
-				pageSize: 20, // Change default value to 20
+				pageSize: 20,
 			},
 		},
 		enableSorting: true,
 		enableColumnResizing: true,
 		columnResizeMode: "onChange",
-		// The default globalFilterFn of TanStack Table will use the column's filterFn if defined
 	})
 
 	return (

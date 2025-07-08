@@ -13,13 +13,13 @@ interface UseIntegratedTableDataOptions {
 
 interface IntegratedTableDataResult<T = Record<string, unknown>> {
 	data: T[] | null
-	tableSchema: TableSchema | null // Mantener compatibilidad con useTableDataWithSchema
-	fullSchema: Record<string, TableSchema> | null // Mantener compatibilidad con useTableDataWithSchema
+	tableSchema: TableSchema | null // Maintain compatibility with useTableDataWithSchema
+	fullSchema: Record<string, TableSchema> | null // Maintain compatibility with useTableDataWithSchema
 	loading: boolean
 	error: string | null
 	refetch: () => void
-	lastIntrospectionAt?: string // Mantener compatibilidad
-	isStale?: boolean // Mantener compatibilidad
+	lastIntrospectionAt?: string // Maintain compatibility
+	isStale?: boolean // Maintain compatibility
 }
 
 /**
