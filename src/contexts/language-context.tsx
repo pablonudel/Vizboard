@@ -27,7 +27,7 @@ const translations = {
 		terms_of_service: "Terms of Service",
 		and: "and",
 		privacy_policy: "Privacy Policy",
-		// WidgetSettingsMenu/WidgetSettingsMenuSimple
+		// WidgetSettingsMenu
 		open_widget_settings: "Open widget settings",
 		edit_widget: "Edit Widget",
 		delete_widget: "Delete Widget",
@@ -43,6 +43,17 @@ const translations = {
 		delete: "Delete",
 		refresh_data: "Refresh Data",
 		refreshing: "Refreshing...",
+		refresh_success: "Data refreshed successfully",
+		refresh_error: "Failed to refresh data",
+
+		// Toast messages for refresh functionality
+		data_refreshed_successfully: "Data refreshed successfully",
+		widget_data_updated:
+			"Widget data has been updated with the latest information.",
+		failed_to_refresh_data: "Failed to refresh data",
+		refresh_error_try_again:
+			"There was an error refreshing the data. Please try again.",
+
 		columns: "Columns",
 		search_in: "Search in {table}",
 		// DataTable
@@ -710,7 +721,7 @@ const translations = {
 		terms_of_service: "Conditions d'utilisation",
 		and: "et",
 		privacy_policy: "Politique de confidentialité",
-		// WidgetSettingsMenu/WidgetSettingsMenuSimple
+		// WidgetSettingsMenu
 		open_widget_settings: "Ouvrir les paramètres du widget",
 		edit_widget: "Modifier le widget",
 		delete_widget: "Supprimer le widget",
@@ -726,13 +737,17 @@ const translations = {
 		delete: "Supprimer",
 		refresh_data: "Rafraîchir les données",
 		refreshing: "Rafraîchissement...",
-		// Multi-database Widget
-		multi_db_badge: "Multi-Database",
-		multi_db_widget_title: "Multi-Database Table",
-		multi_db_widget_loading: "Loading integrated data...",
-		multi_db_widget_error: "Error loading integrated data",
-		multi_db_widget_no_data: "No data to display.",
-		multi_db_widget_search_placeholder: "Search in {table}",
+		refresh_success: "Données rafraîchies avec succès",
+		refresh_error: "Échec du rafraîchissement des données",
+
+		// Toast messages for refresh functionality
+		data_refreshed_successfully: "Données rafraîchies avec succès",
+		widget_data_updated:
+			"Les données du widget ont été mises à jour avec les dernières informations.",
+		failed_to_refresh_data: "Échec du rafraîchissement des données",
+		refresh_error_try_again:
+			"Une erreur s'est produite lors du rafraîchissement des données. Veuillez réessayer.",
+
 		// Multi-database Widget
 		multi_db_badge: "Multi-bases",
 		multi_db_widget_title: "Tableau multi-bases de données",

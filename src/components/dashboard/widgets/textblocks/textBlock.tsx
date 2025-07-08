@@ -1,7 +1,7 @@
 import React from "react"
 
 import type { Widget } from "@/types/dashboard/shared"
-import { WidgetSettingsMenuSimple } from "../shared"
+import { WidgetSettingsMenu } from "../shared"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
@@ -86,7 +86,7 @@ const TextBlock: React.FC<TextBlockProps> = ({ widget }) => {
 								<ChevronRight className='h-4 w-4' />
 							)}
 						</button>
-						<WidgetSettingsMenuSimple widget={widget} />
+						<WidgetSettingsMenu widget={widget} />
 					</div>
 				)}
 				{/* Toggle solo visible en xl */}

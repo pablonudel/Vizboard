@@ -1,7 +1,7 @@
 import React from "react"
 
 import type { Widget } from "@/types/dashboard/shared"
-import { WidgetSettingsMenuSimple } from "../shared"
+import { WidgetSettingsMenu } from "../shared"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import { usePathname } from "next/navigation"
 import { WidgetError } from "@/components/ui/WidgetError"
@@ -47,7 +47,7 @@ const SectionTitle: React.FC<SectionTitleProps> = ({ widget }) => {
 					<p className='text-sm text-muted-foreground'>{widget.description}</p>
 				)}
 			</div>
-			{!isPublicDashboard && <WidgetSettingsMenuSimple widget={widget} />}
+			{!isPublicDashboard && <WidgetSettingsMenu widget={widget} />}
 		</div>
 	)
 }
