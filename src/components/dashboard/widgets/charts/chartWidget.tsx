@@ -184,9 +184,11 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 				{/* 1. Configuration check */}
 				{!shouldFetch && (
 					<WidgetError
-						type="configuration"
+						type='configuration'
 						title={t("configuration_incomplete")}
-						description={t("chart_widget_error_loading_dashboard", { error: "Configuration missing" })}
+						description={t("chart_widget_error_loading_dashboard", {
+							error: "Configuration missing",
+						})}
 					/>
 				)}
 
@@ -195,7 +197,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 						{/* 2. Offline state - no cached data when offline */}
 						{!isOnline && (
 							<WidgetError
-								type="offline"
+								type='offline'
 								title={t("connection_lost")}
 								description={t("check_internet_connection")}
 							/>
@@ -204,7 +206,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 						{/* 3. Loading state (only when online) */}
 						{isOnline && loading && (
 							<WidgetError
-								type="loading"
+								type='loading'
 								title={t("loading_table_data")}
 								description={t("please_wait_while_loading")}
 							/>
@@ -213,7 +215,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 						{/* 4. Fetch error (only when online) */}
 						{isOnline && error && (
 							<WidgetError
-								type="error"
+								type='error'
 								title={t("unable_to_load_data")}
 								description={t("data_fetch_failed_check_connection")}
 							/>
@@ -225,7 +227,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 							!error &&
 							(!chartData || chartData.length === 0) && (
 								<WidgetError
-									type="no-data"
+									type='no-data'
 									title={t("no_data_available")}
 									description={t("table_contains_no_records")}
 								/>
@@ -267,7 +269,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 									)}
 									{!["bar", "line", "area"].includes(chartType) && (
 										<WidgetError
-											type="configuration"
+											type='configuration'
 											title={t("configuration_incomplete")}
 											description={`Chart type "${chartType}" is not supported yet.`}
 										/>

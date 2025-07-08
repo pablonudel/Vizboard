@@ -240,7 +240,7 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 					/>
 				) : !isOnline ? (
 					<WidgetError
-						type="offline"
+						type='offline'
 						title={t("connection_lost")}
 						description={t("check_internet_connection")}
 					/>

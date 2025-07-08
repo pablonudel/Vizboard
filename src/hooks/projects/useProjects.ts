@@ -16,6 +16,10 @@ const fetcher = (url: string): Promise<ApiProjectsResponse> =>
 /**
  * React hook to fetch and manage the list of projects for a user.
  * Uses SWR for caching and revalidation. Returns projects, loading, error, and mutate helpers.
+ *
+ * @deprecated Currently not being used in the codebase. All project fetching is handled
+ * by useProjectsWithStore hook which integrates with Zustand store for state management.
+ * This hook is kept for potential future use or backward compatibility.
  */
 export function useProjects(userId: string) {
 	const { data, error, mutate } = useSWR<ApiProjectsResponse>(

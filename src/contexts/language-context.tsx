@@ -59,7 +59,7 @@ const translations = {
 		unable_to_load_data: "We were unable to load the data.",
 		try_again_later: "Please try again in a few minutes.",
 		data_not_found_for_table: "Data not found for this table.",
-		
+
 		// WidgetError component messages
 		configuration_incomplete: "Configuration incomplete",
 		configure_tables_to_display_data: "Configure tables to display data.",
@@ -67,13 +67,15 @@ const translations = {
 		choose_table_from_dropdown: "Choose a table from the dropdown menu.",
 		connection_lost: "You are offline",
 		check_internet_connection: "Please check your internet connection.",
-		data_fetch_failed_check_connection: "Data fetch failed. Please check your connection.",
+		data_fetch_failed_check_connection:
+			"Data fetch failed. Please check your connection.",
 		please_wait_while_loading: "Please wait while data is being loaded.",
 		no_data_available: "No data available",
 		table_contains_no_records: "This table contains no records.",
 		configuration_incomplete: "Configuration incomplete",
-		configure_connections_and_tables: "Configure connections and tables to display data.",
-		
+		configure_connections_and_tables:
+			"Configure connections and tables to display data.",
+
 		// Widget error messages for SectionTitle and TextBlock
 		unable_to_load_widget: "Unable to load widget",
 		widget_data_unavailable: "Widget data is unavailable or corrupted.",
@@ -81,8 +83,9 @@ const translations = {
 		configure_widget_title: "Please configure a title for this widget.",
 		widget_content_missing: "Widget content missing",
 		configure_widget_content: "Please configure content for this widget.",
-		configure_widget_title_or_description: "Please configure a title or description for this widget.",
-		
+		configure_widget_title_or_description:
+			"Please configure a title or description for this widget.",
+
 		// DatatableWidget
 		select_table: "Select Table",
 		no_tables_available: "No tables available",
@@ -753,29 +756,35 @@ const translations = {
 		unable_to_load_data: "Impossible de charger les données.",
 		try_again_later: "Veuillez réessayer dans quelques minutes.",
 		data_not_found_for_table: "Aucune donnée trouvée pour cette table.",
-		
+
 		// WidgetError component messages
 		configuration_incomplete: "Configuration incomplète",
-		configure_tables_to_display_data: "Configurez les tables pour afficher les données.",
+		configure_tables_to_display_data:
+			"Configurez les tables pour afficher les données.",
 		select_table_to_view_data: "Sélectionnez une table pour voir les données",
 		choose_table_from_dropdown: "Choisissez une table dans le menu déroulant.",
 		connection_lost: "Vous êtes hors ligne",
 		check_internet_connection: "Veuillez vérifier votre connexion Internet.",
-		data_fetch_failed_check_connection: "Échec de récupération des données. Veuillez vérifier votre connexion.",
-		please_wait_while_loading: "Veuillez patienter pendant le chargement des données.",
+		data_fetch_failed_check_connection:
+			"Échec de récupération des données. Veuillez vérifier votre connexion.",
+		please_wait_while_loading:
+			"Veuillez patienter pendant le chargement des données.",
 		no_data_available: "Aucune donnée disponible",
 		table_contains_no_records: "Cette table ne contient aucun enregistrement.",
-		configure_connections_and_tables: "Configurez les connexions et les tables pour afficher les données.",
-		
+		configure_connections_and_tables:
+			"Configurez les connexions et les tables pour afficher les données.",
+
 		// Widget error messages for SectionTitle and TextBlock
 		unable_to_load_widget: "Impossible de charger le widget",
-		widget_data_unavailable: "Les données du widget ne sont pas disponibles ou corrompues.",
+		widget_data_unavailable:
+			"Les données du widget ne sont pas disponibles ou corrompues.",
 		widget_title_missing: "Titre du widget manquant",
 		configure_widget_title: "Veuillez configurer un titre pour ce widget.",
 		widget_content_missing: "Contenu du widget manquant",
 		configure_widget_content: "Veuillez configurer le contenu pour ce widget.",
-		configure_widget_title_or_description: "Veuillez configurer un titre ou une description pour ce widget.",
-		
+		configure_widget_title_or_description:
+			"Veuillez configurer un titre ou une description pour ce widget.",
+
 		// DatatableWidget
 		select_table: "Sélectionner une table",
 		no_tables_available: "Aucune table disponible",
