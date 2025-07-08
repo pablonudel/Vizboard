@@ -40,7 +40,7 @@ const SectionTitle: React.FC<SectionTitleProps> = ({ widget }) => {
 	}
 
 	return (
-		<div className='flex gap-6 justify-between pt-10 pb-5 col-span-2'>
+		<div className='flex gap-6 justify-between col-span-2'>
 			<div>
 				<h2 className='text-2xl mb-2'>{widget.title}</h2>
 				{widget.description && (
