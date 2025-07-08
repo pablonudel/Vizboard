@@ -23,3 +23,14 @@ export const WIDGET_SWR_CONFIG_NO_PERSIST = {
 	keepPreviousData: false,
 	fallbackData: undefined,
 } as const
+
+/**
+ * Strict SWR configuration for critical data widgets
+ * Prevents showing stale data and ensures fresh data only
+ */
+export const WIDGET_SWR_CONFIG_STRICT = {
+	...WIDGET_SWR_CONFIG,
+	keepPreviousData: false,
+	fallbackData: undefined,
+	revalidateIfStale: false,
+} as const

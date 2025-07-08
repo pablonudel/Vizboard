@@ -25,11 +25,13 @@ import {
 	HoverCardTrigger,
 } from "@/components/ui/hover-card"
 import { Info } from "lucide-react"
-import { Loading } from "@/components/ui/loading"
+import { WidgetError } from "@/components/ui/WidgetError"
+import { useOnlineStatus } from "@/hooks/useOnlineStatus"
 
 function DatatableWidget({ widget }: { widget: Widget }) {
 	const { t } = useLanguage()
 	const projectData = useProjectData()
+	const isOnline = useOnlineStatus()
 	const configs = widget.configs as DatatableConfigs | undefined
 
 	const tables = useMemo(
@@ -92,8 +94,10 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 		hookParams.connectionId = connectionId
 	}
 
-	const { data, loading, error, refetch, fullSchema } =
-		useTableDataWithSchema(hookParams)
+	const { data, loading, error, refetch, fullSchema } = useTableDataWithSchema({
+		...hookParams,
+		strict: true,
+	})
 
 	// Remove debugging logs and improve typings
 	const connectionTitle = useMemo(() => {
@@ -222,35 +226,45 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 				</CardTitle>
 			</CardHeader>
 			<CardContent>
-				{tables.length === 0 && (
-					<div className='text-muted-foreground w-full text-center'>
-						{t("no_tables_configured")}
-					</div>
-				)}
-				{tables.length > 0 && shouldFetch && (
-					<>
-						{loading && <Loading text={t("loading_table_data")} />}
-						{error && (
-							<div className='text-muted-foreground w-full text-center'>
-								{t("unable_to_load_data")}
-								<br />
-								{t("try_again_later")}
-							</div>
-						)}
-						{!loading && !error && data && data.length > 0 && (
-							<DataTable
-								columns={columns}
-								data={data}
-								tableKey={selectedTable}
-								searchPlaceholder={t("search_in", { table: selectedTable })}
-							/>
-						)}
-						{!loading && !error && data && data.length === 0 && (
-							<div className='text-muted-foreground w-full text-center'>
-								{t("data_not_found_for_table")}
-							</div>
-						)}
-					</>
+				{tables.length === 0 ? (
+					<WidgetError
+						type='configuration'
+						title={t("no_tables_configured")}
+						description={t("configure_tables_to_display_data")}
+					/>
+				) : !shouldFetch ? (
+					<WidgetError
+						type='configuration'
+						title={t("select_table_to_view_data")}
+						description={t("choose_table_from_dropdown")}
+					/>
+				) : !isOnline ? (
+					<WidgetError type='offline' />
+				) : error ? (
+					<WidgetError
+						type='error'
+						title={t("unable_to_load_data")}
+						description={t("data_fetch_failed_check_connection")}
+					/>
+				) : loading ? (
+					<WidgetError
+						type='loading'
+						title={t("loading_table_data")}
+						description={t("please_wait_while_loading")}
+					/>
+				) : !data || data.length === 0 ? (
+					<WidgetError
+						type='no-data'
+						title={t("no_data_available")}
+						description={t("table_contains_no_records")}
+					/>
+				) : (
+					<DataTable
+						columns={columns}
+						data={data}
+						tableKey={selectedTable}
+						searchPlaceholder={t("search_in", { table: selectedTable })}
+					/>
 				)}
 			</CardContent>
 		</Card>

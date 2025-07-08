@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo, useState } from "react"
-import { Loading } from "@/components/ui/loading"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Table2 } from "lucide-react"
 import { WidgetSettingsMenu } from "../shared"
@@ -27,6 +26,8 @@ import {
 import { Info } from "lucide-react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { useIntegratedTableData } from "@/hooks/useIntegratedTableData"
+import { WidgetError } from "@/components/ui/WidgetError"
+import { useOnlineStatus } from "@/hooks/useOnlineStatus"
 
 // Utility to clean headers
 function cleanHeader(header: string) {
@@ -57,6 +58,7 @@ const IntegratedDatatableWidget = ({
 }: IntegratedDatatableWidgetProps) => {
 	const projectData = useProjectData()
 	const { t } = useLanguage()
+	const isOnline = useOnlineStatus()
 
 	const tables = useMemo(
 		() =>
@@ -116,6 +118,7 @@ const IntegratedDatatableWidget = ({
 		tableName: shouldFetch ? selectedTable : undefined,
 		connectionIds: shouldFetch ? config.connectionIds : undefined,
 		resetKey: `${projectId}-${selectedTable}-integrated`,
+		strict: true,
 	})
 
 	// Get schema from the first connection as reference
@@ -232,27 +235,37 @@ const IntegratedDatatableWidget = ({
 			</CardHeader>
 			<CardContent>
 				{!config || !config.connectionIds || tables.length === 0 ? (
-					<div className='text-muted-foreground w-full text-center'>
-						{t("data_not_found_for_table")}
-					</div>
-				) : loading ? (
-					<Loading
-						text={
-							t("multi_db_widget_loading") ||
-							t("loading_table_data") ||
-							"Loading..."
-						}
+					<WidgetError
+						type='configuration'
+						title={t("configuration_incomplete")}
+						description={t("configure_connections_and_tables")}
 					/>
+				) : !shouldFetch ? (
+					<WidgetError
+						type='configuration'
+						title={t("select_table_to_view_data")}
+						description={t("choose_table_from_dropdown")}
+					/>
+				) : !isOnline ? (
+					<WidgetError type='offline' />
 				) : error ? (
-					<div className='text-muted-foreground w-full text-center'>
-						{t("unable_to_load_data")}
-						<br />
-						{t("try_again_later")}
-					</div>
+					<WidgetError
+						type='error'
+						title={t("unable_to_load_data")}
+						description={t("data_fetch_failed_check_connection")}
+					/>
+				) : loading ? (
+					<WidgetError
+						type='loading'
+						title={t("multi_db_widget_loading") || t("loading_table_data")}
+						description={t("please_wait_while_loading")}
+					/>
 				) : !data || !Array.isArray(data) || data.length === 0 ? (
-					<div className='text-muted-foreground w-full text-center'>
-						{t("data_not_found_for_table")}
-					</div>
+					<WidgetError
+						type='no-data'
+						title={t("no_data_available")}
+						description={t("table_contains_no_records")}
+					/>
 				) : (
 					<DataTable
 						columns={columns}

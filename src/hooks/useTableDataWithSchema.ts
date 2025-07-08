@@ -1,4 +1,4 @@
-import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
+import { WIDGET_SWR_CONFIG, WIDGET_SWR_CONFIG_STRICT } from "@/lib/swrConfig"
 import {
 	TableDataWithSchemaResult,
 	UseTableDataWithSchemaOptions,
@@ -135,16 +135,19 @@ export function useTableDataWithSchema<T = unknown>({
 	tableName,
 	resetKey,
 	connectionId,
+	strict = false,
 }: UseTableDataWithSchemaOptions): TableDataWithSchemaResult<T> {
 	const swrKey =
 		projectId && tableName
 			? [{ projectId, tableName, resetKey, connectionId }]
 			: null
 
+	const swrConfig = strict ? WIDGET_SWR_CONFIG_STRICT : WIDGET_SWR_CONFIG
+
 	const { data, error, isLoading, mutate } = useSWR(
 		swrKey,
 		(key) => fetcher(key[0]),
-		WIDGET_SWR_CONFIG
+		swrConfig
 	)
 
 	const refetch = useCallback(() => {

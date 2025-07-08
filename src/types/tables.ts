@@ -21,6 +21,7 @@ export interface UseTableDataWithSchemaOptions {
 	tableName?: string
 	resetKey?: string
 	connectionId?: string
+	strict?: boolean // Use strict SWR config to prevent stale data
 }
 
 /** Result type for useTableDataWithSchema hook */

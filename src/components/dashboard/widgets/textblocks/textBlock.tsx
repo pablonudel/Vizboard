@@ -8,6 +8,8 @@ import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
 import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import { usePathname } from "next/navigation"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { WidgetError } from "@/components/ui/WidgetError"
+import { useLanguage } from "@/contexts/language-context"
 
 interface TextBlockProps {
 	widget: Widget
@@ -17,6 +19,7 @@ const TextBlock: React.FC<TextBlockProps> = ({ widget }) => {
 	const projectData = useProjectData()
 	const pathname = usePathname()
 	const { fetchWidgets } = useWidgetsStore()
+	const { t } = useLanguage()
 
 	// Inicializa expanded desde configs si existe
 	const [expanded, setExpanded] = React.useState(() => {
@@ -50,11 +53,21 @@ const TextBlock: React.FC<TextBlockProps> = ({ widget }) => {
 
 	if (!widget) {
 		return (
-			<div className='text-muted-foreground w-full text-center'>
-				We were unable to load the data.
-				<br />
-				Please try again in a few minutes.
-			</div>
+			<WidgetError
+				type='error'
+				title={t("unable_to_load_widget")}
+				description={t("widget_data_unavailable")}
+			/>
+		)
+	}
+
+	if (!widget.title && !widget.description) {
+		return (
+			<WidgetError
+				type='configuration'
+				title={t("widget_content_missing")}
+				description={t("configure_widget_title_or_description")}
+			/>
 		)
 	}
 

@@ -10,6 +10,8 @@ import { Connection } from "@/types/dashboard/shared"
 import { Widget } from "@prisma/client"
 import { BarChart3 } from "lucide-react"
 import { Loading } from "@/components/ui/loading"
+import { WidgetError } from "@/components/ui/WidgetError"
+import { useOnlineStatus } from "@/hooks/useOnlineStatus"
 import { widgets } from "@/lib/widget"
 import { useMemo } from "react"
 import { WidgetSettingsMenu } from "../shared"
@@ -65,8 +67,12 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 		hookParams.connectionId = connectionId
 	}
 
-	// Fetch data
-	const { data, loading, error, refetch } = useTableDataWithSchema(hookParams)
+	// Fetch data with strict config to prevent stale data display
+	const { data, loading, error, refetch } = useTableDataWithSchema({
+		...hookParams,
+		strict: true,
+	})
+	const isOnline = useOnlineStatus()
 
 	// Get connection title for display
 	const connectionTitle = useMemo(() => {
@@ -174,57 +180,75 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 				</CardTitle>
 			</CardHeader>
 			<CardContent className='flex-1 flex flex-col min-h-0'>
+				{/* 1. Configuration check */}
 				{!shouldFetch && (
-					<div className='text-muted-foreground w-full text-center'>
-						Chart configuration incomplete.
-					</div>
+					<WidgetError
+						type='configuration'
+						message='Chart configuration incomplete.'
+					/>
 				)}
+
 				{shouldFetch && (
 					<>
-						{loading && <Loading text='Loading chart data...' />}
-						{error && (
-							<div className='text-muted-foreground w-full text-center'>
-								We were unable to load the data.
-								<br />
-								Please try again in a few minutes.
-							</div>
-						)}
-						{!loading && !error && chartData && (
-							<>
-								{chartType === "bar" && (
-									<BarChartWidget
-										data={chartData}
-										xAxisColumn={xAxisColumn}
-										yAxisColumns={yAxisColumns}
-										className='h-full w-full'
-										widget={widget}
-									/>
-								)}
-								{chartType === "line" && (
-									<LineChartWidget
-										data={chartData}
-										xAxisColumn={xAxisColumn}
-										yAxisColumns={yAxisColumns}
-										className='h-full w-full'
-										widget={widget}
-									/>
-								)}
-								{chartType === "area" && (
-									<AreaChartWidget
-										data={chartData}
-										xAxisColumn={xAxisColumn}
-										yAxisColumns={yAxisColumns}
-										className='h-full w-full'
-										widget={widget}
-									/>
-								)}
-								{!["bar", "line", "area"].includes(chartType) && (
-									<div className='text-muted-foreground'>
-										Chart type &quot;{chartType}&quot; is not supported yet.
-									</div>
-								)}
-							</>
-						)}
+						{/* 2. Offline state - no cached data when offline */}
+						{!isOnline && <WidgetError type='offline' />}
+
+						{/* 3. Loading state (only when online) */}
+						{isOnline && loading && <Loading text='Loading chart data...' />}
+
+						{/* 4. Fetch error (only when online) */}
+						{isOnline && error && <WidgetError type='fetch' />}
+
+						{/* 5. No data (only when online and no error) */}
+						{isOnline &&
+							!loading &&
+							!error &&
+							(!chartData || chartData.length === 0) && (
+								<WidgetError type='no-data' />
+							)}
+
+						{/* 6. Success - render chart (only when online) */}
+						{isOnline &&
+							!loading &&
+							!error &&
+							chartData &&
+							chartData.length > 0 && (
+								<>
+									{chartType === "bar" && (
+										<BarChartWidget
+											data={chartData}
+											xAxisColumn={xAxisColumn}
+											yAxisColumns={yAxisColumns}
+											className='h-full w-full'
+											widget={widget}
+										/>
+									)}
+									{chartType === "line" && (
+										<LineChartWidget
+											data={chartData}
+											xAxisColumn={xAxisColumn}
+											yAxisColumns={yAxisColumns}
+											className='h-full w-full'
+											widget={widget}
+										/>
+									)}
+									{chartType === "area" && (
+										<AreaChartWidget
+											data={chartData}
+											xAxisColumn={xAxisColumn}
+											yAxisColumns={yAxisColumns}
+											className='h-full w-full'
+											widget={widget}
+										/>
+									)}
+									{!["bar", "line", "area"].includes(chartType) && (
+										<WidgetError
+											type='configuration'
+											message={`Chart type "${chartType}" is not supported yet.`}
+										/>
+									)}
+								</>
+							)}
 					</>
 				)}
 			</CardContent>

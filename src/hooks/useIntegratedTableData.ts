@@ -1,6 +1,6 @@
 import { useCallback } from "react"
 import useSWR from "swr"
-import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
+import { WIDGET_SWR_CONFIG, WIDGET_SWR_CONFIG_STRICT } from "@/lib/swrConfig"
 import type { TableSchema } from "@/types/dashboard/shared"
 
 interface UseIntegratedTableDataOptions {
@@ -8,6 +8,7 @@ interface UseIntegratedTableDataOptions {
 	tableName?: string
 	connectionIds?: string[]
 	resetKey: string
+	strict?: boolean // Use strict SWR config to prevent stale data
 }
 
 interface IntegratedTableDataResult<T = Record<string, unknown>> {
@@ -30,6 +31,7 @@ export function useIntegratedTableData<T = Record<string, unknown>>({
 	tableName,
 	connectionIds,
 	resetKey,
+	strict = false,
 }: UseIntegratedTableDataOptions): IntegratedTableDataResult<T> {
 	const swrKey =
 		projectId && tableName && connectionIds?.length
@@ -38,6 +40,8 @@ export function useIntegratedTableData<T = Record<string, unknown>>({
 					{ projectId, table: tableName, connectionIds, resetKey },
 			  ]
 			: null
+
+	const swrConfig = strict ? WIDGET_SWR_CONFIG_STRICT : WIDGET_SWR_CONFIG
 
 	const { data, error, isLoading, mutate } = useSWR(
 		swrKey,
@@ -52,7 +56,7 @@ export function useIntegratedTableData<T = Record<string, unknown>>({
 				}
 				return res.json()
 			}),
-		WIDGET_SWR_CONFIG
+		swrConfig
 	)
 
 	const refetch = useCallback(() => {
