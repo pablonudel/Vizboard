@@ -661,6 +661,7 @@ const translations = {
 
 		// Multi-database Widget
 		multi_db_badge: "Multi-bases",
+		multi_db_badge: "Multi-bases",
 		multi_db_widget_config_title: 'Configure the "Multi-database Table" widget',
 		multi_db_widget_help_title: "What is this widget for?",
 		multi_db_widget_help_1:
@@ -690,6 +691,9 @@ const translations = {
 		private: "Private",
 		no_description: "No description",
 		open_dashboard: "Open Dashboard",
+		setup_required: "Setup Required",
+		dashboard_requires_valid_connection:
+			"Dashboard requires at least one valid connection with schema",
 
 		// Toasts
 		unable_to_load_project_details: "Unable to load project details.",
@@ -1409,6 +1413,9 @@ const translations = {
 		private: "Privé",
 		no_description: "Aucune description",
 		open_dashboard: "Ouvrir Dashboard",
+		setup_required: "Configuration Requise",
+		dashboard_requires_valid_connection:
+			"Le dashboard nécessite au moins une connexion valide avec schéma",
 
 		// Toasts
 		unable_to_load_project_details:

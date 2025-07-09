@@ -181,19 +181,38 @@ export function ProjectCard({
 						</Badge>
 					</div>
 				</div>
-				<Button
-					variant='secondary'
-					size='sm'
-					className='w-full'
-					disabled={isLoadingProjectId === project.id}
-					onClick={async () => {
-						setIsLoadingProjectId(project.id)
-						await new Promise((res) => setTimeout(res, 200))
-						router.push(`/projects/${project.id}/dashboard`)
-					}}>
-					<LayoutDashboard className='mr-2 h-4 w-4' />
-					{t("open_dashboard")}
-				</Button>
+				{(() => {
+					const hasValidConnection = (project.validConnections || 0) > 0
+					const hasValidSchema = (project.validSchemas || 0) > 0
+					const canAccessDashboard = hasValidConnection && hasValidSchema
+
+					return (
+						<Button
+							variant={canAccessDashboard ? "secondary" : "outline"}
+							size='sm'
+							className={`w-full ${
+								!canAccessDashboard ? "opacity-50 cursor-not-allowed" : ""
+							}`}
+							disabled={
+								!canAccessDashboard || isLoadingProjectId === project.id
+							}
+							onClick={async () => {
+								if (canAccessDashboard) {
+									setIsLoadingProjectId(project.id)
+									await new Promise((res) => setTimeout(res, 200))
+									router.push(`/projects/${project.id}/dashboard`)
+								}
+							}}
+							title={
+								!canAccessDashboard
+									? t("dashboard_requires_valid_connection")
+									: t("open_dashboard")
+							}>
+							<LayoutDashboard className='mr-2 h-4 w-4' />
+							{canAccessDashboard ? t("open_dashboard") : t("setup_required")}
+						</Button>
+					)
+				})()}
 			</CardContent>
 		</Card>
 	)
