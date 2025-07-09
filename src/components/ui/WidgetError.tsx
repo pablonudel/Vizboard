@@ -5,7 +5,6 @@ interface WidgetErrorProps {
 	type: "configuration" | "fetch" | "no-data" | "offline" | "loading" | "error"
 	title?: string
 	description?: string
-	message?: string // Deprecated: use title/description instead
 	className?: string
 }
 
@@ -13,7 +12,6 @@ export function WidgetError({
 	type,
 	title,
 	description,
-	message, // Deprecated: use title/description instead
 	className,
 }: WidgetErrorProps) {
 	const getDefaultContent = () => {
@@ -54,13 +52,23 @@ export function WidgetError({
 
 	const defaultContent = getDefaultContent()
 	const displayTitle = title || defaultContent.title
-	const displayDescription =
-		description || message || defaultContent.description
+	const displayDescription = description || defaultContent.description
+
+	const renderIcon = () => {
+		if (type === "loading") {
+			return (
+				<div className='h-8 w-8 mx-auto mb-2 opacity-50'>
+					<div className='animate-spin rounded-full h-8 w-8 border-b-2 border-current'></div>
+				</div>
+			)
+		}
+		return <AlertCircle className='h-8 w-8 mx-auto mb-2 opacity-50' />
+	}
 
 	return (
 		<div
 			className={cn("text-muted-foreground w-full text-center p-4", className)}>
-			<AlertCircle className='h-8 w-8 mx-auto mb-2 opacity-50' />
+			{renderIcon()}
 			<h3 className='text-sm font-medium mb-1'>{displayTitle}</h3>
 			{displayDescription && (
 				<p className='text-xs opacity-75'>{displayDescription}</p>

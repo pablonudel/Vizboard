@@ -40,8 +40,6 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 	)
 
 	const connectionId = configs?.connectionId
-
-	// Unique key for localStorage based on widget ID
 	const widgetKey = `datatable_selectedTable_${widget.id}`
 
 	// Local state for the selected table, initialized from localStorage if it exists and is valid
@@ -99,7 +97,6 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 		strict: true,
 	})
 
-	// Remove debugging logs and improve typings
 	const connectionTitle = useMemo(() => {
 		const connections = Array.isArray(projectData.connections)
 			? projectData.connections
@@ -115,7 +112,6 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 
 	// Memoize columns based on projectData.schemas and selectedTable
 	const columns = useMemo(() => {
-		// Prefer the fullSchema if available, otherwise use projectData.schemas
 		const schemas = projectData.schemas ?? {}
 		let schemaTables: Record<string, unknown> | undefined
 		if (connectionId && typeof schemas[connectionId] === "object") {
@@ -128,7 +124,6 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 					? (firstSchema as Record<string, unknown>)
 					: undefined
 		}
-		// If the provider schema doesn't have the table, use the hook's schema
 		let effectiveSchema = schemaTables
 		if (!effectiveSchema || !effectiveSchema[selectedTable]) {
 			// fullSchema is the complete object { [tableName]: ... }
@@ -169,9 +164,6 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 									title={widget.title}>
 									{widget.title}
 								</span>
-								{/* <span className='font-semibold truncate text-ellipsis'>
-									{widget.title}
-								</span> */}
 								{connectionTitle && (
 									<Badge variant='secondary' className='ml-2'>
 										{connectionTitle}
