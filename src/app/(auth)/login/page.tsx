@@ -15,11 +15,5 @@ export default function LoginPage() {
 		}
 	}, [session, router])
 
-	return (
-		<div className='flex items-center justify-center p-6'>
-			<div className='w-full max-w-sm'>
-				<LoginForm />
-			</div>
-		</div>
-	)
+	return <LoginForm />
 }

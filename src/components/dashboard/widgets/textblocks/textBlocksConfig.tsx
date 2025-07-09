@@ -15,7 +15,7 @@ interface TextBlockConfigProps {
 	editingWidgetId: string | null
 	onClose: () => void
 	isDialogOpen?: boolean
-	projectId?: string // Fallback projectId prop
+	projectId?: string
 	type: string
 	subtype: string
 }
@@ -32,10 +32,8 @@ export const TextBlockConfig: React.FC<TextBlockConfigProps> = (props) => {
 		subtype,
 	} = props
 	const widget = editingWidget || props
-	// Obtener widgets del store para fallback de projectId
 	const widgets = useWidgetsStore((state) => state.widgets)
 	const { fetchWidgets } = useWidgetsStore()
-	// Fallback: prop > primer widget > null
 	const projectId = projectIdProp || widgets[0]?.projectId || null
 
 	const [title, setTitle] = useState("")
@@ -51,8 +49,6 @@ export const TextBlockConfig: React.FC<TextBlockConfigProps> = (props) => {
 			setDescription("")
 		}
 	}, [isDialogOpen, mode, editingWidget])
-
-	// widgetSubtype is now available for use in the component
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault()

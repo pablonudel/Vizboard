@@ -32,9 +32,9 @@ export function useWidget(widgetId: string | null) {
 		{
 			...WIDGET_SWR_CONFIG,
 			// Override specific settings for widget fetching
-			refreshInterval: 0, // No auto-refresh for widget metadata
-			revalidateOnReconnect: false, // Widget metadata is less critical
-			dedupingInterval: 100, // Faster deduping for widget operations
+			refreshInterval: 0,
+			revalidateOnReconnect: false,
+			dedupingInterval: 100,
 		}
 	)
 

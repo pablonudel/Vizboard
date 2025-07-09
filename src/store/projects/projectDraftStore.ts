@@ -47,12 +47,8 @@ type ProjectDraftStore = {
 	clearDraft: () => void
 	editingConnectionId: string | null
 	setEditingConnectionId: (id: string | null) => void
-	// Restores the draft of an edited connection to its original state before editing
 	restoreConnectionDraft: (id: string) => void
-	// Immutable backup of original connections only for existing connections
 	originalConnections: Record<string, ConnectionDraft>
-
-	// Returns only valid connections from the current draft
 	getValidConnections: () => ConnectionDraft[]
 }
 
@@ -146,7 +142,6 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
 		return id
 	},
 
-	// update only draft conns
 	/**
 	 * Update a connection in the draft by its ID. Triggers validation if changed.
 	 */
@@ -296,7 +291,6 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
 	 */
 	setEditingConnectionId: (id) => set({ editingConnectionId: id }),
 
-	// Restores the draft of an edited connection to its original state before editing
 	/**
 	 * Restore a connection draft to its original state (before editing).
 	 */
@@ -315,7 +309,6 @@ export const useProjectDraftStore = create<ProjectDraftStore>((set, get) => ({
 		})
 	},
 
-	// Returns only valid connections from the current draft
 	/**
 	 * Get all valid connections from the current draft.
 	 */

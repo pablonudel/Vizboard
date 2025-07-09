@@ -8,24 +8,21 @@ interface UseIntegratedTableDataOptions {
 	tableName?: string
 	connectionIds?: string[]
 	resetKey: string
-	strict?: boolean // Use strict SWR config to prevent stale data
+	strict?: boolean
 }
 
 interface IntegratedTableDataResult<T = Record<string, unknown>> {
 	data: T[] | null
-	tableSchema: TableSchema | null // Maintain compatibility with useTableDataWithSchema
-	fullSchema: Record<string, TableSchema> | null // Maintain compatibility with useTableDataWithSchema
+	tableSchema: TableSchema | null
+	fullSchema: Record<string, TableSchema> | null
 	loading: boolean
 	error: string | null
 	refetch: () => void
-	lastIntrospectionAt?: string // Maintain compatibility
-	isStale?: boolean // Maintain compatibility
+	lastIntrospectionAt?: string
+	isStale?: boolean
 }
 
-/**
- * Hook for fetching integrated table data from multiple connections.
- * Maintains the same interface as useTableDataWithSchema for consistency.
- */
+// Hook for fetching integrated table data from multiple connections.
 export function useIntegratedTableData<T = Record<string, unknown>>({
 	projectId,
 	tableName,
@@ -65,7 +62,7 @@ export function useIntegratedTableData<T = Record<string, unknown>>({
 
 	return {
 		data: data?.rows || null,
-		tableSchema: null, // Integrated data doesn't have a single schema
+		tableSchema: null,
 		fullSchema: null, // Could be enhanced to return merged schemas
 		loading: isLoading,
 		error: error?.message || null,

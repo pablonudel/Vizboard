@@ -41,8 +41,8 @@ export function ProjectDataProvider({
 			...WIDGET_SWR_CONFIG,
 			// ProjectDataProvider specific overrides
 			fallbackData: initialProjectData,
-			revalidateOnFocus: true, // Project data can be refreshed on focus
-			refreshInterval: 120000, // 2 minutes for project data
+			revalidateOnFocus: true,
+			refreshInterval: 120000,
 		}
 	)
 	return (

@@ -39,10 +39,7 @@ export default function WidgetSettingsMenu({
 	const [isDeleting, setIsDeleting] = useState(false)
 	const [isRefreshing, setIsRefreshing] = useState(false)
 	const { openEditDialog } = useDialogActions()
-
 	const { fetchWidgets } = useWidgetsStore()
-
-	// Check if we're in a public dashboard
 	const isPublicDashboard = pathname?.startsWith("/public/")
 
 	const handleRefresh = async () => {

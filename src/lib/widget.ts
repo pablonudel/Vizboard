@@ -40,6 +40,5 @@ export const widgets = [
 	},
 ]
 
-// add more widget types as needed
 export type WidgetType = (typeof widgets)[number]["type"]
 export type WidgetSubtype = (typeof widgets)[number]["subtypes"][number]

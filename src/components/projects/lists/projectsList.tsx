@@ -2,8 +2,6 @@
 
 import { Folder, SearchX } from "lucide-react"
 import { ProjectCard } from "@/components/projects/cards/projectCard"
-
-// Define the props interface for ProjectList
 import type { ProjectListItem } from "@/types/projects"
 
 interface ProjectListProps {

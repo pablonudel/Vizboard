@@ -65,7 +65,6 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 			case "bar_charts":
 			case "line_charts":
 			case "pie_charts": {
-				// Mapping subtypes to chartType
 				const chartSubtypeToType = {
 					basic_area: "Area",
 					basic_line: "Line",

@@ -59,7 +59,6 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 			closeDialog: () => {
 				set({
 					isDialogOpen: false,
-					// Keep other data intact for potential immediate reopening
 				})
 			},
 

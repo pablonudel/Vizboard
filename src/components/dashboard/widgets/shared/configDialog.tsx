@@ -42,7 +42,6 @@ export const ConfigDialog: React.FC<ConfigDialogProps> = ({ projectId }) => {
 		if (selectedItem.subtype && t[selectedItem.subtype]) {
 			return t[selectedItem.subtype]
 		}
-		// If subtype exists but no translation, fallback to empty string to avoid 'undefined'
 		return selectedItem.subtype ? "" : selectedItem.type
 	}
 
@@ -55,7 +54,6 @@ export const ConfigDialog: React.FC<ConfigDialogProps> = ({ projectId }) => {
 				? t.edit
 				: t.create
 		const subtype = getTranslatedSubtype()
-		// Only show subtype if it is non-empty, otherwise just show the action
 		return subtype ? `${action} ${subtype}` : action
 	}
 

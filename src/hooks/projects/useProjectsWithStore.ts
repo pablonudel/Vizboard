@@ -3,7 +3,6 @@ import { useProjectsStore } from "@/store/projects/projectsStore"
 import { useEffect } from "react"
 import useSWR from "swr"
 
-// Specific type for API response that includes calculated fields
 interface APIProjectResponse extends ProjectWithConnections {
 	totalConnections?: number
 	validConnections?: number
@@ -62,7 +61,6 @@ export function useProjectsWithStore(userId: string) {
 	// Effect: Synchronize SWR-fetched projects with Zustand store when data changes
 	useEffect(() => {
 		if (data?.projects) {
-			// Map ProjectWithConnections to StoreProjectItem
 			const mappedProjects = data.projects.map(
 				(project: APIProjectResponse) => {
 					const dbconnections = project.dbconnections || []
@@ -81,7 +79,6 @@ export function useProjectsWithStore(userId: string) {
 						totalConnections,
 						validConnections,
 						hasValidatedConnections,
-						// Schema-related fields - now coming from API with real data
 						totalSchemas: project.totalSchemas || 0,
 						validSchemas: project.validSchemas || 0,
 						hasIntrospectedSchemas: project.hasIntrospectedSchemas || false,
@@ -97,35 +94,33 @@ export function useProjectsWithStore(userId: string) {
 		}
 	}, [data, setProjects, setLastFetchUserId, setError, userId])
 
-	// Effect: Set error in store if SWR encounters an error
+	// Set error in store if SWR encounters an error
 	useEffect(() => {
 		if (swrError) {
 			setError(swrError.message || "Error fetching projects")
 		}
 	}, [swrError, setError])
 
-	// Effect: Set loading state in store based on SWR loading state
+	// Set loading state in store based on SWR loading state
 	useEffect(() => {
 		setLoading(swrLoading)
 	}, [swrLoading, setLoading])
 
-	// Effect: Clear projects from store if the user changes
+	// Clear projects from store if the user changes
 	useEffect(() => {
 		if (userId && lastFetchUserId && userId !== lastFetchUserId) {
 			clearProjects()
 		}
 	}, [userId, lastFetchUserId, clearProjects])
 
-	// Function: Triggers SWR to re-fetch projects from the API
+	// Triggers SWR to re-fetch projects from the API
 	const refreshProjects = () => mutate()
 
-	// Return: Projects data, loading/error state, and store mutation functions
 	return {
 		projects,
 		isLoading: swrLoading || storeLoading,
 		error: swrError || storeError,
 		mutate: refreshProjects,
-		// Additional store functions for direct manipulation
 		addProject: useProjectsStore((state) => state.addProject),
 		updateProject: useProjectsStore((state) => state.updateProject),
 		removeProject: useProjectsStore((state) => state.removeProject),

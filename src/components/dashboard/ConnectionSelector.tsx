@@ -20,8 +20,6 @@ interface ConnectionSelectorProps {
 	placeholder?: string
 }
 
-// Get status color for connection badge
-
 function getStatusColor(status: Connection["status"]): string {
 	switch (status) {
 		case "active":

@@ -38,7 +38,6 @@ function cleanHeader(header: string) {
 function getIntegratedColumns(
 	columns: string[]
 ): ColumnDef<Record<string, unknown>, unknown>[] {
-	// dbsource primero
 	const ordered = ["dbsource", ...columns.filter((c) => c !== "dbsource")]
 	return ordered.map((col) => ({
 		accessorKey: col,
@@ -151,8 +150,6 @@ const IntegratedDatatableWidget = ({
 				selectedTable
 			)
 		} else if (data && Array.isArray(data)) {
-			// For integrated data, we need to extract columns from the data structure
-			// Since data is now T[] | null, we need to infer columns from the first row
 			const firstRow = data[0]
 			if (firstRow && typeof firstRow === "object") {
 				const dataColumns = Object.keys(firstRow).filter(

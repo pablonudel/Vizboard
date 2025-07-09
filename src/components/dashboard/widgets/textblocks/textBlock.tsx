@@ -21,7 +21,6 @@ const TextBlock: React.FC<TextBlockProps> = ({ widget }) => {
 	const { fetchWidgets } = useWidgetsStore()
 	const { t } = useLanguage()
 
-	// Inicializa expanded desde configs si existe
 	const [expanded, setExpanded] = React.useState(() => {
 		if (
 			widget.configs &&
@@ -36,16 +35,14 @@ const TextBlock: React.FC<TextBlockProps> = ({ widget }) => {
 	const isPublicDashboard =
 		projectData?.isPublic && pathname.startsWith("/public/")
 
-	// col-span-2 si expanded, si no xl:col-span-1
 	const colSpanClass = expanded
 		? "col-span-2 xl:col-span-2"
 		: "col-span-2 xl:col-span-1"
 
-	// Handler para toggle y persistencia
+	// Toogle and persistence handler
 	const handleToggleExpand = async () => {
 		const newExpanded = !expanded
 		setExpanded(newExpanded)
-		// Actualiza configs y persiste
 		const newConfigs = { ...(widget.configs || {}), expanded: newExpanded }
 		await upsertWidgetAction({ ...widget, configs: newConfigs }, widget.id)
 		if (widget.projectId) await fetchWidgets(widget.projectId)

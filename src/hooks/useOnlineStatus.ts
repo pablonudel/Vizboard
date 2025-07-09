@@ -1,9 +1,7 @@
 import { useState, useEffect } from "react"
 
-/**
- * Hook to detect online/offline status
- * Returns true when online, false when offline
- */
+// Hook to detect online/offline status
+
 export function useOnlineStatus(): boolean {
 	const [isOnline, setIsOnline] = useState(() => {
 		// Initial state from navigator.onLine if available

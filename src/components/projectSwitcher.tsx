@@ -1,150 +1,146 @@
 "use client"
 
-import { AlertCircle, ChevronsUpDown, Database, LayoutDashboard } from "lucide-react"
+import {
+	AlertCircle,
+	ChevronsUpDown,
+	Database,
+	LayoutDashboard,
+} from "lucide-react"
 import * as React from "react"
 
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  // DropdownMenuShortcut,
-  DropdownMenuTrigger
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
+	SidebarMenu,
+	SidebarMenuButton,
+	SidebarMenuItem,
+	useSidebar,
 } from "@/components/ui/sidebar"
 import { project } from "@/types/project"
 import { useRouter } from "next/navigation"
 
 interface ProjectSwitcherProps {
-  projectList: project[];
-  activeProjectId?: string;
+	projectList: project[]
+	activeProjectId?: string
 }
 export function ProjectSwitcher({
-  projectList,
-  activeProjectId,
+	projectList,
+	activeProjectId,
 }: ProjectSwitcherProps) {
+	const { isMobile } = useSidebar()
+	const [activeProject, setActiveProject] = React.useState<project | undefined>(
+		undefined
+	)
+	const router = useRouter()
 
-  const { isMobile } = useSidebar()
-  const [activeProject, setActiveProject] = React.useState<project | undefined>(undefined);
-  const router = useRouter()
+	const availableProjects = projectList.filter(
+		(project): project is project =>
+			typeof project.id === "string" && typeof project.title === "string"
+	)
 
-  const availableProjects = projectList.filter(
-    (project): project is project => typeof project.id === "string" && typeof project.title === "string"
-  );
+	const hasValidDatabase = (project: project): boolean => {
+		if (project.hasIntrospectedSchemas !== undefined) {
+			return project.hasIntrospectedSchemas
+		}
 
-  // Helper function to check if a project has a valid database connection
-  const hasValidDatabase = (project: project): boolean => {
-    // Debug logging (remove after testing)
-    console.log(`[${new Date().toISOString()}] Project validation:`, {
-      title: project.title,
-      hasIntrospectedSchemas: project.hasIntrospectedSchemas,
-      dbSchema: project.dbSchema,
-      lastIntrospectionAt: project.lastIntrospectionAt,
-      hasValidatedConnections: project.hasValidatedConnections,
-      validConnections: project.validConnections,
-      updatedAt: project.updatedAt
-    });
-    
-    if (project.hasIntrospectedSchemas !== undefined) {
-      return project.hasIntrospectedSchemas;
-    }
-    
-    const hasSchema = project.dbSchema && 
-      typeof project.dbSchema === 'object' && 
-      Object.keys(project.dbSchema).length > 0;
-    
-    const hasValidIntrospection = project.lastIntrospectionAt && 
-      project.lastIntrospectionAt > new Date(0);
-    
-    return !!(hasSchema || hasValidIntrospection);
-  };
+		const hasSchema =
+			project.dbSchema &&
+			typeof project.dbSchema === "object" &&
+			Object.keys(project.dbSchema).length > 0
 
-  // Separate projects into valid and invalid groups
-  const validProjects = availableProjects.filter(hasValidDatabase);
-  const invalidProjects = availableProjects.filter(p => !hasValidDatabase(p));
+		const hasValidIntrospection =
+			project.lastIntrospectionAt && project.lastIntrospectionAt > new Date(0)
 
-  const foundProject = React.useCallback(
-    (id: string | undefined) =>
-      availableProjects.find(
-        (project): project is project => project.id === id && typeof project.id === "string"
-      ),
-    [availableProjects]
-  );
+		return !!(hasSchema || hasValidIntrospection)
+	}
 
-  function switchProject(id: string | undefined){
-    setActiveProject(foundProject(id))
-    if (id) {
-      router.push(`/projects/${id}/dashboard`)
-    }
-  }
+	// Separate projects into valid and invalid groups
+	const validProjects = availableProjects.filter(hasValidDatabase)
+	const invalidProjects = availableProjects.filter((p) => !hasValidDatabase(p))
 
-  React.useEffect(() => {
-    setActiveProject(foundProject(activeProjectId));
-  }, [availableProjects, activeProjectId, foundProject]);
+	const foundProject = React.useCallback(
+		(id: string | undefined) =>
+			availableProjects.find(
+				(project): project is project =>
+					project.id === id && typeof project.id === "string"
+			),
+		[availableProjects]
+	)
 
-  if (!activeProject) {
-    return null
-  }
+	function switchProject(id: string | undefined) {
+		setActiveProject(foundProject(id))
+		if (id) {
+			router.push(`/projects/${id}/dashboard`)
+		}
+	}
 
-  return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <SidebarMenuButton
-              size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-            >
-              <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                <LayoutDashboard className="size-4" />
-              </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{activeProject.title}</span>
-                {/* <span className="truncate text-xs">{activeProject.userId}</span> */}
-              </div>
-              <ChevronsUpDown className="ml-auto" />
-            </SidebarMenuButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg z-[11000]"
-            align="start"
-            side={isMobile ? "bottom" : "right"}
-            sideOffset={4}
-          >
-            <DropdownMenuLabel className="text-muted-foreground text-xs">
-              Projects
-            </DropdownMenuLabel>
-            {/* Valid projects */}
-            {validProjects.map((project) => (
-              <DropdownMenuItem
-                key={project.id}
-                onClick={() => switchProject(project.id)}
-                className="gap-2 p-2"
-              >
-                <Database className="size-4 text-green-600" />
-                <span>{project.title}</span>
-              </DropdownMenuItem>
-            ))}
-            {/* Invalid projects (disabled) */}
-            {invalidProjects.map((project) => (
-              <DropdownMenuItem
-                key={project.id}
-                disabled
-                className="gap-2 p-2 opacity-50 cursor-not-allowed"
-              >
-                <AlertCircle className="size-4 text-amber-600" />
-                <span>{project.title}</span>
-                <span className="text-xs text-muted-foreground ml-auto">No DB</span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarMenuItem>
-    </SidebarMenu>
-  )
+	React.useEffect(() => {
+		setActiveProject(foundProject(activeProjectId))
+	}, [availableProjects, activeProjectId, foundProject])
+
+	if (!activeProject) {
+		return null
+	}
+
+	return (
+		<SidebarMenu>
+			<SidebarMenuItem>
+				<DropdownMenu>
+					<DropdownMenuTrigger asChild>
+						<SidebarMenuButton
+							size='lg'
+							className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'>
+							<div className='bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg'>
+								<LayoutDashboard className='size-4' />
+							</div>
+							<div className='grid flex-1 text-left text-sm leading-tight'>
+								<span className='truncate font-medium'>
+									{activeProject.title}
+								</span>
+								{/* <span className="truncate text-xs">{activeProject.userId}</span> */}
+							</div>
+							<ChevronsUpDown className='ml-auto' />
+						</SidebarMenuButton>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent
+						className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg z-[11000]'
+						align='start'
+						side={isMobile ? "bottom" : "right"}
+						sideOffset={4}>
+						<DropdownMenuLabel className='text-muted-foreground text-xs'>
+							Projects
+						</DropdownMenuLabel>
+						{/* Valid projects */}
+						{validProjects.map((project) => (
+							<DropdownMenuItem
+								key={project.id}
+								onClick={() => switchProject(project.id)}
+								className='gap-2 p-2'>
+								<Database className='size-4 text-green-600' />
+								<span>{project.title}</span>
+							</DropdownMenuItem>
+						))}
+						{/* Invalid projects (disabled) */}
+						{invalidProjects.map((project) => (
+							<DropdownMenuItem
+								key={project.id}
+								disabled
+								className='gap-2 p-2 opacity-50 cursor-not-allowed'>
+								<AlertCircle className='size-4 text-amber-600' />
+								<span>{project.title}</span>
+								<span className='text-xs text-muted-foreground ml-auto'>
+									No DB
+								</span>
+							</DropdownMenuItem>
+						))}
+					</DropdownMenuContent>
+				</DropdownMenu>
+			</SidebarMenuItem>
+		</SidebarMenu>
+	)
 }

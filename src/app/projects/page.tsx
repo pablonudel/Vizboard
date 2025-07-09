@@ -43,11 +43,10 @@ import { Plus, Star } from "lucide-react"
 import { NavBar } from "@/components/navbar"
 
 export default function ProjectsPage() {
-	// All hooks at the very top, always called
 	const { data: session, status } = useSession()
 	const router = useRouter()
 	const { t } = useLanguage()
-	// Cambiar useProjects por useProjectsWithStore
+	
 	const {
 		projects: userProjects,
 		isLoading,

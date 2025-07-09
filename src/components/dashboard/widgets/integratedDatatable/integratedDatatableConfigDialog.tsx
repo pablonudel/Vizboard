@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react"
-// Removed Dialog imports for pure form
 import { Button } from "@/components/ui/button"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import { useProjectConnections } from "@/hooks/projects/useProjectConnections"
@@ -39,8 +38,6 @@ import {
 	AlertCircle,
 	Loader2,
 	ChevronRight,
-	// Link,
-	// DatabaseIcon,
 } from "lucide-react"
 
 interface ConnectionOption {
@@ -62,16 +59,12 @@ interface IntegratedDatatableConfig extends WidgetConfig {
 interface IntegratedDatatableConfigDialogProps {
 	editingWidget?: Widget | null
 	onClose: () => void
-	isDialogOpen?: boolean // for compatibility, not used here
+	isDialogOpen?: boolean
 }
 
 const IntegratedDatatableConfigDialog: React.FC<
 	IntegratedDatatableConfigDialogProps
-> = ({
-	editingWidget,
-	onClose,
-	// isDialogOpen,
-}) => {
+> = ({ editingWidget, onClose }) => {
 	const projectData = useProjectData()
 	const { t } = useLanguage()
 	const projectId = projectData?.id
@@ -97,7 +90,7 @@ const IntegratedDatatableConfigDialog: React.FC<
 	const [isLoadingTables, setIsLoadingTables] = useState(false)
 	const [title, setTitle] = useState(editingWidget?.title || "")
 
-	// --- Select All Connections ---
+	// Select All Connections
 	const handleAllConnections = (checked: boolean) => {
 		if (checked) {
 			const validIds = connections
@@ -109,7 +102,7 @@ const IntegratedDatatableConfigDialog: React.FC<
 		}
 	}
 
-	// --- Select All Tables ---
+	// Select All Tables
 	const handleAllTables = (checked: boolean) => {
 		if (checked) {
 			setSelectedTables(compatibleTables)
@@ -170,7 +163,6 @@ const IntegratedDatatableConfigDialog: React.FC<
 			},
 			editingWidget?.id
 		)
-		// Always pass projectId to fetchWidgets for correct reload
 		if (projectId) {
 			await fetchWidgets(projectId)
 		} else {
@@ -202,7 +194,6 @@ const IntegratedDatatableConfigDialog: React.FC<
 		)
 	}
 
-	// Pure form: no dialog, no header, just the form fields and sticky footer
 	return (
 		<form onSubmit={handleSubmit} className='space-y-6'>
 			{/* Help Section */}

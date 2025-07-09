@@ -76,8 +76,6 @@ export default function ConnectionForm({ initialData, onClose, t }: Props) {
 		}
 	}, [editingConnectionId])
 
-	// Local edit, global store only on save
-
 	// Local state for editing (both new and existing)
 	const [editDraft, setEditDraft] = useState<ConnectionDraft | null>(null)
 
@@ -86,7 +84,7 @@ export default function ConnectionForm({ initialData, onClose, t }: Props) {
 		if (isEdit && liveConnection) {
 			setEditDraft({ ...liveConnection })
 		} else if (!isEdit) {
-			setEditDraft(null) // Do not use in add mode
+			setEditDraft(null)
 		}
 	}, [isEdit, editingConnectionId, liveConnection])
 
@@ -121,12 +119,10 @@ export default function ConnectionForm({ initialData, onClose, t }: Props) {
 		}
 	}
 
-	// Cancel: only close the modal, never touch the global store
 	const handleCancel = () => {
 		onClose()
 	}
 
-	// Submit: only on save does the global store get updated
 	const onSubmit = async (e: React.FormEvent) => {
 		e.preventDefault()
 		if (isEdit) {
@@ -191,7 +187,6 @@ export default function ConnectionForm({ initialData, onClose, t }: Props) {
 	const hasPassword =
 		!!formConnection?.password && formConnection.password !== ""
 
-	// Check if all required fields are filled
 	const isFormComplete =
 		!!formConnection?.title &&
 		!!formConnection?.host &&
@@ -199,8 +194,7 @@ export default function ConnectionForm({ initialData, onClose, t }: Props) {
 		!!formConnection?.database &&
 		!!formConnection?.user &&
 		(isEdit
-			? // In edit mode, password is required if showPasswordChange is true
-			  showPasswordChange
+			? showPasswordChange
 				? !!formConnection?.password
 				: true
 			: !!formConnection?.password)

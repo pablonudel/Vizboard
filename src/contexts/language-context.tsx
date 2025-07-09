@@ -660,6 +660,7 @@ const translations = {
 		already_have_account: "Already have an account?",
 
 		// Multi-database Widget
+		multi_db_badge: "Multi-bases",
 		multi_db_widget_config_title: 'Configure the "Multi-database Table" widget',
 		multi_db_widget_help_title: "What is this widget for?",
 		multi_db_widget_help_1:

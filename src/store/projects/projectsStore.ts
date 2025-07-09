@@ -9,7 +9,6 @@ type StoreProjectItem = Omit<project, "dbAccess" | "dbSchema"> & {
 }
 
 interface ProjectsState {
-	// State
 	projects: StoreProjectItem[]
 	isLoading: boolean
 	error: string | null

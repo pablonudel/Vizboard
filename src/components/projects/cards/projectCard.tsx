@@ -188,7 +188,6 @@ export function ProjectCard({
 					disabled={isLoadingProjectId === project.id}
 					onClick={async () => {
 						setIsLoadingProjectId(project.id)
-						// Small delay to show loading state
 						await new Promise((res) => setTimeout(res, 200))
 						router.push(`/projects/${project.id}/dashboard`)
 					}}>

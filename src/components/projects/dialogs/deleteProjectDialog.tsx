@@ -37,12 +37,12 @@ export function DeleteProjectDialog({
 	const handleConfirm = () => {
 		if (inputValue === projectTitle) {
 			onConfirm()
-			setInputValue("") // Reset input
+			setInputValue("")
 		}
 	}
 
 	const handleClose = () => {
-		setInputValue("") // Reset input when closing
+		setInputValue("")
 		onClose()
 	}
 

@@ -43,13 +43,39 @@ import {
 	TooltipTrigger,
 	TooltipContent,
 } from "@/components/ui/tooltip"
-import { UserMenu } from "@/components/userMenu"
 import { useSession } from "next-auth/react"
+import { useRouter } from "next/navigation"
 
 function App() {
 	const { data: session, status } = useSession()
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
 	const [billing, setBilling] = useState<"monthly" | "yearly">("monthly")
+	const [mounted, setMounted] = useState(false)
+	const router = useRouter()
+
+	useEffect(() => {
+		if (session && status === "authenticated") {
+			router.push("/projects")
+		}
+	}, [session, router, status])
+
+	useEffect(() => {
+		setMounted(true)
+	}, [])
+
+	// Show loading state while checking session or redirecting
+	if (status === "loading" || (session && status === "authenticated")) {
+		return (
+			<div className='min-h-screen bg-background flex items-center justify-center'>
+				<div className='text-center'>
+					<div className='animate-spin rounded-full h-12 w-12 border-b-2 border-foreground mx-auto mb-4'></div>
+					<p className='text-muted-foreground'>Loading...</p>
+				</div>
+			</div>
+		)
+	}
+
+	if (!mounted) return null
 
 	// Smooth scroll handler for nav links
 	const handleNavClick = (
@@ -80,6 +106,14 @@ function App() {
 				section.getBoundingClientRect().top + window.pageYOffset + yOffset
 			window.scrollTo({ top: y, behavior: "smooth" })
 		}
+	}
+
+	// Handler pour scroll to top sur le logo
+	const handleLogoClick = (
+		e: React.MouseEvent<HTMLSpanElement | HTMLDivElement>
+	) => {
+		e.preventDefault()
+		window.scrollTo({ top: 0, behavior: "smooth" })
 	}
 
 	const containerVariants = {
@@ -117,6 +151,8 @@ function App() {
 		},
 	}
 
+	if (!mounted) return null
+
 	return (
 		<div className='min-h-screen bg-background text-foreground overflow-x-hidden relative'>
 			{/* Animated Background Grid */}
@@ -150,38 +186,51 @@ function App() {
 
 			{/* Navigation */}
 			<motion.nav
-				className='fixed top-0 w-full bg-background/50 backdrop-blur-xl border-b border-white/10 z-50'
+				className='fixed top-0 w-full bg-background/50 backdrop-blur-xl border-b border-border z-50'
 				initial={{ y: -100 }}
 				animate={{ y: 0 }}
 				transition={{ type: "spring", stiffness: 100 }}>
-				<div className='px-4 md:px-8'>
+				<div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
 					<div className='flex justify-between items-center h-20'>
 						<motion.div
-							className='flex items-center space-x-3'
+							className='flex items-center space-x-3 cursor-pointer'
+							onClick={handleLogoClick}
 							whileHover={{ scale: 1.05 }}>
-							<div className='w-8 h-8 bg-background rounded-lg flex items-center justify-center'>
-								<BarChart3 className='h-5 w-5 text-foreground' />
+							<div className='w-8 h-8 bg-foreground rounded-lg flex items-center justify-center'>
+								<BarChart3 className='h-5 w-5 text-background' />
 							</div>
 							<span className='text-xl font-bold gradient-text'>VizBoard</span>
 						</motion.div>
 
 						<div className='hidden md:flex items-center space-x-8'>
-							{["Features", "Demo", "Pricing", "Reviews"].map((item) => (
-								<motion.a
-									key={item}
-									href={`#${item.toLowerCase()}`}
-									onClick={(e) => handleNavClick(e, item.toLowerCase())}
-									className='text-muted-foreground hover:text-foreground transition-colors relative text-sm font-medium'
-									whileHover={{ y: -2 }}>
-									{item}
-								</motion.a>
-							))}
-							<Separator
-								orientation='vertical'
-								className='h-6 border-l border-muted-foreground/50'
-							/>
-							{/* <div className='h-6 border-l border-white/15 mx-3' /> */}
-							<UserMenu User={session?.user} Status={status} />
+							{["Features", "Demo", "Pricing", "Reviews", "About"].map(
+								(item) => (
+									<motion.a
+										key={item}
+										href={`#${item.toLowerCase()}`}
+										onClick={(e) => handleNavClick(e, item.toLowerCase())}
+										className='text-gray-400 hover:text-foreground transition-colors relative text-sm font-medium'
+										whileHover={{ y: -2 }}>
+										{item}
+									</motion.a>
+								)
+							)}
+							<Button
+								variant='gradient'
+								size='default'
+								className='font-semibold'
+								asChild>
+								<a href='/signup'>Get Started</a>
+							</Button>
+							<div className='h-6 border-l border-border mx-3' />
+							<Button
+								variant='outline'
+								size='default'
+								className='font-semibold'
+								asChild
+								aria-label='Login'>
+								<a href='/login'>Login</a>
+							</Button>
 						</div>
 
 						<Button
@@ -202,20 +251,22 @@ function App() {
 				<AnimatePresence>
 					{isMenuOpen && (
 						<motion.div
-							className='md:hidden bg-background/95 backdrop-blur-xl border-t border-white/10'
+							className='md:hidden bg-background/95 backdrop-blur-xl border-t border-border'
 							initial={{ opacity: 0, height: 0 }}
 							animate={{ opacity: 1, height: "auto" }}
 							exit={{ opacity: 0, height: 0 }}>
 							<div className='px-4 py-6 space-y-4'>
-								{["Features", "Demo", "Pricing", "Reviews"].map((item) => (
-									<a
-										key={item}
-										href={`#${item.toLowerCase()}`}
-										className='block text-muted-foreground hover:text-foreground transition-colors py-2'
-										onClick={(e) => handleNavClick(e, item.toLowerCase())}>
-										{item}
-									</a>
-								))}
+								{["Features", "Demo", "Pricing", "Reviews", "About"].map(
+									(item) => (
+										<a
+											key={item}
+											href={`#${item.toLowerCase()}`}
+											className='block text-gray-400 hover:text-foreground transition-colors py-2'
+											onClick={(e) => handleNavClick(e, item.toLowerCase())}>
+											{item}
+										</a>
+									)
+								)}
 								<Button
 									variant='gradient'
 									size='default'
@@ -223,7 +274,7 @@ function App() {
 									asChild>
 									<a href='/signup'>Get Started</a>
 								</Button>
-								<div className='border-t border-white/10 my-2' />
+								<div className='border-t border-border my-2' />
 								<Button
 									variant='outline'
 									size='default'
@@ -247,10 +298,21 @@ function App() {
 						initial='hidden'
 						animate='visible'>
 						<motion.div
-							className='inline-flex items-center space-x-2 glass rounded-full px-4 py-2 mb-8 border border-foreground/20'
+							className='inline-flex items-center space-x-2 rounded-full px-5 py-2 mb-8 border border-white/20 shadow-lg animate-badge-bg'
+							style={{
+								boxShadow: "0 0 12px 2px #fff6, 0 2px 8px 0 #0003",
+								backgroundImage:
+									"linear-gradient(90deg, #00000022 0%, #fff3 40%, #fff1 60%, #00000022 100%)",
+								backgroundSize: "200% 100%",
+								backgroundPosition: "0% 0%",
+								backdropFilter: "blur(18px)",
+							}}
+							initial={{ opacity: 0, y: -10 }}
+							animate={{ opacity: 1, y: 0 }}
+							transition={{ duration: 0.7, ease: "easeOut" }}
 							variants={itemVariants}>
-							<Sparkles className='h-4 w-4 text-foreground' />
-							<span className='text-sm text-muted-foreground font-medium'>
+							<Sparkles className='h-4 w-4 text-white drop-shadow' />
+							<span className='text-sm text-white font-semibold drop-shadow tracking-wide'>
 								Introducing VizBoard 1.0
 							</span>
 						</motion.div>
@@ -946,6 +1008,167 @@ function App() {
 								14-day free trial • No credit card required
 							</div>
 						</div>
+					</motion.div>
+				</div>
+			</section>
+
+			{/* About Section */}
+			<section
+				id='about'
+				className='py-24 px-4 sm:px-6 lg:px-8 relative z-10 linear-gradient(135deg, rgba(255,255,255,0.01) 0%, rgba(0,0,0,0.2) 100%)'>
+				<div className='max-w-4xl mx-auto text-center relative'>
+					{/* Animated gradient bar */}
+					{/* <motion.div
+						initial={{ width: 0, opacity: 0 }}
+						whileInView={{ width: "120px", opacity: 1 }}
+						transition={{ duration: 1, delay: 0.1, type: "spring" }}
+						viewport={{ once: true }}
+						className='mx-auto mb-6 h-1 rounded-full'
+						style={{
+							background: "linear-gradient(90deg, #6366f1 0%, #06b6d4 100%)",
+							boxShadow: "0 2px 16px 0 #06b6d455",
+						}}
+					/> */}
+					{/* Animated section title */}
+					<motion.h2
+						className='text-4xl md:text-6xl font-bold mb-8 tracking-tight'
+						initial={{ opacity: 0, y: 40 }}
+						whileInView={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.7, type: "spring" }}
+						viewport={{ once: true }}>
+						About <span className='gradient-text-accent'>VizBoard</span>
+					</motion.h2>
+					<motion.p
+						className='text-xl text-gray-400 mb-8 leading-relaxed font-light'
+						initial={{ opacity: 0, y: 20 }}
+						whileInView={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.7, delay: 0.2 }}
+						viewport={{ once: true }}>
+						VizBoard was born from our shared frustration with how difficult and
+						intimidating data visualization tools can be for non-technical
+						users. Our journey began in early 2024, when we realized that most
+						platforms either required advanced skills or were too limited for
+						real insights. We wanted to build something that empowered
+						anyone—regardless of background—to turn raw data into beautiful,
+						actionable dashboards. <br className='hidden md:block' /> <br />
+						This project is a labor of love, countless late nights, and a
+						testament to our passion for making analytics accessible. It also
+						serves as a Portfolio Project for{" "}
+						<a
+							href='https://www.holbertonschool.com/'
+							target='_blank'
+							rel='noopener noreferrer'
+							className='underline text-blue-400 hover:text-blue-300'>
+							Holberton School
+						</a>
+						.
+					</motion.p>
+					<div className='mb-12'>
+						<motion.h3
+							className='text-2xl font-semibold text-foreground mb-6'
+							initial={{ opacity: 0, y: 20 }}
+							whileInView={{ opacity: 1, y: 0 }}
+							transition={{ duration: 0.7, delay: 0.3 }}
+							viewport={{ once: true }}>
+							Meet the Team
+						</motion.h3>
+						<div className='flex flex-col md:flex-row justify-center items-center gap-8'>
+							{/* Team cards with staggered animation */}
+							{[
+								{
+									name: "Hamza Karkouch",
+									role: "Frontend Developer",
+									linkedin: "https://linkedin.com/in/hamza-karkouch/",
+									github: "https://github.com/soliraz",
+									twitter: null,
+								},
+								{
+									name: "Killian Kerleau",
+									role: "Backend Developer",
+									linkedin:
+										"https://linkedin.com/in/killian-kerleau-440ab2296/",
+									github: "https://github.com/Kraoshin",
+									twitter: null,
+								},
+								{
+									name: "Pablo Nudel",
+									role: "Fullstack Developer",
+									linkedin: "https://linkedin.com/in/pablonudel/",
+									github: "https://github.com/pablonudel",
+								},
+							].map((member, i) => (
+								<motion.div
+									key={member.name}
+									className='bg-background/30 rounded-xl p-6 w-full md:w-1/3 border border-foreground/10 flex flex-col items-center hover:shadow-lg transition-shadow duration-75'
+									style={{ boxShadow: "0 2px 12px 0 rgba(6,182,212,0.08)" }}
+									initial={{ opacity: 0, y: 40 }}
+									whileInView={{ opacity: 1, y: 0 }}
+									transition={{
+										duration: 0.7,
+										delay: 0.4 + i * 0.15,
+										type: "spring",
+									}}
+									viewport={{ once: true }}
+									whileHover={{
+										scale: 1.04,
+										transition: { type: "tween", duration: 0.12 },
+									}}>
+									<div className='text-xl font-bold text-foreground mb-2'>
+										{member.name}
+									</div>
+									<div className='text-muted-foreground mb-3'>
+										{member.role}
+									</div>
+									<div className='flex justify-center space-x-4'>
+										<a
+											href={member.linkedin}
+											target='_blank'
+											rel='noopener noreferrer'
+											aria-label='LinkedIn'
+											className='hover:text-blue-400'>
+											<Linkedin className='h-5 w-5' />
+										</a>
+										<a
+											href={member.github}
+											target='_blank'
+											rel='noopener noreferrer'
+											aria-label='GitHub'
+											className='hover:text-gray-400'>
+											<Github className='h-5 w-5' />
+										</a>
+										{member.twitter && (
+											<a
+												href={member.twitter}
+												target='_blank'
+												rel='noopener noreferrer'
+												aria-label='Twitter'
+												className='hover:text-blue-300'>
+												<Twitter className='h-5 w-5' />
+											</a>
+										)}
+									</div>
+								</motion.div>
+							))}
+						</div>
+					</div>
+					{/* Animated GitHub button */}
+					<motion.div
+						className='mt-8 flex justify-center'
+						initial={{ y: 0 }}
+						animate={{ y: [0, -6, 0] }}
+						transition={{
+							duration: 2.5,
+							repeat: Infinity,
+							repeatType: "loop",
+							ease: "easeInOut",
+						}}>
+						<a
+							href='https://github.com/SoliraZ/vizboard'
+							target='_blank'
+							rel='noopener noreferrer'
+							className='inline-block px-6 py-3 rounded-full bg-white/10 border border-white/20 text-foreground font-semibold hover:bg-white/20 transition-colors shadow-md'>
+							View Project on GitHub
+						</a>
 					</motion.div>
 				</div>
 			</section>
