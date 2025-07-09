@@ -38,7 +38,7 @@ export function ShareProjectDialog({
 	const [regenLoading, setRegenLoading] = useState(false)
 	const [localIdPublic, setLocalIdPublic] = useState(project.idPublic || "")
 
-	// Solo sincronizar localIdPublic en el primer render (si el dialog se abre con un proyecto diferente)
+	// Only set localIdPublic when the dialog opens or project.id changes
 	React.useEffect(() => {
 		setLocalIdPublic(project.idPublic || "")
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -50,12 +50,10 @@ export function ShareProjectDialog({
 			? `${window.location.origin}/public/${localIdPublic}`
 			: publicUrl
 		try {
-			// Intenta copiar usando Clipboard API
 			await navigator.clipboard.writeText(url)
 			setCopied(true)
 			setTimeout(() => setCopied(false), 1500)
 		} catch {
-			// Fallback: intenta seleccionar y copiar manualmente
 			try {
 				const tempInput = document.createElement("input")
 				tempInput.value = url
@@ -82,7 +80,6 @@ export function ShareProjectDialog({
 			if (!res.ok) throw new Error("Failed to regenerate public link")
 			const data = await res.json()
 			setLocalIdPublic(data.idPublic || "")
-			// Actualizar el store global para que la lista de proyectos refleje el nuevo idPublic
 			updateProject(project.id, { idPublic: data.idPublic })
 		} catch {
 			toast.error(t("failed_to_regenerate_public_link"))

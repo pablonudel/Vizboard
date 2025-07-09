@@ -44,14 +44,13 @@ export function ProjectDropdownMenu({
 	dialogOpen?: boolean
 	setDialogOpen?: (open: boolean) => void
 }) {
-	// Permitir control externo del dialog, pero fallback a estado local
+	// Allow dialogOpen to be controlled externally or internally
 	const [internalDialogOpen, setInternalDialogOpen] = useState(false)
 	const dialogOpenFinal =
 		typeof dialogOpen === "boolean" ? dialogOpen : internalDialogOpen
 	const setDialogOpenFinal = setDialogOpen || setInternalDialogOpen
 
 	const [loading, setLoading] = useState(false)
-	// SSR safe: check typeof window
 	const publicUrl =
 		project && project.idPublic && typeof window !== "undefined"
 			? `${window.location.origin}/public/${project.idPublic}`
@@ -70,16 +69,12 @@ export function ProjectDropdownMenu({
 		)
 	}
 
-	// El valor de isPublic siempre viene de props.project
 	const handleSwitch = async (checked: boolean) => {
 		setLoading(true)
 		await onPublicChange(checked)
 		setLoading(false)
 	}
 
-	// handleCopy eliminado, ahora es local en el dialog
-
-	// Evitar que el DropdownMenu cierre antes de abrir el Dialog
 	const handleShareMenuItem = (e: React.MouseEvent) => {
 		e.preventDefault()
 		setTimeout(() => setDialogOpenFinal(true), 0)
