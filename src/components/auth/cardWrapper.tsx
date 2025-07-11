@@ -9,6 +9,7 @@ import {
 } from "../ui/card"
 import { OAuths } from "./oAuths"
 import { useLanguage } from "@/contexts/language-context"
+import { VizboardLogo } from "@/../public/vizboard-logo"
 
 interface CardWrapperProps {
 	title: string
@@ -33,6 +34,11 @@ export const CardWrapper = ({
 
 	return (
 		<>
+			<div className='w-[170px] mx-auto '>
+				<Link href='/'>
+					<VizboardLogo />
+				</Link>
+			</div>
 			<Card className='mb-6'>
 				<CardHeader className='text-center'>
 					<CardTitle className='text-xl'>{t(title)}</CardTitle>
