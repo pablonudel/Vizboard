@@ -181,7 +181,6 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 				</CardTitle>
 			</CardHeader>
 			<CardContent className='flex-1 flex flex-col min-h-0'>
-				{/* Configuration check */}
 				{!shouldFetch && (
 					<WidgetError
 						type='configuration'
