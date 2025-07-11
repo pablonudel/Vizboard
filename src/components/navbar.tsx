@@ -13,13 +13,6 @@ export function NavBar() {
 				className='fixed top-0 left-0 w-full h-20 flex items-center justify-between px-4 md:px-8 bg-background/50 backdrop-blur-xl border-b border-border z-50 '
 				aria-label='Main navigation'>
 				{/* Left: Vizboard text placeholder for logo */}
-				{/* <div
-					className='flex items-center gap-2 relative'
-					style={{ minWidth: 0 }}>
-					<span className='text-base font-bold text-primary tracking-wide select-none'>
-						Vizboard
-					</span>
-				</div> */}
 				<div className='h-16 flex items-center'>
 					<Link href='/'>
 						<span style={{ display: "block", height: "auto", width: 170 }}>
