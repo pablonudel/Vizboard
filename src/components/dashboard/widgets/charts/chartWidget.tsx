@@ -194,7 +194,6 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 
 				{shouldFetch && (
 					<>
-						{/* Offline state - no cached data when offline */}
 						{!isOnline && (
 							<WidgetError
 								type='offline'
@@ -203,7 +202,6 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 							/>
 						)}
 
-						{/* Loading state (only when online) */}
 						{isOnline && loading && (
 							<WidgetError
 								type='loading'
@@ -212,7 +210,6 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 							/>
 						)}
 
-						{/* Fetch error (only when online) */}
 						{isOnline && error && (
 							<WidgetError
 								type='error'
@@ -221,7 +218,6 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 							/>
 						)}
 
-						{/* No data (only when online and no error) */}
 						{isOnline &&
 							!loading &&
 							!error &&
@@ -233,7 +229,6 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 								/>
 							)}
 
-						{/* Success - render chart (only when online) */}
 						{isOnline &&
 							!loading &&
 							!error &&
