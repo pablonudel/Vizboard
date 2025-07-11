@@ -1,5 +1,6 @@
 "use client"
 import React, { useState, useEffect } from "react"
+import { VizboardLogo } from "@/../public/vizboard-logo"
 import {
 	motion,
 	AnimatePresence,
@@ -193,13 +194,14 @@ function App() {
 				<div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
 					<div className='flex justify-between items-center h-20'>
 						<motion.div
-							className='flex items-center space-x-3 cursor-pointer'
+							className='flex items-center space-x-3 cursor-pointer h-auto'
 							onClick={handleLogoClick}
 							whileHover={{ scale: 1.05 }}>
-							<div className='w-8 h-8 bg-foreground rounded-lg flex items-center justify-center'>
-								<BarChart3 className='h-5 w-5 text-background' />
-							</div>
-							<span className='text-xl font-bold gradient-text'>VizBoard</span>
+							<span
+								className='h-7 w-auto block drop-shadow-lg'
+								style={{ display: "block", height: "auto", width: 170 }}>
+								<VizboardLogo />
+							</span>
 						</motion.div>
 
 						<div className='hidden md:flex items-center space-x-8'>

@@ -17,6 +17,7 @@ import {
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
+import { VizboardLogo } from "@/../public/vizboard-logo"
 import {
 	Sidebar,
 	SidebarContent,
@@ -39,6 +40,7 @@ import { widgets as widgetTypes } from "@/lib/widget"
 import { useLanguage } from "@/contexts/language-context"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import Link from "next/link"
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 	projectList: project[]
@@ -149,7 +151,13 @@ export function AppSidebar({
 	return (
 		<Sidebar {...props}>
 			<SidebarHeader>
-				<h1>Vizboard</h1>
+				<div className='mx-3 h-16 flex items-center'>
+					<Link href='/'>
+						<span style={{ display: "block", height: "auto", width: 170 }}>
+							<VizboardLogo />
+						</span>
+					</Link>
+				</div>
 				<ProjectSwitcher
 					projectList={projectList}
 					activeProjectId={activeProjectId}
