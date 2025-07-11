@@ -181,7 +181,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 				</CardTitle>
 			</CardHeader>
 			<CardContent className='flex-1 flex flex-col min-h-0'>
-				{/* 1. Configuration check */}
+				{/* Configuration check */}
 				{!shouldFetch && (
 					<WidgetError
 						type='configuration'
@@ -194,7 +194,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 
 				{shouldFetch && (
 					<>
-						{/* 2. Offline state - no cached data when offline */}
+						{/* Offline state - no cached data when offline */}
 						{!isOnline && (
 							<WidgetError
 								type='offline'
@@ -203,7 +203,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 							/>
 						)}
 
-						{/* 3. Loading state (only when online) */}
+						{/* Loading state (only when online) */}
 						{isOnline && loading && (
 							<WidgetError
 								type='loading'
@@ -212,7 +212,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 							/>
 						)}
 
-						{/* 4. Fetch error (only when online) */}
+						{/* Fetch error (only when online) */}
 						{isOnline && error && (
 							<WidgetError
 								type='error'
@@ -221,7 +221,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 							/>
 						)}
 
-						{/* 5. No data (only when online and no error) */}
+						{/* No data (only when online and no error) */}
 						{isOnline &&
 							!loading &&
 							!error &&
@@ -233,7 +233,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 								/>
 							)}
 
-						{/* 6. Success - render chart (only when online) */}
+						{/* Success - render chart (only when online) */}
 						{isOnline &&
 							!loading &&
 							!error &&
