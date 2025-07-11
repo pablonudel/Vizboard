@@ -16,6 +16,10 @@ export default async function Page(props: { params: { idPublic: string } }) {
 		},
 	})
 
+	if (!project) {
+		return notFound()
+	}
+
 	// Only keep valid connections
 	const validDbConnections = project.dbconnections.filter((db) => db.isValid)
 
