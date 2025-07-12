@@ -26,7 +26,7 @@ export default async function handler(
 	res: NextApiResponse
 ) {
 	if (req.method !== "POST") {
-		return res.status(405).json({ error: "Method not allowed" })
+		return res.status(405).json({ error: "Método no permitido" })
 	}
 	try {
 		const body = req.body as IntegratedDatatableRequest
@@ -38,10 +38,10 @@ export default async function handler(
 		) {
 			return res
 				.status(400)
-				.json({ error: "Se requieren al menos dos conexiones." })
+				.json({ error: "At least two connections are required." })
 		}
 		if (!table) {
-			return res.status(400).json({ error: "Falta el nombre de la tabla." })
+			return res.status(400).json({ error: "Table name is required." })
 		}
 
 		const connections = await prisma.dbConnection.findMany({
@@ -63,10 +63,10 @@ export default async function handler(
 					allRows = allRows.concat(rowsWithSource)
 				}
 			} catch {
-				// Silence individual connection errors
+				// Ignore errors for individual connections
 			}
 		}
-		// Unify columns
+		// Unificar columnas
 		let allColumns = Array.from(allColumnsSet)
 		allColumns = allColumns.filter((col) => col !== "dbsource")
 		allColumns.push("dbsource")
@@ -77,6 +77,6 @@ export default async function handler(
 		}
 		return res.status(200).json(response)
 	} catch {
-		return res.status(400).json({ error: "Error procesando la solicitud" })
+		return res.status(400).json({ error: "Request error processing data." })
 	}
 }

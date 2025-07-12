@@ -20,11 +20,12 @@ export async function GetTableData(
 				tableColumns = Object.keys(columnsInfo)
 
 				// Direct query, since tableName comes from introspected schema
-				const data = await knex(tableName).select("*").limit(100)
+				const data = await knex(tableName).select("*")
 
 				// Get column types for robust normalization
 				const columnTypes: Record<string, string> = {}
 				for (const [col, info] of Object.entries(columnsInfo)) {
+					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					columnTypes[col] = (info as any).type || ""
 				}
 				// Helper: sanitize value by type

@@ -25,19 +25,12 @@ export default async function handler(
 	}
 
 	const { projectId } = req.query
-	console.log("listconnections API called with:", {
-		projectId,
-		query: req.query,
-	})
 
 	if (!projectId || typeof projectId !== "string" || projectId.trim() === "") {
-		console.error("Missing or invalid projectId:", projectId)
-		return res
-			.status(400)
-			.json({
-				connections: [],
-				error: "Missing or invalid projectId in query.",
-			})
+		return res.status(400).json({
+			connections: [],
+			error: "Falta o es inválido el projectId en la query.",
+		})
 	}
 
 	try {
@@ -61,10 +54,9 @@ export default async function handler(
 		}))
 
 		res.status(200).json({ connections: result })
-	} catch (dbError) {
-		console.error("Database error:", dbError)
+	} catch {
 		res
 			.status(500)
-			.json({ connections: [], error: "Failed to list connections." })
+			.json({ connections: [], error: "Error al listar conexiones." })
 	}
 }

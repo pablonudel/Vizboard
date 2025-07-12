@@ -63,7 +63,7 @@ export function useIntegratedTableData<T = Record<string, unknown>>({
 	return {
 		data: data?.rows || null,
 		tableSchema: null,
-		fullSchema: null, // Could be enhanced to return merged schemas
+		fullSchema: null,
 		loading: isLoading,
 		error: error?.message || null,
 		refetch,

@@ -43,15 +43,13 @@ export default async function handler(
 					decrypt(existingConnection.dbAccess as string)
 				)
 				actualPassword = decryptedAccess.password
-				console.log("Retrieved existing password for validation")
 			} else {
 				return res.status(400).json({
 					success: false,
 					error: "Could not retrieve existing password",
 				})
 			}
-		} catch (error) {
-			console.error("Error retrieving existing password:", error)
+		} catch {
 			return res.status(500).json({
 				success: false,
 				error: "Failed to retrieve existing connection data",
@@ -84,20 +82,9 @@ export default async function handler(
 	try {
 		await knex.raw("SELECT 1")
 		isValid = true
-		console.log("Connection validation successful for:", {
-			host,
-			database,
-			connectionId,
-		})
-	} catch (error: unknown) {
+	} catch {
 		isValid = false
-		errorMessage = error instanceof Error ? error.message : "Unknown error"
-		console.log("Connection validation failed for:", {
-			host,
-			database,
-			error: errorMessage,
-			connectionId,
-		})
+		errorMessage = "Unknown error"
 	} finally {
 		await knex.destroy()
 	}
@@ -112,14 +99,7 @@ export default async function handler(
 					lastIntrospectionAt: new Date(),
 				},
 			})
-			console.log("Persisted validation result for connection:", {
-				connectionId,
-				isValid,
-				error: errorMessage,
-			})
-		} catch (dbError) {
-			console.error("Failed to persist validation result:", dbError)
-		}
+		} catch {}
 	}
 
 	return res.status(200).json({
