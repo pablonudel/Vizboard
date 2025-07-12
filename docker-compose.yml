@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   db_main:
@@ -20,7 +20,7 @@ services:
       - "5433:5432"
     environment:
       - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_PASSWORD=testdbpass1234
       - POSTGRES_DB=vizboard_test1
     volumes:
       - postgres_data_test1:/var/lib/postgresql/data
@@ -33,10 +33,23 @@ services:
       - "5434:5432"
     environment:
       - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_PASSWORD=testdbpass1234
       - POSTGRES_DB=vizboard_test2
     volumes:
       - postgres_data_test2:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  db_test3:
+    image: postgres:15
+    ports:
+      - "5435:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=testdbpass1234
+      - POSTGRES_DB=vizboard_test3
+    volumes:
+      - postgres_data_test3:/var/lib/postgresql/data
     networks:
       - app-network
 
@@ -44,6 +57,7 @@ volumes:
   postgres_data_main:
   postgres_data_test1:
   postgres_data_test2:
+  postgres_data_test3:
 
 networks:
   app-network:
