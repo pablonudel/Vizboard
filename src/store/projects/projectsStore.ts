@@ -85,14 +85,3 @@ export const useProjectsStore = create<ProjectsState>((set) => ({
 	 */
 	setLastFetchUserId: (userId) => set({ lastFetchUserId: userId }),
 }))
-
-// Selector helpers to optimize re-renders
-export const useProjectById = (projectId: string) =>
-	useProjectsStore((state) =>
-		state.projects.find((project) => project.id === projectId)
-	)
-
-export const useProjectsByUserId = (userId: string) =>
-	useProjectsStore((state) =>
-		state.projects.filter((project) => project.userId === userId)
-	)
