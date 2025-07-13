@@ -44,7 +44,7 @@ export default function PublicDashboardLayout() {
 	return (
 		<>
 			<NavBar />
-			<div className='pt-20'>
+			<div className='pt-20 pb-16'>
 				<div className='pt-4'>
 					{showNoWidgets ? (
 						<div className='min-h-[calc(100vh-6rem)] flex flex-col items-center justify-center p-8 text-center text-muted-foreground'>
