@@ -11,13 +11,11 @@ export async function GET(
 	context: { params: { projectId: string } }
 ) {
 	try {
-		// Authentication
 		const session = await auth()
 		if (!session?.user) {
 			return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 		}
 
-		// Next.js App Router: params puede ser una promesa, así que await si es necesario
 		const params =
 			context.params && typeof context.params.then === "function"
 				? await context.params

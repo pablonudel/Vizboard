@@ -6,8 +6,9 @@ export async function createWidget(
 	data: Prisma.WidgetCreateInput | Prisma.WidgetUncheckedCreateInput
 ) {
 	try {
-		// Normaliza type y subtype antes de crear el widget
+		// Normalize type and subtype before creating the widget
 		const { type, subtype } = extractWidgetTypeInfo(
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			data as { type: string; subtype?: string; configs?: any }
 		)
 		const dataToSave = { ...data, type, subtype }
@@ -34,19 +35,20 @@ export async function updateWidget(
 	widgetId: string
 ) {
 	try {
-		// Normaliza type y subtype antes de actualizar el widget
+		// Normalize type and subtype before updating the widget
 		const { type, subtype } = extractWidgetTypeInfo(
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			data as { type: string; subtype?: string; configs?: any }
 		)
-		// Si el objeto data tiene un campo 'config', forzamos el reemplazo completo
 		let updateData = { ...data, type, subtype }
 		if (data && typeof data === "object" && "config" in data) {
-			// Reemplazo completo del objeto config
+			// replace config instead of merging
 			updateData = {
 				...data,
 				type,
 				subtype,
-				config: (data as any).config, // Asegura que config no se mergea, sino que se reemplaza
+				// eslint-disable-next-line @typescript-eslint/no-explicit-any
+				config: (data as any).config,
 			}
 		}
 		return await prisma.widget.update({

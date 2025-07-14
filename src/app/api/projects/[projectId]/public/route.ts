@@ -3,7 +3,6 @@ import prisma from "@/lib/db/prisma"
 import { nanoid } from "nanoid"
 import { auth } from "@/lib/auth/auth"
 
-// POST /api/projects/[projectId]/public
 export async function POST(
 	req: NextRequest,
 	{ params }: { params: { projectId: string } }
@@ -16,7 +15,7 @@ export async function POST(
 	const { projectId } = params
 	const { public: makePublic } = await req.json()
 
-	// Find the project and check ownership
+	// Find the project and check owner
 	const project = await prisma.project.findUnique({
 		where: { id: projectId },
 		include: { dbconnections: true },
