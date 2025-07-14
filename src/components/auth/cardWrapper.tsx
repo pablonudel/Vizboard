@@ -8,7 +8,6 @@ import {
 	CardTitle,
 } from "../ui/card"
 import { OAuths } from "./oAuths"
-import { useLanguage } from "@/contexts/language-context"
 import { VizboardLogo } from "@/../public/vizboard-logo"
 
 interface CardWrapperProps {
@@ -30,8 +29,6 @@ export const CardWrapper = ({
 	backText,
 	children,
 }: CardWrapperProps) => {
-	const { t } = useLanguage()
-
 	return (
 		<>
 			<div className='w-[170px] mx-auto '>
@@ -39,32 +36,32 @@ export const CardWrapper = ({
 					<VizboardLogo />
 				</Link>
 			</div>
-			<Card className='mb-6'>
+			<Card>
 				<CardHeader className='text-center'>
-					<CardTitle className='text-xl'>{t(title)}</CardTitle>
-					<CardDescription>{t(subtitle)}</CardDescription>
+					<CardTitle className='text-xl'>{title}</CardTitle>
+					<CardDescription>{subtitle}</CardDescription>
 				</CardHeader>
 				<CardContent>
-					<OAuths formsubtitle={t(formsubtitle)} />
+					<OAuths formsubtitle={formsubtitle} />
 					{children}
 				</CardContent>
 				<CardFooter className='flex justify-center'>
 					<div className='text-sm'>
-						{t(backText)}{" "}
+						{backText}{" "}
 						<Link
 							href={backButtonHref}
 							className='underline underline-offset-4'>
-							{t(backButtonLabel)}
+							{backButtonLabel}
 						</Link>
 					</div>
 				</CardFooter>
 			</Card>
 			<div className='text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4'>
-				{t("by_clicking_continue_agree")}
+				By clicking continue, you agree to our
 				<a href='#' className='ml-1'>
-					{t("terms_of_service")}
+					Terms of Service
 				</a>{" "}
-				{t("and")} <a href='#'>{t("privacy_policy")}</a>.
+				and <a href='#'>Privacy Policy</a>.
 			</div>
 		</>
 	)
