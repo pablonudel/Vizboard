@@ -1,6 +1,7 @@
 "use server"
 
 import { withKnexConnection } from "@/lib/db/knexConnection"
+
 export async function GetTableData(
 	encryptedDbAccess: string,
 	tableName: string
@@ -9,7 +10,6 @@ export async function GetTableData(
 		return { error: "Missing database access or table name." }
 	}
 
-	// --- PATCH: Get table schema columns ---
 	let tableColumns: string[] = []
 	const { result, error } = await withKnexConnection(
 		encryptedDbAccess,
@@ -19,23 +19,25 @@ export async function GetTableData(
 				const columnsInfo = await knex(tableName).columnInfo()
 				tableColumns = Object.keys(columnsInfo)
 
-				// Direct query, since tableName comes from introspected schema
 				const data = await knex(tableName).select("*")
 
-				// Get column types for robust normalization
+				// Get column types
+				type ColumnInfo = { type: string }
 				const columnTypes: Record<string, string> = {}
-				for (const [col, info] of Object.entries(columnsInfo)) {
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any
-					columnTypes[col] = (info as any).type || ""
+				for (const [col, info] of Object.entries(
+					columnsInfo as Record<string, ColumnInfo>
+				)) {
+					columnTypes[col] = info.type || ""
 				}
-				// Helper: sanitize value by type
+
+				// Handler function to sanitize value by type
 				function sanitizeValue(
 					value: unknown,
 					type: string
 				): string | number | null {
 					if (value === undefined || value === null) return null
 					if (type.match(/int|float|double|numeric|real|decimal/i)) {
-						// Numeric type: coerce to number or null
+						// For numeric type: force to number or null
 						if (typeof value === "number") return isFinite(value) ? value : null
 						if (typeof value === "string") {
 							const num = Number(value)
@@ -43,7 +45,8 @@ export async function GetTableData(
 						}
 						return null
 					}
-					// For all other types, coerce to string (never undefined/NaN)
+
+					// For all other types, force string
 					if (typeof value === "string") return value
 					if (typeof value === "number")
 						return isFinite(value) ? String(value) : null
@@ -51,7 +54,8 @@ export async function GetTableData(
 					if (value instanceof Date) return value.toISOString()
 					return null
 				}
-				// Normalize all rows: ensure all schema columns are present in every row, and all values are valid
+
+				// Normalize data based on column types
 				const normalized = data.map((row: Record<string, unknown>) => {
 					const norm: Record<string, unknown> = {}
 					for (const col of tableColumns) {
@@ -60,7 +64,6 @@ export async function GetTableData(
 					}
 					return norm
 				})
-				// (Clean: remove debug log)
 				return normalized
 			} catch (err) {
 				console.error("Error querying table:", tableName, err)
@@ -77,6 +80,5 @@ export async function GetTableData(
 		}
 	}
 
-	// (Clean: remove debug log)
 	return { data: result }
 }
