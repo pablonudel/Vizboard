@@ -16,6 +16,7 @@ interface LanguageContextType {
 // --- Ensure all translation keys (including those with variables) are inside the en/fr objects, not outside ---
 const translations = {
 	en: {
+		keep_current_password: "Keep current password",
 		// Dashboard Layout
 		dashboard_loading_project_data: "Loading project data...",
 		dashboard_loading_widgets: "Loading widgets...",
@@ -715,6 +716,7 @@ const translations = {
 		sort_by_date_toast: "Sort by date (most recent)",
 	},
 	fr: {
+		keep_current_password: "Conserver le mot de passe actuel",
 		// Dashboard Layout
 		dashboard_loading_project_data: "Chargement des données du projet...",
 		dashboard_loading_widgets: "Chargement des widgets...",
