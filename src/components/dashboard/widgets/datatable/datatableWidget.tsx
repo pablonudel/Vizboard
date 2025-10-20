@@ -187,7 +187,11 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 						</div>
 						{tables.length > 0 ? (
 							<Select value={selectedTable} onValueChange={setSelectedTable}>
-								<SelectTrigger className='w-[200px]'>
+								<SelectTrigger
+									className='w-[200px]'
+									aria-label={t("select_table")}
+									aria-haspopup='listbox'
+									aria-expanded={false}>
 									{selectedTable
 										? selectedTable.toUpperCase()
 										: t("select_table")}

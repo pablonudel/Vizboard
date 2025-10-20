@@ -89,28 +89,31 @@ export function ProjectDropdownMenu({
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent className='w-56' align='end'>
-				<DropdownMenuItem
-					className={`font-semibold px-2 py-2 rounded transition-colors focus:outline-none focus:ring-0 focus:ring-offset-0 mb-2
-			${
-				project.isPublic
-					? "bg-green-700 hover:bg-green-800 text-white"
-					: "bg-orange-700 hover:bg-orange-800 text-white"
-			}
-		  `}
-					onClick={handleShareMenuItem}
-					disabled={validConnections === 0}>
-					<span className='flex items-center gap-2 flex-1'>
-						{project.isPublic ? (
-							<Eye color={"#fff"} />
-						) : (
-							<EyeOff color={"#fff"} />
-						)}
-						{project.isPublic ? t("make_private") : t("make_public")}
-					</span>
-					<span className={`text-xs font-bold uppercase opacity-80 ml-2`}>
-						{project.isPublic ? t("public") : t("private")}
-					</span>
-				</DropdownMenuItem>
+				{validConnections > 0 && (
+					<div
+						className={`flex items-center font-semibold text-sm px-2 py-2 rounded transition-colors focus:outline-none focus:ring-0 focus:ring-offset-0 mb-2 cursor-default
+					${
+						project.isPublic
+							? "bg-green-700 hover:bg-green-800 text-white"
+							: "bg-orange-700 hover:bg-orange-800 text-white"
+					}
+					`}
+						onClick={handleShareMenuItem}
+						disabled={validConnections === 0}>
+						<span className='flex items-center gap-2 flex-1'>
+							{project.isPublic ? (
+								<Eye size={16} strokeWidth={2} />
+							) : (
+								<EyeOff size={16} strokeWidth={2} />
+							)}
+							{project.isPublic ? t("make_private") : t("make_public")}
+						</span>
+						<span className={`text-xs font-bold uppercase opacity-80 ml-2`}>
+							{project.isPublic ? t("public") : t("private")}
+						</span>
+					</div>
+				)}
+
 				<ShareProjectDialog
 					open={dialogOpenFinal}
 					setOpen={setDialogOpenFinal}
@@ -121,22 +124,22 @@ export function ProjectDropdownMenu({
 					t={t}
 				/>
 				<DropdownMenuItem onClick={onEdit}>
-					<Edit color={"#fff"} className='mr-2 h-4 w-4' />
+					<Edit className='mr-2 h-4 w-4 text-black dark:text-white' />
 					{t("edit_project")}
 				</DropdownMenuItem>
 				<DropdownMenuItem onClick={onRevalidate}>
-					<Database color={"#fff"} className='mr-2 h-4 w-4' />
+					<Database className='mr-2 h-4 w-4 text-black dark:text-white' />
 					{t("check_db_connections")}
 				</DropdownMenuItem>
 				<DropdownMenuItem
 					onClick={onRegenerateSchemas}
 					disabled={isRegeneratingSchemas || validConnections === 0}>
-					<BarChart2 color={"#fff"} className='mr-2 h-4 w-4' />
+					<BarChart2 className='mr-2 h-4 w-4 text-black dark:text-white' />
 					{isRegeneratingSchemas ? t("regenerating") : t("regenerate_schemas")}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onClick={onDelete} className='text-destructive'>
-					<Trash2 color={"#FF6467"} className='mr-2 h-4 w-4' />
+					<Trash2 className='mr-2 h-4 w-4 text-destructive' />
 					{t("delete_project")}
 				</DropdownMenuItem>
 			</DropdownMenuContent>

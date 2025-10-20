@@ -43,23 +43,39 @@ export function AddWidget({ onItemClick }: WidgetDropdownProps) {
 							onOpenChange={() => setOpenIndex(isOpen ? null : index)}>
 							<SidebarMenuItem>
 								<CollapsibleTrigger asChild>
-									<SidebarMenuButton className='group'>
-										<Icon className='mr-2 h-4 w-4' />
+									<SidebarMenuButton
+										className='group'
+										aria-expanded={isOpen}
+										aria-controls={`widget-submenu-${index}`}
+										aria-label={t("open_widget_menu", {
+											type: t(widget.type),
+										})}>
+										<Icon className='mr-2 h-4 w-4' aria-hidden='true' />
 										<span>{t(widget.type)}</span>
 										<ChevronRight
 											className={`h-4 w-4 transition-transform duration-200 ${
 												isOpen ? "rotate-90" : ""
 											}`}
+											aria-hidden='true'
 										/>
 									</SidebarMenuButton>
 								</CollapsibleTrigger>
 							</SidebarMenuItem>
 							<CollapsibleContent>
-								<SidebarMenuSub>
+								<SidebarMenuSub
+									id={`widget-submenu-${index}`}
+									role='menu'
+									aria-label={t("widget_subtypes_menu", {
+										type: t(widget.type),
+									})}>
 									{widget.subtypes.map((subtype, idx) => (
 										<SidebarMenuButton
 											key={idx}
 											name={subtype}
+											role='menuitem'
+											aria-label={t("select_widget_subtype", {
+												subtype: t(subtype),
+											})}
 											onClick={() => {
 												const normalized = extractWidgetTypeInfo({
 													type: widget.type,

@@ -1,4 +1,5 @@
 "use client"
+
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Loading } from "@/components/ui/loading"
@@ -14,6 +15,7 @@ import {
 	LayoutDashboard,
 } from "lucide-react"
 import type { ProjectListItem } from "@/types/projects"
+import { useRouter } from "next/navigation"
 
 interface ProjectCardProps {
 	project: ProjectListItem
@@ -26,13 +28,11 @@ interface ProjectCardProps {
 	handleProjectSchemasRegenerate: (id: string) => void
 	handleTogglePublic: (project: ProjectListItem, isPublic: boolean) => void
 	setIsLoadingProjectId: (id: string | null) => void
-	router: ReturnType<typeof import("next/navigation").useRouter>
 }
 
 export function ProjectCard({
 	project,
 	t,
-	isFavorite,
 	isLoadingProjectId,
 	openEditDialog,
 	openDeleteDialog,
@@ -40,15 +40,18 @@ export function ProjectCard({
 	handleProjectSchemasRegenerate,
 	handleTogglePublic,
 	setIsLoadingProjectId,
-	router,
 }: ProjectCardProps) {
+	const router = useRouter()
 	return (
 		<Card
 			key={project.id}
 			className='relative overflow-hidden transition-all duration-200 border border-transparent hover:shadow-2xl hover:scale-[1.025] group h-[340px] min-h-[340px] max-h-[340px] flex flex-col'>
 			{isLoadingProjectId === project.id && (
-				<div className='absolute inset-0 z-20 bg-black/40 flex items-center justify-center'>
-					<Loading hideText className='w-8 h-8 text-white animate-spin' />
+				<div className='absolute inset-0 z-20 bg-white/40 dark:bg-black/40 flex items-center justify-center'>
+					<Loading
+						hideText
+						className='w-8 h-8 text-dark dark:text-white animate-spin'
+					/>
 				</div>
 			)}
 			<CardHeader className='flex flex-col gap-2 pb-2 relative'>
@@ -90,9 +93,6 @@ export function ProjectCard({
 									{project.title}
 								</CardTitle>
 							</div>
-							{isFavorite(project.id) && (
-								<Star className='h-4 w-4 text-yellow-500 fill-yellow-500 flex-shrink-0' />
-							)}
 						</div>
 					</div>
 				</div>
@@ -110,10 +110,10 @@ export function ProjectCard({
 					project.totalConnections === 0
 						? "bg-zinc-600 text-white"
 						: (project.validConnections || 0) === project.totalConnections
-						? "bg-green-600 text-white"
+						? "bg-green-800 text-white"
 						: (project.validConnections || 0) === 0
-						? "bg-red-600 text-white"
-						: "bg-yellow-600 text-white"
+						? "bg-red-800 text-white"
+						: "bg-yellow-700 text-white"
 				}
 			  `}>
 							<Database size={15} strokeWidth={2.2} />
@@ -147,10 +147,10 @@ export function ProjectCard({
 					project.totalSchemas === 0
 						? "bg-zinc-600 text-white"
 						: project.validSchemas === project.totalSchemas
-						? "bg-green-600 text-white"
+						? "bg-green-800 text-white"
 						: project.validSchemas === 0
-						? "bg-red-600 text-white"
-						: "bg-yellow-600 text-white"
+						? "bg-red-800 text-white"
+						: "bg-yellow-700 text-white"
 				}
 			  `}>
 							<BarChart2 size={15} strokeWidth={2.2} />
@@ -174,7 +174,7 @@ export function ProjectCard({
 							)}
 						</Badge>
 						{/* Widgets Badge */}
-						<Badge className='flex items-center gap-1.5 px-2 py-1 text-xs rounded-md font-medium h-7 bg-blue-600 text-white'>
+						<Badge className='flex items-center gap-1.5 px-2 py-1 text-xs rounded-md font-medium h-7 bg-blue-800 text-white'>
 							<Star size={15} strokeWidth={2.2} />
 							<span>{project.widgetCount || 0}</span>
 							{t("widgets")}

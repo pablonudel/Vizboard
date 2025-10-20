@@ -14,11 +14,17 @@ import {
 import { revalidatePath } from "next/cache"
 import CreateDbSchema from "./database"
 import { validateConnectionsQuietly } from "./validation"
+import { redirect } from "next/navigation"
 
 //Creates a new project with connections
 export async function createProjectWithConnections(
 	input: (ProjectCreateData | ProjectCreateDraftData) & { userId: string }
 ) {
+	const session = await auth()
+	if (!session?.user) {
+		redirect("/login")
+	}
+
 	// Determine if it's a creation or draft based on connections
 	const hasConnections = input.connections && input.connections.length > 0
 
@@ -168,6 +174,10 @@ export interface UpdateProjectData {
 }
 
 export async function updateProject(data: UpdateProjectData) {
+	const session = await auth()
+	if (!session?.user) {
+		redirect("/login")
+	}
 	try {
 		// Validate input data
 		const projectValidation = ProjectUpdateSchema.safeParse({
@@ -181,15 +191,6 @@ export async function updateProject(data: UpdateProjectData) {
 			return {
 				success: false,
 				error: "Invalid project data: " + projectValidation.error.message,
-			}
-		}
-
-		const session = await auth()
-
-		if (!session?.user?.id) {
-			return {
-				success: false,
-				error: "Authentication required",
 			}
 		}
 
@@ -410,6 +411,10 @@ export async function updateProject(data: UpdateProjectData) {
 
 // Deletes a project and all its related connections
 export async function deleteProject(projectId: string, userId: string) {
+	const session = await auth()
+	if (!session?.user) {
+		redirect("/login")
+	}
 	// Validate input
 	const validation = ProjectDeleteSchema.safeParse({ id: projectId })
 	if (!validation.success) {
@@ -483,6 +488,11 @@ export async function getProjectWithConnections(
 	projectId: string,
 	userId: string
 ) {
+	const session = await auth()
+	if (!session?.user) {
+		redirect("/login")
+	}
+
 	// Validate input
 	if (!projectId || typeof projectId !== "string") {
 		return {
@@ -676,6 +686,11 @@ export async function regenerateProjectSchemas(
 	projectId: string,
 	userId: string
 ) {
+	const session = await auth()
+	if (!session?.user) {
+		redirect("/login")
+	}
+
 	if (!projectId || typeof projectId !== "string") {
 		return {
 			success: false,

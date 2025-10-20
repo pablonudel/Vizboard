@@ -318,6 +318,8 @@ export function ColumnFilterDialog({
 			<DialogTrigger asChild>
 				<button
 					type='button'
+					aria-label={t("filter_column", { column: columnId })}
+					title={t("filter_column", { column: columnId })}
 					{...triggerProps}
 					className={[
 						"filter-trigger p-1 rounded hover:bg-muted transition-colors",
@@ -328,6 +330,7 @@ export function ColumnFilterDialog({
 					<ListFilter
 						size={14}
 						strokeWidth={3}
+						aria-hidden='true'
 						className={
 							currentFilter &&
 							currentFilter.value != null &&

@@ -13,6 +13,7 @@ import { useProjectDraftStore } from "@/store/projects/projectDraftStore"
 import { Pencil, Trash } from "lucide-react"
 import { useState } from "react"
 import ConnectionForm from "./connectionForm"
+import { DeleteConnectionDialog } from "@/components/projects/dialogs/deleteConnectionDialog"
 
 // Accept t as prop and pass to ConnectionForm
 type Props = { t: (key: string, params?: Record<string, string>) => string }
@@ -30,6 +31,11 @@ export default function ProjectConnectionsManager({ t }: Props) {
 	)
 
 	const [popoverOpen, setPopoverOpen] = useState(false)
+	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+	const [connectionToDelete, setConnectionToDelete] = useState<string | null>(
+		null
+	)
+	const [isDeleting, setIsDeleting] = useState(false)
 
 	const handleEdit = (id: string) => {
 		setEditingConnectionId(id)
@@ -45,6 +51,28 @@ export default function ProjectConnectionsManager({ t }: Props) {
 		setPopoverOpen(false)
 		setEditingConnectionId(null)
 	}
+
+	const handleDeleteClick = (id: string) => {
+		setConnectionToDelete(id)
+		setDeleteDialogOpen(true)
+	}
+
+	const handleConfirmDelete = async () => {
+		if (!connectionToDelete) return
+		setIsDeleting(true)
+		await removeConnection(connectionToDelete)
+		setIsDeleting(false)
+		setDeleteDialogOpen(false)
+		setConnectionToDelete(null)
+	}
+
+	const handleCloseDeleteDialog = () => {
+		setDeleteDialogOpen(false)
+		setConnectionToDelete(null)
+	}
+
+	const connectionTitleToDelete =
+		connections.find((c) => c.id === connectionToDelete)?.title || ""
 
 	// When editing pass an empty string to the form
 	const editingConnection = connections.find(
@@ -104,7 +132,7 @@ export default function ProjectConnectionsManager({ t }: Props) {
 												type='button'
 												variant='ghost'
 												size='sm'
-												onClick={() => removeConnection(conn.id)}>
+												onClick={() => handleDeleteClick(conn.id)}>
 												<Trash color={"#FF6467"} className='w-4 h-4' />
 											</Button>
 										</div>
@@ -138,6 +166,14 @@ export default function ProjectConnectionsManager({ t }: Props) {
 					)}
 				</PopoverContent>
 			</Popover>
+			<DeleteConnectionDialog
+				isOpen={deleteDialogOpen}
+				onClose={handleCloseDeleteDialog}
+				onConfirm={handleConfirmDelete}
+				connectionTitle={connectionTitleToDelete}
+				isDeleting={isDeleting}
+				t={t}
+			/>
 		</div>
 	)
 }

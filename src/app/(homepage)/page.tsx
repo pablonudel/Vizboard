@@ -376,9 +376,9 @@ function App() {
 								<div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
 									<div className='md:col-span-2 bg-background/40 rounded-2xl p-6 border border-white/5'>
 										<div className='flex justify-between items-center mb-6'>
-											<h3 className='text-lg font-semibold text-foreground'>
+											<h2 className='text-lg font-semibold text-foreground'>
 												Revenue Analytics
-											</h3>
+											</h2>
 											<div className='text-green-600 dark:text-green-400  text-sm font-medium bg-green-400/10 px-3 py-1 rounded-full'>
 												+24.5%
 											</div>
@@ -1126,7 +1126,7 @@ function App() {
 											href={member.linkedin}
 											target='_blank'
 											rel='noopener noreferrer'
-											aria-label='LinkedIn'
+											aria-label={`LinkedIn of ${member.name}`}
 											className='hover:text-blue-400'>
 											<Linkedin className='h-5 w-5' />
 										</a>
@@ -1134,7 +1134,7 @@ function App() {
 											href={member.github}
 											target='_blank'
 											rel='noopener noreferrer'
-											aria-label='GitHub'
+											aria-label={`Github of ${member.name}`}
 											className='hover:text-gray-400'>
 											<Github className='h-5 w-5' />
 										</a>
@@ -1143,7 +1143,7 @@ function App() {
 												href={member.twitter}
 												target='_blank'
 												rel='noopener noreferrer'
-												aria-label='Twitter'
+												aria-label={`Twitter of ${member.name}`}
 												className='hover:text-blue-300'>
 												<Twitter className='h-5 w-5' />
 											</a>
@@ -1198,6 +1198,15 @@ function App() {
 										<Button
 											variant='ghost'
 											size='icon'
+											aria-label={
+												index === 0
+													? "Vizboard Twitter"
+													: index === 1
+													? "Vizboard LinkedIn"
+													: index === 2
+													? "Vizboard GitHub"
+													: "Vizboard Email"
+											}
 											className='text-muted-foreground hover:text-foreground'>
 											<Icon className='h-5 w-5' />
 										</Button>
@@ -1280,10 +1289,10 @@ function App() {
 					<Separator className='my-12' />
 
 					<div className='flex flex-col md:flex-row justify-between items-center'>
-						<div className='text-gray-500 text-sm font-medium'>
+						<div className='text-gray-300 text-sm font-medium'>
 							© 2025 VizBoard. All rights reserved.
 						</div>
-						<div className='flex space-x-8 text-sm text-gray-500 mt-4 md:mt-0'>
+						<div className='flex space-x-8 text-sm text-gray-300 mt-4 md:mt-0'>
 							<a
 								href='#'
 								className='hover:text-foreground transition-colors font-medium'>

@@ -16,6 +16,7 @@ import { Settings as SettingsIcon, LogOut, Check, Folder } from "lucide-react"
 import { ModeToggle } from "@/components/modetoggle"
 import { Button } from "@/components/ui/button"
 import { LogIn, UserPlus } from "lucide-react"
+import { useState } from "react"
 
 interface UserProps {
 	User?: {
@@ -30,6 +31,7 @@ interface UserProps {
 
 export function UserMenu({ User, Status }: UserProps) {
 	const { t, setLanguage, language } = useLanguage()
+	const [open, setOpen] = useState(false)
 
 	const handleLogOut = async () => {
 		await signOut({ callbackUrl: "/" })
@@ -37,20 +39,24 @@ export function UserMenu({ User, Status }: UserProps) {
 
 	const inicials =
 		User &&
-		(User.firstName?.charAt(0).toUpperCase() || "") +
-			(User.lastName?.charAt(0).toUpperCase() || "")
+		`${User.firstName?.charAt(0).toUpperCase() || ""}${
+			User.lastName?.charAt(0).toUpperCase() || ""
+		}`
 
 	return (
 		<>
 			{Status === "loading" ? (
 				<div>Loading...</div>
 			) : Status === "authenticated" && User ? (
-				<DropdownMenu>
+				<DropdownMenu open={open} onOpenChange={setOpen}>
 					<div className='relative flex items-center gap-3 transition-colors duration-150 hover:bg-accent/5'>
 						<DropdownMenuTrigger asChild>
 							<div
 								tabIndex={0}
-								aria-label={`User: ${User.name}`}
+								role='button'
+								aria-label={`Abrir menú de usuario para ${User.name}`}
+								aria-haspopup='menu'
+								aria-expanded={open}
 								className='flex items-center gap-3 cursor-pointer focus:outline-none mr-3'>
 								<Avatar className='h-8 w-8'>
 									<AvatarImage src={User.image} alt={User.name} />
@@ -86,7 +92,7 @@ export function UserMenu({ User, Status }: UserProps) {
 							className='hover:bg-accent hover:text-accent-foreground'
 							asChild>
 							<a href='/projects' className='flex items-center w-full'>
-								<Folder className='mr-2 h-4 w-4' />
+								<Folder className='mr-2 h-4 w-4' aria-hidden='true' />
 								{t("projects")}
 							</a>
 						</DropdownMenuItem>
@@ -94,7 +100,7 @@ export function UserMenu({ User, Status }: UserProps) {
 							className='hover:bg-accent hover:text-accent-foreground'
 							asChild>
 							<a href='/settings' className='flex items-center w-full'>
-								<SettingsIcon className='mr-2 h-4 w-4' />
+								<SettingsIcon className='mr-2 h-4 w-4' aria-hidden='true' />
 								{t("settings")}
 							</a>
 						</DropdownMenuItem>
@@ -122,7 +128,7 @@ export function UserMenu({ User, Status }: UserProps) {
 							className='hover:bg-accent hover:text-accent-foreground'
 							onClick={handleLogOut}>
 							<div className='flex items-center w-full'>
-								<LogOut className='mr-2 h-4 w-4' />
+								<LogOut className='mr-2 h-4 w-4' aria-hidden='true' />
 								{t("logout_button")}
 							</div>
 						</DropdownMenuItem>

@@ -11,9 +11,6 @@ import {
 } from "@/components/ui/form"
 import { SignupSchema } from "@/lib/auth/authSchema"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { signIn, useSession } from "next-auth/react"
-import { useRouter } from "next/navigation"
-import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import z from "zod"
@@ -22,15 +19,6 @@ import { Input } from "../ui/input"
 import { CardWrapper } from "./cardWrapper"
 
 export function SignupForm() {
-	const { data: session } = useSession()
-	const router = useRouter()
-
-	useEffect(() => {
-		if (session) {
-			router.push("/projects")
-		}
-	}, [session, router])
-
 	const form = useForm({
 		resolver: zodResolver(SignupSchema),
 		defaultValues: {
@@ -38,6 +26,7 @@ export function SignupForm() {
 			lastName: "",
 			email: "",
 			password: "",
+			repassword: "",
 		},
 	})
 
@@ -107,19 +96,42 @@ export function SignupForm() {
 								</FormItem>
 							)}
 						/>
-						<FormField
-							control={form.control}
-							name='password'
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Password *</FormLabel>
-									<FormControl>
-										<Input {...field} type='password' placeholder='••••••••' />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
+						<div className='flex gap-3 items-start'>
+							<FormField
+								control={form.control}
+								name='password'
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Password *</FormLabel>
+										<FormControl>
+											<Input
+												{...field}
+												type='password'
+												placeholder='••••••••'
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={form.control}
+								name='repassword'
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Confirm Password *</FormLabel>
+										<FormControl>
+											<Input
+												{...field}
+												type='password'
+												placeholder='••••••••'
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</div>
 					</div>
 					<Button type='submit' className='w-full'>
 						Create account

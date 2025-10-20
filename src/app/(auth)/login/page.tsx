@@ -1,19 +1,14 @@
-"use client"
-
 import { LoginForm } from "@/components/auth/login-form"
-import { useSession } from "next-auth/react"
-import { useRouter } from "next/navigation"
-import { useEffect } from "react"
+import { auth } from "@/lib/auth/auth"
+import { redirect } from "next/navigation"
 
-export default function LoginPage() {
-	const { data: session } = useSession()
-	const router = useRouter()
+export default async function LoginPage() {
+	const session = await auth()
 
-	useEffect(() => {
-		if (session) {
-			router.push("/projects")
-		}
-	}, [session, router])
+	if (session) {
+		redirect("/projects")
+		return null
+	}
 
 	return <LoginForm />
 }

@@ -167,11 +167,15 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 								<button
 									type='button'
 									className='hidden xl:flex items-center justify-center p-1 rounded hover:bg-muted transition'
-									onClick={handleToggleExpand}>
+									onClick={handleToggleExpand}
+									aria-label={
+										expanded ? t("collapse_chart") : t("expand_chart")
+									}
+									aria-pressed={expanded}>
 									{expanded ? (
-										<ChevronLeft className='h-4 w-4' />
+										<ChevronLeft className='h-4 w-4' aria-hidden='true' />
 									) : (
-										<ChevronRight className='h-4 w-4' />
+										<ChevronRight className='h-4 w-4' aria-hidden='true' />
 									)}
 								</button>
 							)}

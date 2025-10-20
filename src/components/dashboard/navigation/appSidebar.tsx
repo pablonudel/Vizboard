@@ -152,7 +152,7 @@ export function AppSidebar({
 		<Sidebar {...props}>
 			<SidebarHeader>
 				<div className='mx-3 h-16 flex items-center'>
-					<Link href='/'>
+					<Link href='/' aria-label='Go to Main Page'>
 						<span style={{ display: "block", height: "auto", width: 170 }}>
 							<VizboardLogo />
 						</span>
@@ -201,14 +201,27 @@ export function AppSidebar({
 													className='flex items-center justify-between gap-3 hover:[&>svg:last-child]:opacity-100'
 													disabled={!editMode}
 													tabIndex={editMode ? 0 : -1}
-													aria-disabled={!editMode}>
+													aria-disabled={!editMode}
+													aria-label={
+														editMode
+															? t("reorder_widget", {
+																	name: widget.title || t(widget.subtype),
+															  })
+															: t("widget_disabled", {
+																	name: widget.title || t(widget.subtype),
+															  })
+													}
+													title={widget.title || t(widget.subtype)}>
 													<div className='space-x-4 flex items-center'>
-														<Icon className='w-4 h-4' />
+														<Icon className='w-4 h-4' aria-hidden='true' />
 														<span className='truncate text-ellipsis max-w-[150px]'>
 															{widget.title || t(widget.subtype)}
 														</span>
 													</div>
-													<ChevronsUpDown className='opacity-0 transition-opacity duration-150' />
+													<ChevronsUpDown
+														className='opacity-0 transition-opacity duration-150'
+														aria-hidden='true'
+													/>
 												</SidebarMenuButton>
 											</SortableSidebarMenuItem>
 										)

@@ -116,6 +116,10 @@ const translations = {
 		// AppSidebar navigation
 		layout: "Layout",
 		edit_mode: "Edit Mode",
+		open_widget_menu: "Open menu to add a new widget of type {type}",
+		widget_subtypes_menu: "{type} widget subtypes menu",
+		select_widget_subtype: "Select {subtype} widget",
+		reorder_widget: "Reorder widget {name}",
 		// ChartConfig widget keys
 		chart_widget_title: "Widget Title",
 		chart_widget_description: "Widget Description",
@@ -172,6 +176,12 @@ const translations = {
 		filter_by_label: "Filter by",
 		filter_reset: "Reset",
 		filter_apply: "Apply",
+		filter_column: "Filter column {column}",
+		// Tables pagination
+		first_page: "First Page",
+		previous_page: "Previous Page",
+		next_page: "Next Page",
+		last_page: "Last Page",
 		// StringFilterUI keys
 		string_filter_search: "Search string...",
 		// SelectFilterUI keys
@@ -358,6 +368,10 @@ const translations = {
 		// Edit Mode
 		edit_order_tooltip: "Edit Order",
 		done_editing_tooltip: "Done Editing",
+		collapse_text_block: "Collapse Text Block",
+		expand_text_block: "Expand Text Block",
+		collapse_chart: "Collapse Chart",
+		expand_chart: "Expand Chart",
 
 		// Social Connections
 		social_connections: "Social Connections",
@@ -523,6 +537,8 @@ const translations = {
 		sort_by_name: "Name",
 		sort_by_date: "Date",
 		sort_by_favorite: "Favorites",
+		switch_to_grid_view: "Switch to grid view",
+		switch_to_list_view: "Switch to list view",
 		last_modified: "Last modified",
 		name: "Name",
 		description: "Description",
@@ -635,6 +651,9 @@ const translations = {
 		at_least_one_database_required:
 			"At least one database connection is required.",
 		delete_project: "Delete Project",
+		remove_connection: "Remove Connection",
+		remove_connection_warning:
+			"Do you want to remove the connection {connection}?",
 		valid_access: "Valid Access",
 		invalid_access: "Invalid Access",
 		pending: "Pending",
@@ -826,6 +845,11 @@ const translations = {
 		// AppSidebar navigation
 		layout: "Disposition",
 		edit_mode: "Mode édition",
+		open_widget_menu:
+			"Ouvrir le menu pour ajouter un nouveau widget de type {type}",
+		widget_subtypes_menu: "Menu des sous-types de widget {type}",
+		select_widget_subtype: "Sélectionner le widget {subtype}",
+		reorder_widget: "Réorganiser le widget {name}",
 		// ChartConfig widget keys
 		chart_widget_title: "Titre du widget",
 		chart_widget_description: "Description du widget",
@@ -884,6 +908,12 @@ const translations = {
 		filter_by_label: "Filtrer par",
 		filter_reset: "Réinitialiser",
 		filter_apply: "Appliquer",
+		filter_column: "Filtrer la colonne {column}",
+		// Tables pagination
+		first_page: "Première Page",
+		previous_page: "Page Précédente",
+		next_page: "Page Suivante",
+		last_page: "Dernière Page",
 		// StringFilterUI keys
 		string_filter_search: "Rechercher une chaîne...",
 		// SelectFilterUI keys
@@ -1072,6 +1102,10 @@ const translations = {
 		// Edit Mode
 		edit_order_tooltip: "Modifier l'ordre",
 		done_editing_tooltip: "Terminer l'édition",
+		collapse_text_block: "Réduire le bloc de texte",
+		expand_text_block: "Étendre le bloc de texte",
+		collapse_chart: "Réduire le graphique",
+		expand_chart: "Étendre le graphique",
 
 		// Social Connections
 		social_connections: "Connexions Sociales",
@@ -1242,6 +1276,8 @@ const translations = {
 		sort_by_name: "Nom",
 		sort_by_date: "Date",
 		sort_by_favorite: "Favoris",
+		switch_to_grid_view: "Passer à la vue en grille",
+		switch_to_list_view: "Passer à la vue en liste",
 		last_modified: "Dernière modification",
 		name: "Nom",
 		description: "Description",
@@ -1359,6 +1395,8 @@ const translations = {
 		at_least_one_database_required:
 			"Au moins une connexion à une base de données est requise.",
 		delete_project: "Supprimer le projet",
+		remove_connection: "Retirer la connexion",
+		remove_connection_warning: "Voulez-vous retirer la connexion {connection}?",
 		valid_access: "Accès valide",
 		invalid_access: "Accès non valide",
 		pending: "En attente",

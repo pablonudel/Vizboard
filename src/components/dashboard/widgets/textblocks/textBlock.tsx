@@ -76,11 +76,15 @@ const TextBlock: React.FC<TextBlockProps> = ({ widget }) => {
 						<button
 							type='button'
 							className='hidden xl:flex items-center justify-center p-1 rounded hover:bg-muted transition'
-							onClick={handleToggleExpand}>
+							onClick={handleToggleExpand}
+							aria-label={
+								expanded ? t("collapse_text_block") : t("expand_text_block")
+							}
+							aria-pressed={expanded}>
 							{expanded ? (
-								<ChevronLeft className='h-4 w-4' />
+								<ChevronLeft className='h-4 w-4' aria-hidden='true' />
 							) : (
-								<ChevronRight className='h-4 w-4' />
+								<ChevronRight className='h-4 w-4' aria-hidden='true' />
 							)}
 						</button>
 						<WidgetSettingsMenu widget={widget} />

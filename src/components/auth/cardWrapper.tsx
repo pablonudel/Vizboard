@@ -32,7 +32,7 @@ export const CardWrapper = ({
 	return (
 		<>
 			<div className='w-[170px] mx-auto '>
-				<Link href='/'>
+				<Link href='/' aria-label='Go to homepage'>
 					<VizboardLogo />
 				</Link>
 			</div>

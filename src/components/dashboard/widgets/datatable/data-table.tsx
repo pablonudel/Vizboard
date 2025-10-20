@@ -479,29 +479,37 @@ export function DataTable<TData, TValue>({
 						variant='outline'
 						size='sm'
 						onClick={() => table.setPageIndex(0)}
-						disabled={!table.getCanPreviousPage()}>
-						<ChevronsLeft className='h-4 w-4' />
+						disabled={!table.getCanPreviousPage()}
+						aria-label={t("first_page")}
+						aria-disabled={!table.getCanPreviousPage()}>
+						<ChevronsLeft className='h-4 w-4' aria-hidden='true' />
 					</Button>
 					<Button
 						variant='outline'
 						size='sm'
 						onClick={() => table.previousPage()}
-						disabled={!table.getCanPreviousPage()}>
-						<ChevronLeft className='h-4 w-4' />
+						disabled={!table.getCanPreviousPage()}
+						aria-label={t("previous_page")}
+						aria-disabled={!table.getCanPreviousPage()}>
+						<ChevronLeft className='h-4 w-4' aria-hidden='true' />
 					</Button>
 					<Button
 						variant='outline'
 						size='sm'
 						onClick={() => table.nextPage()}
-						disabled={!table.getCanNextPage()}>
-						<ChevronRight className='h-4 w-4' />
+						disabled={!table.getCanNextPage()}
+						aria-label={t("next_page")}
+						aria-disabled={!table.getCanNextPage()}>
+						<ChevronRight className='h-4 w-4' aria-hidden='true' />
 					</Button>
 					<Button
 						variant='outline'
 						size='sm'
 						onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-						disabled={!table.getCanNextPage()}>
-						<ChevronsRight className='h-4 w-4' />
+						disabled={!table.getCanNextPage()}
+						aria-label={t("last_page")}
+						aria-disabled={!table.getCanNextPage()}>
+						<ChevronsRight className='h-4 w-4' aria-hidden='true' />
 					</Button>
 				</div>
 			</div>
