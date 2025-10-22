@@ -22,18 +22,18 @@ export default function RootLayout({
 	return (
 		<html lang='en' suppressHydrationWarning>
 			<body className={inter.className}>
-				<LanguageProvider>
 					<ThemeProvider
 						attribute='class'
 						defaultTheme='system'
 						enableSystem
 						disableTransitionOnChange>
+				<LanguageProvider>
 						<SessionProviderContext>
 							{children}
 							<Toaster />
 						</SessionProviderContext>
-					</ThemeProvider>
 				</LanguageProvider>
+					</ThemeProvider>
 			</body>
 		</html>
 	)
