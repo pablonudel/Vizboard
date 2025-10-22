@@ -17,8 +17,10 @@ import { z } from "zod"
 import { Button } from "../ui/button"
 import { Input } from "../ui/input"
 import { CardWrapper } from "./cardWrapper"
+import { useRouter } from "next/navigation"
 
 export function LoginForm() {
+	const router = useRouter()
 	const form = useForm({
 		resolver: zodResolver(LoginSchema),
 		defaultValues: {
@@ -28,18 +30,32 @@ export function LoginForm() {
 	})
 
 	async function CredentialsLogin(data: z.infer<typeof LoginSchema>) {
-		const result = await signIn("credentials", {
-			email: data.email.toLowerCase(),
-			password: data.password,
-			redirect: false,
-		})
-		console.log(result)
+		try {
+			const result = await signIn("credentials", {
+				email: data.email.toLowerCase(),
+				password: data.password,
+				redirect: false,
+			})
 
-		if (result.error && result.error === "Configuration") {
-			const msg =
-				"Invalid email or password, or email is registered with Google or GitHub."
-			toast.error(msg)
-			return
+			console.log("Login result:", result)
+
+			if (result?.error) {
+				if (result.error === "Configuration") {
+					const msg =
+						"Invalid email or password, or email is registered with Google or GitHub."
+					toast.error(msg)
+				} else {
+					toast.error("An error occurred during login. Please try again.")
+				}
+				return
+			}
+
+			if (result?.ok) {
+				router.redirect("/projects")
+			}
+		} catch (error) {
+			console.error("Login error:", error)
+			toast.error("An unexpected error occurred. Please try again.")
 		}
 	}
 

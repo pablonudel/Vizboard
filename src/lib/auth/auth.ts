@@ -128,6 +128,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 	],
 	pages: {
 		signIn: "/login",
+		error: "/login",
 	},
 	callbacks: {
 		async signIn({
@@ -213,8 +214,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 			return session
 		},
 
-		async redirect() {
-			return "http://localhost:3000/projects"
+		async redirect({ url, baseUrl }: { url: string; baseUrl: string }) {
+			if (url.startsWith("/")) return `${baseUrl}${url}`
+			if (new URL(url).origin === baseUrl) return url
+
+			return `${baseUrl}/projects`
 		},
 	},
 })

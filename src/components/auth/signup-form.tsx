@@ -17,6 +17,7 @@ import z from "zod"
 import { Button } from "../ui/button"
 import { Input } from "../ui/input"
 import { CardWrapper } from "./cardWrapper"
+import { signIn } from "next-auth/react"
 
 export function SignupForm() {
 	const form = useForm({
@@ -31,14 +32,34 @@ export function SignupForm() {
 	})
 
 	async function HandleSignup(data: z.infer<typeof SignupSchema>) {
-		const res = await SignUp(data)
-		if (res.success) {
-			await signIn("credentials", {
-				email: data.email,
-				password: data.password,
-			})
-		} else {
-			toast.error(res.message)
+		try {
+			const res = await SignUp(data)
+
+			if (res.success) {
+				toast.success("Account created successfully!")
+
+				const result = await signIn("credentials", {
+					email: data.email,
+					password: data.password,
+					redirect: false, // ← Importante
+				})
+
+				console.log("SignIn result after signup:", result)
+
+				if (result?.error) {
+					toast.error(
+						"Account created but auto-login failed. Please login manually."
+					)
+					router.push("/login")
+				} else if (result?.ok) {
+					window.location.href = "/projects"
+				}
+			} else {
+				toast.error(res.message)
+			}
+		} catch (error) {
+			console.error("Signup error:", error)
+			toast.error("An unexpected error occurred. Please try again.")
 		}
 	}
 
