@@ -49,9 +49,8 @@ export function LoginForm() {
 				}
 				return
 			}
-
 			if (result?.ok) {
-				router.redirect("/projects")
+				router.push("/projects")
 			}
 		} catch (error) {
 			console.error("Login error:", error)

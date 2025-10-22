@@ -27,12 +27,12 @@ export default function RootLayout({
 						defaultTheme='system'
 						enableSystem
 						disableTransitionOnChange>
-				<LanguageProvider>
-						<SessionProviderContext>
-							{children}
-							<Toaster />
-						</SessionProviderContext>
-				</LanguageProvider>
+						<LanguageProvider>
+								<SessionProviderContext>
+									{children}
+									<Toaster />
+								</SessionProviderContext>
+						</LanguageProvider>
 					</ThemeProvider>
 			</body>
 		</html>

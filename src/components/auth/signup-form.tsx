@@ -18,8 +18,10 @@ import { Button } from "../ui/button"
 import { Input } from "../ui/input"
 import { CardWrapper } from "./cardWrapper"
 import { signIn } from "next-auth/react"
+import { useRouter } from "next/navigation"
 
 export function SignupForm() {
+	const router = useRouter()
 	const form = useForm({
 		resolver: zodResolver(SignupSchema),
 		defaultValues: {
@@ -52,7 +54,7 @@ export function SignupForm() {
 					)
 					router.push("/login")
 				} else if (result?.ok) {
-					window.location.href = "/projects"
+					router.push("/projects")
 				}
 			} else {
 				toast.error(res.message)
