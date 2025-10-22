@@ -56,7 +56,7 @@ model Project {
   updatedAt           DateTime       @updatedAt
   lastIntrospectionAt DateTime?
   dbconnections       DbConnection[]
-  user                User           @relation(fields: [userId], references: [id])
+  user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   widgets             Widget[]
   orderedWidgetIds    String[]
 
@@ -74,7 +74,7 @@ model DbConnection {
   updatedAt           DateTime  @updatedAt
   isValid             Boolean?
   validationError     String?
-  project             Project   @relation(fields: [projectId], references: [id])
+  project             Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@map("dbconnections")
 }
@@ -90,7 +90,7 @@ model Widget {
   configs     Json?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  project     Project  @relation(fields: [projectId], references: [id])
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@map("widgets")
 }
