@@ -1,10 +1,29 @@
 "use client"
 
-import * as React from "react"
-import { useState } from "react"
+import { VizboardLogo } from "@/../public/vizboard-logo"
+import { Label } from "@/components/ui/label"
+import { Separator } from "@/components/ui/separator"
 import {
-	DndContext,
+	Sidebar,
+	SidebarContent,
+	SidebarGroup,
+	SidebarGroupContent,
+	SidebarGroupLabel,
+	SidebarHeader,
+	SidebarMenu,
+	SidebarMenuButton,
+	SidebarMenuItem,
+	SidebarRail,
+} from "@/components/ui/sidebar"
+import { Switch } from "@/components/ui/switch"
+import { useLanguage } from "@/contexts/language-context"
+import { widgets as widgetTypes } from "@/lib/widget"
+import { useDialogActions } from "@/store/dashboard"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
+import { project } from "@/types/project"
+import {
 	closestCenter,
+	DndContext,
 	PointerSensor,
 	useSensor,
 	useSensors,
@@ -12,35 +31,16 @@ import {
 import {
 	arrayMove,
 	SortableContext,
-	verticalListSortingStrategy,
 	useSortable,
+	verticalListSortingStrategy,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
-import { VizboardLogo } from "@/../public/vizboard-logo"
-import {
-	Sidebar,
-	SidebarContent,
-	SidebarHeader,
-	SidebarRail,
-	SidebarGroup,
-	SidebarGroupLabel,
-	SidebarGroupContent,
-	SidebarMenu,
-	SidebarMenuItem,
-	SidebarMenuButton,
-} from "@/components/ui/sidebar"
-import { useDialogActions } from "@/store/dashboard"
-import { project } from "@/types/project"
-import { AddWidget } from "./addWidget"
-import { ProjectSwitcher } from "../../projectSwitcher"
-import { Separator } from "@/components/ui/separator"
-import { ChevronsUpDown, AlertCircle } from "lucide-react"
-import { widgets as widgetTypes } from "@/lib/widget"
-import { useLanguage } from "@/contexts/language-context"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
+import { AlertCircle, ChevronsUpDown } from "lucide-react"
 import Link from "next/link"
+import * as React from "react"
+import { useState } from "react"
+import { ProjectSwitcher } from "../../projectSwitcher"
+import { AddWidget } from "./addWidget"
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 	projectList: project[]

@@ -2,29 +2,14 @@
 
 import {
 	deleteProject,
+	getProjectWithConnections,
 	regenerateProjectSchemas,
 	revalidateProjectConnections,
-	getProjectWithConnections,
 } from "@/app/actions/project"
 import { ProjectForm } from "@/components/projects"
-import { useProjectsWithStore } from "@/hooks/projects"
-import type { ProjectListItem } from "@/types/projects"
-import { useState, useMemo } from "react"
-import { toast } from "sonner"
-import { Loading } from "@/components/ui/loading"
-import { Button } from "@/components/ui/button"
 import { DeleteProjectDialog } from "@/components/projects/dialogs/deleteProjectDialog"
 import { ProjectList } from "@/components/projects/lists/projectsList"
-import {
-	Search,
-	ArrowUpDown,
-	FileText,
-	Calendar,
-	Grid,
-	List,
-} from "lucide-react"
-import { Input } from "@/components/ui/input"
-import { useLanguage } from "@/contexts/language-context"
+import { Button } from "@/components/ui/button"
 import {
 	Dialog,
 	DialogContent,
@@ -37,7 +22,22 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Plus } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Loading } from "@/components/ui/loading"
+import { useLanguage } from "@/contexts/language-context"
+import { useProjectsWithStore } from "@/hooks/projects"
+import type { ProjectListItem } from "@/types/projects"
+import {
+	ArrowUpDown,
+	Calendar,
+	FileText,
+	Grid,
+	List,
+	Plus,
+	Search,
+} from "lucide-react"
+import { useMemo, useState } from "react"
+import { toast } from "sonner"
 
 export default function ProjectsPage({ userId }: { userId: string }) {
 	const { t } = useLanguage()
@@ -205,7 +205,6 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 			const data = await res.json()
 			updateProject(project.id, {
 				isPublic: data.isPublic,
-				idPublic: data.idPublic,
 			})
 			toast.success(
 				newIsPublic

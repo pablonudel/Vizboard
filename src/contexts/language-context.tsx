@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect } from "react"
+import React, { createContext, useContext, useEffect, useState } from "react"
 
 type Language = "en" | "fr"
 
@@ -85,7 +85,6 @@ const translations = {
 		please_wait_while_loading: "Please wait while data is being loaded.",
 		no_data_available: "No data available",
 		table_contains_no_records: "This table contains no records.",
-		configuration_incomplete: "Configuration incomplete",
 		configure_connections_and_tables:
 			"Configure connections and tables to display data.",
 
@@ -99,20 +98,6 @@ const translations = {
 		configure_widget_title_or_description:
 			"Please configure a title or description for this widget.",
 
-		// DatatableWidget
-		select_table: "Select Table",
-		no_tables_available: "No tables available",
-		no_tables_configured: "No tables configured for this widget.",
-		loading_table_data: "Loading table data...",
-		unable_to_load_data: "We were unable to load the data.",
-		try_again_later: "Please try again in a few minutes.",
-		data_not_found_for_table: "Data not found for this table.",
-		// DataTable
-		no_results: "No results.",
-		rows_count: "{filtered} of {total} row(s)",
-		page_of: "Page {page} of {total}",
-		rows: "Rows",
-		rows_per_page: "Rows per page",
 		// AppSidebar navigation
 		layout: "Layout",
 		edit_mode: "Edit Mode",
@@ -143,13 +128,6 @@ const translations = {
 		chart_widget_categories_labels: "Categories/Labels",
 		chart_widget_x_axis_column: "X-Axis Column",
 		chart_widget_select_x_axis_column: "Select column for X-axis...",
-		// UNUSED/ORPHANED KEYS
-		// chart_widget_no_text_columns: "No text or date columns found in this table. You need at least one non-numeric column for the X-axis.",
-		// chart_widget_group_values: "Group values",
-		// chart_widget_aggregation_mode: "Aggregation Mode",
-		// chart_widget_sum: "Sum",
-		// chart_widget_average: "Average",
-		// chart_widget_numeric_columns_selected: "{selected} of {total} numeric columns selected",
 		chart_widget_values: "Values",
 		chart_widget_y_axis_columns: "Y-Axis Columns",
 		chart_widget_select_y_axis_columns:
@@ -343,9 +321,6 @@ const translations = {
 
 		// Actions
 		save: "Save",
-		cancel: "Cancel",
-		delete: "Delete",
-		edit: "Edit",
 		confirm: "Confirm",
 		are_you_sure: "Are you sure?",
 		add: "Add",
@@ -383,6 +358,8 @@ const translations = {
 		connect: "Connect",
 
 		// Account Section
+		confirm_account_deletion: "To delete your account, write below: ",
+		access_control: "Access Control",
 		password_change_success: "Password changed successfully!",
 		password_too_short: "New password must be at least 6 characters long.",
 		incorrect_current_password: "Incorrect current password.",
@@ -541,7 +518,6 @@ const translations = {
 		switch_to_list_view: "Switch to list view",
 		last_modified: "Last modified",
 		name: "Name",
-		description: "Description",
 		create_project: "Create Project",
 		filter_by_status: "Filter by status",
 		all_statuses: "All statuses",
@@ -585,7 +561,6 @@ const translations = {
 		to_confirm_deletion: "To confirm deletion, type ",
 		below: " below",
 		type_project_name_to_confirm: "Type the {project_name} to confirm",
-		deleting: "Deleting...",
 		warning: "Warning:",
 		this_will_permanently_delete: "This will permanently delete ",
 		this_action_cannot_be_undone:
@@ -612,7 +587,6 @@ const translations = {
 		updating_project: "Updating project...",
 		creating_project: "Creating project...",
 		update_project: "Update Project",
-		create_project: "Create Project",
 
 		// Notification Section
 		notification_settings_title: "Notification Settings",
@@ -640,7 +614,6 @@ const translations = {
 
 		// Database Connections
 		database_connections: "Database Connections",
-		type: "Type",
 		host: "Host",
 		port: "Port",
 		user: "User",
@@ -681,7 +654,6 @@ const translations = {
 
 		// Multi-database Widget
 		multi_db_badge: "Multi-bases",
-		multi_db_badge: "Multi-bases",
 		multi_db_widget_config_title: 'Configure the "Multi-database Table" widget',
 		multi_db_widget_help_title: "What is this widget for?",
 		multi_db_widget_help_1:
@@ -709,7 +681,6 @@ const translations = {
 		widgets: "Widgets",
 		public: "Public",
 		private: "Private",
-		no_description: "No description",
 		open_dashboard: "Open Dashboard",
 		setup_required: "Setup Required",
 		dashboard_requires_valid_connection:
@@ -718,7 +689,6 @@ const translations = {
 		// Toasts
 		unable_to_load_project_details: "Unable to load project details.",
 		user_not_authenticated: "User not authenticated",
-		project_deleted_successfully: "Project deleted successfully",
 		failed_to_delete_project: "Failed to delete project",
 		revalidation_completed:
 			"Revalidation completed: {successful}/{total} connections validated",
@@ -828,20 +798,6 @@ const translations = {
 		configure_widget_title_or_description:
 			"Veuillez configurer un titre ou une description pour ce widget.",
 
-		// DatatableWidget
-		select_table: "Sélectionner une table",
-		no_tables_available: "Aucune table disponible",
-		no_tables_configured: "Aucune table configurée pour ce widget.",
-		loading_table_data: "Chargement des données du tableau...",
-		unable_to_load_data: "Impossible de charger les données.",
-		try_again_later: "Veuillez réessayer dans quelques minutes.",
-		data_not_found_for_table: "Aucune donnée trouvée pour cette table.",
-		// DataTable
-		no_results: "Aucun résultat.",
-		rows_count: "{filtered} sur {total} ligne(s)",
-		page_of: "Page {page} sur {total}",
-		rows: "Lignes",
-		rows_per_page: "Lignes par page",
 		// AppSidebar navigation
 		layout: "Disposition",
 		edit_mode: "Mode édition",
@@ -875,13 +831,6 @@ const translations = {
 		chart_widget_x_axis_column: "Colonne de l'axe X",
 		chart_widget_select_x_axis_column:
 			"Sélectionnez la colonne pour l'axe X...",
-		// UNUSED/ORPHANED KEYS
-		// chart_widget_no_text_columns: "Aucune colonne texte ou date trouvée dans cette table. Vous avez besoin d'au moins une colonne non numérique pour l'axe X.",
-		// chart_widget_group_values: "Grouper les valeurs",
-		// chart_widget_aggregation_mode: "Mode d'agrégation",
-		// chart_widget_sum: "Somme",
-		// chart_widget_average: "Moyenne",
-		// chart_widget_numeric_columns_selected: "{selected} sur {total} colonnes numériques sélectionnées",
 		chart_widget_values: "Valeurs",
 		chart_widget_y_axis_columns: "Colonnes de l'axe Y",
 		chart_widget_select_y_axis_columns:
@@ -1075,10 +1024,6 @@ const translations = {
 		text_block: "Bloc de texte",
 
 		// Actions
-		save: "Enregistrer",
-		cancel: "Annuler",
-		delete: "Supprimer",
-		edit: "Modifier",
 		confirm: "Confirmer",
 		are_you_sure: "Êtes-vous sûr ?",
 		add: "Ajouter",
@@ -1117,6 +1062,9 @@ const translations = {
 		connect: "Connecter",
 
 		// Account Section
+		confirm_account_deletion:
+			"Pour supprimer votre compte, écrivez ci-dessous :",
+		access_control: "Contrôle d'accès",
 		password_change_success: "Mot de passe changé avec succès !",
 		password_too_short:
 			"Le nouveau mot de passe doit contenir au moins 6 caractères.",
@@ -1280,7 +1228,6 @@ const translations = {
 		switch_to_list_view: "Passer à la vue en liste",
 		last_modified: "Dernière modification",
 		name: "Nom",
-		description: "Description",
 		create_project: "Créer le projet",
 		filter_by_status: "Filtrer par statut",
 		all_statuses: "Tous les statuts",
@@ -1324,7 +1271,6 @@ const translations = {
 		to_confirm_deletion: "Pour confirmer la suppression, saisissez ",
 		below: " ci-dessous",
 		type_project_name_to_confirm: "Saisissez {project_name} pour confirmer",
-		deleting: "Suppression en cours...",
 		warning: "Attention:",
 		this_will_permanently_delete: "Ceci supprimera définitivement ",
 		this_action_cannot_be_undone:
@@ -1352,7 +1298,6 @@ const translations = {
 		updating_project: "Mise à jour du projet...",
 		creating_project: "Création du projet...",
 		update_project: "Mettre à jour le projet",
-		create_project: "Créer un projet",
 
 		// Notification Section
 		notification_settings_title: "Paramètres de notification",
@@ -1384,7 +1329,6 @@ const translations = {
 
 		// Database Connections
 		database_connections: "Connexions à la base de données",
-		type: "Type",
 		host: "Hôte",
 		port: "Port",
 		user: "Utilisateur",
@@ -1435,15 +1379,10 @@ const translations = {
 		multi_db_widget_select_tables: "Sélectionnez les tables",
 		multi_db_widget_tables_help:
 			"Seules les tables présentes dans toutes les connexions sélectionnées sont affichées ci-dessous.",
-		multi_db_widget_title: "Tableau multi-bases de données",
 		multi_db_widget_description:
 			"Ce widget permet d'afficher et de croiser des données provenant de plusieurs bases de données différentes, dans un seul tableau intégré. Sélectionnez les connexions et les tables compatibles pour visualiser et comparer vos données de façon unifiée.",
 		multi_db_widget_configure_help:
 			"Configurez les connexions et tables depuis le menu de configuration pour utiliser ce widget multi-bases.",
-		multi_db_widget_loading: "Chargement des données intégrées...",
-		multi_db_widget_error: "Erreur lors du chargement des données intégrées",
-		multi_db_widget_no_data: "Aucune donnée à afficher.",
-		multi_db_widget_search_placeholder: "Rechercher dans {{table}}",
 
 		// Connections, Schemas, Widgets, Public, Private, No Description
 		connections: "Connexions",
@@ -1451,7 +1390,6 @@ const translations = {
 		widgets: "Widgets",
 		public: "Public",
 		private: "Privé",
-		no_description: "Aucune description",
 		open_dashboard: "Ouvrir Dashboard",
 		setup_required: "Configuration Requise",
 		dashboard_requires_valid_connection:
@@ -1461,7 +1399,6 @@ const translations = {
 		unable_to_load_project_details:
 			"Impossible de charger les détails du projet.",
 		user_not_authenticated: "Utilisateur non authentifié",
-		project_deleted_successfully: "Projet supprimé avec succès",
 		failed_to_delete_project: "Échec de la suppression du projet",
 		revalidation_completed:
 			"Revalidation terminée: {successful}/{total} connexions validées",

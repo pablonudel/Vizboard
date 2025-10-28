@@ -41,14 +41,14 @@ export async function updateWidget(
 			data as { type: string; subtype?: string; configs?: any }
 		)
 		let updateData = { ...data, type, subtype }
-		if (data && typeof data === "object" && "config" in data) {
-			// replace config instead of merging
+		if (data && typeof data === "object" && "configs" in data) {
+			// replace configs instead of merging
 			updateData = {
 				...data,
 				type,
 				subtype,
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				config: (data as any).config,
+				configs: (data as any).configs,
 			}
 		}
 		return await prisma.widget.update({

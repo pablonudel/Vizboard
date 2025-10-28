@@ -6,24 +6,28 @@ import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import { useEffect } from "react"
 // import { Separator } from "@/components/ui/separator"
-import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
-import { UserMenu } from "@/components/userMenu"
-import { useSession } from "next-auth/react"
-import { useMemo } from "react"
-import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget"
 import { ChartWidget } from "@/components/dashboard/widgets/charts/chartWidget"
-import { useSidebar } from "@/components/ui/sidebar"
-import { Loading } from "@/components/ui/loading"
+import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget"
 import SectionTitle from "@/components/dashboard/widgets/textblocks/sectionTitle"
 import TextBlock from "@/components/dashboard/widgets/textblocks/textBlock"
-import { Grid2x2Plus, Grid2x2X } from "lucide-react"
-import { useLanguage } from "@/contexts/language-context"
 import {
 	Accordion,
 	AccordionContent,
 	AccordionItem,
 	AccordionTrigger,
 } from "@/components/ui/accordion"
+import { Loading } from "@/components/ui/loading"
+import {
+	SidebarInset,
+	SidebarTrigger,
+	useSidebar,
+} from "@/components/ui/sidebar"
+import { UserMenu } from "@/components/userMenu"
+import { useLanguage } from "@/contexts/language-context"
+import type { User } from "@prisma/client"
+import { Grid2x2Plus, Grid2x2X } from "lucide-react"
+import { useSession } from "next-auth/react"
+import { useMemo } from "react"
 
 type Widget = {
 	id: string
@@ -33,7 +37,7 @@ type Widget = {
 
 export default DashboardContent
 
-function DashboardContent() {
+function DashboardContent({ user }: { user: User }) {
 	const projectData = useProjectData()
 	const { data: session, status } = useSession()
 	const { widgets, orderedWidgetIds, fetchWidgets, isLoading, error } =
@@ -81,7 +85,7 @@ function DashboardContent() {
 					<div className='flex items-center gap-4'>
 						<SidebarTrigger className='-ml-1' />
 					</div>
-					<UserMenu User={session?.user} Status={status} />
+					<UserMenu user={user} />
 				</div>
 			</header>
 			<ConfigDialog projectId={projectData.id} />

@@ -1,12 +1,10 @@
 "use client"
 import { UserMenu } from "@/components/userMenu"
-import { useSession } from "next-auth/react"
-import { VizboardLogo } from "../../public/vizboard-logo"
+import type { User } from "@prisma/client"
 import Link from "next/link"
+import { VizboardLogo } from "../../public/vizboard-logo"
 
-export function NavBar() {
-	const { data: session, status } = useSession()
-
+export function NavBar({ user }: { user: User }) {
 	return (
 		<>
 			<nav
@@ -19,7 +17,7 @@ export function NavBar() {
 						</span>
 					</Link>
 				</div>
-				<UserMenu User={session?.user} Status={status} />
+				<UserMenu user={user} />
 			</nav>
 		</>
 	)

@@ -1,7 +1,7 @@
+import type { Widget } from "@/types/dashboard/shared"
+import { mutate } from "swr"
 import { create } from "zustand"
 import { devtools } from "zustand/middleware"
-import { mutate } from "swr"
-import type { Widget } from "@/types/dashboard/shared"
 
 interface WidgetsState {
 	widgets: Widget[]

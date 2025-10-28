@@ -12,9 +12,9 @@ import {
 	type ProjectCreateDraftData,
 } from "@/lib/projects/schemas"
 import { revalidatePath } from "next/cache"
+import { redirect } from "next/navigation"
 import CreateDbSchema from "./database"
 import { validateConnectionsQuietly } from "./validation"
-import { redirect } from "next/navigation"
 
 //Creates a new project with connections
 export async function createProjectWithConnections(
@@ -242,7 +242,7 @@ export async function updateProject(data: UpdateProjectData) {
 				// new connection IDs to keep track of which ones are new
 				const newConnectionIds = data.connections
 					.map((conn) => conn.id)
-					.filter(Boolean)
+					.filter((id): id is string => typeof id === "string")
 
 				// Delete connections that are not in the new list
 				await tx.dbConnection.deleteMany({

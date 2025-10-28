@@ -1,7 +1,5 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
 import {
 	getProjectSchema,
 	getProjectWithConnections,
@@ -10,11 +8,17 @@ import {
 import DashboardLayout from "@/components/dashboard/layouts/dashboardLayout"
 import { AppSidebar } from "@/components/dashboard/navigation/appSidebar"
 import { ProjectDataProvider } from "@/components/providers/ProjectDataProvider"
-import { SidebarProvider } from "@/components/ui/sidebar"
 import { Loading } from "@/components/ui/loading"
-import { notFound } from "next/navigation"
+import { SidebarProvider } from "@/components/ui/sidebar"
+import type { User } from "@prisma/client"
+import { notFound, useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 
-import type { Connection, ProjectData } from "@/types/dashboard/shared"
+import type {
+	Connection,
+	ProjectData,
+	TableSchema,
+} from "@/types/dashboard/shared"
 
 // Extended types for project data
 type DbSchema = { schema: string } | Record<string, unknown>
@@ -31,7 +35,13 @@ type ProjectListItem = ProjectData & {
 
 import { useSession } from "next-auth/react"
 
-export default function DashboardClient({ projectId }: { projectId: string }) {
+export default function DashboardClient({
+	projectId,
+	user,
+}: {
+	projectId: string
+	user: User
+}) {
 	const { data: session, status } = useSession()
 	const router = useRouter()
 	const [loading, setLoading] = useState(true)
@@ -45,13 +55,11 @@ export default function DashboardClient({ projectId }: { projectId: string }) {
 			router.push("/")
 			return
 		}
-		const userId = session.user?.id
-		if (!userId) return
 
 		Promise.all([
 			getProjectSchema(projectId),
-			getProjectWithConnections(projectId, userId),
-			getUserProjects(userId),
+			getProjectWithConnections(projectId, user.id),
+			getUserProjects(user.id),
 		]).then(([schemaResult, projectResult, projectListResult]) => {
 			if (!projectResult || !projectResult.success || !projectResult.data) {
 				setIsNotFound(true)
@@ -80,7 +88,7 @@ export default function DashboardClient({ projectId }: { projectId: string }) {
 			}
 			setProjectData({
 				id: userProject.id,
-				userId: userId,
+				userId: user.id,
 				title: userProject.title,
 				description: userProject.description ?? undefined,
 				isPublic: userProject.isPublic,
@@ -92,7 +100,7 @@ export default function DashboardClient({ projectId }: { projectId: string }) {
 				projectListResult.success && projectListResult.data
 					? projectListResult.data.map((p: ProjectListItem) => ({
 							id: p.id,
-							userId: p.userId,
+							userId: user.id,
 							title: p.title,
 							description: p.description,
 							dbAccess: {},
@@ -129,7 +137,7 @@ export default function DashboardClient({ projectId }: { projectId: string }) {
 						projectList={projectList}
 						activeProjectId={projectData.id}
 					/>
-					<DashboardLayout />
+					<DashboardLayout user={user} />
 				</SidebarProvider>
 			</ProjectDataProvider>
 		</div>
