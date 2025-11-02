@@ -1,24 +1,32 @@
-import React, { useState } from "react"
-import { useProjectsStore } from "@/store/projects"
+import { Button } from "@/components/ui/button"
 import {
 	Dialog,
 	DialogContent,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-	DialogFooter,
 } from "@/components/ui/dialog"
-import { Switch } from "@/components/ui/switch"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
+import { useProjectsStore } from "@/store/projects"
 import { Loader2 } from "lucide-react"
+import React, { useState } from "react"
 import { toast } from "sonner"
 
-import { TranslationFunction } from "@/contexts/language-context"
+type TranslationFunction = (
+	key: string,
+	params?: Record<string, unknown>
+) => string
 
 interface ShareProjectDialogProps {
 	open: boolean
 	setOpen: (open: boolean) => void
-	project: { id: string; isPublic: boolean; idPublic?: string | null }
+	project: {
+		id: string
+		isPublic: boolean
+		idPublic?: string | null
+		title?: string
+	}
 	loading: boolean
 	handleSwitch: (checked: boolean) => void
 	publicUrl: string
@@ -80,7 +88,7 @@ export function ShareProjectDialog({
 			if (!res.ok) throw new Error("Failed to regenerate public link")
 			const data = await res.json()
 			setLocalIdPublic(data.idPublic || "")
-			updateProject(project.id, { idPublic: data.idPublic })
+			updateProject(project.id, { isPublic: data.isPublic })
 		} catch {
 			toast.error(t("failed_to_regenerate_public_link"))
 		} finally {
@@ -91,7 +99,9 @@ export function ShareProjectDialog({
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>{t("share", { project: project.title })}</DialogTitle>
+					<DialogTitle>
+						{t("share", { project: project.title ?? "" })}
+					</DialogTitle>
 				</DialogHeader>
 				<div className='flex items-center justify-between gap-2 py-2'>
 					<div className='flex items-center gap-2'>

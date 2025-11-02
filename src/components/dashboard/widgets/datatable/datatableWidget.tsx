@@ -1,32 +1,31 @@
 "use client"
 
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
+import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+	HoverCard,
+	HoverCardContent,
+	HoverCardTrigger,
+} from "@/components/ui/hover-card"
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 } from "@/components/ui/select"
+import { WidgetError } from "@/components/ui/WidgetError"
+import { useLanguage } from "@/contexts/language-context"
+import { useOnlineStatus } from "@/hooks/useOnlineStatus"
 import { useTableDataWithSchema } from "@/hooks/useTableDataWithSchema"
 import type { Connection } from "@/types/dashboard/shared"
 import { Widget } from "@prisma/client"
 import { ScrollArea } from "@radix-ui/react-scroll-area"
-import { Table2 } from "lucide-react"
-import React, { useEffect, useMemo, useState, useCallback } from "react"
-import { useLanguage } from "@/contexts/language-context"
+import { Info, Table2 } from "lucide-react"
+import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { WidgetSettingsMenu } from "../shared"
 import { DataTable } from "./data-table"
 import { getTableColumnsFromSchema } from "./datatableColumns"
-import { Badge } from "@/components/ui/badge"
-import {
-	HoverCard,
-	HoverCardContent,
-	HoverCardTrigger,
-} from "@/components/ui/hover-card"
-import { Info } from "lucide-react"
-import { WidgetError } from "@/components/ui/WidgetError"
-import { useOnlineStatus } from "@/hooks/useOnlineStatus"
 
 function DatatableWidget({ widget }: { widget: Widget }) {
 	const { t } = useLanguage()

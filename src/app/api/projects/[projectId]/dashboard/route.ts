@@ -1,8 +1,8 @@
 import { getProjectWithConnections } from "@/app/actions/project"
 import { auth } from "@/lib/auth/auth"
 import prisma from "@/lib/db/prisma"
-import { NextRequest, NextResponse } from "next/server"
 import { DatabaseSchema } from "@/types/project"
+import { NextRequest, NextResponse } from "next/server"
 
 type DBSchema = DatabaseSchema
 
@@ -16,10 +16,7 @@ export async function GET(
 			return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 		}
 
-		const params =
-			context.params && typeof context.params.then === "function"
-				? await context.params
-				: context.params
+		const params = await Promise.resolve(context.params)
 		const projectId = params?.projectId
 		if (!projectId || typeof projectId !== "string") {
 			return NextResponse.json({ error: "Missing projectId" }, { status: 400 })
@@ -57,7 +54,22 @@ export async function GET(
 		const schemas: Record<string, DBSchema> = {}
 		for (const conn of dbconnections) {
 			if (conn.dbSchema) {
-				schemas[conn.id] = conn.dbSchema
+				// conn.dbSchema comes from Prisma as a JsonValue (string | number | boolean | JsonObject | JsonArray)
+				// Convert stringified JSON to object, or cast the JsonObject/JsonArray to our DBSchema type.
+				let schema: DBSchema | null = null
+				if (typeof conn.dbSchema === "string") {
+					try {
+						schema = JSON.parse(conn.dbSchema) as DBSchema
+					} catch {
+						// If parsing fails, skip this connection
+						continue
+					}
+				} else {
+					schema = conn.dbSchema as unknown as DBSchema
+				}
+				if (schema) {
+					schemas[conn.id] = schema
+				}
 			}
 		}
 

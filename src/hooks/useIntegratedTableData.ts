@@ -1,7 +1,7 @@
-import { useCallback } from "react"
-import useSWR from "swr"
 import { WIDGET_SWR_CONFIG, WIDGET_SWR_CONFIG_STRICT } from "@/lib/swrConfig"
 import type { TableSchema } from "@/types/dashboard/shared"
+import { useCallback } from "react"
+import useSWR from "swr"
 
 interface UseIntegratedTableDataOptions {
 	projectId?: string
@@ -42,7 +42,15 @@ export function useIntegratedTableData<T = Record<string, unknown>>({
 
 	const { data, error, isLoading, mutate } = useSWR(
 		swrKey,
-		([url, body]) =>
+		([url, body]: [
+			string,
+			{
+				projectId: string
+				table: string
+				connectionIds: string[]
+				resetKey: string
+			}
+		]) =>
 			fetch(url, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },

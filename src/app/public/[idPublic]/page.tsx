@@ -1,7 +1,14 @@
-import prisma from "@/lib/db/prisma"
 import PublicDashboardLayout from "@/components/dashboard/layouts/PublicDashboardLayout"
 import { ProjectDataProvider } from "@/components/providers/ProjectDataProvider"
 import { getOrCreateDbSchema } from "@/lib/db/getOrCreateDbSchema"
+import prisma from "@/lib/db/prisma"
+import type {
+	Connection,
+	ProjectData,
+	TableSchema,
+	Widget,
+	WidgetConfig,
+} from "@/types/dashboard/shared"
 import { notFound } from "next/navigation"
 
 export default async function Page(props: { params: { idPublic: string } }) {
@@ -20,19 +27,11 @@ export default async function Page(props: { params: { idPublic: string } }) {
 		return notFound()
 	}
 
-	// Only keep valid connections
+	// Only keep valid connections (we'll normalize types below)
 	const validDbConnections = project.dbconnections.filter((db) => db.isValid)
 
-	const connections = project.dbconnections.map((db) => ({
-		id: db.id,
-		name: db.name || db.title,
-		title: db.title,
-		type: db.type,
-		status: db.isValid ? "active" : "inactive",
-	}))
-
 	// Only fetch schemas for valid connections
-	const schemas: Record<string, unknown> = {}
+	const schemas: Record<string, { [tableName: string]: TableSchema }> = {}
 	let validSchemasCount = 0
 	for (const db of validDbConnections) {
 		try {
@@ -42,8 +41,16 @@ export default async function Page(props: { params: { idPublic: string } }) {
 				typeof schema === "object" &&
 				Object.keys(schema).length > 0
 			) {
-				schemas[db.id] = schema.tables ? schema.tables : schema
-				validSchemasCount++
+				// schema may be { tables: { ... } } or already a tables map
+				const maybe = schema as { tables?: unknown }
+				if (maybe.tables && typeof maybe.tables === "object") {
+					schemas[db.id] = maybe.tables as { [k: string]: TableSchema }
+					validSchemasCount++
+				} else {
+					// assume schema itself is the tables map
+					schemas[db.id] = schema as { [k: string]: TableSchema }
+					validSchemasCount++
+				}
 			} else {
 				schemas[db.id] = {}
 			}
@@ -51,6 +58,37 @@ export default async function Page(props: { params: { idPublic: string } }) {
 			schemas[db.id] = {}
 		}
 	}
+
+	// Build normalized connections for ProjectData (ensure required fields exist)
+	const connections: Connection[] = project.dbconnections.map((db) => {
+		const hasSchema = Boolean(
+			schemas[db.id] && Object.keys(schemas[db.id]).length > 0
+		)
+		return {
+			id: db.id,
+			name: db.title ?? "",
+			type: "unknown" as Connection["type"],
+			status: db.isValid ? "active" : "inactive",
+			lastIntrospectionAt: db.lastIntrospectionAt
+				? new Date(db.lastIntrospectionAt)
+				: undefined,
+			isDefault: false,
+			hasSchema,
+		}
+	})
+
+	// Normalize widgets to match Widget type (ensure configs is an object)
+	const widgets: Widget[] = project.widgets.map((w) => ({
+		id: w.id,
+		projectId: w.projectId,
+		title: w.title,
+		description: w.description ?? undefined,
+		type: w.type,
+		subtype: w.subtype ?? undefined,
+		configs: (w.configs ?? {}) as WidgetConfig,
+		createdAt: w.createdAt,
+		updatedAt: w.updatedAt,
+	}))
 
 	if (
 		!project ||
@@ -61,7 +99,7 @@ export default async function Page(props: { params: { idPublic: string } }) {
 		return notFound()
 	}
 
-	const projectData = {
+	const projectData: ProjectData = {
 		id: project.id,
 		userId: project.userId,
 		title: project.title,
@@ -70,7 +108,7 @@ export default async function Page(props: { params: { idPublic: string } }) {
 		idPublic: project.idPublic,
 		connections,
 		schemas,
-		widgets: project.widgets,
+		widgets,
 		orderedWidgetIds: project.orderedWidgetIds,
 	}
 

@@ -157,7 +157,6 @@ export function useTableDataWithSchema<T = unknown>({
 	return {
 		data: data?.data || null,
 		tableSchema: data?.tableSchema || null,
-		fullSchema: data?.fullSchema || null,
 		loading: isLoading,
 		error: error?.message || null,
 		refetch,

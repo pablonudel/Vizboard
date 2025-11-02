@@ -1,8 +1,8 @@
 "use client"
 
-import { Folder, SearchX } from "lucide-react"
 import { ProjectCard } from "@/components/projects/cards/projectCard"
 import type { ProjectListItem } from "@/types/projects"
+import { Folder, SearchX } from "lucide-react"
 
 interface ProjectListProps {
 	projects: ProjectListItem[]
@@ -17,6 +17,7 @@ interface ProjectListProps {
 	setIsLoadingProjectId: (id: string | null) => void
 	router: ReturnType<typeof import("next/navigation").useRouter>
 	viewMode: "grid" | "list"
+	searchQuery?: string
 }
 
 export function ProjectList({
@@ -30,10 +31,9 @@ export function ProjectList({
 	handleProjectSchemasRegenerate,
 	handleTogglePublic,
 	setIsLoadingProjectId,
-	router,
 	viewMode,
 	searchQuery,
-}: ProjectListProps & { searchQuery?: string }) {
+}: ProjectListProps) {
 	const trimmedSearch = (searchQuery || "").trim()
 	const showNoSearchResults = projects.length === 0 && trimmedSearch.length > 0
 	const showNoProjects = projects.length === 0 && trimmedSearch.length === 0
@@ -71,7 +71,6 @@ export function ProjectList({
 						handleProjectSchemasRegenerate={handleProjectSchemasRegenerate}
 						handleTogglePublic={handleTogglePublic}
 						setIsLoadingProjectId={setIsLoadingProjectId}
-						router={router}
 					/>
 				))
 			)}

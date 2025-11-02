@@ -1,5 +1,5 @@
-import prisma from "@/lib/db/prisma"
 import CreateDbSchema from "@/app/actions/project/database"
+import prisma from "@/lib/db/prisma"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function getOrCreateDbSchema(connectionId: string): Promise<any> {

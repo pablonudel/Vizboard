@@ -1,33 +1,34 @@
-import React, { useCallback, useMemo, useState } from "react"
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
-import { Table2 } from "lucide-react"
-import { WidgetSettingsMenu } from "../shared"
 import { DataTable } from "@/components/dashboard/widgets/datatable/data-table"
-import type { Widget as DashboardWidget } from "@/types/dashboard/shared"
-import type { TableSchema } from "@/types/dashboard/shared"
-import type { ColumnDef } from "@tanstack/react-table"
-import type { ConfigData } from "@/types/widgets"
-import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import { getTableColumnsFromSchema } from "@/components/dashboard/widgets/datatable/datatableColumns"
-import { withSourceColumn } from "./integratedDatatableColumns"
-import {
-	Select,
-	SelectTrigger,
-	SelectContent,
-	SelectItem,
-} from "@/components/ui/select"
-import { useLanguage } from "@/contexts/language-context"
+import { useProjectData } from "@/components/providers/ProjectDataProvider"
 import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
 	HoverCard,
 	HoverCardContent,
 	HoverCardTrigger,
 } from "@/components/ui/hover-card"
-import { Info } from "lucide-react"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { useIntegratedTableData } from "@/hooks/useIntegratedTableData"
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+} from "@/components/ui/select"
 import { WidgetError } from "@/components/ui/WidgetError"
+import { useLanguage } from "@/contexts/language-context"
+import { useIntegratedTableData } from "@/hooks/useIntegratedTableData"
 import { useOnlineStatus } from "@/hooks/useOnlineStatus"
+import type {
+	Widget as DashboardWidget,
+	TableSchema,
+} from "@/types/dashboard/shared"
+import type { ConfigData } from "@/types/widgets"
+import type { ColumnDef } from "@tanstack/react-table"
+import { Info, Table2 } from "lucide-react"
+import React, { useCallback, useMemo, useState } from "react"
+import { WidgetSettingsMenu } from "../shared"
+import { withSourceColumn } from "./integratedDatatableColumns"
 
 // Utility to clean headers
 function cleanHeader(header: string) {
@@ -134,9 +135,7 @@ const IntegratedDatatableWidget = ({
 		return config.connectionIds
 			.map(
 				(id: string) =>
-					projectData.connections.find((c) => c.id === id)?.title ||
-					projectData.connections.find((c) => c.id === id)?.name ||
-					id
+					projectData.connections.find((c) => c.id === id)?.name || id
 			)
 			.filter(Boolean)
 	}, [projectData, config])
@@ -148,7 +147,7 @@ const IntegratedDatatableWidget = ({
 			baseCols = getTableColumnsFromSchema(
 				projectData.schemas?.[config.connectionIds[0]],
 				selectedTable
-			)
+			) as ColumnDef<Record<string, unknown>, unknown>[]
 		} else if (data && Array.isArray(data)) {
 			const firstRow = data[0]
 			if (firstRow && typeof firstRow === "object") {
@@ -173,17 +172,14 @@ const IntegratedDatatableWidget = ({
 								<span
 									className='truncate ellipsis block flex-1 min-w-0'
 									style={{ maxWidth: "100%" }}
-									title={widget.title}>
-									{widget.title}
+									title={widget?.title}>
+									{widget?.title}
 								</span>
-								{/* <span className='font-semibold truncate text-ellipsis min-w-0'>
-									{widget?.title || t("multi_db_widget_title")}
-								</span> */}
 								<Badge variant='secondary' className='ml-2'>
 									{t("multi_db_badge")}
 								</Badge>
 							</div>
-							{widget.description && (
+							{widget?.description && (
 								<HoverCard>
 									<HoverCardTrigger asChild>
 										<button
@@ -231,7 +227,7 @@ const IntegratedDatatableWidget = ({
 							</span>
 						)}
 					</div>
-					<WidgetSettingsMenu widget={widget} onRefresh={refetch} />
+					<WidgetSettingsMenu widget={widget!} onRefresh={refetch} />
 				</CardTitle>
 			</CardHeader>
 			<CardContent>

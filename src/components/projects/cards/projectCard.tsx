@@ -1,20 +1,20 @@
 "use client"
 
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Loading } from "@/components/ui/loading"
-import { Button } from "@/components/ui/button"
 import { ProjectDropdownMenu } from "@/components/projects/cards/ProjectDropdownMenu"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Loading } from "@/components/ui/loading"
+import type { ProjectListItem } from "@/types/projects"
 import {
-	Star,
 	BarChart2,
-	Database,
 	Check,
-	TriangleAlert,
+	Database,
 	History,
 	LayoutDashboard,
+	Star,
+	TriangleAlert,
 } from "lucide-react"
-import type { ProjectListItem } from "@/types/projects"
 import { useRouter } from "next/navigation"
 
 interface ProjectCardProps {
@@ -79,7 +79,7 @@ export function ProjectCard({
 						validConnections={project.validConnections || 0}
 						project={project}
 						onPublicChange={async (isPublic) => {
-							await handleTogglePublic(project, isPublic)
+							handleTogglePublic(project, isPublic)
 						}}
 					/>
 				</div>

@@ -1,5 +1,5 @@
+import { GetTableData } from "@/app/actions/dashboard/index"
 import prisma from "@/lib/db/prisma"
-import { GetTableData } from "@/app/actions/dashboard/getTableData"
 import type { NextApiRequest, NextApiResponse } from "next"
 
 interface IntegratedDatatableRequest {
@@ -53,7 +53,17 @@ export default async function handler(
 		const allColumnsSet = new Set<string>()
 		for (const conn of connections) {
 			try {
-				const result = await GetTableData(conn.dbAccess, table)
+				// Ensure dbAccess is provided as a string; skip if missing
+				const dbAccessStr =
+					conn.dbAccess && typeof conn.dbAccess !== "string"
+						? JSON.stringify(conn.dbAccess)
+						: String(conn.dbAccess ?? "")
+				if (!dbAccessStr) {
+					// Skip connections without dbAccess
+					continue
+				}
+
+				const result = await GetTableData(dbAccessStr, table)
 				if (result && Array.isArray(result.data)) {
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					const rowsWithSource = result.data.map((row: any) => {

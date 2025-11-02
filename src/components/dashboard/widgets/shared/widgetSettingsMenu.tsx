@@ -1,4 +1,5 @@
-import { deleteWidgetAction } from "@/app/actions/dashboard/deleteWidget"
+import { deleteWidgetAction } from "@/app/actions/dashboard/index"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
 	Dialog,
@@ -15,16 +16,21 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Separator } from "@/components/ui/separator"
-import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
-import { useDialogActions } from "@/store/dashboard/widgetDialogStore"
-import { Widget } from "@prisma/client"
-import { EllipsisVertical, Edit, Trash2, RefreshCw } from "lucide-react"
 import { useLanguage } from "@/contexts/language-context"
-import { useState } from "react"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { AlertCircle } from "lucide-react"
-import { toast } from "sonner"
+import { useDialogActions } from "@/store/dashboard/widgetDialogStore"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
+import type { Widget } from "@/types/dashboard/shared"
+import { Widget as PrismaWidget } from "@prisma/client"
+import {
+	AlertCircle,
+	Edit,
+	EllipsisVertical,
+	RefreshCw,
+	Trash2,
+} from "lucide-react"
 import { usePathname } from "next/navigation"
+import { useState } from "react"
+import { toast } from "sonner"
 
 export default function WidgetSettingsMenu({
 	widget,
@@ -89,7 +95,7 @@ export default function WidgetSettingsMenu({
 				{!isPublicDashboard && (
 					<DropdownMenuItem
 						onClick={() => {
-							openEditDialog(widget)
+							openEditDialog(widget as PrismaWidget)
 						}}
 						className='cursor-pointer'>
 						<Edit className='mr-2 h-4 w-4' />

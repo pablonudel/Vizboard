@@ -1,11 +1,11 @@
 import React from "react"
 
-import type { Widget } from "@/types/dashboard/shared"
-import { WidgetSettingsMenu } from "../shared"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
-import { usePathname } from "next/navigation"
 import { WidgetError } from "@/components/ui/WidgetError"
 import { useLanguage } from "@/contexts/language-context"
+import type { Widget } from "@/types/dashboard/shared"
+import { usePathname } from "next/navigation"
+import { WidgetSettingsMenu } from "../shared"
 
 interface SectionTitleProps {
 	widget: Widget
@@ -17,7 +17,7 @@ const SectionTitle: React.FC<SectionTitleProps> = ({ widget }) => {
 	const { t } = useLanguage()
 
 	const isPublicDashboard =
-		projectData?.isPublic && pathname.startsWith("/public/")
+		projectData?.isPublic && pathname?.startsWith("/public/")
 
 	if (!widget) {
 		return (

@@ -1,11 +1,20 @@
 "use client"
 
-import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
+import { upsertWidgetAction } from "@/app/actions/dashboard/index"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Input } from "@/components/ui/input"
 import {
 	Select,
 	SelectContent,
@@ -16,37 +25,28 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
+import { useLanguage } from "@/contexts/language-context"
 import { useProjectConnections } from "@/hooks/projects/useProjectConnections"
 import { useWidget } from "@/hooks/useWidget"
+import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
 import {
 	DialogMode,
 	useDialogActions,
 	useEditingWidget,
 } from "@/store/dashboard/widgetDialogStore"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
 import { Widget } from "@prisma/client"
+import {
+	AlertCircle,
+	CheckCircle,
+	ChevronRight,
+	Database,
+	Loader2,
+	Table,
+} from "lucide-react"
 import React, { useEffect, useMemo, useState } from "react"
 import useSWR from "swr"
-import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import {
-	Database,
-	Table,
-	CheckCircle,
-	AlertCircle,
-	Loader2,
-	ChevronRight,
-} from "lucide-react"
 import extractWidgetTypeInfo from "../../../../lib/extractWidgetTypeInfo"
-import { useLanguage } from "@/contexts/language-context"
 
 interface DataTableConfigProps {
 	mode: DialogMode

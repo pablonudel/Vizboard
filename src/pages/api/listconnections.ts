@@ -50,7 +50,7 @@ export default async function handler(
 			title: conn.title,
 			lastIntrospectionAt: conn.lastIntrospectionAt,
 			hasSchema: !!conn.dbSchema,
-			isValid: conn.isValid,
+			isValid: conn.isValid ?? undefined,
 		}))
 
 		res.status(200).json({ connections: result })

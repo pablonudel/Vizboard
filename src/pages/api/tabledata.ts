@@ -1,4 +1,4 @@
-import { GetTableData } from "@/app/actions/dashboard/getTableData"
+import { GetTableData } from "@/app/actions/dashboard/index"
 import prisma from "@/lib/db/prisma"
 import type { NextApiRequest, NextApiResponse } from "next"
 

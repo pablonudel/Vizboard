@@ -1,23 +1,23 @@
+import { Button } from "@/components/ui/button"
 import {
 	DropdownMenu,
-	DropdownMenuTrigger,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
+	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { EllipsisVertical } from "lucide-react"
-import { useState } from "react"
-import { ShareProjectDialog } from "../dialogs/shareProjectDialog"
-import { Button } from "@/components/ui/button"
 import {
-	MoreHorizontal,
-	Eye,
-	EyeOff,
 	BarChart2,
 	Database,
 	Edit,
+	EllipsisVertical,
+	Eye,
+	EyeOff,
+	MoreHorizontal,
 	Trash2,
 } from "lucide-react"
+import { useState } from "react"
+import { ShareProjectDialog } from "../dialogs/shareProjectDialog"
 
 export function ProjectDropdownMenu({
 	onEdit,
@@ -40,9 +40,9 @@ export function ProjectDropdownMenu({
 	validConnections: number
 	project: { id: string; isPublic: boolean; idPublic?: string | null }
 	onPublicChange: (isPublic: boolean) => Promise<void>
-	onRegeneratePublicId: () => Promise<void>
 	dialogOpen?: boolean
 	setDialogOpen?: (open: boolean) => void
+	t: (key: string) => string
 }) {
 	// Allow dialogOpen to be controlled externally or internally
 	const [internalDialogOpen, setInternalDialogOpen] = useState(false)
@@ -98,8 +98,7 @@ export function ProjectDropdownMenu({
 							: "bg-orange-700 hover:bg-orange-800 text-white"
 					}
 					`}
-						onClick={handleShareMenuItem}
-						disabled={validConnections === 0}>
+						onClick={handleShareMenuItem}>
 						<span className='flex items-center gap-2 flex-1'>
 							{project.isPublic ? (
 								<Eye size={16} strokeWidth={2} />

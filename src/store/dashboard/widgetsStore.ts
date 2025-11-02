@@ -81,10 +81,11 @@ export const useWidgetsStore = create<WidgetsState>()(
 					if (!res.ok) throw new Error("Error al crear widget")
 					mutate(`/api/projects/${projectId}/dashboard`)
 				} catch (e) {
+					const errorMsg = e instanceof Error ? e.message : "Unknown error"
 					set({
 						widgets: prevWidgets,
 						orderedWidgetIds: prevOrder,
-						error: e.message || "Error",
+						error: errorMsg,
 					})
 				}
 			},
@@ -109,7 +110,8 @@ export const useWidgetsStore = create<WidgetsState>()(
 					if (!res.ok) throw new Error("Error al actualizar widget")
 					mutate(`/api/projects/${projectId}/dashboard`)
 				} catch (e) {
-					set({ widgets: prevWidgets, error: e.message || "Error" })
+					const errorMsg = e instanceof Error ? e.message : "Unknown error"
+					set({ widgets: prevWidgets, error: errorMsg })
 				}
 			},
 			/**
@@ -135,10 +137,11 @@ export const useWidgetsStore = create<WidgetsState>()(
 					if (!res.ok) throw new Error("Error al eliminar widget")
 					mutate(`/api/projects/${projectId}/dashboard`)
 				} catch (e) {
+					const errorMsg = e instanceof Error ? e.message : "Unknown error"
 					set({
 						widgets: prevWidgets,
 						orderedWidgetIds: prevOrder,
-						error: e.message || "Error",
+						error: errorMsg,
 					})
 				}
 			},

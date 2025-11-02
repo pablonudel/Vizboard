@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
 import {
 	Dialog,
 	DialogContent,
@@ -7,8 +8,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Trash2, RefreshCw } from "lucide-react"
+import { RefreshCw, Trash2 } from "lucide-react"
 
 interface DeleteConnectionDialogProps {
 	isOpen: boolean

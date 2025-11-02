@@ -1,30 +1,10 @@
 "use client"
 
-import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
+import { upsertWidgetAction } from "@/app/actions/dashboard/index"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
-import { useProjectConnections } from "@/hooks/projects/useProjectConnections"
-import { useWidget } from "@/hooks/useWidget"
-import {
-	DialogMode,
-	useDialogActions,
-	useEditingWidget,
-} from "@/store/dashboard/widgetDialogStore"
-import { ChartConfig } from "@/types/dashboard/charts"
-import { Widget } from "@prisma/client"
-import React, { useEffect, useMemo, useState } from "react"
-import useSWR from "swr"
-import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
 import {
 	Card,
 	CardContent,
@@ -32,27 +12,47 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Switch } from "@/components/ui/switch"
-import { Separator } from "@/components/ui/separator"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import {
-	Database,
-	Table,
-	CheckCircle,
-	AlertCircle,
-	Loader2,
-	ChevronRight,
-	BarChart3,
-	TrendingUp,
-	PieChart,
-	Activity,
-} from "lucide-react"
-import extractWidgetTypeInfo from "../../../../lib/extractWidgetTypeInfo"
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select"
+import { Separator } from "@/components/ui/separator"
+import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
 import { useLanguage } from "@/contexts/language-context"
+import { useProjectConnections } from "@/hooks/projects/useProjectConnections"
+import { useWidget } from "@/hooks/useWidget"
+import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
+import {
+	DialogMode,
+	useDialogActions,
+	useEditingWidget,
+} from "@/store/dashboard/widgetDialogStore"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
+import { ChartConfig } from "@/types/dashboard/charts"
+import { Widget } from "@prisma/client"
+import {
+	Activity,
+	AlertCircle,
+	BarChart3,
+	CheckCircle,
+	ChevronRight,
+	Database,
+	Loader2,
+	PieChart,
+	Table,
+	TrendingUp,
+} from "lucide-react"
+import React, { useEffect, useMemo, useState } from "react"
+import useSWR from "swr"
+import extractWidgetTypeInfo from "../../../../lib/extractWidgetTypeInfo"
 
 interface ChartConfigProps {
 	mode: DialogMode
@@ -346,7 +346,7 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 		if (
 			currentWidget &&
 			typeof currentWidget.configs === "object" &&
-			"expanded" in currentWidget.configs
+			"expanded" in currentWidget.configs!
 		) {
 			expanded = Boolean(currentWidget.configs.expanded)
 		}

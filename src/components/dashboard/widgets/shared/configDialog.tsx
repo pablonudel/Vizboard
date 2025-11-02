@@ -1,25 +1,25 @@
 "use client"
 
+import { Badge } from "@/components/ui/badge"
+import { CardContent } from "@/components/ui/card"
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Separator } from "@/components/ui/separator"
+import { useLanguage } from "@/contexts/language-context"
+import { widgets } from "@/lib/widget"
 import {
 	useDialogActions,
 	useDialogState,
 	useEditingWidget,
 } from "@/store/dashboard/widgetDialogStore"
+import { Edit, Plus, Settings } from "lucide-react"
 import React from "react"
 import { ConfigRenderer } from "./configRender"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { CardContent } from "@/components/ui/card"
-import { Settings, Plus, Edit } from "lucide-react"
-import { widgets } from "@/lib/widget"
-import { useLanguage } from "@/contexts/language-context"
-import { ScrollArea } from "@/components/ui/scroll-area"
 
 interface ConfigDialogProps {
 	projectId?: string
@@ -39,8 +39,8 @@ export const ConfigDialog: React.FC<ConfigDialogProps> = ({ projectId }) => {
 			const translated = t(selectedItem.subtype)
 			if (translated && translated !== selectedItem.subtype) return translated
 		}
-		if (selectedItem.subtype && t[selectedItem.subtype]) {
-			return t[selectedItem.subtype]
+		if (selectedItem.subtype && t[selectedItem.subtype as keyof typeof t]) {
+			return t[selectedItem.subtype as keyof typeof t]
 		}
 		return selectedItem.subtype ? "" : selectedItem.type
 	}
@@ -48,11 +48,7 @@ export const ConfigDialog: React.FC<ConfigDialogProps> = ({ projectId }) => {
 	const getDialogTitle = () => {
 		const isEditing = mode === "edit"
 		const action =
-			typeof t === "function"
-				? t(isEditing ? "edit" : "create")
-				: isEditing
-				? t.edit
-				: t.create
+			typeof t === "function" ? t(isEditing ? "edit" : "create") : isEditing
 		const subtype = getTranslatedSubtype()
 		return subtype ? `${action} ${subtype}` : action
 	}

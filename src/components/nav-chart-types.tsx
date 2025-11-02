@@ -1,9 +1,9 @@
 "use client"
 
-import React from "react"
-import { ChevronRight, type LucideIcon } from "lucide-react"
-import { useDraggable } from "@dnd-kit/core"
 import { useLanguage } from "@/contexts/language-context"
+import { useDraggable } from "@dnd-kit/core"
+import { ChevronRight, type LucideIcon } from "lucide-react"
+import React from "react"
 
 import {
 	Collapsible,
@@ -88,7 +88,7 @@ export function NavChartTypes({
 			</div>
 			<SidebarMenu>
 				{chartTypes.map((type) => (
-					<Collapsible key={t(type.name)}>
+					<Collapsible key={type.name}>
 						<SidebarMenuItem>
 							<CollapsibleTrigger asChild>
 								<SidebarMenuButton className='group'>
@@ -102,7 +102,7 @@ export function NavChartTypes({
 							<SidebarMenuSub>
 								{type.charts.map((chart) => (
 									<DraggableChartItem
-										key={t(chart.name)}
+										key={chart.name}
 										name={t(chart.name)}
 										url={chart.url}
 										onClick={

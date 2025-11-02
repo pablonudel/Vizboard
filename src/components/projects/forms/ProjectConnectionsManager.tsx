@@ -1,19 +1,19 @@
+import { DeleteConnectionDialog } from "@/components/projects/dialogs/deleteConnectionDialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover"
-import { Card, CardContent } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { useProjectDraftStore } from "@/store/projects/projectDraftStore"
 import { Pencil, Trash } from "lucide-react"
 import { useState } from "react"
 import ConnectionForm from "./connectionForm"
-import { DeleteConnectionDialog } from "@/components/projects/dialogs/deleteConnectionDialog"
 
 // Accept t as prop and pass to ConnectionForm
 type Props = { t: (key: string, params?: Record<string, string>) => string }
@@ -105,7 +105,7 @@ export default function ProjectConnectionsManager({ t }: Props) {
 											<Badge
 												variant={
 													conn.status === "valid"
-														? "primary"
+														? "default"
 														: conn.status === "invalid"
 														? "destructive"
 														: "secondary"

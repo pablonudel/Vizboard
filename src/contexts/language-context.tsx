@@ -2,14 +2,17 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react"
 
-type Language = "en" | "fr"
-
-type TranslationKey = keyof (typeof translations)["en"]
+// Will derive concrete types from `translations` below
+type Translations = typeof translations
+type Language = keyof Translations
+type TranslationKey = keyof Translations["en"]
 
 interface LanguageContextType {
 	language: Language
 	setLanguage: (lang: Language) => void
-	t: (key: TranslationKey, params?: Record<string, string>) => string
+	// Overloads: prefer typed TranslationKey (compile-time safety), but allow runtime strings
+	t<K extends TranslationKey>(key: K, params?: Record<string, string>): string
+	t(key: string, params?: Record<string, string>): string
 }
 
 // Only include translation keys that are actually used in the codebase
@@ -1414,6 +1417,12 @@ const translations = {
 		sort_by_name_toast: "Trier par nom (A-Z)",
 		sort_by_date_toast: "Trier par date (la plus récente)",
 	},
+} as const
+
+// Runtime type guard: use this when the key is dynamic (from user input/server/etc.)
+export function isTranslationKey(k: string): k is TranslationKey {
+	// safe lookup against the 'en' keys (representative set)
+	return Object.prototype.hasOwnProperty.call(translations.en, k)
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(
@@ -1443,20 +1452,37 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 		localStorage.setItem("language", lang)
 	}
 
-	const t = (key: TranslationKey, params?: Record<string, string>) => {
-		const translation = translations[language][key]
-		if (!translation) {
+	// Accept either a compile-time TranslationKey or a runtime string.
+	const t = (key: TranslationKey | string, params?: Record<string, string>) => {
+		// If caller provided a runtime string, ensure it's a valid key before using it
+		if (!isTranslationKey(key)) {
+			// Not a known translation key: return the raw string as a fallback
+			// (you may want to change this to a default translation key)
 			console.warn(
 				`Translation key "${key}" not found for language "${language}"`
 			)
-			return key
+			return String(key)
 		}
+
+		// TS can't statically verify the key exists on both language objects; use a safe cast
+		const translationsMap = translations as unknown as Record<
+			Language,
+			Record<string, string>
+		>
+		const translation = translationsMap[language][key as string]
+		if (translation === undefined) {
+			console.warn(
+				`Translation key "${key}" not found for language "${language}"`
+			)
+			return String(key)
+		}
+
 		if (params) {
 			return Object.entries(params).reduce((acc, [k, value]) => {
 				return acc.replace(new RegExp(`\\{${k}\\}`, "g"), value)
-			}, translation)
+			}, translation as string)
 		}
-		return translation
+		return translation as string
 	}
 
 	// Prevent flash of wrong language by not rendering until mounted

@@ -1,10 +1,10 @@
 "use client"
 
+import extractWidgetTypeInfo from "@/lib/extractWidgetTypeInfo"
 import { SelectedItem } from "@/types/widgets"
 import { Widget } from "@prisma/client"
 import { create } from "zustand"
 import { devtools } from "zustand/middleware"
-import extractWidgetTypeInfo from "@/lib/extractWidgetTypeInfo"
 
 export type DialogMode = "create" | "edit"
 
@@ -44,7 +44,12 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 			},
 
 			openEditDialog: (widget: Widget) => {
-				const { type, subtype } = extractWidgetTypeInfo(widget)
+				const normalized = {
+					type: widget.type,
+					subtype: widget.subtype ?? undefined,
+					configs: widget.configs,
+				}
+				const { type, subtype } = extractWidgetTypeInfo(normalized)
 
 				set({
 					isDialogOpen: true,

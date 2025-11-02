@@ -1,6 +1,7 @@
 "use client"
 
-import React, { useState } from "react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
 import {
 	Dialog,
 	DialogContent,
@@ -8,10 +9,10 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Trash2, AlertTriangle, RefreshCw } from "lucide-react"
+import { Label } from "@/components/ui/label"
+import { AlertTriangle, RefreshCw, Trash2 } from "lucide-react"
+import { useState } from "react"
 
 interface DeleteProjectDialogProps {
 	isOpen: boolean
@@ -83,7 +84,7 @@ export function DeleteProjectDialog({
 						</div>
 					</div>
 					<div className='space-y-2'>
-						<p
+						<Label
 							htmlFor='confirm-input'
 							className='text-sm font-medium text-center'>
 							{t("to_confirm_deletion")}
@@ -93,7 +94,7 @@ export function DeleteProjectDialog({
 								{projectTitle}
 							</span>
 							{t("below")}:
-						</p>
+						</Label>
 						<Input
 							id='confirm-input'
 							value={inputValue}

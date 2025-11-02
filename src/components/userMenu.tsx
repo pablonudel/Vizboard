@@ -25,17 +25,6 @@ import {
 import { signOut } from "next-auth/react"
 import { useState } from "react"
 
-// interface UserProps {
-// 	User?: {
-// 		firstName?: string
-// 		lastName?: string
-// 		name?: string | null
-// 		email?: string | null
-// 		image?: string | null
-// 	}
-// 	Status?: string
-// }
-
 export function UserMenu({ user }: { user: User | null }) {
 	const { t, setLanguage, language } = useLanguage()
 	const [open, setOpen] = useState(false)

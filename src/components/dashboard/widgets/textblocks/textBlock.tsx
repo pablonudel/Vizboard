@@ -1,15 +1,15 @@
 import React from "react"
 
-import type { Widget } from "@/types/dashboard/shared"
-import { WidgetSettingsMenu } from "../shared"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { upsertWidgetAction } from "@/app/actions/dashboard/index"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
-import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
-import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
-import { usePathname } from "next/navigation"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { WidgetError } from "@/components/ui/WidgetError"
 import { useLanguage } from "@/contexts/language-context"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
+import type { Widget } from "@/types/dashboard/shared"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { WidgetSettingsMenu } from "../shared"
 
 interface TextBlockProps {
 	widget: Widget
@@ -33,7 +33,7 @@ const TextBlock: React.FC<TextBlockProps> = ({ widget }) => {
 	})
 
 	const isPublicDashboard =
-		projectData?.isPublic && pathname.startsWith("/public/")
+		projectData?.isPublic && pathname?.startsWith("/public/")
 
 	const colSpanClass = expanded
 		? "col-span-2 xl:col-span-2"

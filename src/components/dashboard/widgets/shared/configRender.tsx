@@ -1,12 +1,12 @@
 "use client"
 
+import { ChartConfigComponent } from "@/components/dashboard/widgets/charts/chartConfig"
 import { DataTableConfig } from "@/components/dashboard/widgets/datatable/datatableConfig"
 import IntegratedDatatableConfigDialog from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableConfigDialog"
+import { TextBlockConfig } from "@/components/dashboard/widgets/textblocks/textBlocksConfig"
 import { DialogMode } from "@/store/dashboard/widgetDialogStore"
 import { SelectedItem } from "@/types/widgets"
 import { Widget } from "@prisma/client"
-import { ChartConfigComponent } from "@/components/dashboard/widgets/charts/chartConfig"
-import { TextBlockConfig } from "@/components/dashboard/widgets/textblocks/textBlocksConfig"
 
 interface ConfigRendererProps {
 	selectedItem: SelectedItem
@@ -30,7 +30,7 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 	const renderConfig = () => {
 		// Use already-normalized type/subtype from selectedItem
 		const normalizedType = selectedItem.type
-		const normalizedSubtype = selectedItem.subtype
+		const normalizedSubtype = selectedItem.subtype || "default"
 		const componentKey = editingWidget
 			? `edit-${editingWidget?.id}`
 			: `create-${normalizedType}-${normalizedSubtype || "default"}`
@@ -66,12 +66,12 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 			case "line_charts":
 			case "pie_charts": {
 				const chartSubtypeToType = {
-					basic_area: "Area",
-					basic_line: "Line",
-					basic_bar: "Bar",
+					basic_area: "area",
+					basic_line: "line",
+					basic_bar: "bar",
 				} as const
 
-				let chartType: "Bar" | "Line" | "Area" | "Pie" = "Bar"
+				let chartType: "bar" | "line" | "area" | "pie" = "bar"
 				if (
 					mode === "edit" &&
 					editingWidget &&
@@ -81,24 +81,29 @@ export const ConfigRenderer: React.FC<ConfigRendererProps> = ({
 				) {
 					let ct = (editingWidget.configs as { chartType?: string }).chartType
 					const chartSubtypeToType = {
-						basic_area: "Area",
-						linear_area: "Area",
-						step_area: "Area",
-						basic_line: "Line",
-						linear_line: "Line",
-						step_line: "Line",
-						basic_bar: "Bar",
-						stacked_bar: "Bar",
-						horizontal_bar: "Bar",
-						basic_pie: "Pie",
-						donut_pie: "Pie",
-						stacked_pie: "Pie",
+						basic_area: "area",
+						linear_area: "area",
+						step_area: "area",
+						basic_line: "line",
+						linear_line: "line",
+						step_line: "line",
+						basic_bar: "bar",
+						stacked_bar: "bar",
+						horizontal_bar: "bar",
+						basic_pie: "pie",
+						donut_pie: "pie",
+						stacked_pie: "pie",
 					} as const
-					if (ct in chartSubtypeToType) {
-						ct = chartSubtypeToType[ct as keyof typeof chartSubtypeToType]
-					}
-					if (["Bar", "Line", "Area", "Pie"].includes(ct!)) {
-						chartType = ct as "Bar" | "Line" | "Area" | "Pie"
+					// ensure ct is a defined string before using it with 'in' or includes
+					if (typeof ct === "string") {
+						if (ct in chartSubtypeToType) {
+							ct = chartSubtypeToType[ct as keyof typeof chartSubtypeToType]
+						}
+						if (["bar", "line", "area", "pie"].includes(ct)) {
+							chartType = ct as "bar" | "line" | "area" | "pie"
+						} else {
+							return <div>Settings not available</div>
+						}
 					} else {
 						return <div>Settings not available</div>
 					}

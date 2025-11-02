@@ -1,13 +1,15 @@
-import React, { useEffect, useState } from "react"
-import { useLanguage } from "@/contexts/language-context"
-import { Textarea } from "@/components/ui/textarea"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { CheckCircle, ChevronRight } from "lucide-react"
+import { upsertWidgetAction } from "@/app/actions/dashboard/index"
 import { Badge } from "@/components/ui/badge"
-import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
-import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { useLanguage } from "@/contexts/language-context"
 import extractWidgetTypeInfo from "@/lib/extractWidgetTypeInfo"
+import { DialogMode } from "@/store/dashboard/widgetDialogStore"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
+import { Widget } from "@prisma/client"
+import { CheckCircle, ChevronRight } from "lucide-react"
+import React, { useEffect, useState } from "react"
 
 interface TextBlockConfigProps {
 	mode: DialogMode
@@ -106,10 +108,10 @@ export const TextBlockConfig: React.FC<TextBlockConfigProps> = (props) => {
 				<p className='text-sm text-muted-foreground mb-2'>
 					{widget.subtype === "section_title"
 						? t("add_optional_description_to_help_identify_widget", {
-								subtype: t(widget.subtype),
+								subtype: t(widget.subtype ?? subtype),
 						  })
 						: t("add_description_to_help_identify_widget", {
-								subtype: t(widget.subtype),
+								subtype: t(widget.subtype ?? subtype),
 						  })}
 				</p>
 				<Textarea

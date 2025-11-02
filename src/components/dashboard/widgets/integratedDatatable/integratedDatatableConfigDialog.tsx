@@ -1,26 +1,14 @@
-import React, { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
+import { upsertWidgetAction } from "@/app/actions/dashboard/index"
 import { useProjectData } from "@/components/providers/ProjectDataProvider"
-import { useProjectConnections } from "@/hooks/projects/useProjectConnections"
-import { upsertWidgetAction } from "@/app/actions/dashboard/upsertWidget"
-import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Switch } from "@/components/ui/switch"
-import { Textarea } from "@/components/ui/textarea"
-import { Widget } from "@prisma/client"
-import { Input } from "@/components/ui/input"
 import {
 	Accordion,
 	AccordionContent,
 	AccordionItem,
 	AccordionTrigger,
 } from "@/components/ui/accordion_simple"
-
-interface WidgetConfig {
-	[key: string]: unknown
-}
-import { Label } from "@/components/ui/label"
-import { useLanguage } from "@/contexts/language-context"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
 	Card,
 	CardContent,
@@ -28,17 +16,29 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
+import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
+import { useLanguage } from "@/contexts/language-context"
+import { useProjectConnections } from "@/hooks/projects/useProjectConnections"
+import { useWidgetsStore } from "@/store/dashboard/widgetsStore"
+import { Widget } from "@prisma/client"
 import {
-	Database,
-	Table,
-	CheckCircle,
 	AlertCircle,
-	Loader2,
+	CheckCircle,
 	ChevronRight,
+	Database,
+	Loader2,
+	Table,
 } from "lucide-react"
+import React, { useEffect, useState } from "react"
+
+interface WidgetConfig {
+	[key: string]: unknown
+}
 
 interface ConnectionOption {
 	id: string
@@ -163,11 +163,7 @@ const IntegratedDatatableConfigDialog: React.FC<
 			},
 			editingWidget?.id
 		)
-		if (projectId) {
-			await fetchWidgets(projectId)
-		} else {
-			await fetchWidgets()
-		}
+		await fetchWidgets(projectId)
 		onClose()
 	}
 
