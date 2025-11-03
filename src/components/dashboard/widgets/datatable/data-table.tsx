@@ -38,6 +38,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
+import { useLanguage } from "@/contexts/language-context"
 import {
 	ChevronLeft,
 	ChevronRight,
@@ -46,10 +47,20 @@ import {
 	GripVertical,
 	SlidersHorizontal,
 } from "lucide-react"
-import { useState, useMemo } from "react"
-import { useLanguage } from "@/contexts/language-context"
+import { useMemo, useState } from "react"
+import type { ColumnFilterMeta } from "./ColumnFilterDialog"
 import { ColumnFilterDialog } from "./ColumnFilterDialog"
 import { jsonSmartFilterFn, numberCustomFilterFn } from "./datatableColumns"
+
+// Helper to safely extract a usable column id (prefer accessorKey when present)
+export function getValidColumnId<TData, TValue>(col: ColumnDef<TData, TValue>) {
+	// ColumnDef accessorKey can be a string or a function; narrow safely using an intersection
+	if (Object.prototype.hasOwnProperty.call(col, "accessorKey")) {
+		const typed = col as ColumnDef<TData, TValue> & { accessorKey?: string }
+		if (typeof typed.accessorKey === "string") return typed.accessorKey
+	}
+	return String(col.id)
+}
 
 interface DataTableProps<TData, TValue> {
 	columns: ColumnDef<TData, TValue>[]
@@ -93,10 +104,7 @@ export function DataTable<TData, TValue>({
 
 	// Valid column IDs
 	const validColumnIds = useMemo(
-		() =>
-			columns
-				.map((c) => (typeof c.accessorKey === "string" ? c.accessorKey : c.id))
-				.filter(Boolean),
+		() => columns.map((c) => getValidColumnId(c)).filter(Boolean),
 		[columns]
 	)
 
@@ -112,7 +120,24 @@ export function DataTable<TData, TValue>({
 				: [],
 		[rawColumnFilters, validColumnIds]
 	)
-	const setColumnFilters = onColumnFiltersChange || setInternalColumnFilters
+	// Create safe handlers that accept either a value or an updater function
+	// (the TanStack OnChangeFn may call with an updater). We compute the
+	// next state synchronously from the current `columnFilters` and then
+	// forward to either the external handler or the internal setter.
+	const handleColumnFiltersChange = (
+		updaterOrValue:
+			| ColumnFiltersState
+			| ((old: ColumnFiltersState) => ColumnFiltersState)
+	) => {
+		const next =
+			typeof updaterOrValue === "function"
+				? (updaterOrValue as (old: ColumnFiltersState) => ColumnFiltersState)(
+						columnFilters
+				  )
+				: updaterOrValue
+		if (onColumnFiltersChange) onColumnFiltersChange(next as ColumnFiltersState)
+		else setInternalColumnFilters(next as ColumnFiltersState)
+	}
 
 	// Memoize and sanitize columnVisibility
 	const rawColumnVisibility =
@@ -130,8 +155,22 @@ export function DataTable<TData, TValue>({
 				: {},
 		[rawColumnVisibility, validColumnIds]
 	)
-	const setColumnVisibility =
-		onColumnVisibilityChange || setInternalColumnVisibility
+	const handleColumnVisibilityChange = (
+		updaterOrValue:
+			| Record<string, boolean>
+			| ((old: Record<string, boolean>) => Record<string, boolean>)
+	) => {
+		const next =
+			typeof updaterOrValue === "function"
+				? (
+						updaterOrValue as (
+							old: Record<string, boolean>
+						) => Record<string, boolean>
+				  )(columnVisibility)
+				: updaterOrValue
+		if (onColumnVisibilityChange) onColumnVisibilityChange(next)
+		else setInternalColumnVisibility(next)
+	}
 
 	// Memoize and sanitize columnOrder
 	const rawColumnOrder =
@@ -145,7 +184,16 @@ export function DataTable<TData, TValue>({
 				: [],
 		[rawColumnOrder, validColumnIds]
 	)
-	const setColumnOrder = onColumnOrderChange || setInternalColumnOrder
+	const handleColumnOrderChange = (
+		updaterOrValue: string[] | ((old: string[]) => string[])
+	) => {
+		const next =
+			typeof updaterOrValue === "function"
+				? (updaterOrValue as (old: string[]) => string[])(columnOrder)
+				: updaterOrValue
+		if (onColumnOrderChange) onColumnOrderChange(next)
+		else setInternalColumnOrder(next)
+	}
 
 	const table = useReactTable({
 		data,
@@ -155,10 +203,10 @@ export function DataTable<TData, TValue>({
 		getSortedRowModel: getSortedRowModel(),
 		getFilteredRowModel: getFilteredRowModel(),
 		onSortingChange: setSorting,
-		onColumnFiltersChange: setColumnFilters,
+		onColumnFiltersChange: handleColumnFiltersChange,
 		onGlobalFilterChange: setGlobalFilter,
-		onColumnVisibilityChange: setColumnVisibility,
-		onColumnOrderChange: setColumnOrder,
+		onColumnVisibilityChange: handleColumnVisibilityChange,
+		onColumnOrderChange: handleColumnOrderChange,
 		filterFns: {
 			numberCustom: numberCustomFilterFn,
 			jsonSmart: jsonSmartFilterFn,
@@ -224,6 +272,9 @@ export function DataTable<TData, TValue>({
 							{table.getHeaderGroups().map((headerGroup) => (
 								<TableRow key={headerGroup.id}>
 									{headerGroup.headers.map((header) => {
+										const colMeta = header.column.columnDef.meta as
+											| ColumnFilterMeta
+											| undefined
 										// Calculate dynamic minimum width based on header text
 										const headerText =
 											typeof header.column.columnDef.header === "string"
@@ -292,6 +343,9 @@ export function DataTable<TData, TValue>({
 																		"jsonSmart"
 																	)
 																		return "json"
+																	// If meta.filterType is 'select' we use 'string' as the UI type
+																	if (colMeta?.filterType === "select")
+																		return "string"
 																	return (
 																		(header.column.columnDef.meta?.type as
 																			| "number"
@@ -299,8 +353,7 @@ export function DataTable<TData, TValue>({
 																			| "date"
 																			| "boolean"
 																			| "array"
-																			| "json"
-																			| "select") || "string"
+																			| "json") || "string"
 																	)
 																})()}
 																columnId={header.column.id}
@@ -337,21 +390,24 @@ export function DataTable<TData, TValue>({
 																	) {
 																		window.event.stopPropagation()
 																	}
-																	setColumnFilters((prev) => {
-																		const others = prev.filter(
-																			(f) => f.id !== header.column.id
-																		)
-																		return filterValue.value == null ||
-																			filterValue.value === ""
-																			? others
-																			: [...others, filterValue]
-																	})
+																	handleColumnFiltersChange(
+																		(prev: ColumnFiltersState) => {
+																			const others = prev.filter(
+																				(f) => f.id !== header.column.id
+																			)
+																			return filterValue.value == null ||
+																				filterValue.value === ""
+																				? others
+																				: [...others, filterValue]
+																		}
+																	)
 																}}
 																onReset={() => {
-																	setColumnFilters((prev) =>
-																		prev.filter(
-																			(f) => f.id !== header.column.id
-																		)
+																	handleColumnFiltersChange(
+																		(prev: ColumnFiltersState) =>
+																			prev.filter(
+																				(f) => f.id !== header.column.id
+																			)
 																	)
 																}}
 																triggerProps={{
@@ -359,7 +415,7 @@ export function DataTable<TData, TValue>({
 																		e.stopPropagation()
 																	},
 																}}
-																meta={header.column.columnDef.meta}
+																meta={colMeta}
 															/>
 														)}
 														{header.column.getCanSort() &&

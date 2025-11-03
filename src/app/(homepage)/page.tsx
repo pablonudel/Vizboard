@@ -1,33 +1,6 @@
 "use client"
-import React, { useState, useEffect } from "react"
 import { VizboardLogo } from "@/../public/vizboard-logo"
-import {
-	motion,
-	AnimatePresence,
-	useAnimation,
-	type Variants,
-} from "framer-motion"
-import {
-	BarChart3,
-	Database,
-	Users,
-	Shield,
-	Play,
-	ChevronRight,
-	Star,
-	CheckCircle,
-	ArrowRight,
-	Github,
-	Twitter,
-	Linkedin,
-	Mail,
-	Menu,
-	X,
-	Sparkles,
-	Eye,
-	Brain,
-	Layers,
-} from "lucide-react"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar_landing"
 import { Button } from "@/components/ui/button_landing"
 import {
 	Card,
@@ -37,15 +10,42 @@ import {
 	CardTitle,
 } from "@/components/ui/card_landing"
 import { Separator } from "@/components/ui/separator_landing"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar_landing"
 import { Switch } from "@/components/ui/switch"
 import {
 	Tooltip,
-	TooltipTrigger,
 	TooltipContent,
+	TooltipTrigger,
 } from "@/components/ui/tooltip"
+import {
+	AnimatePresence,
+	motion,
+	useAnimation,
+	type Variants,
+} from "framer-motion"
+import {
+	ArrowRight,
+	BarChart3,
+	Brain,
+	CheckCircle,
+	ChevronRight,
+	Database,
+	Eye,
+	Github,
+	Layers,
+	Linkedin,
+	Mail,
+	Menu,
+	Play,
+	Shield,
+	Sparkles,
+	Star,
+	Twitter,
+	Users,
+	X,
+} from "lucide-react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
+import React, { useEffect, useState } from "react"
 
 function App() {
 	const { data: session, status } = useSession()
@@ -1076,29 +1076,37 @@ function App() {
 						</motion.h3>
 						<div className='flex flex-col md:flex-row justify-center items-center gap-8'>
 							{/* Team cards with staggered animation */}
-							{[
-								{
-									name: "Hamza Karkouch",
-									role: "Frontend Developer",
-									linkedin: "https://linkedin.com/in/hamza-karkouch/",
-									github: "https://github.com/soliraz",
-									twitter: null,
-								},
-								{
-									name: "Killian Kerleau",
-									role: "Backend Developer",
-									linkedin:
-										"https://linkedin.com/in/killian-kerleau-440ab2296/",
-									github: "https://github.com/Kraoshin",
-									twitter: null,
-								},
-								{
-									name: "Pablo Nudel",
-									role: "Fullstack Developer",
-									linkedin: "https://linkedin.com/in/pablonudel/",
-									github: "https://github.com/pablonudel",
-								},
-							].map((member, i) => (
+							{(
+								[
+									{
+										name: "Hamza Karkouch",
+										role: "Frontend Developer",
+										linkedin: "https://linkedin.com/in/hamza-karkouch/",
+										github: "https://github.com/soliraz",
+										twitter: null,
+									},
+									{
+										name: "Killian Kerleau",
+										role: "Backend Developer",
+										linkedin:
+											"https://linkedin.com/in/killian-kerleau-440ab2296/",
+										github: "https://github.com/Kraoshin",
+										twitter: null,
+									},
+									{
+										name: "Pablo Nudel",
+										role: "Fullstack Developer",
+										linkedin: "https://linkedin.com/in/pablonudel/",
+										github: "https://github.com/pablonudel",
+									},
+								] as {
+									name: string
+									role: string
+									linkedin?: string | null
+									github?: string
+									twitter?: string | null
+								}[]
+							).map((member, i) => (
 								<motion.div
 									key={member.name}
 									className='bg-background/30 rounded-xl p-6 w-full md:w-1/3 border border-foreground/10 flex flex-col items-center hover:shadow-lg transition-shadow duration-75'
@@ -1123,7 +1131,7 @@ function App() {
 									</div>
 									<div className='flex justify-center space-x-4'>
 										<a
-											href={member.linkedin}
+											href={member.linkedin ?? undefined}
 											target='_blank'
 											rel='noopener noreferrer'
 											aria-label={`LinkedIn of ${member.name}`}
@@ -1131,7 +1139,7 @@ function App() {
 											<Linkedin className='h-5 w-5' />
 										</a>
 										<a
-											href={member.github}
+											href={member.github ?? undefined}
 											target='_blank'
 											rel='noopener noreferrer'
 											aria-label={`Github of ${member.name}`}
@@ -1140,7 +1148,7 @@ function App() {
 										</a>
 										{member.twitter && (
 											<a
-												href={member.twitter}
+												href={member.twitter ?? undefined}
 												target='_blank'
 												rel='noopener noreferrer'
 												aria-label={`Twitter of ${member.name}`}

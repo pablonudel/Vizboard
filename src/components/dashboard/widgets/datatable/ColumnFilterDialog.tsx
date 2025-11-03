@@ -1,22 +1,22 @@
 import { Button } from "@/components/ui/button"
-import { useLanguage } from "@/contexts/language-context"
 import {
 	Dialog,
 	DialogContent,
-	DialogTitle,
-	DialogTrigger,
 	DialogFooter,
 	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
 } from "@/components/ui/dialog"
+import { useLanguage } from "@/contexts/language-context"
 import { format } from "date-fns"
-import { ListFilter, RefreshCw, Check } from "lucide-react"
-import { useState, useEffect, useRef } from "react"
+import { Check, ListFilter, RefreshCw } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import { ArrayFilterUI } from "./filters/arrayFilterUI"
 import { BooleanFilterUI } from "./filters/booleanFilterUI"
 import { DateFilterUI } from "./filters/dateFilterUI"
 import { NumberFilterUI } from "./filters/numberFilterUI"
-import { StringFilterUI } from "./filters/stringFilterUI"
 import { SelectFilterUI } from "./filters/selectFilterUI"
+import { StringFilterUI } from "./filters/stringFilterUI"
 
 interface ColumnFilterValue {
 	id: string
@@ -40,10 +40,17 @@ interface ColumnFilterDialogProps {
 	currentFilter?: ColumnFilterValue
 	triggerProps?: React.HTMLAttributes<HTMLButtonElement>
 	enableColumnFilter?: boolean
-	meta?: {
-		filterType?: "select"
-		filterOptions?: { label: string; value: string }[]
-	}
+	meta?: ColumnFilterMeta
+}
+
+// export a small meta type used by the datatable ColumnDef.meta so callers
+// can import and narrow the meta shape instead of casting to `any`.
+export type ColumnFilterMeta = {
+	filterType?: "select"
+	filterOptions?: { label: string; value: string }[]
+	// optional compatibility fields used by integrated datatable
+	sources?: string[]
+	type?: "string" | "number" | "boolean" | "date"
 }
 
 export function ColumnFilterDialog({
@@ -101,7 +108,7 @@ export function ColumnFilterDialog({
 	)
 	// Ref to always hold the latest selected value for select filters
 	const lastSelectValue = useRef<string>(
-		typeof currentFilter?.value === "string" ? currentFilter.value : ""
+		typeof currentFilter?.value === "string" ? currentFilter.value : null
 	)
 	// State for date filters
 	const [dateMode, setDateMode] = useState<"date" | "datetime" | "range">(
@@ -145,7 +152,7 @@ export function ColumnFilterDialog({
 				setValue={(vals) => {
 					if (vals[0] === "__ALL__" || !vals[0]) {
 						setStringValue("")
-						lastSelectValue.current = undefined
+						lastSelectValue.current = null
 					} else {
 						setStringValue(vals[0])
 						lastSelectValue.current = vals[0]

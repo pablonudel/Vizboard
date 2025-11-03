@@ -11,7 +11,9 @@ import type {
 } from "@/types/dashboard/shared"
 import { notFound } from "next/navigation"
 
-export default async function Page(props: { params: { idPublic: string } }) {
+export default async function Page(props: {
+	params: Promise<{ idPublic: string }>
+}) {
 	const params = await props.params
 	const { idPublic } = params
 

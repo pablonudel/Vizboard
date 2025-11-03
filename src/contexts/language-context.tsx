@@ -1464,12 +1464,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 			return String(key)
 		}
 
-		// TS can't statically verify the key exists on both language objects; use a safe cast
-		const translationsMap = translations as unknown as Record<
-			Language,
-			Record<string, string>
-		>
-		const translation = translationsMap[language][key as string]
+		// After runtime validation above, `key` is a known TranslationKey.
+		const typedKey = key as TranslationKey
+		const translation = (translations[language] as Record<string, string>)[
+			typedKey as string
+		]
 		if (translation === undefined) {
 			console.warn(
 				`Translation key "${key}" not found for language "${language}"`

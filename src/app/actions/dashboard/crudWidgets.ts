@@ -7,9 +7,13 @@ export async function createWidget(
 ) {
 	try {
 		// Normalize type and subtype before creating the widget
+		const dataRec = data as Record<string, unknown>
 		const { type, subtype } = extractWidgetTypeInfo(
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			data as { type: string; subtype?: string; configs?: any }
+			dataRec as {
+				type: string
+				subtype?: string
+				configs?: Record<string, unknown>
+			}
 		)
 		const dataToSave = { ...data, type, subtype }
 		// Create widget
@@ -36,9 +40,13 @@ export async function updateWidget(
 ) {
 	try {
 		// Normalize type and subtype before updating the widget
+		const dataRec = data as Record<string, unknown>
 		const { type, subtype } = extractWidgetTypeInfo(
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			data as { type: string; subtype?: string; configs?: any }
+			dataRec as {
+				type: string
+				subtype?: string
+				configs?: Record<string, unknown>
+			}
 		)
 		let updateData = { ...data, type, subtype }
 		if (data && typeof data === "object" && "configs" in data) {
@@ -47,8 +55,7 @@ export async function updateWidget(
 				...data,
 				type,
 				subtype,
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				configs: (data as any).configs,
+				configs: dataRec.configs as Prisma.InputJsonValue,
 			}
 		}
 		return await prisma.widget.update({

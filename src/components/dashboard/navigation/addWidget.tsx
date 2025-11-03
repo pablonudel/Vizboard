@@ -1,6 +1,10 @@
 "use client"
 
-import React from "react"
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from "@/components/ui/collapsible"
 import {
 	SidebarGroup,
 	SidebarGroupLabel,
@@ -9,15 +13,12 @@ import {
 	SidebarMenuItem,
 	SidebarMenuSub,
 } from "@/components/ui/sidebar"
-import {
-	Collapsible,
-	CollapsibleContent,
-	CollapsibleTrigger,
-} from "@/components/ui/collapsible"
-import { ChevronRight } from "lucide-react"
-import { widgets } from "@/lib/widget"
 import { useLanguage } from "@/contexts/language-context"
 import extractWidgetTypeInfo from "@/lib/extractWidgetTypeInfo"
+import type { WidgetSubtype, WidgetType } from "@/lib/widget"
+import { widgets } from "@/lib/widget"
+import { ChevronRight } from "lucide-react"
+import React from "react"
 
 interface WidgetDropdownProps {
 	onItemClick: (type: WidgetType, subtype?: WidgetSubtype) => void

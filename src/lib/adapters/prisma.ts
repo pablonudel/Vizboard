@@ -32,9 +32,12 @@ export function normalizeWidget(w: PrismaWidget): Widget {
 		id: String(x["id"] ?? ""),
 		projectId: String(x["projectId"] ?? ""),
 		title: (x["title"] ?? "") as string,
-		description: (x["description"] ?? undefined) as string | undefined,
+		// Prisma often stores nullable description as string | null
+		description: (x["description"] ?? null) as string | null,
 		type: String(x["type"] ?? ""),
-		subtype: (x["subtype"] ?? undefined) as string | undefined,
+		// ensure subtype is explicit null when absent
+		subtype: (x["subtype"] ?? null) as string | null,
+		// ensure configs is an object (not null)
 		configs: (x["configs"] ?? {}) as WidgetConfig,
 		createdAt: (x["createdAt"] as Date) ?? new Date(),
 		updatedAt: (x["updatedAt"] as Date) ?? new Date(),

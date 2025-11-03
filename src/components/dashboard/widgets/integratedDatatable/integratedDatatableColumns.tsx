@@ -27,12 +27,11 @@ export function sourceColumnDef(
 			return <Badge variant='outline'>{value}</Badge>
 		},
 		// Put sources inside meta to keep compatibility with ColumnDef
-		// cast to any/unknown to satisfy varying ColumnMeta shapes across tanstack versions
 		meta: {
 			type: "string",
 			sources,
 			// filterType: "string",
-		} as unknown as ColumnMetaWithSources,
+		} as ColumnMetaWithSources,
 	}
 }
 

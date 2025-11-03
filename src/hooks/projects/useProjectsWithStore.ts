@@ -75,6 +75,7 @@ export function useProjectsWithStore(userId: string) {
 						)
 					return {
 						...project,
+						description: project.description ?? null,
 						databases: dbconnections.map((conn) => conn.title) || [],
 						totalConnections,
 						validConnections,

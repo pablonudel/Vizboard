@@ -8,6 +8,7 @@ import { useEffect } from "react"
 // import { Separator } from "@/components/ui/separator"
 import { ChartWidget } from "@/components/dashboard/widgets/charts/chartWidget"
 import IntegratedDatatableWidget from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableWidget"
+import { normalizeIntegratedConfig } from "@/components/dashboard/widgets/integratedDatatable/normalizeIntegratedConfig"
 import SectionTitle from "@/components/dashboard/widgets/textblocks/sectionTitle"
 import TextBlock from "@/components/dashboard/widgets/textblocks/textBlock"
 import {
@@ -24,6 +25,7 @@ import {
 } from "@/components/ui/sidebar"
 import { UserMenu } from "@/components/userMenu"
 import { useLanguage } from "@/contexts/language-context"
+import type { Widget as AppWidget } from "@/types/dashboard/shared"
 import type { User } from "@prisma/client"
 import { Grid2x2Plus, Grid2x2X } from "lucide-react"
 import { useSession } from "next-auth/react"
@@ -32,14 +34,42 @@ import { useMemo } from "react"
 type Widget = {
 	id: string
 	type: string
-	configs?: unknown
+	configs?: Record<string, unknown>
+	subtype?: string | null
+	title?: string | null
+	projectId?: string
+	createdAt?: Date
+	updatedAt?: Date
+}
+
+// Narrow a loose widget shape (from DB/prisma) into the AppWidget runtime shape
+function narrowToAppWidget(w: Widget): AppWidget | undefined {
+	if (!w) return undefined
+	const rw = w as Record<string, unknown>
+	if (!rw.id || typeof rw.type !== "string") return undefined
+	const configsVal =
+		rw.configs && typeof rw.configs === "object"
+			? (rw.configs as AppWidget["configs"])
+			: ({} as AppWidget["configs"])
+	return {
+		id: String(rw.id),
+		projectId: String(rw.projectId ?? ""),
+		title: typeof rw.title === "string" ? rw.title : "",
+		description: typeof rw.description === "string" ? rw.description : null,
+		type: String(rw.type),
+		subtype: typeof rw.subtype === "string" ? rw.subtype : null,
+		configs: configsVal,
+		createdAt: rw.createdAt ? new Date(String(rw.createdAt)) : new Date(),
+		updatedAt: rw.updatedAt ? new Date(String(rw.updatedAt)) : new Date(),
+	}
 }
 
 export default DashboardContent
 
 function DashboardContent({ user }: { user: User }) {
 	const projectData = useProjectData()
-	const { data: session, status } = useSession()
+	// session/status returned by useSession may be useful later; avoid unused-vars for now
+	void useSession()
 	const { widgets, orderedWidgetIds, fetchWidgets, isLoading, error } =
 		useWidgetsStore()
 	useSidebar()
@@ -118,24 +148,40 @@ function DashboardContent({ user }: { user: User }) {
 						className='grid grid-cols-2 gap-4 md:gap-8 p-4 md:p-8 overflow-x-auto'
 						style={{ WebkitOverflowScrolling: "touch" }}>
 						{orderedWidgets.map((widget: Widget) => {
-							const type = widget.type?.toLowerCase()
-							const subtype = widget.subtype?.toLowerCase?.() || ""
+							const type = String(widget.type ?? "").toLowerCase()
+							const subtype =
+								typeof widget.subtype === "string"
+									? widget.subtype.toLowerCase()
+									: ""
+							// Handle integrated datatable specially by narrowing configs
 							if (
 								type === "datatables" &&
 								(subtype === "integrated_datatable" ||
-									subtype === "integrated_dataTable")
+									subtype === "integrated_datatable")
 							) {
-								return (
-									<IntegratedDatatableWidget
-										config={widget.configs}
-										widget={widget}
-										key={widget.id}
-									/>
-								)
-							} else if (type === "datatables") {
-								// Default/simple datatable
-								return <DatatableWidget widget={widget} key={widget.id} />
-							} else if (
+								const config = normalizeIntegratedConfig(widget.configs)
+								if (config) {
+									const appW = narrowToAppWidget(widget)
+									if (!appW) return null
+									return (
+										<IntegratedDatatableWidget
+											config={config}
+											widget={appW}
+											key={widget.id}
+										/>
+									)
+								}
+								return null
+							}
+
+							const appWidget = narrowToAppWidget(widget)
+							if (!appWidget) return null
+
+							if (type === "datatables") {
+								return <DatatableWidget widget={appWidget} key={widget.id} />
+							}
+
+							if (
 								[
 									"area_charts",
 									"bar_charts",
@@ -151,15 +197,17 @@ function DashboardContent({ user }: { user: User }) {
 									"pie",
 								].includes(type)
 							) {
-								return <ChartWidget widget={widget} key={widget.id} />
-							} else if (
-								type === "text_titles" &&
-								subtype === "section_title"
-							) {
-								return <SectionTitle widget={widget} key={widget.id} />
-							} else if (type === "text_titles" && subtype === "text_block") {
-								return <TextBlock widget={widget} key={widget.id} />
+								return <ChartWidget widget={appWidget} key={widget.id} />
 							}
+
+							if (type === "text_titles" && subtype === "section_title") {
+								return <SectionTitle widget={appWidget} key={widget.id} />
+							}
+
+							if (type === "text_titles" && subtype === "text_block") {
+								return <TextBlock widget={appWidget} key={widget.id} />
+							}
+
 							return null
 						})}
 					</div>

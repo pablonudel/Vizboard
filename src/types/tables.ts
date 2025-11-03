@@ -31,6 +31,7 @@ export interface TableDataWithSchemaResult<T = unknown> {
 	loading: boolean
 	error: string | null
 	refetch: () => void
+	fullSchema?: { [tableName: string]: unknown } | null
 	lastIntrospectionAt?: string
 	isStale?: boolean
 }

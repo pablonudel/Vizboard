@@ -36,7 +36,7 @@ export default function WidgetSettingsMenu({
 	widget,
 	onRefresh,
 }: {
-	widget: Widget
+	widget: Widget | PrismaWidget
 	onRefresh?: () => Promise<void> | void
 }) {
 	const { t } = useLanguage()

@@ -1,18 +1,18 @@
-import { NextRequest, NextResponse } from "next/server"
+import { auth } from "@/lib/auth/auth"
 import prisma from "@/lib/db/prisma"
 import { nanoid } from "nanoid"
-import { auth } from "@/lib/auth/auth"
+import { NextRequest, NextResponse } from "next/server"
 
 export async function POST(
 	req: NextRequest,
-	{ params }: { params: { projectId: string } }
+	{ params }: { params: Promise<{ projectId: string }> }
 ) {
 	const session = await auth()
 	if (!session || !session.user?.email) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 	}
 
-	const { projectId } = params
+	const { projectId } = await params
 	const { public: makePublic } = await req.json()
 
 	// Find the project and check owner

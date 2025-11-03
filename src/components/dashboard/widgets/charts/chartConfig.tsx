@@ -220,31 +220,36 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 			currentWidget &&
 			currentWidget.configs
 		) {
-			const configs = currentWidget.configs as unknown as ChartConfig & {
-				groupAggregation?: "sum" | "average"
+			const configsRec =
+				currentWidget.configs &&
+				typeof currentWidget.configs === "object" &&
+				!Array.isArray(currentWidget.configs)
+					? (currentWidget.configs as Record<string, unknown>)
+					: undefined
+
+			if (configsRec && typeof configsRec.connectionId === "string") {
+				setSelectedConnectionId(String(configsRec.connectionId))
 			}
 
-			if (configs.connectionId) {
-				setSelectedConnectionId(configs.connectionId)
+			if (configsRec && typeof configsRec.tableName === "string") {
+				setSelectedTable(String(configsRec.tableName))
 			}
 
-			if (configs.tableName) {
-				setSelectedTable(configs.tableName)
+			if (configsRec && typeof configsRec.xAxisColumn === "string") {
+				setXAxisColumn(String(configsRec.xAxisColumn))
 			}
 
-			if (configs.xAxisColumn) {
-				setXAxisColumn(configs.xAxisColumn)
-			}
-
-			if (configs.yAxisColumns && Array.isArray(configs.yAxisColumns)) {
-				setYAxisColumns(configs.yAxisColumns)
+			if (configsRec && Array.isArray(configsRec.yAxisColumns)) {
+				setYAxisColumns(configsRec.yAxisColumns.map((v: unknown) => String(v)))
 			}
 
 			setDescription(currentWidget.description || "")
 			setTitle(currentWidget.title || "")
-			setGroupXAxis(!!configs.groupXAxis)
+			setGroupXAxis(Boolean(configsRec && configsRec.groupXAxis))
 			setGroupAggregation(
-				configs.groupAggregation === "average" ? "average" : "sum"
+				configsRec && configsRec.groupAggregation === "average"
+					? "average"
+					: "sum"
 			)
 		} else if (
 			isDialogOpen &&

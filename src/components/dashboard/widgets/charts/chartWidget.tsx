@@ -16,7 +16,6 @@ import { useTableDataWithSchema } from "@/hooks/useTableDataWithSchema"
 import { widgets } from "@/lib/widget"
 import { ChartConfig } from "@/types/dashboard/charts"
 import { Connection } from "@/types/dashboard/shared"
-import { Widget } from "@prisma/client"
 import { BarChart3, ChevronLeft, ChevronRight, Info } from "lucide-react"
 import { usePathname } from "next/navigation"
 import React, { useMemo } from "react"
@@ -28,11 +27,18 @@ import { transformToChartData } from "./utils/dataTransformer"
 
 type ChartWidgetConfigs = ChartConfig & { description?: string }
 
-export function ChartWidget({ widget }: { widget: Widget }) {
+export function ChartWidget({ widget }: { widget: any }) {
 	const projectData = useProjectData()
 	const pathname = usePathname()
 	const { t } = useLanguage()
-	const configs = widget.configs as unknown as ChartWidgetConfigs | undefined
+	// Normalize configs: prefer an object shape, narrow to ChartWidgetConfigs when available
+	const configsAny =
+		widget.configs &&
+		typeof widget.configs === "object" &&
+		!Array.isArray(widget.configs)
+			? (widget.configs as Record<string, any>)
+			: undefined
+	const configs = configsAny as ChartWidgetConfigs | undefined
 
 	// Extract configuration
 	const tableName = configs?.tableName || ""
@@ -83,7 +89,9 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 		const connection = connections.find(
 			(conn: Connection) => conn.id === connectionId
 		)
-		return connection?.title
+		// Connection model uses 'name' in app types
+		if (!connection) return undefined
+		return connection.name || connection.id
 	}, [connectionId, projectData])
 
 	// Transform data for chart
@@ -94,12 +102,8 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 
 	// Initialize expanded state
 	const [expanded, setExpanded] = React.useState(() => {
-		if (
-			widget.configs &&
-			typeof widget.configs === "object" &&
-			"expanded" in widget.configs
-		) {
-			return Boolean(widget.configs.expanded)
+		if (configsAny && "expanded" in configsAny) {
+			return Boolean(configsAny.expanded)
 		}
 		return false
 	})
@@ -112,7 +116,11 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 	const handleToggleExpand = async () => {
 		const newExpanded = !expanded
 		setExpanded(newExpanded)
-		const newConfigs = { ...(widget.configs || {}), expanded: newExpanded }
+		const baseCfg = (configsAny || {}) as Record<string, unknown>
+		const newConfigs = {
+			...(baseCfg as Record<string, unknown>),
+			expanded: newExpanded,
+		}
 		await upsertWidgetAction({ ...widget, configs: newConfigs }, widget.id)
 		if (widget.projectId) {
 			const { mutate } = await import("swr")
@@ -121,7 +129,7 @@ export function ChartWidget({ widget }: { widget: Widget }) {
 	}
 
 	const isPublicDashboard =
-		projectData?.isPublic && pathname.startsWith("/public/")
+		projectData?.isPublic && pathname && pathname.startsWith("/public/")
 
 	// Get icon for widget type
 	const widgetTypeIcon = useMemo(() => {

@@ -65,7 +65,7 @@ export function AppSidebar({
 			<AlertCircle
 				className='text-amber-500'
 				{...props}
-				title={`Unknown widget type: ${type}`}
+				aria-label={`Unknown widget type: ${type}`}
 			/>
 		)
 		FallbackIcon.displayName = "FallbackWidgetIcon"
@@ -128,7 +128,7 @@ export function AppSidebar({
 			transform,
 			transition,
 			isDragging,
-		} = useSortable({ id: widget.id, transform: restrictToVerticalAxis })
+		} = useSortable({ id: widget.id })
 		const style = {
 			transform: CSS.Transform.toString(restrictToVerticalAxis(transform)),
 			transition,
@@ -205,17 +205,19 @@ export function AppSidebar({
 													aria-label={
 														editMode
 															? t("reorder_widget", {
-																	name: widget.title || t(widget.subtype),
+																	name:
+																		widget.title || t(String(widget.subtype)),
 															  })
 															: t("widget_disabled", {
-																	name: widget.title || t(widget.subtype),
+																	name:
+																		widget.title || t(String(widget.subtype)),
 															  })
 													}
-													title={widget.title || t(widget.subtype)}>
+													title={widget.title || t(String(widget.subtype))}>
 													<div className='space-x-4 flex items-center'>
 														<Icon className='w-4 h-4' aria-hidden='true' />
 														<span className='truncate text-ellipsis max-w-[150px]'>
-															{widget.title || t(widget.subtype)}
+															{widget.title || t(String(widget.subtype))}
 														</span>
 													</div>
 													<ChevronsUpDown

@@ -26,7 +26,9 @@ import { Input } from "@/components/ui/input"
 import { Loading } from "@/components/ui/loading"
 import { useLanguage } from "@/contexts/language-context"
 import { useProjectsWithStore } from "@/hooks/projects"
+import type { ProjectWithConnections } from "@/lib/projects/types"
 import type { ProjectListItem } from "@/types/projects"
+import type { ProjectEditData } from "@/types/projects/consolidated"
 import {
 	ArrowUpDown,
 	Calendar,
@@ -36,6 +38,7 @@ import {
 	Plus,
 	Search,
 } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 
@@ -62,18 +65,69 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 	const [isLoadingProjectId, setIsLoadingProjectId] = useState<string | null>(
 		null
 	)
-	const [editingProject, setEditingProject] = useState<ProjectListItem | null>(
-		null
-	)
+	const [editingProject, setEditingProject] = useState<
+		ProjectListItem | ProjectEditData | ProjectWithConnections | null
+	>(null)
+
+	// Normalize store projects into ProjectListItem[] shape to satisfy ProjectList component
+	const normalizedProjects = useMemo(() => {
+		if (!userProjects) return [] as ProjectListItem[]
+		return userProjects.map((p) => {
+			// Boundary-cast: `p` is a ProjectListItem from the store which may
+			// include additional runtime fields. We cast to `unknown` first to
+			// signal this is an intentional boundary where structural types
+			// diverge, then to `Record<string, unknown>` for local narrowing.
+			const rec = p as unknown as Record<string, unknown>
+			const databases = Array.isArray(rec.databases) ? rec.databases : []
+			const totalFromDatabases = Array.isArray(databases) ? databases.length : 0
+			const userIdStr = typeof rec.userId === "string" ? rec.userId : ""
+			const item: ProjectListItem = {
+				userId: userIdStr,
+				id: p.id,
+				title: p.title,
+				description: p.description ?? null,
+				isPublic: !!p.isPublic,
+				createdAt: new Date(p.createdAt),
+				updatedAt: new Date(p.updatedAt),
+				// `databases` is the string[] added by the fetch mapper; `dbconnections` is not required here
+				dbconnections: [],
+				// Prefer explicit databases length when present
+				totalConnections:
+					typeof p.totalConnections === "number"
+						? p.totalConnections
+						: totalFromDatabases,
+				validConnections:
+					typeof p.validConnections === "number" ? p.validConnections : 0,
+				hasValidatedConnections:
+					typeof p.hasValidatedConnections === "boolean"
+						? p.hasValidatedConnections
+						: false,
+				lastValidationDate: undefined,
+				isValidating: false,
+				validationInProgress: false,
+				// New fields required by consolidated ProjectListItem
+				databases: Array.isArray(databases) ? (databases as string[]) : [],
+				totalSchemas: 0,
+				validSchemas: 0,
+				hasIntrospectedSchemas: false,
+				lastSchemaIntrospectionAt: undefined,
+				widgetCount: 0,
+				isIntrospecting: false,
+			}
+			return item
+		})
+	}, [userProjects])
 
 	// Filtered and sorted projects based on search and sort criteria
 	const filteredProjects = useMemo(() => {
-		if (!userProjects) return []
-		const filtered = userProjects
+		if (!normalizedProjects) return [] as ProjectListItem[]
+		const filtered = normalizedProjects
 			.filter(
 				(project) =>
 					project.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-					project.description?.toLowerCase().includes(searchQuery.toLowerCase())
+					(project.description || "")
+						.toLowerCase()
+						.includes(searchQuery.toLowerCase())
 			)
 			.sort((a, b) => {
 				switch (sortBy) {
@@ -81,16 +135,33 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 						return a.title.localeCompare(b.title)
 					case "date":
 						return (
-							new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+							new Date((b.updatedAt as Date) || 0).getTime() -
+							new Date((a.updatedAt as Date) || 0).getTime()
 						)
 					default:
 						return 0
 				}
 			})
 		return filtered
-	}, [userProjects, searchQuery, sortBy])
+	}, [normalizedProjects, searchQuery, sortBy])
 
 	// Dialog handlers
+	const router = useRouter()
+	const isFavorite = () => false
+
+	// Type guard for ProjectEditData (used to provide correct initialData shape to ProjectForm)
+	const isProjectEditData = (x: unknown): x is ProjectEditData => {
+		if (!x || typeof x !== "object") return false
+		const rec = x as Record<string, unknown>
+		if (!Array.isArray(rec.databases)) return false
+		const first = rec.databases[0]
+		return (
+			!!first &&
+			typeof first === "object" &&
+			"host" in (first as Record<string, unknown>)
+		)
+	}
+
 	const openCreateDialog = () => setIsCreateDialogOpen(true)
 	const closeCreateDialog = () => setIsCreateDialogOpen(false)
 	const openEditDialog = async (project: ProjectListItem) => {
@@ -98,7 +169,34 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 		// Load the full project data with connections
 		const result = await getProjectWithConnections(project.id, userId || "")
 		if (result.success && result.data) {
-			setEditingProject(result.data)
+			// Map result.data to strict ProjectEditData shape (normalize types)
+			const mappedEditData: ProjectEditData = {
+				id: result.data.id,
+				title: result.data.title,
+				description: result.data.description ?? null,
+				isPublic: !!result.data.isPublic,
+				databases: (result.data.databases || []).map((db: unknown) => {
+					const dbRec = db as Record<string, unknown>
+					const statusRaw = String(dbRec.status ?? "pending")
+					return {
+						id: String(dbRec.id ?? ""),
+						title: String(dbRec.title ?? ""),
+						host: String(dbRec.host ?? ""),
+						port: Number(dbRec.port ?? 0),
+						database: String(dbRec.database ?? ""),
+						user: String(dbRec.user ?? ""),
+						password: String(dbRec.password ?? ""),
+						isExisting: !!dbRec.isExisting,
+						status:
+							statusRaw === "valid"
+								? "valid"
+								: statusRaw === "invalid"
+								? "invalid"
+								: "pending",
+					}
+				}),
+			}
+			setEditingProject(mappedEditData)
 		} else {
 			toast.error(t("unable_to_load_project_details"))
 			setEditingProject(null)
@@ -292,6 +390,7 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 			<ProjectList
 				projects={filteredProjects}
 				t={t}
+				isFavorite={isFavorite}
 				isLoadingProjectId={isLoadingProjectId}
 				openEditDialog={openEditDialog}
 				openDeleteDialog={openDeleteDialog}
@@ -299,6 +398,7 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 				handleProjectSchemasRegenerate={handleProjectSchemasRegenerate}
 				handleTogglePublic={handleTogglePublic}
 				setIsLoadingProjectId={setIsLoadingProjectId}
+				router={router}
 				viewMode={viewMode}
 				searchQuery={searchQuery}
 			/>
@@ -330,7 +430,9 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 						) : (
 							<ProjectForm
 								onSuccess={closeEditDialog}
-								initialData={editingProject}
+								initialData={
+									isProjectEditData(editingProject) ? editingProject : undefined
+								}
 								mode='edit'
 								t={t}
 							/>

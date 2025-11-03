@@ -30,8 +30,9 @@ import {
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 
-export default function SettingsPage({ user }: { user: UserType | null }) {
+export default function SettingsPage(props: any) {
 	const router = useRouter()
+	const user: UserType | null = props?.user ?? null
 	const searchParams = useSearchParams()
 	const [activeTab, setActiveTab] = useState("account")
 	const { t } = useLanguage()
@@ -156,7 +157,7 @@ export default function SettingsPage({ user }: { user: UserType | null }) {
 						</div>
 					)}
 					<TabsContent value='account'>
-						<SettingsAccountSection user={user} />
+						<SettingsAccountSection user={user ?? null} />
 					</TabsContent>
 					<TabsContent value='access'>
 						<AccessControlSectionMockup />

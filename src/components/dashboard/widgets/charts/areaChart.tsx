@@ -3,22 +3,21 @@
 import {
 	ChartConfig,
 	ChartContainer,
-	ChartTooltip,
-	ChartTooltipContent,
 	ChartLegend,
 	ChartLegendContent,
+	ChartTooltip,
+	ChartTooltipContent,
 } from "@/components/ui/chart"
 import { ChartDataPoint } from "@/types/dashboard/charts"
+import { useTheme } from "next-themes"
 import {
 	Area,
 	AreaChart,
-	CartesianGrid,
-	XAxis,
-	LabelList,
 	Brush,
+	CartesianGrid,
+	LabelList,
+	XAxis,
 } from "recharts"
-import { useTheme } from "next-themes"
-import { TooltipProps } from "recharts"
 
 import { Widget } from "@prisma/client"
 import React from "react"
@@ -104,7 +103,9 @@ export function AreaChartWidget({
 	}
 
 	// Tooltip
-	function CustomChartTooltipContent(props: TooltipProps<string, string>) {
+	function CustomChartTooltipContent(
+		props: React.ComponentProps<typeof ChartTooltipContent>
+	) {
 		const { label, payload, ...rest } = props
 		let formattedLabel = label
 		if (typeof label === "string" && /^\d{4}-\d{2}-\d{2}/.test(label)) {
@@ -114,11 +115,15 @@ export function AreaChartWidget({
 			}
 		}
 		let groupSubtitle: string | null = null
-		const configs =
-			widget && typeof widget.configs === "object" ? widget.configs : undefined
-		if (configs && configs.groupXAxis) {
+		const configsAny =
+			widget &&
+			typeof widget.configs === "object" &&
+			!Array.isArray(widget.configs)
+				? (widget.configs as Record<string, unknown>)
+				: undefined
+		if (configsAny && "groupXAxis" in configsAny && configsAny["groupXAxis"]) {
 			groupSubtitle =
-				configs.groupAggregation === "average" ? "Average" : "Total"
+				configsAny["groupAggregation"] === "average" ? "Average" : "Total"
 		}
 		return (
 			<ChartTooltipContent

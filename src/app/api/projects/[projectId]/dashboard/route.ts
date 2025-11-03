@@ -8,7 +8,7 @@ type DBSchema = DatabaseSchema
 
 export async function GET(
 	request: NextRequest,
-	context: { params: { projectId: string } }
+	context: { params: Promise<{ projectId: string }> }
 ) {
 	try {
 		const session = await auth()
@@ -16,7 +16,7 @@ export async function GET(
 			return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 		}
 
-		const params = await Promise.resolve(context.params)
+		const params = await context.params
 		const projectId = params?.projectId
 		if (!projectId || typeof projectId !== "string") {
 			return NextResponse.json({ error: "Missing projectId" }, { status: 400 })
@@ -64,8 +64,19 @@ export async function GET(
 						// If parsing fails, skip this connection
 						continue
 					}
-				} else {
-					schema = conn.dbSchema as unknown as DBSchema
+				} else if (
+					typeof conn.dbSchema === "object" &&
+					conn.dbSchema !== null
+				) {
+					// dbSchema is an object — perform a lightweight runtime check for expected shape
+					const maybe = conn.dbSchema as Record<string, unknown>
+					if (
+						Array.isArray(maybe["tables"]) ||
+						Object.prototype.hasOwnProperty.call(maybe, "tables")
+					) {
+						// runtime shape check passed — cast to DBSchema for TS
+						schema = maybe as DBSchema
+					}
 				}
 				if (schema) {
 					schemas[conn.id] = schema

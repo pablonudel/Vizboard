@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from "next/server"
 import prisma from "@/lib/db/prisma"
+import { NextRequest, NextResponse } from "next/server"
 
 export async function PUT(
 	req: NextRequest,
-	context: { params: { projectId: string } }
+	context: { params: Promise<{ projectId: string }> }
 ) {
 	const { projectId } = await context.params
 	const { orderedWidgetIds } = await req.json()

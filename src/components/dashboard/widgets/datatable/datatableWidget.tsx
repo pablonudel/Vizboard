@@ -18,8 +18,7 @@ import { WidgetError } from "@/components/ui/WidgetError"
 import { useLanguage } from "@/contexts/language-context"
 import { useOnlineStatus } from "@/hooks/useOnlineStatus"
 import { useTableDataWithSchema } from "@/hooks/useTableDataWithSchema"
-import type { Connection } from "@/types/dashboard/shared"
-import { Widget } from "@prisma/client"
+import type { Connection, DatatableConfig } from "@/types/dashboard/shared"
 import { ScrollArea } from "@radix-ui/react-scroll-area"
 import { Info, Table2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
@@ -27,11 +26,11 @@ import { WidgetSettingsMenu } from "../shared"
 import { DataTable } from "./data-table"
 import { getTableColumnsFromSchema } from "./datatableColumns"
 
-function DatatableWidget({ widget }: { widget: Widget }) {
+function DatatableWidget({ widget }: { widget: any }) {
 	const { t } = useLanguage()
 	const projectData = useProjectData()
 	const isOnline = useOnlineStatus()
-	const configs = widget.configs as DatatableConfigs | undefined
+	const configs = widget.configs as DatatableConfig | undefined
 
 	const tables = useMemo(
 		() => (Array.isArray(configs?.tables) ? configs.tables : []),
@@ -106,7 +105,9 @@ function DatatableWidget({ widget }: { widget: Widget }) {
 		const connection = connections.find(
 			(conn: Connection) => conn.id === connectionId
 		)
-		return connection?.title
+		// Prefer explicit 'name' from our Connection type; fall back to id if missing
+		if (!connection) return undefined
+		return connection.name || connection.id
 	}, [connectionId, projectData])
 
 	// Memoize columns based on projectData.schemas and selectedTable

@@ -4,7 +4,7 @@ import type { User } from "@prisma/client"
 import Link from "next/link"
 import { VizboardLogo } from "../../public/vizboard-logo"
 
-export function NavBar({ user }: { user: User }) {
+export function NavBar({ user }: { user?: User | null }) {
 	return (
 		<>
 			<nav
@@ -17,7 +17,7 @@ export function NavBar({ user }: { user: User }) {
 						</span>
 					</Link>
 				</div>
-				<UserMenu user={user} />
+				<UserMenu user={user ?? null} />
 			</nav>
 		</>
 	)

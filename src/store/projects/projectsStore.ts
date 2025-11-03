@@ -1,26 +1,19 @@
-import { project } from "@/types/project"
+import type { ProjectListItem } from "@/types/projects"
 import { create } from "zustand"
 
-type StoreProjectItem = Omit<project, "dbAccess" | "dbSchema"> & {
-	dbAccess?: project["dbAccess"]
-	dbSchema?: project["dbSchema"]
-	validConnections?: number
-	hasValidatedConnections?: boolean
-}
-
 interface ProjectsState {
-	projects: StoreProjectItem[]
+	projects: ProjectListItem[]
 	isLoading: boolean
 	error: string | null
 	lastFetchUserId: string | null
 
-	setProjects: (projects: StoreProjectItem[]) => void
+	setProjects: (projects: ProjectListItem[]) => void
 	setLoading: (loading: boolean) => void
 	setError: (error: string | null) => void
-	addProject: (project: StoreProjectItem) => void
+	addProject: (project: ProjectListItem) => void
 	updateProject: (
 		projectId: string,
-		updatedProject: Partial<StoreProjectItem>
+		updatedProject: Partial<ProjectListItem>
 	) => void
 	removeProject: (projectId: string) => void
 	clearProjects: () => void
