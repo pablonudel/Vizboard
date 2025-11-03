@@ -42,6 +42,17 @@ import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 
+// Local helper type to avoid using `any` when reading optional counters from the
+// store/API project objects. We cast via `unknown` -> `ProjectStats` to keep
+// type narrowing explicit and satisfy lint rules against `any`.
+type ProjectStats = {
+	totalSchemas?: number
+	validSchemas?: number
+	hasIntrospectedSchemas?: boolean
+	lastSchemaIntrospectionAt?: string | Date
+	widgetCount?: number
+}
+
 export default function ProjectsPage({ userId }: { userId: string }) {
 	const { t } = useLanguage()
 
@@ -73,6 +84,7 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 	const normalizedProjects = useMemo(() => {
 		if (!userProjects) return [] as ProjectListItem[]
 		return userProjects.map((p) => {
+			const stats = p as unknown as ProjectStats
 			// Boundary-cast: `p` is a ProjectListItem from the store which may
 			// include additional runtime fields. We cast to `unknown` first to
 			// signal this is an intentional boundary where structural types
@@ -105,13 +117,21 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 				lastValidationDate: undefined,
 				isValidating: false,
 				validationInProgress: false,
-				// New fields required by consolidated ProjectListItem
+				// New fields required by consolidated ProjectListItem — map from store when available
 				databases: Array.isArray(databases) ? (databases as string[]) : [],
-				totalSchemas: 0,
-				validSchemas: 0,
-				hasIntrospectedSchemas: false,
-				lastSchemaIntrospectionAt: undefined,
-				widgetCount: 0,
+				totalSchemas:
+					typeof stats.totalSchemas === "number" ? stats.totalSchemas : 0,
+				validSchemas:
+					typeof stats.validSchemas === "number" ? stats.validSchemas : 0,
+				hasIntrospectedSchemas:
+					typeof stats.hasIntrospectedSchemas === "boolean"
+						? stats.hasIntrospectedSchemas
+						: false,
+				lastSchemaIntrospectionAt: stats.lastSchemaIntrospectionAt
+					? new Date(String(stats.lastSchemaIntrospectionAt))
+					: undefined,
+				widgetCount:
+					typeof stats.widgetCount === "number" ? stats.widgetCount : 0,
 				isIntrospecting: false,
 			}
 			return item

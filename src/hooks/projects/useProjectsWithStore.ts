@@ -89,6 +89,7 @@ export function useProjectsWithStore(userId: string) {
 					}
 				}
 			)
+			// DEBUG logs removed — mapped projects are set into store
 			setProjects(mappedProjects)
 			setLastFetchUserId(userId)
 			setError(null)

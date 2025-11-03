@@ -14,32 +14,34 @@ import type { User } from "@prisma/client"
 import { notFound, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 
-import type {
-	Connection,
-	ProjectData,
-	TableSchema,
-} from "@/types/dashboard/shared"
-
-// Extended types for project data
-type DbSchema = { schema: string } | Record<string, unknown>
-type ProjectListItem = ProjectData & {
-	dbAccess?: Record<string, unknown>
-	dbSchema?: DbSchema
-	lastIntrospectionAt?: string
-	database?: string
-	hasValidatedConnections?: boolean
-	hasIntrospectedSchemas?: boolean
-	validConnections?: number
-	totalConnections?: number
-}
-
 import {
 	normalizeConnection,
 	normalizeWidget,
 	schemaToTablesMap,
 } from "@/lib/adapters/prisma"
+import type {
+	Connection,
+	ProjectData,
+	TableSchema,
+} from "@/types/dashboard/shared"
 import type { JsonValue } from "@prisma/client/runtime/library"
 import { useSession } from "next-auth/react"
+
+// Extended types for project data (lightweight for listing)
+type DbSchema = { schema: string } | Record<string, unknown>
+type ProjectListItem = ProjectData & {
+	dbAccess?: Record<string, unknown>
+	dbSchema?: DbSchema
+	lastIntrospectionAt?: Date
+	database?: string
+	hasValidatedConnections?: boolean
+	hasIntrospectedSchemas?: boolean
+	validConnections?: number
+	totalConnections?: number
+	totalSchemas?: number
+	validSchemas?: number
+	widgetCount?: number
+}
 
 export default function DashboardClient({
 	projectId,
@@ -66,96 +68,129 @@ export default function DashboardClient({
 			getProjectSchema(projectId),
 			getProjectWithConnections(projectId, user.id),
 			getUserProjects(user.id),
-		]).then(([schemaResult, projectResult, projectListResult]) => {
-			if (!projectResult || !projectResult.success || !projectResult.data) {
-				setIsNotFound(true)
-				setLoading(false)
-				return
-			}
-			const userProject = projectResult.data
-			const schema = schemaResult.success ? schemaResult.schema : null
-			// Normalize connections returned from the API/Prisma to the app `Connection` type
-			const upRec = userProject as Record<string, unknown>
-			const rawDbs = Array.isArray(upRec.databases) ? upRec.databases : []
-			const connections: Connection[] = rawDbs.map((db) =>
-				normalizeConnection(db)
-			)
-			// Normalize schema into a connection->tables map
-			const schemas: {
-				[connectionId: string]: { [tableName: string]: TableSchema }
-			} = {}
-			if (schema && connections.length > 0) {
-				schemas[connections[0].id] = schemaToTablesMap(schema)
-			}
-			setProjectData({
-				id: userProject.id,
-				userId: user.id,
-				title: userProject.title,
-				description: userProject.description ?? undefined,
-				isPublic: userProject.isPublic,
-				connections,
-				schemas,
-				// userProject typings from the API may omit some fields; coerce safely
-				widgets: (Array.isArray(upRec.widgets) ? upRec.widgets : []).map(
-					(w: unknown) => normalizeWidget(w)
-				),
-				orderedWidgetIds:
-					userProject.orderedWidgetIds ??
-					(userProject.orderedWidgetIds as string[]) ??
-					[],
-			})
-			setProjectList(
-				projectListResult.success && Array.isArray(projectListResult.data)
+		])
+			.then(([schemaResult, projectResult, projectListResult]) => {
+				// DEBUG logs removed — previously logged projectListResult for inspection
+				if (!projectResult || !projectResult.success || !projectResult.data) {
+					setIsNotFound(true)
+					setLoading(false)
+					return
+				}
+
+				const userProject = projectResult.data
+				const schema = schemaResult.success ? schemaResult.schema : null
+
+				// Normalize connections returned from the API/Prisma to the app `Connection` type
+				const upRec = userProject as Record<string, unknown>
+				const rawDbs = Array.isArray(upRec.databases) ? upRec.databases : []
+				const connections: Connection[] = rawDbs.map((db) =>
+					normalizeConnection(db)
+				)
+
+				// Normalize schema into a connection->tables map
+				const schemas: {
+					[connectionId: string]: { [tableName: string]: TableSchema }
+				} = {}
+				if (schema && connections.length > 0) {
+					schemas[connections[0].id] = schemaToTablesMap(schema)
+				}
+
+				setProjectData({
+					id: userProject.id,
+					userId: user.id,
+					title: userProject.title,
+					description: userProject.description ?? undefined,
+					isPublic: userProject.isPublic,
+					connections,
+					schemas,
+					widgets: (Array.isArray(upRec.widgets) ? upRec.widgets : []).map(
+						(w: unknown) => normalizeWidget(w)
+					),
+					orderedWidgetIds:
+						userProject.orderedWidgetIds ??
+						(userProject.orderedWidgetIds as string[]) ??
+						[],
+				})
+
+				// Build projectList for sidebar: defensively coerce values used by UI
+				const list = Array.isArray(projectListResult.data)
 					? projectListResult.data.map((pRec: unknown) => {
-							const p = pRec as Record<string, unknown>
+							const p = (pRec || {}) as Record<string, unknown>
 							const dbs = Array.isArray(p.databases) ? p.databases : []
+
+							const validConnections =
+								typeof p.validConnections === "number"
+									? (p.validConnections as number)
+									: 0
+							const totalConnections =
+								typeof p.totalConnections === "number"
+									? (p.totalConnections as number)
+									: dbs.length
+
+							const hasIntrospected = Boolean(p.hasIntrospectedSchemas)
+							const validSchemas =
+								typeof p.validSchemas === "number"
+									? (p.validSchemas as number)
+									: hasIntrospected
+									? 1
+									: 0
+							const totalSchemas =
+								typeof p.totalSchemas === "number"
+									? (p.totalSchemas as number)
+									: hasIntrospected
+									? 1
+									: 0
+
 							return {
-								id: String(p.id),
+								id: String(p.id ?? ""),
 								userId: user.id,
 								title: String(p.title ?? ""),
 								description: (p.description as string) ?? undefined,
-								// provide minimal ProjectData fields so the sidebar & consumers don't fail
 								connections: dbs.map((db: unknown) => normalizeConnection(db)),
 								schemas: {},
-								// Normalize widgets defensively
-								widgets: (() => {
-									const maybe = p.widgets
-									if (!Array.isArray(maybe)) return []
-									return maybe.map((w: unknown) => normalizeWidget(w))
-								})(),
+								widgets: Array.isArray(p.widgets)
+									? (p.widgets as unknown[]).map((w) => normalizeWidget(w))
+									: [],
 								orderedWidgetIds:
 									(Array.isArray(p.orderedWidgetIds)
 										? (p.orderedWidgetIds as string[])
 										: []) ?? [],
 								dbAccess: {},
-								dbSchema: p.hasIntrospectedSchemas
-									? { schema: "available" }
-									: {},
-								lastIntrospectionAt: undefined,
+								dbSchema: hasIntrospected ? { schema: "available" } : {},
+								lastIntrospectionAt: p.lastSchemaIntrospectionAt
+									? new Date(String(p.lastSchemaIntrospectionAt))
+									: p.lastIntrospectionAt
+									? new Date(String(p.lastIntrospectionAt))
+									: undefined,
 								isPublic: Boolean(p.isPublic),
 								createdAt: p.createdAt
 									? new Date(String(p.createdAt))
-									: undefined,
+									: new Date(),
 								updatedAt: p.updatedAt
 									? new Date(String(p.updatedAt))
-									: undefined,
+									: new Date(),
 								database: String(p.database ?? "default"),
 								hasValidatedConnections: Boolean(p.hasValidatedConnections),
-								hasIntrospectedSchemas: Boolean(p.hasIntrospectedSchemas),
-								validConnections:
-									typeof p.validConnections === "number"
-										? (p.validConnections as number)
-										: undefined,
-								totalConnections:
-									typeof p.totalConnections === "number"
-										? (p.totalConnections as number)
-										: dbs.length,
-							}
+								hasIntrospectedSchemas: hasIntrospected,
+								validConnections,
+								totalConnections,
+								validSchemas,
+								totalSchemas,
+								widgetCount:
+									typeof p.widgetCount === "number"
+										? (p.widgetCount as number)
+										: 0,
+							} as ProjectListItem
 					  })
 					: []
-			)
-			setLoading(false)
-		})
+
+				setProjectList(list)
+				setLoading(false)
+			})
+			.catch((err) => {
+				console.error("Error loading projects:", err)
+				setLoading(false)
+			})
 	}, [session, status, projectId, router, user.id])
 
 	if (status === "loading" || loading)
@@ -170,25 +205,15 @@ export default function DashboardClient({
 		<div id='dashboard-root'>
 			<ProjectDataProvider initialProjectData={projectData}>
 				<SidebarProvider>
-					{/* Map our internal ProjectListItem[] to the `project` shape expected by AppSidebar */}
 					<AppSidebar
 						projectList={projectList.map((p) => ({
 							id: p.id,
 							userId: p.userId,
 							title: p.title,
 							description: p.description ?? null,
-							// Boundary cast: values here come from an external API/store and
-							// are loosely-typed JSON-like shapes. We perform minimal runtime
-							// coercion and then cast through `unknown` to satisfy the
-							// `JsonValue` type from Prisma. This is a small, explicit
-							// boundary and is safe because callers treat these fields as
-							// JSON blobs or optional dates only.
 							dbAccess: (p.dbAccess ?? {}) as unknown as JsonValue,
 							dbSchema: (p.dbSchema ?? {}) as unknown as JsonValue,
-							// lastIntrospectionAt may be a string/date/null from the store;
-							// cast via unknown after runtime checks elsewhere.
-							lastIntrospectionAt:
-								p.lastIntrospectionAt as unknown as Date | null,
+							lastIntrospectionAt: p.lastIntrospectionAt ?? null,
 							isPublic: Boolean(p.isPublic),
 							createdAt: p.createdAt ?? new Date(),
 							updatedAt: p.updatedAt ?? new Date(),
