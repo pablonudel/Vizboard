@@ -19,6 +19,7 @@ import { Grid2x2Plus } from "lucide-react"
 import { normalizeIntegratedConfig } from "@/components/dashboard/widgets/integratedDatatable/normalizeIntegratedConfig"
 import { NavBar } from "@/components/navbar"
 import type { Widget as AppWidget } from "@/types/dashboard/shared"
+import type { User } from "@prisma/client"
 
 // Narrow a loose widget shape (from DB/prisma) into the AppWidget runtime shape
 function narrowToAppWidget(w: unknown): AppWidget | undefined {
@@ -42,7 +43,7 @@ function narrowToAppWidget(w: unknown): AppWidget | undefined {
 	}
 }
 
-export default function PublicDashboardLayout() {
+export default function PublicDashboardLayout({ user }: { user: User | null }) {
 	const { t } = useLanguage()
 	const projectData = useProjectData()
 	if (!projectData) return <Loading text='Loading project data...' />
@@ -63,7 +64,7 @@ export default function PublicDashboardLayout() {
 
 	return (
 		<>
-			<NavBar />
+			<NavBar user={user} />
 			<div className='pt-20 pb-16'>
 				<div className='pt-4'>
 					{showNoWidgets ? (

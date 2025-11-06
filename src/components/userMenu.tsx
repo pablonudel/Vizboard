@@ -25,7 +25,7 @@ import {
 import { signOut } from "next-auth/react"
 import { useState } from "react"
 
-export function UserMenu({ user }: { user: User }) {
+export function UserMenu({ user }: { user: User | null }) {
 	const { t, setLanguage, language } = useLanguage()
 	const [open, setOpen] = useState(false)
 

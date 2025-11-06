@@ -1,3 +1,4 @@
+import { getUserBySession } from "@/app/actions/user/user"
 import PublicDashboardLayout from "@/components/dashboard/layouts/PublicDashboardLayout"
 import { ProjectDataProvider } from "@/components/providers/ProjectDataProvider"
 import { normalizeConnection } from "@/lib/adapters/prisma"
@@ -17,6 +18,9 @@ export default async function Page(props: {
 }) {
 	const params = await props.params
 	const { idPublic } = params
+
+	const res = await getUserBySession()
+	const user = res?.user ? res.user : null
 
 	const project = await prisma.project.findUnique({
 		where: { idPublic },
@@ -112,7 +116,7 @@ export default async function Page(props: {
 	return (
 		<div id='dashboard-root'>
 			<ProjectDataProvider initialProjectData={projectData}>
-				<PublicDashboardLayout />
+				<PublicDashboardLayout user={user} />
 			</ProjectDataProvider>
 		</div>
 	)
