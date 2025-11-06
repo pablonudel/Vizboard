@@ -42,15 +42,13 @@ import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 
-// Local helper type to avoid using `any` when reading optional counters from the
-// store/API project objects. We cast via `unknown` -> `ProjectStats` to keep
-// type narrowing explicit and satisfy lint rules against `any`.
 type ProjectStats = {
 	totalSchemas?: number
 	validSchemas?: number
 	hasIntrospectedSchemas?: boolean
 	lastSchemaIntrospectionAt?: string | Date
 	widgetCount?: number
+	idPublic?: string | null
 }
 
 export default function ProjectsPage({ userId }: { userId: string }) {
@@ -94,6 +92,8 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 			const totalFromDatabases = Array.isArray(databases) ? databases.length : 0
 			const userIdStr = typeof rec.userId === "string" ? rec.userId : ""
 			const item: ProjectListItem = {
+				// preserve idPublic from store/API so dialogs and menus can show the link
+				idPublic: stats.idPublic ?? null,
 				userId: userIdStr,
 				id: p.id,
 				title: p.title,
@@ -174,10 +174,11 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 		if (!x || typeof x !== "object") return false
 		const rec = x as Record<string, unknown>
 		if (!Array.isArray(rec.databases)) return false
+		if (rec.databases.length === 0) return true
 		const first = rec.databases[0]
 		return (
-			!!first &&
 			typeof first === "object" &&
+			first !== null &&
 			"host" in (first as Record<string, unknown>)
 		)
 	}
@@ -321,8 +322,10 @@ export default function ProjectsPage({ userId }: { userId: string }) {
 			})
 			if (!res.ok) throw new Error("Failed to update public state")
 			const data = await res.json()
+			// Update both isPublic and idPublic so the UI (dialogs) reflect the new public link
 			updateProject(project.id, {
 				isPublic: data.isPublic,
+				idPublic: data.idPublic ?? null,
 			})
 			toast.success(
 				newIsPublic

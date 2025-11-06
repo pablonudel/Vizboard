@@ -142,6 +142,7 @@ export interface BaseProject {
 	title: string
 	description: string | null
 	isPublic: boolean
+	idPublic?: string | null
 	// Encrypted JSON data
 	dbAccess?: JsonValue
 	dbSchema?: JsonValue

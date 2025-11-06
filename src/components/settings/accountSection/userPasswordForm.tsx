@@ -13,11 +13,12 @@ import {
 import { Input } from "@/components/ui/input"
 import { useLanguage } from "@/contexts/language-context"
 import { zodResolver } from "@hookform/resolvers/zod"
+import type { User } from "@prisma/client"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import z from "zod"
 
-export default function UserPasswordForm() {
+export default function UserPasswordForm({ user }: { user: User }) {
 	const { t } = useLanguage()
 	const formSchema = z.object({
 		currentPassword: z.string().min(8, {
@@ -38,7 +39,7 @@ export default function UserPasswordForm() {
 
 	async function onSubmit(data: z.infer<typeof formSchema>) {
 		try {
-			const res = await updateUserPassword(data)
+			const res = await updateUserPassword(user.id, user.password, data)
 			if (!res.success) {
 				form.reset()
 				toast.error(res.message)

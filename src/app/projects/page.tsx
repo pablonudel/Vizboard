@@ -8,7 +8,7 @@ export default async function Page() {
 	if (!res.success || !res.user) {
 		redirect("/")
 	}
-	const user = res.user!
+	const user = res.user
 
 	return (
 		<>

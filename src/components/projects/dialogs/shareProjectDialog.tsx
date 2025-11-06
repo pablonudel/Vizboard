@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { useProjectsStore } from "@/store/projects"
 import { Loader2 } from "lucide-react"
-import React, { useState } from "react"
+import { useState } from "react"
 import { toast } from "sonner"
 
 type TranslationFunction = (
@@ -44,18 +44,11 @@ export function ShareProjectDialog({
 }: ShareProjectDialogProps) {
 	const updateProject = useProjectsStore((state) => state.updateProject)
 	const [regenLoading, setRegenLoading] = useState(false)
-	const [localIdPublic, setLocalIdPublic] = useState(project.idPublic || "")
-
-	// Only set localIdPublic when the dialog opens or project.id changes
-	React.useEffect(() => {
-		setLocalIdPublic(project.idPublic || "")
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [project.id])
 
 	const [copied, setCopied] = useState(false)
 	const handleCopyLink = async () => {
-		const url = localIdPublic
-			? `${window.location.origin}/public/${localIdPublic}`
+		const url = project.idPublic
+			? `${window.location.origin}/public/${project.idPublic}`
 			: publicUrl
 		try {
 			await navigator.clipboard.writeText(url)
@@ -87,8 +80,11 @@ export function ShareProjectDialog({
 			})
 			if (!res.ok) throw new Error("Failed to regenerate public link")
 			const data = await res.json()
-			setLocalIdPublic(data.idPublic || "")
-			updateProject(project.id, { isPublic: data.isPublic })
+			// Update store with the new public id so the UI reflects the link immediately.
+			updateProject(project.id, {
+				isPublic: data.isPublic,
+				idPublic: data.idPublic ?? null,
+			})
 		} catch {
 			toast.error(t("failed_to_regenerate_public_link"))
 		} finally {
@@ -141,8 +137,8 @@ export function ShareProjectDialog({
 								type='text'
 								readOnly
 								value={
-									localIdPublic
-										? `${window.location.origin}/public/${localIdPublic}`
+									project.idPublic
+										? `${window.location.origin}/public/${project.idPublic}`
 										: publicUrl
 								}
 							/>

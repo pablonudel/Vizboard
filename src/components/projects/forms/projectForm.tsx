@@ -5,15 +5,15 @@ import {
 	updateProject,
 } from "@/app/actions/project"
 import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { useProjectDraftStore } from "@/store/projects/projectDraftStore"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
-import ProjectConnectionsManager from "./ProjectConnectionsManager"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 import { mutate } from "swr"
+import ProjectConnectionsManager from "./ProjectConnectionsManager"
 
 interface ProjectFormProps {
 	onSuccess?: () => void

@@ -30,17 +30,16 @@ export async function getUserBySession() {
 	}
 }
 
-export async function updateUserName(data: {
-	firstName: string
-	lastName: string
-}) {
+export async function updateUserName(
+	userId: string,
+	data: {
+		firstName: string
+		lastName: string
+	}
+) {
 	try {
-		const session = await auth()
-		if (!session || !session.user) {
-			return { success: false, message: "Not authenticated" }
-		}
 		await prisma.user.update({
-			where: { id: session.user.id },
+			where: { id: userId },
 			data: {
 				firstName: data.firstName,
 				lastName: data.lastName,
@@ -55,14 +54,10 @@ export async function updateUserName(data: {
 	}
 }
 
-export async function updateUserEmail(data: { email: string }) {
+export async function updateUserEmail(userId: string, data: { email: string }) {
 	try {
-		const session = await auth()
-		if (!session || !session.user) {
-			return { success: false, message: "Not authenticated" }
-		}
 		await prisma.user.update({
-			where: { id: session.user.id },
+			where: { id: userId },
 			data: {
 				email: data.email.toLowerCase(),
 			},
@@ -75,32 +70,23 @@ export async function updateUserEmail(data: { email: string }) {
 	}
 }
 
-export async function updateUserPassword(data: {
-	currentPassword: string
-	newPassword: string
-}) {
+export async function updateUserPassword(
+	userId: string,
+	userPassword: string | null,
+	data: {
+		currentPassword: string
+		newPassword: string
+	}
+) {
 	try {
-		const session = await auth()
-		if (!session || !session.user) {
-			return { success: false, message: "Not authenticated" }
-		}
-		const user = await prisma.user.findUnique({
-			where: { id: session.user.id },
-			select: { password: true },
-		})
-
-		if (!user) {
-			return { success: false, message: "User not found" }
-		}
-
-		if (!user.password) {
+		if (!userPassword) {
 			return {
 				success: false,
 				message: "You are connected with a social account",
 			}
 		}
 
-		if (user.password && data.currentPassword === data.newPassword) {
+		if (userPassword && data.currentPassword === data.newPassword) {
 			return {
 				success: false,
 				message: "New password must be different from current password",
@@ -109,7 +95,7 @@ export async function updateUserPassword(data: {
 
 		const isPasswordValid = await bcrypt.compare(
 			data.currentPassword,
-			user.password
+			userPassword
 		)
 
 		if (!isPasswordValid) {
@@ -119,7 +105,7 @@ export async function updateUserPassword(data: {
 		const hashedPassword = await bcrypt.hash(data.newPassword, 10)
 
 		await prisma.user.update({
-			where: { id: session.user.id },
+			where: { id: userId },
 			data: {
 				password: hashedPassword,
 			},
@@ -133,13 +119,13 @@ export async function updateUserPassword(data: {
 
 export async function deleteUserAccount() {
 	try {
-		const session = await auth()
-		if (!session || !session.user) {
-			return { success: false, message: "Not authenticated" }
+		const { success, user, message } = await getUserBySession()
+		if (!success || !user) {
+			return { success: false, message: message }
 		}
 
 		await prisma.user.delete({
-			where: { id: session.user.id },
+			where: { id: user.id },
 		})
 		try {
 			const cookieStore = await cookies()

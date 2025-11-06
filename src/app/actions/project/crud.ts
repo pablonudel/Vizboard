@@ -780,3 +780,18 @@ export async function regenerateProjectSchemas(
 		}
 	}
 }
+
+export async function isProjectOwner(userId: string, projectId: string) {
+	try {
+		const project = await prisma.project.findUnique({
+			where: { id: projectId, userId: userId },
+		})
+		if (!project) {
+			return { success: false, isOwner: false }
+		}
+		return { success: true, isOwner: true }
+	} catch (error) {
+		console.error("Error checking project ownership:", error)
+		return { success: false, message: "Failed to check project ownership" }
+	}
+}

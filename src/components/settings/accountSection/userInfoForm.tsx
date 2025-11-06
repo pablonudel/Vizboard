@@ -39,7 +39,7 @@ export default function UserInfoForm({ user }: { user: User }) {
 
 	async function onSubmit(data: z.infer<typeof formSchema>) {
 		try {
-			const res = await updateUserName(data)
+			const res = await updateUserName(user.id, data)
 			if (!res.success) {
 				toast.error(res.message)
 			} else {

@@ -72,7 +72,7 @@ export function SettingsAccountSection({ user }: { user: UserType | null }) {
 						<CardDescription>{t("password_description")}</CardDescription>
 					</CardHeader>
 					<CardContent className='space-y-4'>
-						<UserPasswordForm />
+						<UserPasswordForm user={user!} />
 					</CardContent>
 				</Card>
 			)}

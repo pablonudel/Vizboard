@@ -30,9 +30,8 @@ import {
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 
-export default function SettingsPage(props: any) {
+export default function SettingsPage({ user }: { user: UserType }) {
 	const router = useRouter()
-	const user: UserType | null = props?.user ?? null
 	const searchParams = useSearchParams()
 	const [activeTab, setActiveTab] = useState("account")
 	const { t } = useLanguage()
