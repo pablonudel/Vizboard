@@ -117,15 +117,10 @@ export async function updateUserPassword(
 	}
 }
 
-export async function deleteUserAccount() {
+export async function deleteUserAccount(userId: string) {
 	try {
-		const { success, user, message } = await getUserBySession()
-		if (!success || !user) {
-			return { success: false, message: message }
-		}
-
 		await prisma.user.delete({
-			where: { id: user.id },
+			where: { id: userId },
 		})
 		try {
 			const cookieStore = await cookies()

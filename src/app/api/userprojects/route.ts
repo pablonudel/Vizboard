@@ -1,4 +1,4 @@
-import { getUserBySession } from "@/app/actions/user/user"
+import { auth } from "@/lib/auth/auth"
 import prisma from "@/lib/db/prisma"
 import { NextResponse } from "next/server"
 
@@ -13,8 +13,8 @@ export async function GET(req: Request) {
 			)
 		}
 
-		const { user } = await getUserBySession()
-		if (!user || user.id !== userId) {
+		const session = await auth()
+		if (!session?.user || session.user.id !== userId) {
 			return NextResponse.json(
 				{
 					error: "Unauthenticated",

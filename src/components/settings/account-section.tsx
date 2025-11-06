@@ -143,7 +143,7 @@ export function SettingsAccountSection({ user }: { user: UserType | null }) {
 					<CardDescription>{t("delete_account_description")}</CardDescription>
 				</CardHeader>
 				<CardContent className='space-y-4'>
-					<DeleteAccountDialog />
+					<DeleteAccountDialog user={user!} />
 				</CardContent>
 			</Card>
 		</div>

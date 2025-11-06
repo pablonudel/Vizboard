@@ -15,11 +15,12 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useLanguage } from "@/contexts/language-context"
+import type { User } from "@prisma/client"
 import { signOut } from "next-auth/react"
 import { useState } from "react"
 import { toast } from "sonner"
 
-export default function DeleteAccountDialog() {
+export default function DeleteAccountDialog({ user }: { user: User }) {
 	const { t } = useLanguage()
 	const [inputValue, setInputValue] = useState("")
 	const isDisabled = inputValue !== t("delete").toUpperCase() ? true : false
@@ -30,7 +31,7 @@ export default function DeleteAccountDialog() {
 
 	async function handleConfirm() {
 		try {
-			const res = await deleteUserAccount()
+			const res = await deleteUserAccount(user.id)
 			if (!res.success) {
 				toast.error(res.message)
 			} else {

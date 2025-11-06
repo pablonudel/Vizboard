@@ -1,7 +1,7 @@
+import { getUserBySession } from "@/app/actions/user/user"
 import { NavBar } from "@/components/navbar"
+import SettingsPage from "@/components/settings/settingsPage"
 import { redirect } from "next/navigation"
-import { getUserBySession } from "../actions/user/user"
-import SettingsPage from "./settingsPage"
 
 export default async function Page() {
 	const res = await getUserBySession()
