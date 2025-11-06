@@ -9,9 +9,9 @@ export default async function Page({
 }) {
 	const { projectId } = await params
 	const res = await getUserBySession()
-	if (!res.success || !res.user) {
+	if (!res.user) {
 		redirect("/")
 	}
-	const user = res.user!
+	const user = res.user
 	return <DashboardPageWrapper projectId={projectId} user={user} />
 }

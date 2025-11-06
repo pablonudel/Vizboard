@@ -5,7 +5,7 @@ import ProjectsPage from "./ProjectsClientPage"
 
 export default async function Page() {
 	const res = await getUserBySession()
-	if (!res.success || !res.user) {
+	if (!res.user) {
 		redirect("/")
 	}
 	const user = res.user
