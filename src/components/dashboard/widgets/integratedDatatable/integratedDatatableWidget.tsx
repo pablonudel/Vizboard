@@ -20,13 +20,18 @@ import { useLanguage } from "@/contexts/language-context"
 import { useIntegratedTableData } from "@/hooks/useIntegratedTableData"
 import { useOnlineStatus } from "@/hooks/useOnlineStatus"
 import type {
+	ConfigData,
 	Widget as DashboardWidget,
 	TableSchema,
 } from "@/types/dashboard/shared"
-import type { ConfigData } from "@/types/widgets"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Info, Table2 } from "lucide-react"
 import React, { useCallback, useMemo, useState } from "react"
+import {
+	arrayFilterFn,
+	dateRangeFilterFn,
+	numberCustomFilterFn,
+} from "../datatable/datatableColumns"
 import { WidgetSettingsMenu } from "../shared"
 import { withSourceColumn } from "./integratedDatatableColumns"
 
@@ -35,16 +40,149 @@ function cleanHeader(header: string) {
 	return header.replace(/^_+/, "")
 }
 
-// Generate columns with filters and source first
-function getIntegratedColumns(
-	columns: string[]
+// Utility to calculate minimum column width
+function getMinColWidth(headerText: string) {
+	return Math.max(96, headerText.length * 10 + 24 + 20 + 12 + 24)
+}
+
+// Infer column type from sample data values
+function inferColumnType(
+	values: unknown[]
+): "number" | "boolean" | "date" | "array" | "string" {
+	const validValues = values.filter((v) => v != null)
+	if (validValues.length === 0) return "string"
+
+	// Check if all are numbers
+	const allNumbers = validValues.every(
+		(v) => typeof v === "number" || (typeof v === "string" && !isNaN(Number(v)))
+	)
+	if (allNumbers) return "number"
+
+	// Check if all are booleans
+	const allBooleans = validValues.every(
+		(v) =>
+			typeof v === "boolean" ||
+			v === "true" ||
+			v === "false" ||
+			v === "True" ||
+			v === "False"
+	)
+	if (allBooleans) return "boolean"
+
+	// Check if all are arrays
+	const allArrays = validValues.every((v) => Array.isArray(v))
+	if (allArrays) return "array"
+
+	// Check if values look like dates (ISO format or valid date strings)
+	const allDates = validValues.every((v) => {
+		if (typeof v !== "string") return false
+		// Match ISO date format or common date patterns
+		const datePattern =
+			/^\d{4}-\d{2}-\d{2}|^\d{2}\/\d{2}\/\d{4}|^\d{2}-\d{2}-\d{4}/
+		if (!datePattern.test(v)) return false
+		const date = new Date(v)
+		return !isNaN(date.getTime())
+	})
+	if (allDates) return "date"
+
+	return "string"
+}
+
+// Generate columns with type inference from data
+function getIntegratedColumnsFromData(
+	data: Record<string, unknown>[],
+	columnWidths: Record<string, number> = {}
 ): ColumnDef<Record<string, unknown>, unknown>[] {
-	const ordered = ["dbsource", ...columns.filter((c) => c !== "dbsource")]
-	return ordered.map((col) => ({
-		accessorKey: col,
-		header: cleanHeader(col).toUpperCase(),
-		enableColumnFilter: true,
-	}))
+	if (!data || data.length === 0) return []
+
+	const firstRow = data[0]
+	const columns = Object.keys(firstRow).filter((key) => key !== "dbsource")
+
+	return columns.map((col) => {
+		// Get sample values from first 100 rows to infer type
+		const sampleValues = data.slice(0, 100).map((row) => row[col])
+		const columnType = inferColumnType(sampleValues)
+		const header = cleanHeader(col).toUpperCase()
+		const minSize = getMinColWidth(header)
+
+		const colDef: ColumnDef<Record<string, unknown>, unknown> = {
+			accessorKey: col,
+			header,
+			size: columnWidths[col] || 180,
+			minSize,
+			enableResizing: true,
+			enableColumnFilter: true,
+			meta: {
+				type:
+					columnType === "array"
+						? "string"
+						: (columnType as "string" | "number" | "boolean" | "date"),
+			},
+		}
+
+		// Add appropriate cell formatter and filter based on type
+		if (columnType === "date") {
+			colDef.filterFn = dateRangeFilterFn
+			colDef.cell = (info) => {
+				const value = info.getValue()
+				if (!value) return ""
+				const date = new Date(value as string)
+				if (isNaN(date.getTime())) return String(value)
+				return date
+					.toLocaleString(undefined, {
+						day: "2-digit",
+						month: "2-digit",
+						year: "numeric",
+					})
+					.replace(",", "")
+			}
+		} else if (columnType === "number") {
+			colDef.filterFn = numberCustomFilterFn
+			colDef.cell = (info) => {
+				const value = info.getValue()
+				return typeof value === "number" ? value : Number(value)
+			}
+		} else if (columnType === "boolean") {
+			colDef.cell = (info) => {
+				const value = info.getValue()
+				if (value === true || value === "true" || value === "True")
+					return "True"
+				if (value === false || value === "false" || value === "False")
+					return "False"
+				return ""
+			}
+		} else if (columnType === "array") {
+			colDef.filterFn = arrayFilterFn
+			colDef.cell = (info) => {
+				const value = info.getValue()
+				if (Array.isArray(value)) return value.join(", ")
+				if (typeof value === "string") return value
+				return value == null ? "" : String(value)
+			}
+		} else {
+			// String type - default behavior
+			colDef.cell = (info) => {
+				const value = info.getValue()
+				const width = info.column?.getSize?.() || columnWidths[col] || 180
+				return (
+					<span
+						style={{
+							display: "inline-block",
+							width,
+							overflow: "hidden",
+							textOverflow: "ellipsis",
+							whiteSpace: "nowrap",
+							verticalAlign: "bottom",
+						}}
+						title={value == null ? "" : String(value)}>
+						{value == null ? "" : String(value)}
+					</span>
+				)
+			}
+		}
+
+		return colDef
+	})
 }
 
 interface IntegratedDatatableWidgetProps {
@@ -144,18 +282,14 @@ const IntegratedDatatableWidget = ({
 	const columns: ColumnDef<Record<string, unknown>, unknown>[] = useMemo(() => {
 		let baseCols: ColumnDef<Record<string, unknown>, unknown>[] = []
 		if (schema) {
+			// Use schema-based columns when available
 			baseCols = getTableColumnsFromSchema(
 				projectData.schemas?.[config.connectionIds[0]],
 				selectedTable
 			) as ColumnDef<Record<string, unknown>, unknown>[]
-		} else if (data && Array.isArray(data)) {
-			const firstRow = data[0]
-			if (firstRow && typeof firstRow === "object") {
-				const dataColumns = Object.keys(firstRow).filter(
-					(key) => key !== "dbsource"
-				)
-				baseCols = getIntegratedColumns(["dbsource", ...dataColumns])
-			}
+		} else if (data && Array.isArray(data) && data.length > 0) {
+			// Infer columns from data with type detection
+			baseCols = getIntegratedColumnsFromData(data)
 		}
 		const cols = withSourceColumn(baseCols, sourceNames)
 		return cols

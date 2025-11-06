@@ -15,6 +15,7 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus"
 import { useTableDataWithSchema } from "@/hooks/useTableDataWithSchema"
 import { widgets } from "@/lib/widget"
 import { ChartConfig } from "@/types/dashboard/charts"
+import type { Widget as AppWidget } from "@/types/dashboard/shared"
 import { Connection } from "@/types/dashboard/shared"
 import { BarChart3, ChevronLeft, ChevronRight, Info } from "lucide-react"
 import { usePathname } from "next/navigation"
@@ -27,7 +28,7 @@ import { transformToChartData } from "./utils/dataTransformer"
 
 type ChartWidgetConfigs = ChartConfig & { description?: string }
 
-export function ChartWidget({ widget }: { widget: any }) {
+export function ChartWidget({ widget }: { widget: AppWidget }) {
 	const projectData = useProjectData()
 	const pathname = usePathname()
 	const { t } = useLanguage()
@@ -36,7 +37,7 @@ export function ChartWidget({ widget }: { widget: any }) {
 		widget.configs &&
 		typeof widget.configs === "object" &&
 		!Array.isArray(widget.configs)
-			? (widget.configs as Record<string, any>)
+			? (widget.configs as AppWidget["configs"])
 			: undefined
 	const configs = configsAny as ChartWidgetConfigs | undefined
 

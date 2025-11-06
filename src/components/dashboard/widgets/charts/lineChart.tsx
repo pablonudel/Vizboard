@@ -9,6 +9,7 @@ import {
 	ChartTooltipContent,
 } from "@/components/ui/chart"
 import { ChartDataPoint } from "@/types/dashboard/charts"
+import type { Widget as AppWidget } from "@/types/dashboard/shared"
 import { useTheme } from "next-themes"
 import {
 	Brush,
@@ -26,7 +27,6 @@ interface LineChartWidgetProps {
 	className?: string
 }
 
-import { Widget } from "@prisma/client"
 import React from "react"
 
 export function LineChartWidget({
@@ -36,7 +36,7 @@ export function LineChartWidget({
 	className,
 	widget,
 }: LineChartWidgetProps & {
-	widget?: Widget
+	widget?: AppWidget
 	onToggleExpand?: (expanded: boolean) => void
 }) {
 	const { theme } = useTheme()

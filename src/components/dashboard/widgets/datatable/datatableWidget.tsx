@@ -18,7 +18,11 @@ import { WidgetError } from "@/components/ui/WidgetError"
 import { useLanguage } from "@/contexts/language-context"
 import { useOnlineStatus } from "@/hooks/useOnlineStatus"
 import { useTableDataWithSchema } from "@/hooks/useTableDataWithSchema"
-import type { Connection, DatatableConfig } from "@/types/dashboard/shared"
+import type {
+	Widget as AppWidget,
+	Connection,
+	DatatableConfig,
+} from "@/types/dashboard/shared"
 import { ScrollArea } from "@radix-ui/react-scroll-area"
 import { Info, Table2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
@@ -26,7 +30,7 @@ import { WidgetSettingsMenu } from "../shared"
 import { DataTable } from "./data-table"
 import { getTableColumnsFromSchema } from "./datatableColumns"
 
-function DatatableWidget({ widget }: { widget: any }) {
+function DatatableWidget({ widget }: { widget: AppWidget }) {
 	const { t } = useLanguage()
 	const projectData = useProjectData()
 	const isOnline = useOnlineStatus()

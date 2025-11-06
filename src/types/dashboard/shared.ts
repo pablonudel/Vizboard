@@ -85,6 +85,13 @@ export interface WidgetConfig {
 	[key: string]: unknown
 }
 
+export interface SelectedItem {
+	type: string
+	subtype?: string
+}
+
+export type ConfigData = Record<string, unknown>
+
 // SPECIFIC WIDGET TYPES
 
 export interface DatatableWidget extends Widget {

@@ -13,15 +13,6 @@ import {
 	useReactTable,
 } from "@tanstack/react-table"
 
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@/components/ui/table"
-
 import { Button } from "@/components/ui/button"
 import {
 	DropdownMenu,
@@ -30,6 +21,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import {
 	Select,
 	SelectContent,
@@ -38,6 +30,14 @@ import {
 	SelectValue,
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@/components/ui/table"
 import { useLanguage } from "@/contexts/language-context"
 import {
 	ChevronLeft,
@@ -263,11 +263,9 @@ export function DataTable<TData, TValue>({
 			</div>
 
 			{/* Table */}
-			<div
-				className='rounded-md border overflow-x-auto w-full max-w-full'
-				style={{ WebkitOverflowScrolling: "touch" }}>
+			<ScrollArea className='rounded-md border w-full'>
 				<div style={{ minWidth: 900 }}>
-					<Table className='min-w-full table-fixed'>
+					<Table className='min-w-full' style={{ tableLayout: "auto" }}>
 						<TableHeader>
 							{table.getHeaderGroups().map((headerGroup) => (
 								<TableRow key={headerGroup.id}>
@@ -491,7 +489,8 @@ export function DataTable<TData, TValue>({
 						</TableBody>
 					</Table>
 				</div>
-			</div>
+				<ScrollBar orientation='horizontal' />
+			</ScrollArea>
 
 			{/* Pagination */}
 			<div className='flex items-center justify-between flex-col gap-3 md:flex-row'>

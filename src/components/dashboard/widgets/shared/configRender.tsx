@@ -5,7 +5,7 @@ import { DataTableConfig } from "@/components/dashboard/widgets/datatable/datata
 import IntegratedDatatableConfigDialog from "@/components/dashboard/widgets/integratedDatatable/integratedDatatableConfigDialog"
 import { TextBlockConfig } from "@/components/dashboard/widgets/textblocks/textBlocksConfig"
 import { DialogMode } from "@/store/dashboard/widgetDialogStore"
-import { SelectedItem } from "@/types/widgets"
+import { SelectedItem } from "@/types/dashboard/shared"
 import { Widget } from "@prisma/client"
 
 interface ConfigRendererProps {

@@ -1,7 +1,7 @@
 "use client"
 
 import extractWidgetTypeInfo from "@/lib/extractWidgetTypeInfo"
-import { SelectedItem } from "@/types/widgets"
+import { SelectedItem } from "@/types/dashboard/shared"
 import { Widget } from "@prisma/client"
 import { create } from "zustand"
 import { devtools } from "zustand/middleware"

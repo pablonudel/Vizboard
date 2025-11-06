@@ -19,7 +19,7 @@ import {
 	XAxis,
 } from "recharts"
 
-import { Widget } from "@prisma/client"
+import type { Widget as AppWidget } from "@/types/dashboard/shared"
 import React from "react"
 
 interface AreaChartWidgetProps {
@@ -27,7 +27,7 @@ interface AreaChartWidgetProps {
 	xAxisColumn: string
 	yAxisColumns: string[]
 	className?: string
-	widget?: Widget
+	widget?: AppWidget
 	onToggleExpand?: (expanded: boolean) => void
 }
 

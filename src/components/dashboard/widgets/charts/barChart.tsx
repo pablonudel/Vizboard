@@ -11,8 +11,8 @@ import {
 import { ChartDataPoint } from "@/types/dashboard/charts"
 import { useTheme } from "next-themes"
 import { Bar, BarChart, Brush, CartesianGrid, LabelList, XAxis } from "recharts"
+import type { Widget as AppWidget } from "@/types/dashboard/shared"
 
-import { Widget } from "@prisma/client"
 import React from "react"
 
 interface BarChartWidgetProps {
@@ -20,7 +20,7 @@ interface BarChartWidgetProps {
 	xAxisColumn: string
 	yAxisColumns: string[]
 	className?: string
-	widget?: Widget
+	widget?: AppWidget
 	onToggleExpand?: (expanded: boolean) => void
 }
 

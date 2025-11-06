@@ -1,4 +1,4 @@
-import type { ConfigData } from "@/types/widgets"
+import type { ConfigData } from "@/types/dashboard/shared"
 
 export type IntegratedConfig = ConfigData & {
 	connectionIds: string[]
