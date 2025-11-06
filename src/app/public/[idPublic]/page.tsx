@@ -1,5 +1,6 @@
 import PublicDashboardLayout from "@/components/dashboard/layouts/PublicDashboardLayout"
 import { ProjectDataProvider } from "@/components/providers/ProjectDataProvider"
+import { normalizeConnection } from "@/lib/adapters/prisma"
 import { getOrCreateDbSchema } from "@/lib/db/getOrCreateDbSchema"
 import prisma from "@/lib/db/prisma"
 import type {
@@ -66,15 +67,9 @@ export default async function Page(props: {
 		const hasSchema = Boolean(
 			schemas[db.id] && Object.keys(schemas[db.id]).length > 0
 		)
+		// Use the normalizeConnection function to ensure consistent mapping
 		return {
-			id: db.id,
-			name: db.title ?? "",
-			type: "unknown" as Connection["type"],
-			status: db.isValid ? "active" : "inactive",
-			lastIntrospectionAt: db.lastIntrospectionAt
-				? new Date(db.lastIntrospectionAt)
-				: undefined,
-			isDefault: false,
+			...normalizeConnection(db),
 			hasSchema,
 		}
 	})

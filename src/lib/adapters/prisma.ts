@@ -11,12 +11,30 @@ type PrismaWidget = unknown
 export function normalizeConnection(db: PrismaDbConnection): Connection {
 	const d = db as Record<string, unknown>
 	const id = String(d["id"] ?? "")
-	const title = (d["title"] ?? "") as string
+
+	// Handle already normalized connections (they have 'name' instead of 'title')
+	const title = (d["name"] ?? d["title"] ?? "") as string
 	const isValid = Boolean(d["isValid"])
 	const last = d["lastIntrospectionAt"]
+
+	// If already normalized (has 'type' and 'status' fields), return as-is with minor cleanup
+	if (d["status"] && typeof d["type"] === "string") {
+		return {
+			id,
+			name: title || `Connection ${id.slice(0, 8)}`,
+			type: String(d["type"]) as Connection["type"],
+			status: d["status"] as Connection["status"],
+			lastIntrospectionAt: last ? new Date(String(last)) : undefined,
+			isDefault: Boolean(d["isDefault"]),
+			hasSchema: Boolean(d["hasSchema"]) || false,
+		}
+	}
+
+	// Otherwise normalize from Prisma format
 	return {
 		id,
-		name: title,
+		// Use title if available, otherwise fallback to a formatted ID or "Unnamed Connection"
+		name: title || `Connection ${id.slice(0, 8)}`,
 		// default to 'unknown' when the Prisma model doesn't include a 'type' column
 		type: String(d["type"] ?? "unknown") as Connection["type"],
 		status: isValid ? "active" : "inactive",

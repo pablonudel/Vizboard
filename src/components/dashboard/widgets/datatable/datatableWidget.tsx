@@ -103,6 +103,7 @@ function DatatableWidget({ widget }: { widget: AppWidget }) {
 		const connections = Array.isArray(projectData.connections)
 			? projectData.connections
 			: []
+
 		if (!connectionId) {
 			return undefined
 		}
