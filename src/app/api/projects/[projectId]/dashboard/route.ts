@@ -87,13 +87,16 @@ export async function GET(
 		// Create a fallback connection from the existing schema
 		const connections = project.databases || []
 
-		return NextResponse.json({
-			project,
-			schemas,
-			widgets,
-			connections,
-			orderedWidgetIds: project.orderedWidgetIds,
-		})
+		return NextResponse.json(
+			{
+				project,
+				schemas,
+				widgets,
+				connections,
+				orderedWidgetIds: project.orderedWidgetIds,
+			},
+			{ status: 200 }
+		)
 	} catch (error) {
 		console.error("Dashboard API error:", error)
 		return NextResponse.json(

@@ -5,23 +5,31 @@ export async function PUT(
 	req: NextRequest,
 	context: { params: Promise<{ projectId: string }> }
 ) {
-	const { projectId } = await context.params
-	const { orderedWidgetIds } = await req.json()
-
-	if (!Array.isArray(orderedWidgetIds)) {
-		return NextResponse.json(
-			{ error: "orderedWidgetIds must be an array" },
-			{ status: 400 }
-		)
-	}
-
 	try {
+		const { projectId } = await context.params
+		if (!projectId)
+			return NextResponse.json({ error: "Missing projectId" }, { status: 400 })
+
+		const { orderedWidgetIds } = await req.json()
+		if (!orderedWidgetIds)
+			return NextResponse.json(
+				{ error: "Missing orderedWidgetIds" },
+				{ status: 400 }
+			)
+
+		if (!Array.isArray(orderedWidgetIds))
+			return NextResponse.json(
+				{ error: "orderedWidgetIds must be an array" },
+				{ status: 400 }
+			)
+
 		await prisma.project.update({
 			where: { id: projectId },
 			data: { orderedWidgetIds },
 		})
-		return NextResponse.json({ success: true })
-	} catch {
+		return NextResponse.json({ success: true }, { status: 200 })
+	} catch (error: unknown) {
+		console.error("Failed to update widget order:", error)
 		return NextResponse.json(
 			{ error: "Failed to update widget order" },
 			{ status: 500 }

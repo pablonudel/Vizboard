@@ -17,9 +17,7 @@ export async function GET(req: Request) {
 		if (!session?.user || session.user.id !== userId) {
 			return NextResponse.json(
 				{
-					error: "Unauthenticated",
-					code: "unauthorized",
-					message: "Access not authorized",
+					error: "Unauthorized",
 				},
 				{ status: 401 }
 			)
@@ -97,7 +95,7 @@ export async function GET(req: Request) {
 			widgetCount: project.widgets.length,
 		}))
 
-		return NextResponse.json({ projects: projectsWithStats })
+		return NextResponse.json({ projects: projectsWithStats }, { status: 200 })
 	} catch (dbError) {
 		console.error("Database error:", dbError)
 		return NextResponse.json(

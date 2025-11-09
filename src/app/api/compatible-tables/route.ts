@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from "next/server"
 import { getOrCreateDbSchema } from "@/lib/db/getOrCreateDbSchema"
+import { NextRequest, NextResponse } from "next/server"
 
 interface CompatibleTablesRequest {
 	connectionIds: string[]
@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
 				details[table] = { columns: tablesByConn[connectionIds[0]][table] }
 			}
 		}
-		return NextResponse.json({ compatibleTables, details })
+		return NextResponse.json({ compatibleTables, details }, { status: 200 })
 	} catch (error) {
 		console.error(error)
 		return NextResponse.json(

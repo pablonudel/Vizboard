@@ -20,15 +20,9 @@ export async function GET(req: Request) {
 	try {
 		const session = await auth()
 		if (!session?.user) {
-			return NextResponse.json(
-				{
-					error: "Unauthenticated",
-					code: "unauthorized",
-					message: "Access not authorized",
-				},
-				{ status: 401 }
-			)
+			return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 		}
+
 		const url = new URL(req.url)
 		const projectId = url.searchParams.get("projectId")
 
@@ -36,21 +30,14 @@ export async function GET(req: Request) {
 			return NextResponse.json(
 				{
 					connections: [],
-					error: "Falta o es inválido el projectId en la query.",
+					error: "projectId is invalid or missing",
 				} as ListConnectionsResponse,
 				{ status: 400 }
 			)
 		}
 		const { isOwner } = await isProjectOwner(session.user.id, projectId)
 		if (!isOwner) {
-			return NextResponse.json(
-				{
-					error: "Unauthenticated",
-					code: "unauthorized",
-					message: "Access not authorized",
-				},
-				{ status: 401 }
-			)
+			return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 		}
 
 		const connections = await prisma.dbConnection.findMany({
@@ -72,7 +59,10 @@ export async function GET(req: Request) {
 			isValid: conn.isValid ?? undefined,
 		}))
 
-		return NextResponse.json({ connections: result } as ListConnectionsResponse)
+		return NextResponse.json(
+			{ connections: result } as ListConnectionsResponse,
+			{ status: 200 }
+		)
 	} catch (err) {
 		console.error("Error listing connections:", err)
 		return NextResponse.json(

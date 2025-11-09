@@ -24,12 +24,15 @@ export async function POST(req: Request) {
 			return NextResponse.json({ error: "Project not found" }, { status: 404 })
 		}
 
-		return NextResponse.json({
-			widgets: project.widgets || [],
-			orderedWidgetIds: project.orderedWidgetIds || [],
-			isPublic: project.isPublic ?? false,
-			idPublic: project.idPublic ?? null,
-		})
+		return NextResponse.json(
+			{
+				widgets: project.widgets || [],
+				orderedWidgetIds: project.orderedWidgetIds || [],
+				isPublic: project.isPublic ?? false,
+				idPublic: project.idPublic ?? null,
+			},
+			{ status: 200 }
+		)
 	} catch (err) {
 		console.error("Failed to fetch widgets:", err)
 		return NextResponse.json(
