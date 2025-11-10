@@ -1,16 +1,19 @@
 import { auth } from "@/lib/auth/auth"
 import prisma from "@/lib/db/prisma"
-import { NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 
-export async function GET(context: { params: Promise<{ widgetId: string }> }) {
+export async function GET(
+	req: NextRequest,
+	context: { params: Promise<{ widgetId: string }> }
+) {
 	try {
+		const params = await context.params
+		const { widgetId } = params
+
 		const session = await auth()
 		if (!session?.user?.id) {
 			return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 		}
-
-		const params = await context.params
-		const { widgetId } = params
 
 		if (!widgetId) {
 			return NextResponse.json(
