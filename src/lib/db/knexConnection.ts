@@ -18,6 +18,7 @@ export async function withKnexConnection<T>(
 		dbConfig.host === "localhost" ||
 		dbConfig.host === "127.0.0.1" ||
 		dbConfig.host === "::1"
+
 	const knexConfig: Knex.Config = {
 		client: "pg",
 		connection: {

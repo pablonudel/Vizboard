@@ -25,7 +25,7 @@ export async function getUserBySession() {
 		})
 		return { success: true, user }
 	} catch (error) {
-		console.log(error)
+		console.error(error)
 		return { success: false, message: "Error fetching user" }
 	}
 }
@@ -49,7 +49,7 @@ export async function updateUserName(
 		revalidatePath("/settings")
 		return { success: true, message: "User updated successfully" }
 	} catch (error) {
-		console.log(error)
+		console.error(error)
 		return { success: false, message: "Error updating user" }
 	}
 }
@@ -65,7 +65,7 @@ export async function updateUserEmail(userId: string, data: { email: string }) {
 		revalidatePath("/settings")
 		return { success: true, message: "Email updated successfully" }
 	} catch (error) {
-		console.log(error)
+		console.error(error)
 		return { success: false, message: "Error updating email" }
 	}
 }
@@ -112,7 +112,7 @@ export async function updateUserPassword(
 		})
 		return { success: true, message: "Password updated successfully" }
 	} catch (error) {
-		console.log(error)
+		console.error(error)
 		return { success: false, message: "Error updating password" }
 	}
 }
@@ -141,7 +141,7 @@ export async function deleteUserAccount(userId: string) {
 		}
 		return { success: true, message: "User account deleted successfully" }
 	} catch (error) {
-		console.log(error)
+		console.error(error)
 		return { success: false, message: "Error deleting user account" }
 	}
 }

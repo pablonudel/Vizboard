@@ -32,7 +32,6 @@ async function createDbSchemaWithKnex(
 		async (knex) => {
 			const inspector = schemaInspector(knex)
 			const tables = await inspector.tables()
-
 			const dbSchema: KnexDatabaseSchema = {}
 
 			for (const tableName of tables) {
