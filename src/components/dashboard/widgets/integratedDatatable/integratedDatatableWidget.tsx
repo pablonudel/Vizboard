@@ -303,12 +303,12 @@ const IntegratedDatatableWidget = ({
 						<div className='flex items-center gap-3 grow'>
 							<div className='flex gap-3 items-center flex-wrap'>
 								<Table2 />
-								<span
+								<h2
 									className='truncate ellipsis block flex-1 min-w-0'
 									style={{ maxWidth: "100%" }}
 									title={widget?.title}>
 									{widget?.title}
-								</span>
+								</h2>
 								<Badge variant='secondary' className='ml-2'>
 									{t("multi_db_badge")}
 								</Badge>
@@ -316,11 +316,7 @@ const IntegratedDatatableWidget = ({
 							{widget?.description && (
 								<HoverCard>
 									<HoverCardTrigger asChild>
-										<button
-											type='button'
-											className='p-1 rounded-full hover:bg-muted transition-colors focus:outline-none'>
-											<Info className='h-4 w-4 text-primary' />
-										</button>
+										<Info size={18} />
 									</HoverCardTrigger>
 									<HoverCardContent className='max-w-xs w-96'>
 										{widget.description}

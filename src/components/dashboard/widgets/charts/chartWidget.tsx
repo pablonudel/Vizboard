@@ -145,12 +145,12 @@ export function ChartWidget({ widget }: { widget: AppWidget }) {
 				<CardTitle className='flex gap-3 items-center justify-between'>
 					<div className='flex gap-3 items-center flex-wrap'>
 						{React.createElement(widgetTypeIcon, { className: "h-5 w-5" })}
-						<span
+						<h2
 							className='truncate ellipsis block flex-1 min-w-0'
 							style={{ maxWidth: "100%" }}
 							title={widget.title}>
 							{widget.title}
-						</span>
+						</h2>
 						{connectionTitle && (
 							<Badge variant='outline' className='ml-1'>
 								{connectionTitle}

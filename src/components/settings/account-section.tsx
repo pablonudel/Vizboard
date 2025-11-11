@@ -93,6 +93,7 @@ export function SettingsAccountSection({ user }: { user: UserType | null }) {
 						</div>
 						<Switch
 							checked={false}
+							aria-label={t("2fa_status_label")}
 							onCheckedChange={() => toast.info(t("2fa_coming_soon"))}
 						/>
 					</div>

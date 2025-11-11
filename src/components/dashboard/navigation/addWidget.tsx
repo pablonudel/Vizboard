@@ -34,64 +34,67 @@ export function AddWidget({ onItemClick }: WidgetDropdownProps) {
 				<SidebarGroupLabel>{t("chart_types")}</SidebarGroupLabel>
 			</div>
 			<SidebarMenu>
-				{widgets.map((widget, index) => {
-					const Icon = widget.icon
-					const isOpen = openIndex === index
-					return (
-						<Collapsible
-							key={index}
-							open={isOpen}
-							onOpenChange={() => setOpenIndex(isOpen ? null : index)}>
-							<SidebarMenuItem>
-								<CollapsibleTrigger asChild>
-									<SidebarMenuButton
-										className='group'
-										aria-expanded={isOpen}
-										aria-controls={`widget-submenu-${index}`}
-										aria-label={t("open_widget_menu", {
+				<ul>
+					{widgets.map((widget, index) => {
+						const Icon = widget.icon
+						const isOpen = openIndex === index
+						return (
+							<Collapsible
+								key={index}
+								open={isOpen}
+								onOpenChange={() => setOpenIndex(isOpen ? null : index)}>
+								<SidebarMenuItem>
+									<CollapsibleTrigger asChild>
+										<SidebarMenuButton
+											className='group'
+											aria-expanded={isOpen}
+											aria-haspopup='menu'
+											aria-controls={`widget-submenu-${index}`}
+											aria-labelledby={t("open_widget_menu", {
+												type: t(widget.type),
+											})}>
+											<Icon className='mr-2 h-4 w-4' aria-hidden='true' />
+											<span>{t(widget.type)}</span>
+											<ChevronRight
+												className={`h-4 w-4 transition-transform duration-200 ${
+													isOpen ? "rotate-90" : ""
+												}`}
+												aria-hidden='true'
+											/>
+										</SidebarMenuButton>
+									</CollapsibleTrigger>
+								</SidebarMenuItem>
+								<CollapsibleContent>
+									<SidebarMenuSub
+										id={`widget-submenu-${index}`}
+										role='menu'
+										aria-label={t("widget_subtypes_menu", {
 											type: t(widget.type),
 										})}>
-										<Icon className='mr-2 h-4 w-4' aria-hidden='true' />
-										<span>{t(widget.type)}</span>
-										<ChevronRight
-											className={`h-4 w-4 transition-transform duration-200 ${
-												isOpen ? "rotate-90" : ""
-											}`}
-											aria-hidden='true'
-										/>
-									</SidebarMenuButton>
-								</CollapsibleTrigger>
-							</SidebarMenuItem>
-							<CollapsibleContent>
-								<SidebarMenuSub
-									id={`widget-submenu-${index}`}
-									role='menu'
-									aria-label={t("widget_subtypes_menu", {
-										type: t(widget.type),
-									})}>
-									{widget.subtypes.map((subtype, idx) => (
-										<SidebarMenuButton
-											key={idx}
-											name={subtype}
-											role='menuitem'
-											aria-label={t("select_widget_subtype", {
-												subtype: t(subtype),
-											})}
-											onClick={() => {
-												const normalized = extractWidgetTypeInfo({
-													type: widget.type,
-													subtype,
-												})
-												onItemClick(normalized.type, normalized.subtype)
-											}}>
-											{t(subtype)}
-										</SidebarMenuButton>
-									))}
-								</SidebarMenuSub>
-							</CollapsibleContent>
-						</Collapsible>
-					)
-				})}
+										{widget.subtypes.map((subtype, idx) => (
+											<SidebarMenuButton
+												key={idx}
+												name={subtype}
+												role='menuitem'
+												aria-label={t("select_widget_subtype", {
+													subtype: t(subtype),
+												})}
+												onClick={() => {
+													const normalized = extractWidgetTypeInfo({
+														type: widget.type,
+														subtype,
+													})
+													onItemClick(normalized.type, normalized.subtype)
+												}}>
+												{t(subtype)}
+											</SidebarMenuButton>
+										))}
+									</SidebarMenuSub>
+								</CollapsibleContent>
+							</Collapsible>
+						)
+					})}
+				</ul>
 			</SidebarMenu>
 		</SidebarGroup>
 	)

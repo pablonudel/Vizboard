@@ -198,11 +198,11 @@ export function AppSidebar({
 										return (
 											<SortableSidebarMenuItem key={widget.id} widget={widget}>
 												<SidebarMenuButton
-													className='flex items-center justify-between gap-3 hover:[&>svg:last-child]:opacity-100'
+													className='flex items-center justify-start gap-3 hover:[&>svg:last-child]:opacity-100'
 													disabled={!editMode}
 													tabIndex={editMode ? 0 : -1}
 													aria-disabled={!editMode}
-													aria-label={
+													aria-labelledby={
 														editMode
 															? t("reorder_widget", {
 																	name:
@@ -214,12 +214,10 @@ export function AppSidebar({
 															  })
 													}
 													title={widget.title || t(String(widget.subtype))}>
-													<div className='space-x-4 flex items-center'>
-														<Icon className='w-4 h-4' aria-hidden='true' />
-														<span className='truncate text-ellipsis max-w-[150px]'>
-															{widget.title || t(String(widget.subtype))}
-														</span>
-													</div>
+													<Icon className='w-4 h-4' aria-hidden='true' />
+													<span className='truncate text-ellipsis max-w-[150px] flex-1'>
+														{widget.title || t(String(widget.subtype))}
+													</span>
 													<ChevronsUpDown
 														className='opacity-0 transition-opacity duration-150'
 														aria-hidden='true'
