@@ -87,13 +87,16 @@ export function DeleteProjectDialog({
 						<Label
 							htmlFor='confirm-input'
 							className='text-sm font-medium text-center'>
-							{t("to_confirm_deletion")}
-							<span
-								className='inline-block font-mono bg-muted px-2 py-1 rounded font-semibold text-destructive select-none'
-								style={{ userSelect: "none" }}>
-								{projectTitle}
-							</span>
-							{t("below")}:
+							<p className='w-full'>
+								{t("to_confirm_deletion")} <br />
+								<span
+									className='inline-block font-mono bg-muted px-2 py-1 rounded font-semibold text-destructive select-none'
+									style={{ userSelect: "none" }}>
+									{projectTitle}
+								</span>{" "}
+								<br />
+								{t("below")}:
+							</p>
 						</Label>
 						<Input
 							id='confirm-input'
