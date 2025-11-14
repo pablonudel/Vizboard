@@ -1,6 +1,6 @@
+import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
 import { Widget } from "@prisma/client"
 import useSWR from "swr"
-import { WIDGET_SWR_CONFIG } from "@/lib/swrConfig"
 
 /**
  * Fetches a widget by its ID from the API.
@@ -43,7 +43,6 @@ export function useWidget(widgetId: string | null) {
 	 */
 	const refreshWidget = async () => {
 		if (widgetId) {
-			console.log("useWidget: Forcing refresh for widget", widgetId)
 			await mutateWidget()
 		}
 	}

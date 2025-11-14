@@ -103,7 +103,9 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 		if (freshWidget) {
 			setFreshWidgetData(freshWidget)
 		}
-	}, [freshWidget, setFreshWidgetData])
+		// setFreshWidgetData is stable from Zustand, no need in deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [freshWidget])
 
 	const {
 		connections,

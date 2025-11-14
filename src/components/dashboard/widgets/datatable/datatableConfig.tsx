@@ -99,18 +99,9 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 		if (freshWidget) {
 			setFreshWidgetData(freshWidget)
 		}
-	}, [freshWidget, setFreshWidgetData])
-
-	console.log("DataTableConfig RENDER:", {
-		mode,
-		editingWidgetId,
-		freshWidgetAvailable: !!freshWidget,
-		currentWidget: currentWidget
-			? { id: currentWidget.id, configs: currentWidget.configs }
-			: null,
-		isDialogOpen,
-		widgetLoading,
-	})
+		// setFreshWidgetData is stable from Zustand, no need in deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [freshWidget])
 
 	// Fetch real connections for this project (always call hook)
 	const {

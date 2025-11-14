@@ -80,40 +80,41 @@ export const useWidgetDialogStore = create<WidgetDialogState>()(
 /**
  * Hook to access the dialog state (open/close, mode, selected item).
  * Returns the current dialog state for widgets.
+ * Optimized to prevent unnecessary re-renders by using direct selectors.
  */
 export const useDialogState = () => {
-	const store = useWidgetDialogStore()
-	return {
-		isDialogOpen: store.isDialogOpen,
-		mode: store.mode,
-		selectedItem: store.selectedItem,
-	}
+	const isDialogOpen = useWidgetDialogStore((state) => state.isDialogOpen)
+	const mode = useWidgetDialogStore((state) => state.mode)
+	const selectedItem = useWidgetDialogStore((state) => state.selectedItem)
+	return { isDialogOpen, mode, selectedItem }
 }
 
 /**
  * Hook to access the widget currently being edited in the dialog.
  * Returns editing widget, its id, fresh data, and the current widget (fresh or editing).
+ * Optimized to prevent unnecessary re-renders by using direct selectors.
  */
 export const useEditingWidget = () => {
-	const store = useWidgetDialogStore()
-	return {
-		editingWidget: store.editingWidget,
-		editingWidgetId: store.editingWidgetId,
-		freshWidgetData: store.freshWidgetData,
-		currentWidget: store.freshWidgetData || store.editingWidget,
-	}
+	const editingWidget = useWidgetDialogStore((state) => state.editingWidget)
+	const editingWidgetId = useWidgetDialogStore((state) => state.editingWidgetId)
+	const freshWidgetData = useWidgetDialogStore((state) => state.freshWidgetData)
+	const currentWidget = freshWidgetData || editingWidget
+	return { editingWidget, editingWidgetId, freshWidgetData, currentWidget }
 }
 
 /**
  * Hook to access dialog actions for widgets.
  * Provides functions to open/close the dialog and set widget data.
+ * Actions are stable and won't cause re-renders when used as dependencies.
  */
 export const useDialogActions = () => {
-	const store = useWidgetDialogStore()
-	return {
-		openCreateDialog: store.openCreateDialog,
-		openEditDialog: store.openEditDialog,
-		closeDialog: store.closeDialog,
-		setFreshWidgetData: store.setFreshWidgetData,
-	}
+	const openCreateDialog = useWidgetDialogStore(
+		(state) => state.openCreateDialog
+	)
+	const openEditDialog = useWidgetDialogStore((state) => state.openEditDialog)
+	const closeDialog = useWidgetDialogStore((state) => state.closeDialog)
+	const setFreshWidgetData = useWidgetDialogStore(
+		(state) => state.setFreshWidgetData
+	)
+	return { openCreateDialog, openEditDialog, closeDialog, setFreshWidgetData }
 }
