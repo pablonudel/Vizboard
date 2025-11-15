@@ -7,13 +7,12 @@ export async function GET(
 	context: { params: Promise<{ widgetId: string }> }
 ) {
 	try {
-		const params = await context.params
-		const { widgetId } = params
-
 		const session = await auth()
 		if (!session?.user?.id) {
 			return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 		}
+		const params = await context.params
+		const { widgetId } = params
 
 		if (!widgetId) {
 			return NextResponse.json(

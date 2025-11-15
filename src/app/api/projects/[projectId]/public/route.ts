@@ -9,7 +9,7 @@ export async function POST(
 ) {
 	try {
 		const session = await auth()
-		if (!session || !session.user?.email) {
+		if (!session?.user) {
 			return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 		}
 
@@ -18,14 +18,11 @@ export async function POST(
 
 		// Find the project and check owner
 		const project = await prisma.project.findUnique({
-			where: { id: projectId },
+			where: { id: projectId, userId: session.user.id },
 			include: { dbconnections: true },
 		})
 		if (!project) {
 			return NextResponse.json({ error: "Project not found" }, { status: 404 })
-		}
-		if (project.userId !== session.user.id) {
-			return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 		}
 
 		// Count valid connections
@@ -48,7 +45,7 @@ export async function POST(
 		}
 
 		const updated = await prisma.project.update({
-			where: { id: projectId },
+			where: { id: projectId, userId: session.user.id },
 			data: {
 				isPublic,
 				idPublic,

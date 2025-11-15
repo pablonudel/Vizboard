@@ -1,3 +1,4 @@
+import { auth } from "@/lib/auth/auth"
 import prisma from "@/lib/db/prisma"
 import { NextRequest, NextResponse } from "next/server"
 
@@ -6,6 +7,10 @@ export async function PUT(
 	context: { params: Promise<{ projectId: string }> }
 ) {
 	try {
+		const session = await auth()
+		if (!session?.user)
+			return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+
 		const { projectId } = await context.params
 		if (!projectId)
 			return NextResponse.json({ error: "Missing projectId" }, { status: 400 })
@@ -24,7 +29,7 @@ export async function PUT(
 			)
 
 		await prisma.project.update({
-			where: { id: projectId },
+			where: { id: projectId, userId: session.user.id },
 			data: { orderedWidgetIds },
 		})
 		return NextResponse.json({ success: true }, { status: 200 })

@@ -6,29 +6,21 @@ export async function GET(req: Request) {
 	try {
 		const url = new URL(req.url)
 		const userId = url.searchParams.get("userId")
-		if (!userId || typeof userId !== "string") {
+		if (!userId || typeof userId !== "string")
 			return NextResponse.json(
 				{ projects: [], error: "Missing userId" },
 				{ status: 400 }
 			)
-		}
 
 		const session = await auth()
-		if (!session?.user || session.user.id !== userId) {
-			return NextResponse.json(
-				{
-					error: "Unauthorized",
-				},
-				{ status: 401 }
-			)
-		}
+		if (!session?.user)
+			return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
-		if (!userId || typeof userId !== "string") {
+		if (!userId || typeof userId !== "string")
 			return NextResponse.json(
 				{ projects: [], error: "Missing userId" },
 				{ status: 400 }
 			)
-		}
 
 		const projects = await prisma.project.findMany({
 			where: { userId },
