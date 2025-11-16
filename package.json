@@ -11,6 +11,11 @@
 		"db:migrate": "npx prisma migrate dev",
 		"db:reset": "prisma migrate reset && prisma migrate dev",
 		"db:studio": "npx prisma studio",
+		"seed:store": "node scripts/seed_store.js",
+		"seed:clients": "node scripts/seed_clients.js",
+		"seed:commandes": "node scripts/seed_commandes.js",
+		"seed:apirequestevent": "node scripts/seed_apirequestevent.js",
+		"seed:test-dbs": "npm run seed:store && npm run seed:clients && npm run seed:commandes && npm run seed:apirequestevent",
 		"find-deadcode": "ts-prune"
 	},
 	"prisma": {
