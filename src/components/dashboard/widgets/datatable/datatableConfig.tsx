@@ -44,7 +44,7 @@ import {
 	Loader2,
 	Table,
 } from "lucide-react"
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import useSWR from "swr"
 import extractWidgetTypeInfo from "../../../../lib/extractWidgetTypeInfo"
 
@@ -174,6 +174,8 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 	}, [selectedConnectionId, schemaData])
 
 	// Initialize widget data for editing - simplified with Zustand
+	const widgetUpdatedAt = String(currentWidget?.updatedAt || "")
+
 	useEffect(() => {
 		console.log("DataTableConfig: Initializing with currentWidget:", {
 			currentWidget: currentWidget
@@ -219,19 +221,51 @@ export const DataTableConfig: React.FC<DataTableConfigProps> = ({
 			setDescription("")
 			setTitle("")
 		}
-	}, [currentWidget, mode, isDialogOpen, availableConnections])
+		// Using primitive values instead of objects to prevent infinite loops
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [
+		currentWidget?.id,
+		widgetUpdatedAt,
+		mode,
+		isDialogOpen,
+		availableConnections.length,
+	])
 
 	// Force refresh widget data when dialog opens for editing
+	// Only refresh once when dialog opens, not on every render
+	const hasRefreshedRef = useRef(false)
+
 	useEffect(() => {
-		if (isDialogOpen && mode === "edit" && editingWidgetId && refreshWidget) {
-			console.log(
-				"DataTableConfig: Dialog opened for editing, refreshing widget data"
-			)
-			refreshWidget().catch((error) => {
-				console.error("DataTableConfig: Widget refresh failed:", error)
-			})
+		if (isDialogOpen && mode === "edit" && editingWidgetId) {
+			if (!hasRefreshedRef.current) {
+				console.log(
+					"DataTableConfig: Dialog opened for editing, refreshing widget data"
+				)
+				hasRefreshedRef.current = true
+				refreshWidget().catch((error) => {
+					console.error("DataTableConfig: Widget refresh failed:", error)
+				})
+			}
+		} else {
+			// Reset when dialog closes
+			hasRefreshedRef.current = false
 		}
-	}, [isDialogOpen, mode, editingWidgetId, refreshWidget])
+		// refreshWidget is not memoized, adding it would cause infinite loop
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [isDialogOpen, mode, editingWidgetId])
+
+	// Clear selected tables when connection changes
+	useEffect(() => {
+		if (mode === "edit") {
+			// When user manually changes connection, clear tables
+			// Filter out tables that don't exist in new connection
+			setSelectedTables((prevTables) =>
+				prevTables.filter((table) => availableTables.includes(table))
+			)
+		}
+		// Using availableTables.length instead of availableTables to prevent unnecessary re-runs
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [selectedConnectionId, availableTables.length, mode])
 
 	const handleAllTables = (checked: boolean) => {
 		if (checked) {

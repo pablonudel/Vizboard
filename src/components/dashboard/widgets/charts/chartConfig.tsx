@@ -50,7 +50,7 @@ import {
 	Table,
 	TrendingUp,
 } from "lucide-react"
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import useSWR from "swr"
 import extractWidgetTypeInfo from "../../../../lib/extractWidgetTypeInfo"
 
@@ -215,6 +215,8 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 	}, [availableColumns])
 
 	// Initialize widget data for editing
+	const widgetUpdatedAt = String(currentWidget?.updatedAt || "")
+
 	useEffect(() => {
 		if (
 			isDialogOpen &&
@@ -267,16 +269,35 @@ export const ChartConfigComponent: React.FC<ChartConfigProps> = ({
 			setGroupXAxis(false)
 			setGroupAggregation("sum")
 		}
-	}, [currentWidget, mode, isDialogOpen, availableConnections])
+		// Using primitive values instead of objects to prevent infinite loops
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [
+		currentWidget?.id,
+		widgetUpdatedAt,
+		mode,
+		isDialogOpen,
+		availableConnections.length,
+	])
 
 	// Force refresh widget data when dialog opens for editing
+	// Only refresh once when dialog opens, not on every render
+	const hasRefreshedRef = useRef(false)
+
 	useEffect(() => {
-		if (isDialogOpen && mode === "edit" && editingWidgetId && refreshWidget) {
-			refreshWidget().catch((error) => {
-				console.error("Chart config: Widget refresh failed:", error)
-			})
+		if (isDialogOpen && mode === "edit" && editingWidgetId) {
+			if (!hasRefreshedRef.current) {
+				hasRefreshedRef.current = true
+				refreshWidget().catch((error) => {
+					console.error("Chart config: Widget refresh failed:", error)
+				})
+			}
+		} else {
+			// Reset when dialog closes
+			hasRefreshedRef.current = false
 		}
-	}, [isDialogOpen, mode, editingWidgetId, refreshWidget])
+		// refreshWidget is not memoized, adding it would cause infinite loop
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [isDialogOpen, mode, editingWidgetId])
 
 	// Reset form when connection or table changes
 	useEffect(() => {
